@@ -27,6 +27,7 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - Match GAP9 SDK MLPerf Tiny Performance with Specialised Depthwise and Pointwise Kernels [#206](https://github.com/pulp-platform/Deeploy/pull/206)
 - Add support for the X-HEEP platform [#200](https://github.com/pulp-platform/Deeploy/pull/200)
 - Add support for Operators for Generic target needed in MAGIA (again) [#195]( https://github.com/pulp-platform/Deeploy/pull/195)
+- Lower DeepQuant Requantisation to RequantShift on PULPOpen [#219](https://github.com/pulp-platform/Deeploy/pull/219)
 
 ### Added
 - tests for Regular and DW Conv2D with 3x3 kernel
@@ -62,6 +63,7 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - Kernel tests `Kernels/FP32/BatchNorm/{ChannelsFirst,ChannelsLast,NonDefaultEpsilon}` and `Kernels/FP32/Conv/Transpose_2D`, and unit tests `test_mul_layer.py` and `test_reduce_log_sum_exp_parser.py`
 - Siracusa L3-tiled kernel tests `Kernels/FP32/Slice/{StartStep2,NegativeStep}` (input larger than L2, non-zero starts on tiled axes, strided and reversed slices)
 - Siracusa tiled Pad2D kernel tests `Kernels/FP32/Pad2D/PaddingTail` and `Kernels/Integer/Pad/PaddingTail_2D` (L1 budgets that leave a tail tile made only of bottom padding) and the L3-tiled `Kernels/FP32/Pad2D/L3`
+- `DequantQuantToRequantShiftPass` and `DequantBiasQuantToRequantShiftPass` for PULPOpen, which lower DeepQuant's fp32 requantisation (Dequant, optional bias Add, Quant) to an integer `RequantShift`
 
 ### Changed
 - Refactor the topology optimization pass `NeurekaReshapePointwiseConvolutionPass` and Neureka's Tile constraints
