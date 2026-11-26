@@ -69,6 +69,8 @@ KERNEL_TESTS = [
     "Others/Backtracking",
     "Kernels/Mixed/Dequant",
     "Kernels/Mixed/Quant",
+    "Kernels/Mixed/QuantUnsigned",
+    "Kernels/Mixed/QuantDequantUnsigned",
     "Models/Transformer_DeepQuant",
     "Kernels/Integer/Conv/Regular_2D_RQ",
     "Kernels/Integer/Conv/DW_2D_RQ",
