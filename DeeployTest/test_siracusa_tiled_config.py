@@ -66,6 +66,9 @@ L2_SINGLEBUFFER_KERNELS = {
     "Kernels/Integer/Hardswish/Regular_RQ": [750],
     "Kernels/Integer/Pad/PaddingTail_2D": [1470, 500],
     "Kernels/Integer/Pad/AsymmetricW_2D": [1470, 500],
+    "Kernels/Mixed/Quant": [4000],
+    "Kernels/Mixed/Dequant": [4000],
+    "Kernels/Mixed/QuantDequantUnsigned": [4000],
 }
 
 L2_DOUBLEBUFFER_KERNELS = {
@@ -118,6 +121,9 @@ L2_DOUBLEBUFFER_KERNELS = {
     "Kernels/Integer/Hardswish/Regular_RQ": [800],
     "Kernels/Integer/Pad/PaddingTail_2D": [2950, 1000],
     "Kernels/Integer/Pad/AsymmetricW_2D": [2950, 1000],
+    "Kernels/Mixed/Quant": [8000],
+    "Kernels/Mixed/Dequant": [8000],
+    "Kernels/Mixed/QuantDequantUnsigned": [8000],
 }
 
 L2_SINGLEBUFFER_MODELS = {
@@ -141,6 +147,7 @@ L2_SINGLEBUFFER_MODELS = {
     "Models/Autoencoder2D/MicroBlocks/EncoderPCMRLTra": [30000, 22000],
     "Models/Autoencoder2D/MicroBlocks/EncoderPCMRLin": [3000, 2500],
     "Models/Autoencoder2D/MicroBlocks/Encoder_mini": [20000, 10000],
+    "Models/Transformer_DeepQuant": [8000, 2000],
 }
 
 L2_DOUBLEBUFFER_MODELS = {
@@ -158,6 +165,7 @@ L2_DOUBLEBUFFER_MODELS = {
     "Models/CCT/FP32/CCT_1_16_16_8": [128000],
     "Models/TinyViT/Demo": [8000],
     "Models/GMM": [384, 192],
+    "Models/Transformer_DeepQuant": [16000, 4000],
 }
 
 L3_SINGLEBUFFER_MODELS = {
