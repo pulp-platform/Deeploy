@@ -63,6 +63,7 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - Kernel tests `Kernels/FP32/BatchNorm/{ChannelsFirst,ChannelsLast,NonDefaultEpsilon}` and `Kernels/FP32/Conv/Transpose_2D`, and unit tests `test_mul_layer.py` and `test_reduce_log_sum_exp_parser.py`
 - Siracusa L3-tiled kernel tests `Kernels/FP32/Slice/{StartStep2,NegativeStep}` (input larger than L2, non-zero starts on tiled axes, strided and reversed slices)
 - Siracusa tiled Pad2D kernel tests `Kernels/FP32/Pad2D/PaddingTail` and `Kernels/Integer/Pad/PaddingTail_2D` (L1 budgets that leave a tail tile made only of bottom padding) and the L3-tiled `Kernels/FP32/Pad2D/L3`
+- Kernel test `Kernels/Mixed/DequantInt32` for Generic and Siracusa: a Dequant with int32 inputs and a nonzero zero point
 
 ### Changed
 - Refactor the topology optimization pass `NeurekaReshapePointwiseConvolutionPass` and Neureka's Tile constraints
@@ -125,7 +126,7 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - Fix GAP9 board tests with `--defaultMemLevel L3` reading garbage inputs: place all gapy `--flash-property` options before the positional subcommand and use `image flash run` so the readfs partition (input hex files) is flashed to the device
 - Fix Deeploy 101 tutorial errors: `--profileTiling` usage and the moved intrinsics inventory path
 - Fix `ConvTranspose` layer: output buffer shape computation.
-- Compute the Quant and Dequant templates in float32: the Dequant template multiplied by double literals, which runs in soft-float on PULP cores
+- Compute the Quant and Dequant templates in float32: the Dequant template multiplied by double literals, which runs in soft-float on PULP cores. A whole-number Dequant zero point is subtracted exactly in integers.
 
 ### Removed
 - removed experimental `enable3x3` flag, from Neureka Engine. Now, 3x3 mode is enabled by default.
