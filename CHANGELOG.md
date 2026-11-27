@@ -27,6 +27,7 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - Match GAP9 SDK MLPerf Tiny Performance with Specialised Depthwise and Pointwise Kernels [#206](https://github.com/pulp-platform/Deeploy/pull/206)
 - Add support for the X-HEEP platform [#200](https://github.com/pulp-platform/Deeploy/pull/200)
 - Add support for Operators for Generic target needed in MAGIA (again) [#195]( https://github.com/pulp-platform/Deeploy/pull/195)
+- Run Quant and Dequant on All Cluster Cores and Tile Them on PULPOpen [#220](https://github.com/pulp-platform/Deeploy/pull/220)
 
 ### Added
 - tests for Regular and DW Conv2D with 3x3 kernel
@@ -62,6 +63,7 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - Kernel tests `Kernels/FP32/BatchNorm/{ChannelsFirst,ChannelsLast,NonDefaultEpsilon}` and `Kernels/FP32/Conv/Transpose_2D`, and unit tests `test_mul_layer.py` and `test_reduce_log_sum_exp_parser.py`
 - Siracusa L3-tiled kernel tests `Kernels/FP32/Slice/{StartStep2,NegativeStep}` (input larger than L2, non-zero starts on tiled axes, strided and reversed slices)
 - Siracusa tiled Pad2D kernel tests `Kernels/FP32/Pad2D/PaddingTail` and `Kernels/Integer/Pad/PaddingTail_2D` (L1 budgets that leave a tail tile made only of bottom padding) and the L3-tiled `Kernels/FP32/Pad2D/L3`
+- PULPOpen Quant and Dequant templates that run on all cluster cores, with tiled Siracusa tests for Quant, Dequant, QuantDequantUnsigned and `Models/Transformer_DeepQuant`
 
 ### Changed
 - Refactor the topology optimization pass `NeurekaReshapePointwiseConvolutionPass` and Neureka's Tile constraints
@@ -93,6 +95,7 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - The test runner passes `--cores` to the generator for tiled runs
 - Siracusa/PULPOpen float output comparison uses a combined absolute + relative tolerance
 - Add `pre-commit` to `requirements-dev.txt` and run the reuse hook serially
+- PULPOpen maps Quant and Dequant to multi-core, tiling-ready bindings; GAP9 keeps the single-core ones
 
 ### Fixed
 - Reject non-finite outputs in the PULPOpen/Siracusa floating-point test comparison.
