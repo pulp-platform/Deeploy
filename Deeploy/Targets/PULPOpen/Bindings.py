@@ -401,8 +401,10 @@ PULPReduceLogSumExpBindings = [
 PULPUniformRQSBindings = [
     NodeBinding(
         PULPRequantShiftChecker([PointerClass(type), PointerClass(int32_t),
-                                 PointerClass(int32_t)], [PointerClass(int8_t)]),
-        UniformRequantShiftTemplate.referenceTemplate, ForkTransformer) for type in IntegerDataTypes
+                                 PointerClass(int32_t)], [PointerClass(outType)]),
+        UniformRequantShiftTemplate.referenceTemplate, ForkTransformer)
+    for type in IntegerDataTypes
+    for outType in [int8_t, uint8_t]
 ]
 
 PULPRQSBindings = [

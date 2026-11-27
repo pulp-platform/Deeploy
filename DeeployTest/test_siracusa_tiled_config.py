@@ -66,6 +66,7 @@ L2_SINGLEBUFFER_KERNELS = {
     "Kernels/Integer/Hardswish/Regular_RQ": [750],
     "Kernels/Integer/Pad/PaddingTail_2D": [1470, 500],
     "Kernels/Integer/Pad/AsymmetricW_2D": [1470, 500],
+    "Kernels/Integer/RequantShift/UniformUnsigned": [200, 100],
 }
 
 L2_DOUBLEBUFFER_KERNELS = {
@@ -118,6 +119,7 @@ L2_DOUBLEBUFFER_KERNELS = {
     "Kernels/Integer/Hardswish/Regular_RQ": [800],
     "Kernels/Integer/Pad/PaddingTail_2D": [2950, 1000],
     "Kernels/Integer/Pad/AsymmetricW_2D": [2950, 1000],
+    "Kernels/Integer/RequantShift/UniformUnsigned": [200],
 }
 
 L2_SINGLEBUFFER_MODELS = {
