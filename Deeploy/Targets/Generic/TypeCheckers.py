@@ -445,3 +445,12 @@ class SplitChecker(SignPropTypeChecker):
     def _inferSignedness(self, inputs: List[VariableBuffer],
                          operatorRepresentation: OperatorRepresentation) -> Optional[List[bool]]:
         return [bool(inputs[0]._signed)] * operatorRepresentation['num_outputs']
+
+
+class FloatConcatChecker(SignPropTypeChecker):
+
+    def _inferNumLevels(self, inputs, operatorRepresentation):
+        return None
+
+    def _inferSignedness(self, inputs, operatorRepresentation):
+        return None
