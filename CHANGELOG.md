@@ -5,6 +5,7 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 
 
 ### List of Pull Requests
+- REFACTOR: tiler reads VariableBuffer.alias_of instead of legacy _alias [#203](https://github.com/pulp-platform/Deeploy/pull/203)
 - Add 2D Autoencoder and GMM Integration on Siracusa Target [#190](https://github.com/pulp-platform/Deeploy/pull/190)
 - Fix Neureka [#188](https://github.com/pulp-platform/Deeploy/pull/188)
 - HOTFIX: XDNA2 Action Fix [#201](https://github.com/pulp-platform/Deeploy/pull/201)
@@ -25,6 +26,7 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - Add SoCDAML Part III: hands-on lab for adding a new int8 operator [#194](https://github.com/pulp-platform/Deeploy/pull/194)
 - Match GAP9 SDK MLPerf Tiny Performance with Specialised Depthwise and Pointwise Kernels [#206](https://github.com/pulp-platform/Deeploy/pull/206)
 - Add support for the X-HEEP platform [#200](https://github.com/pulp-platform/Deeploy/pull/200)
+- Add support for Operators for Generic target needed in MAGIA (again) [#195]( https://github.com/pulp-platform/Deeploy/pull/195)
 
 ### Added
 - tests for Regular and DW Conv2D with 3x3 kernel
@@ -49,6 +51,7 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - Specialised PULPOpen kernels for 3x3 depthwise (`PULPDWConv3x3.c`), 1x1 pointwise (`PULPPWConv1x1.c`) and a three-channel 3x3 stem (`PULPStemConv3x3.c`), with bindings and tile constraints for PULPOpen and GAP9
 - Lowering passes `PULPNCHWtoNHWCPwConvPass` and `PULPNCHWtoNHWCConvPass`, keeping a 1x1 convolution's output and a depthwise-feeding stem channels-first so the transposes at depthwise boundaries cancel
 - X-HEEP platform support, including compilation for FPGA targets and simulation with Verilator.
+- Add support for the Generic target for the following operators: [Elu](https://onnx.ai/onnx/operators/onnx__Elu.html), [LeakyRelu](https://onnx.ai/onnx/operators/onnx__LeakyRelu.html), [Selu](https://onnx.ai/onnx/operators/onnx__Selu.html), [Scatter](https://onnx.ai/onnx/operators/onnx__Scatter.html), [ScatterElements](https://onnx.ai/onnx/operators/onnx__ScatterElements.html), [Col2Im](https://onnx.ai/onnx/operators/onnx__Col2Im.html), [Resize](https://onnx.ai/onnx/operators/onnx__Resize.html), [Tanh](https://onnx.ai/onnx/operators/onnx__Tanh.html), [Split](https://onnx.ai/onnx/operators/onnx__Split.html)
 - 2D Autoencoder and GMM models (`Models/Autoencoder2D/{STD,GMM}`, `Models/GMM`) plus Autoencoder2D micro-block tests (`Models/Autoencoder2D/MicroBlocks/*`) for Generic and Siracusa (untiled, L2 tiled and L3 tiled)
 - FP32 ConvTranspose2D (with padding, dilation and groups) for Generic (`ConvTranspose2DParser`, `ConvTranspose2d_fp32`) and for PULPOpen/Siracusa with a parallel kernel (`ConvTranspose_fp32.c`) and `ConvTranspose2DTileConstraint`
 - FP32 `ReduceLogSumExp` operator for Generic and PULPOpen (parser, layer, type checker, template and kernel), supporting attribute- and input-provided axes, negative axes and `keepdims`
@@ -78,6 +81,8 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - Aligned CLI commands across the project
 - Added @runwangdl as a code owner
 - Skip emitting duplicate `testInputVector` data for inputs placed in L3 (loaded at runtime from the readfs hex instead), reducing test binary size
+- Allowing ONNX Operators with empty inputs.
+- Tiler (`TilerExtension`, `MemoryScheduler`) and `NetworkContext.dealiasBuffer` use directed `VariableBuffer.alias_of` instead of the legacy `_alias` attribute [#203](https://github.com/pulp-platform/Deeploy/pull/203)
 - Split the Generic/X-HEEP `ConvTranspose` mapping into `ConvTranspose1DMapper` and `ConvTranspose2DMapper` (`BasicConvTransposeBindings` renamed to `BasicConvTranspose1DBindings`)
 - `UntiledTileConstraint` now emits a full-tensor load schedule, so untiled operators can still be moved across memory levels (e.g. L3 -> L2 -> L1)
 - BatchNorm and RequantShift parsing infer channels-first vs. channels-last from the parameter length, for graphs that mix layouts
@@ -118,10 +123,12 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - Fix invalid escape sequence python error in DeeployTypes.py: appearing when using pytest to launch regressions
 - Fix GAP9 board tests with `--defaultMemLevel L3` reading garbage inputs: place all gapy `--flash-property` options before the positional subcommand and use `image flash run` so the readfs partition (input hex files) is flashed to the device
 - Fix Deeploy 101 tutorial errors: `--profileTiling` usage and the moved intrinsics inventory path
+- Fix `ConvTranspose` layer: output buffer shape computation.
 
 ### Removed
 - removed experimental `enable3x3` flag, from Neureka Engine. Now, 3x3 mode is enabled by default.
 - `testDMA.py` was an old test; we now have `test_dmas.py` instead.
+- Legacy `_alias` workaround in Generic/PULPOpen `ReshapeTemplate` (tiling now uses `alias_of`)
 
 ## Release v0.2.1 (2026-02-05) [#158](https://github.com/pulp-platform/Deeploy/pull/158)
 

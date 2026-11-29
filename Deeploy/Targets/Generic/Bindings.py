@@ -11,24 +11,25 @@ from Deeploy.CommonExtensions.DataTypes import FloatDataTypes, IntegerDataTypes,
     int8_t, int32_t, int64_t, uint8_t
 from Deeploy.DeeployTypes import CodeTransformation, NodeBinding
 from Deeploy.FutureExtension.CodeTransformationPasses.FutureCodeTransformation import FutureGeneration
-from Deeploy.Targets.Generic.Templates import AddTemplate, BatchNormalizationTemplate, ConcatTemplate, ConvTemplate, \
-    ConvTransposeTemplate, DebugPrintTemplate, DequantTemplate, DummyTemplate, DWConvTemplate, FloatAddTemplate, \
-    FloatAveragePoolTemplate, FloatCeilTemplate, FloatClipTemplate, FloatConvTemplate, FloatDivTemplate, \
-    FloatDWConvTemplate, FloatExpTemplate, FloatFloorTemplate, FloatGELUTemplate, FloatGemmTemplate, \
-    FloatGlobalAveragePoolTemplate, FloatGlobalMaxPoolTemplate, FloatGroupNormTemplate, FloatHardSigmoidTemplate, \
-    FloatHardSwishTemplate, FloatInstanceNormTemplate, FloatLayernormTemplate, FloatMatMulTemplate, \
-    FloatMaxPoolTemplate, FloatMulTemplate, FloatPadTemplate, FloatPowTemplate, FloatReduceLogSumExpTemplate, \
-    FloatReduceMeanTemplate, FloatReluTemplate, FloatSigmoidTemplate, FloatSoftmaxTemplate, FloatSqrtTemplate, \
-    FloatSubTemplate, FloatSwishTemplate, GatherTemplate, GemmTemplate, IntegerDivTemplate, ITAMaxTemplate, \
-    ITAPartialMaxTemplate, MatMulTemplate, MaxPoolTemplate, MulTemplate, PadTemplate, QuantTemplate, \
-    ReduceMeanTemplate, ReduceSumTemplate, RequantShiftTemplate, ReshapeTemplate, RQIntegerDivTemplate, \
-    RQSiGELUTemplate, SliceTemplate, SubTemplate, TransposeTemplate, iGELUTemplate, iLayernormTemplate, \
-    iRMSNormTemplate, iSoftmaxTemplate
+from Deeploy.Targets.Generic.Templates import AddTemplate, BatchNormalizationTemplate, Col2ImTemplate, ConcatTemplate, \
+    ConvTemplate, ConvTransposeTemplate, DebugPrintTemplate, DequantTemplate, DummyTemplate, DWConvTemplate, \
+    FloatAddTemplate, FloatAveragePoolTemplate, FloatCeilTemplate, FloatClipTemplate, FloatConvTemplate, \
+    FloatDivTemplate, FloatDWConvTemplate, FloatEluTemplate, FloatExpTemplate, FloatFloorTemplate, FloatGELUTemplate, \
+    FloatGemmTemplate, FloatGlobalAveragePoolTemplate, FloatGlobalMaxPoolTemplate, FloatGroupNormTemplate, \
+    FloatHardSigmoidTemplate, FloatHardSwishTemplate, FloatInstanceNormTemplate, FloatLayernormTemplate, \
+    FloatLeakyReluTemplate, FloatMatMulTemplate, FloatMaxPoolTemplate, FloatMulTemplate, FloatPadTemplate, \
+    FloatPowTemplate, FloatReduceLogSumExpTemplate, FloatReduceMeanTemplate, FloatReluTemplate, FloatSeluTemplate, \
+    FloatSigmoidTemplate, FloatSoftmaxTemplate, FloatSqrtTemplate, FloatSubTemplate, FloatSwishTemplate, \
+    FloatTanhTemplate, GatherTemplate, GemmTemplate, IntegerDivTemplate, ITAMaxTemplate, ITAPartialMaxTemplate, \
+    MatMulTemplate, MaxPoolTemplate, MulTemplate, PadTemplate, QuantTemplate, ReduceMeanTemplate, ReduceSumTemplate, \
+    RequantShiftTemplate, ReshapeTemplate, ResizeTemplate, RQIntegerDivTemplate, RQSiGELUTemplate, ScatterTemplate, \
+    SliceTemplate, SplitTemplate, SubTemplate, TransposeTemplate, iGELUTemplate, iLayernormTemplate, iRMSNormTemplate, \
+    iSoftmaxTemplate
 from Deeploy.Targets.Generic.TypeCheckers import AddChecker, BatchNormChecker, ConcatChecker, ConvChecker, \
     DebugPrintChecker, DequantChecker, DivChecker, DummyChecker, FloatConcatChecker, GatherChecker, GELUChecker, \
-    GEMMChecker, LayerNormChecker, MatMulChecker, MaxPoolChecker, MulChecker, PadChecker, QuantChecker, \
-    ReduceLogSumExpChecker, ReduceMeanChecker, ReduceSumChecker, ReluChecker, RequantShiftChecker, ReshapeChecker, \
-    RQIntegerDivChecker, SliceChecker, SoftmaxChecker, TransposeChecker
+    GEMMChecker, LayerNormChecker, MatMulChecker, MaxPoolChecker, MulChecker, PadChecker, PassThroughTypeChecker, \
+    QuantChecker, ReduceLogSumExpChecker, ReduceMeanChecker, ReduceSumChecker, ReluChecker, RequantShiftChecker, \
+    ReshapeChecker, RQIntegerDivChecker, SigmoidChecker, SliceChecker, SoftmaxChecker, SplitChecker, TransposeChecker
 
 BasicTransformer = CodeTransformation([ArgumentStructGeneration(), MemoryManagementGeneration(), FutureGeneration()])
 
@@ -317,6 +318,11 @@ BasicConcatBindings = [
                 ConcatTemplate.referenceTemplate, BasicTransformer)
 ]
 
+BasicSplitBindings = [
+    NodeBinding(SplitChecker([PointerClass(type), PointerClass(int32_t)], [PointerClass(type)]),
+                SplitTemplate.referenceTemplate, BasicTransformer) for type in IntegerDataTypes + FloatDataTypes
+]
+
 BasicQuantBindings = [
     NodeBinding(QuantChecker([PointerClass(float32_t)], [PointerClass(int8_t)]), QuantTemplate.referenceTemplate,
                 BasicTransformer),
@@ -344,17 +350,17 @@ BasicBatchNormBindings = [
 BasicConvTranspose1DBindings = [
     NodeBinding(
         ConvChecker(
-            [PointerClass(type), PointerClass(type), PointerClass(type)],  # input, weight, bias
-            [PointerClass(type)]),
-        ConvTransposeTemplate.reference1DTemplate,
-        BasicTransformer) for type in FloatDataTypes
+            [PointerClass(dtype), PointerClass(dtype), PointerClass(dtype)],  # input, weight, bias
+            [PointerClass(dtype)]),
+        ConvTransposeTemplate.referenceTemplate1D,
+        BasicTransformer) for dtype in FloatDataTypes
 ] + [
     NodeBinding(
         ConvChecker(
-            [PointerClass(type), PointerClass(type)],  # input, weight
-            [PointerClass(type)]),
-        ConvTransposeTemplate.reference1DTemplate,
-        BasicTransformer) for type in FloatDataTypes
+            [PointerClass(dtype), PointerClass(dtype)],  # input, weight
+            [PointerClass(dtype)]),
+        ConvTransposeTemplate.referenceTemplate1D,
+        BasicTransformer) for dtype in FloatDataTypes
 ]
 
 BasicConvTranspose2DBindings = [
@@ -362,14 +368,14 @@ BasicConvTranspose2DBindings = [
         ConvChecker(
             [PointerClass(type), PointerClass(type), PointerClass(type)],  # input, weight, bias
             [PointerClass(type)]),
-        ConvTransposeTemplate.reference2DTemplate,
+        ConvTransposeTemplate.referenceTemplate2D,
         BasicTransformer) for type in FloatDataTypes
 ] + [
     NodeBinding(
         ConvChecker(
             [PointerClass(type), PointerClass(type)],  # input, weight
             [PointerClass(type)]),
-        ConvTransposeTemplate.reference2DTemplate,
+        ConvTransposeTemplate.referenceTemplate2D,
         BasicTransformer) for type in FloatDataTypes
 ]
 
@@ -396,8 +402,13 @@ BasicExpBindings = [
                 BasicTransformer),
 ]
 
+BasicTanhBindings = [
+    NodeBinding(DummyChecker([PointerClass(float32_t)], [PointerClass(float32_t)]), FloatTanhTemplate.referenceTemplate,
+                BasicTransformer),
+]
+
 BasicSigmoidBindings = [
-    NodeBinding(DummyChecker([PointerClass(float32_t)], [PointerClass(float32_t)]),
+    NodeBinding(SigmoidChecker([PointerClass(float32_t)], [PointerClass(float32_t)]),
                 FloatSigmoidTemplate.referenceTemplate, BasicTransformer),
 ]
 
@@ -414,6 +425,21 @@ BasicHardSigmoidBindings = [
 BasicHardSwishBindings = [
     NodeBinding(DummyChecker([PointerClass(float32_t)], [PointerClass(float32_t)]),
                 FloatHardSwishTemplate.referenceTemplate, BasicTransformer),
+]
+
+BasicEluBindings = [
+    NodeBinding(DummyChecker([PointerClass(float32_t)], [PointerClass(float32_t)]), FloatEluTemplate.referenceTemplate,
+                BasicTransformer),
+]
+
+BasicSeluBindings = [
+    NodeBinding(DummyChecker([PointerClass(float32_t)], [PointerClass(float32_t)]), FloatSeluTemplate.referenceTemplate,
+                BasicTransformer),
+]
+
+BasicLeakyReluBindings = [
+    NodeBinding(DummyChecker([PointerClass(float32_t)], [PointerClass(float32_t)]),
+                FloatLeakyReluTemplate.referenceTemplate, BasicTransformer),
 ]
 
 BasicInstanceNormBindings = [
@@ -450,4 +476,23 @@ BasicGlobalAveragePoolBindings = [
 BasicGlobalMaxPoolBindings = [
     NodeBinding(DummyChecker([PointerClass(float32_t)], [PointerClass(float32_t)]),
                 FloatGlobalMaxPoolTemplate.referenceTemplate, BasicTransformer)
+]
+
+BasicCol2ImBindings = [
+    NodeBinding(
+        PassThroughTypeChecker([PointerClass(type), PointerClass(int32_t),
+                                PointerClass(int32_t)], [PointerClass(type)]), Col2ImTemplate.referenceTemplate,
+        BasicTransformer) for type in (int8_t, uint8_t, float32_t)
+]
+
+BasicScatterBindings = [
+    NodeBinding(
+        PassThroughTypeChecker(
+            [PointerClass(type), PointerClass(int32_t), PointerClass(type)], [PointerClass(type)]),
+        ScatterTemplate.referenceTemplate, BasicTransformer) for type in (int8_t, uint8_t, float32_t)
+]
+
+BasicResizeBindings = [
+    NodeBinding(PassThroughTypeChecker([PointerClass(type)], [PointerClass(type)]), ResizeTemplate.referenceTemplate,
+                BasicTransformer) for type in (int8_t, uint8_t, float32_t)
 ]

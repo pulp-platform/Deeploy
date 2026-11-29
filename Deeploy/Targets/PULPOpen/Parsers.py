@@ -251,10 +251,6 @@ class PULPConvTranspose2DParser(ConvTranspose2DParser):
             # This must be visible before broadcast() runs, otherwise output shapes
             # are reinterpreted as NHWC and the last dimension gets clobbered.
             self.operatorRepresentation['channels_first'] = True
-            self.operatorRepresentation['padding_y_top'] = int(self.operatorRepresentation['pads'][0])
-            self.operatorRepresentation['padding_x_left'] = int(self.operatorRepresentation['pads'][1])
-            self.operatorRepresentation['padding_y_bottom'] = int(self.operatorRepresentation['pads'][2])
-            self.operatorRepresentation['padding_x_right'] = int(self.operatorRepresentation['pads'][3])
 
         return wellFormed
 
@@ -266,16 +262,26 @@ class PULPConvTranspose2DParser(ConvTranspose2DParser):
             return ctxt, False
 
         newCtxt, ret = super().parseNodeCtxt(ctxt, node, True)
+        if not ret:
+            return ctxt, False
 
-        if ret:
-            # The base parser registers data_in, weight, has_bias and bias (if present). The PULP template always
-            # passes ${bias}, so it needs a NULL pointer when there is no bias.
-            if len(node.inputs) == 2:
-                self.operatorRepresentation["bias"] = "NULL"
+        # The PULP template and tile constraint follow the PULPOpen Conv naming. The ``x`` fields refer to the
+        # height axis and the ``y`` fields to the width axis.
+        rep = self.operatorRepresentation
+        rep['batch'] = rep['batch_size']
+        rep['ch_im_in'] = rep['channels']
+        rep['ch_im_out'] = rep['feature_maps']
+        rep['dim_im_in_x'], rep['dim_im_in_y'] = rep['input_shape']
+        rep['dim_im_out_x'], rep['dim_im_out_y'] = rep['output_shape']
+        rep['dim_kernel_x'], rep['dim_kernel_y'] = rep['kernel_shape']
+        rep['stride_x'], rep['stride_y'] = rep['strides']
+        rep['dilation_x'], rep['dilation_y'] = rep['dilations']
+        rep['padding_y_top'], rep['padding_x_left'], rep['padding_y_bottom'], rep['padding_x_right'] = \
+            [int(p) for p in rep['pads']]
+        # The PULP template and tile constraint expect a C boolean literal
+        rep['has_bias'] = "true" if rep['has_bias'] else "false"
 
-            return newCtxt, True
-
-        return ctxt, False
+        return newCtxt, True
 
 
 class PULPDWConv1DParser(RQSConv1DParser):
