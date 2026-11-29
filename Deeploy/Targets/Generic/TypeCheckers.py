@@ -226,6 +226,17 @@ class ReduceSumChecker(SignPropTypeChecker):
             return [False]
 
 
+class ReduceLogSumExpChecker(SignPropTypeChecker):
+
+    def _inferNumLevels(self, inputs: List[VariableBuffer],
+                        operatorRepresentation: OperatorRepresentation) -> List[int]:
+        return [2**(self.input_types[0].referencedType.typeWidth)]
+
+    def _inferSignedness(self, inputs: List[VariableBuffer],
+                         operatorRepresentation: OperatorRepresentation) -> List[bool]:
+        return [True]
+
+
 class ReluChecker(SignPropTypeChecker):
 
     def _inferNumLevels(self, inputs, operatorRepresentation):

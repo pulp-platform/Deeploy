@@ -10,8 +10,8 @@ import onnx_graphsurgeon as gs
 from Deeploy.CommonExtensions.OptimizationPasses.TopologyOptimizationPasses.LoweringOptimizationPasses import \
     isPULPPointwise, isPULPStemConv
 from Deeploy.DeeployTypes import NetworkContext
-from Deeploy.Targets.Generic.Parsers import Conv2DParser, GEMMParser, ReduceMeanParser, RQSConv1DParser, \
-    RQSConv2DParser, RQSParserInterface
+from Deeploy.Targets.Generic.Parsers import Conv2DParser, ConvTranspose2DParser, GEMMParser, ReduceMeanParser, \
+    RQSConv1DParser, RQSConv2DParser, RQSParserInterface
 
 
 class PULPConv2DParser(RQSConv2DParser):
@@ -236,6 +236,52 @@ class PULPFPDWConv2DParser(Conv2DParser):
                 return newCtxt, True
 
         return ctxt, False
+
+
+class PULPConvTranspose2DParser(ConvTranspose2DParser):
+
+    def __init__(self):
+        super().__init__()
+
+    def parseNode(self, node: gs.Node) -> bool:
+        wellFormed = super().parseNode(node)
+
+        if wellFormed:
+            # ConvTranspose kernels on PULP/Siracusa are emitted in CHW layout.
+            # This must be visible before broadcast() runs, otherwise output shapes
+            # are reinterpreted as NHWC and the last dimension gets clobbered.
+            self.operatorRepresentation['channels_first'] = True
+
+        return wellFormed
+
+    def parseNodeCtxt(self,
+                      ctxt: NetworkContext,
+                      node: gs.Node,
+                      channels_first: bool = True) -> Tuple[NetworkContext, bool]:
+        if node.attrs.get("channels_first", True) == False:
+            return ctxt, False
+
+        newCtxt, ret = super().parseNodeCtxt(ctxt, node, True)
+        if not ret:
+            return ctxt, False
+
+        # The PULP template and tile constraint follow the PULPOpen Conv naming. The ``x`` fields refer to the
+        # height axis and the ``y`` fields to the width axis.
+        rep = self.operatorRepresentation
+        rep['batch'] = rep['batch_size']
+        rep['ch_im_in'] = rep['channels']
+        rep['ch_im_out'] = rep['feature_maps']
+        rep['dim_im_in_x'], rep['dim_im_in_y'] = rep['input_shape']
+        rep['dim_im_out_x'], rep['dim_im_out_y'] = rep['output_shape']
+        rep['dim_kernel_x'], rep['dim_kernel_y'] = rep['kernel_shape']
+        rep['stride_x'], rep['stride_y'] = rep['strides']
+        rep['dilation_x'], rep['dilation_y'] = rep['dilations']
+        rep['padding_y_top'], rep['padding_x_left'], rep['padding_y_bottom'], rep['padding_x_right'] = \
+            [int(p) for p in rep['pads']]
+        # The PULP template and tile constraint expect a C boolean literal
+        rep['has_bias'] = "true" if rep['has_bias'] else "false"
+
+        return newCtxt, True
 
 
 class PULPDWConv1DParser(RQSConv1DParser):

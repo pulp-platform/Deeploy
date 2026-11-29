@@ -18,8 +18,10 @@ BEGIN_SINGLE_CORE
     for (uint32_t n=0; n<${batch_size}; ++n) {
         ConvTranspose2d_fp32(
             ref_${data_out}_${data_in}, ${channels}, ${input_height},
-            ${input_width}, ${weight}, ${feature_maps}, ${kernel_height},
-            ${kernel_width}, ${stride_h}, ${stride_w}, ${bias}, ${has_bias},
+            ${input_width}, ${weight}, ${feature_maps}, ${group},
+            ${kernel_height}, ${kernel_width}, ${stride_h}, ${stride_w},
+            ${dilation_h}, ${dilation_w}, ${pad_top}, ${pad_left},
+            ${bias}, ${has_bias},
             ref_${data_out}_${data_out}, ${output_height}, ${output_width}
         );
 
