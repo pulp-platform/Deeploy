@@ -3496,6 +3496,9 @@ class GroupNormParser(NormalizationParser):
 
 class AveragePoolParser(NodeParser):
 
+    supportedCeilModes = (0,)
+    supportedCountIncludePads = (0,)
+
     def parseNode(self, node: gs.Node) -> bool:
 
         if not all([
@@ -3518,8 +3521,8 @@ class AveragePoolParser(NodeParser):
 
         if not all([
                 auto_pad == 'NOTSET',  # TODO: implement other values
-                ceil_mode == 0,  # TODO: implement other values
-                count_include_pad == 0,  # TODO: implement other values
+                ceil_mode in self.supportedCeilModes,
+                count_include_pad in self.supportedCountIncludePads,
                 all([d == 1 for d in dilations]),  # TODO: implement other values
                 len(dilations) == spatial_ndim,
                 len(strides) == spatial_ndim,
@@ -3549,10 +3552,10 @@ class AveragePoolParser(NodeParser):
         self.operatorRepresentation['data_out'] = data_out.name
 
         self.operatorRepresentation['batch_size'] = data_in.shape[0]
-        self.operatorRepresentation['num_channels'] = data_in.shape[1]
+        self.operatorRepresentation['num_channels'] = data_in.shape[1 if channels_first else -1]
         self.operatorRepresentation['data_out_size'] = int(np.prod(data_out.shape))
 
-        spatial_shape = data_in.shape[2:]
+        spatial_shape = data_in.shape[2:] if channels_first else data_in.shape[1:-1]
         if len(self.operatorRepresentation['kernel_shape']) != len(spatial_shape):
             return ctxt, False
 
@@ -3594,8 +3597,9 @@ class GlobalPoolParser(NodeParser):
         self.operatorRepresentation['data_in'] = data_in.name
         self.operatorRepresentation['data_out'] = data_out.name
         self.operatorRepresentation['batch_size'] = data_in.shape[0]
-        self.operatorRepresentation['num_channels'] = data_in.shape[1]
-        self.operatorRepresentation['spatial_size'] = np.prod(data_in.shape[2:])
+        self.operatorRepresentation['num_channels'] = data_in.shape[1 if channels_first else -1]
+        self.operatorRepresentation['spatial_size'] = np.prod(
+            data_in.shape[2:] if channels_first else data_in.shape[1:-1])
 
         return ctxt, True
 
