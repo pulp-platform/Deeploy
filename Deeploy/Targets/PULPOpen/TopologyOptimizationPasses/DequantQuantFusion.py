@@ -27,47 +27,66 @@ def _skipBiasAdd(node):
     return node
 
 
-def _weightRows(layer: gs.Node) -> np.ndarray:
-    w = layer.inputs[1].values
-    if layer.op == 'MatMul' or (layer.op == 'Gemm' and not layer.attrs.get('transB', 0)):
-        w = w.T
-    return np.abs(w.reshape(w.shape[0], -1))
-
-
 def _isLayer(node) -> bool:
     return node is not None and node.op in ('MatMul', 'Gemm', 'Conv') and isinstance(node.inputs[1], gs.Constant)
 
 
-def _absMax(tensor: gs.Tensor) -> float:
+def _signedRows(layer: gs.Node) -> np.ndarray:
+    w = np.asarray(layer.inputs[1].values, dtype = np.float64)
+    if layer.op == 'MatMul' or (layer.op == 'Gemm' and not layer.attrs.get('transB', 0)):
+        w = w.T
+    return w.reshape(w.shape[0], -1)
+
+
+def _range(tensor: gs.Tensor):
     node = _producer(tensor)
     if node is None:
-        return 2.0**31
-    if node.op == 'Quant':
-        return 2.0**_scalar(node.attrs['bit_width'])
-    if node.op == 'RequantShift':
-        return _scalar(node.attrs.get('n_levels_out', node.attrs.get('n_levels')))
-    if node.op in ('Reshape', 'Transpose', 'Flatten', 'Squeeze', 'Unsqueeze', 'MaxPool', 'Pad'):
-        return _absMax(node.inputs[0])
+        return -2.0**31, 2.0**31 - 1
+    if node.op in ('Quant', 'RequantShift'):
+        if node.op == 'Quant':
+            n = 2.0**_scalar(node.attrs['bit_width'])
+        else:
+            n = _scalar(node.attrs.get('n_levels_out', node.attrs.get('n_levels')))
+        return (-n / 2, n / 2 - 1) if _scalar(node.attrs['signed']) else (0.0, n - 1)
+    if node.op in ('Reshape', 'Transpose', 'Flatten', 'Squeeze', 'Unsqueeze', 'MaxPool', 'Relu', 'Pad'):
+        lo, hi = _range(node.inputs[0])
+        lo, hi = float(np.min(lo)), float(np.max(hi))
+        if node.op == 'Relu':
+            return max(lo, 0.0), max(hi, 0.0)
+        if node.op == 'Pad':
+            return min(lo, 0.0), max(hi, 0.0)
+        return lo, hi
     if node.op == 'Add' and _constInput(node) is not None:
-        x = next(t for t in node.inputs if not isinstance(t, gs.Constant))
-        return _absMax(x) + float(np.abs(_constInput(node).values).max())
+        lo, hi = _range(next(t for t in node.inputs if not isinstance(t, gs.Constant)))
+        b = np.asarray(_constInput(node).values, dtype = np.float64).reshape(-1)
+        if b.size not in (1, np.size(lo)) or np.size(lo) != np.size(hi):
+            return float(np.min(lo)) + b.min(), float(np.max(hi)) + b.max()
+        return lo + b, hi + b
     if _isLayer(node):
-        bias = node.inputs[2] if len(node.inputs) > 2 and isinstance(node.inputs[2], gs.Constant) else None
-        return _absMax(node.inputs[0]) * float(_weightRows(node).sum(axis = 1).max()) + \
-            (float(np.abs(bias.values).max()) if bias is not None else 0.0)
-    return 2.0**24
+        lo, hi = _range(node.inputs[0])
+        lo, hi = float(np.min(lo)), float(np.max(hi))
+        w = _signedRows(node)
+        down, up = np.minimum(w * lo, w * hi).sum(axis = 1), np.maximum(w * lo, w * hi).sum(axis = 1)
+        if len(node.inputs) > 2 and isinstance(node.inputs[2], gs.Constant):
+            b = np.asarray(node.inputs[2].values, dtype = np.float64).reshape(-1)
+            down, up = down + b, up + b
+        return down, up
+    return -2.0**24, 2.0**24
 
 
 def _layerChannels(tensor: gs.Tensor):
     layer = _skipBiasAdd(_producer(tensor))
-    return _weightRows(layer).shape[0] if _isLayer(layer) else None
+    return _signedRows(layer).shape[0] if _isLayer(layer) else None
 
 
-def _fixedPoint(M: float, zIn: int, zOut: int, xMax: float, offset: np.ndarray):
+def _fixedPoint(M: float, zIn: int, zOut: int, xRange, offset: np.ndarray):
+    lo, hi = (np.asarray(v, dtype = np.float64) for v in xRange)
     for log2D in range(31, 0, -1):
         mul = int(round(M * 2**log2D))
         add = zOut * 2**log2D - zIn * mul + np.round(offset * 2**log2D).astype(np.int64)
-        if mul > 0 and xMax * mul + float(np.abs(add).max()) + 2**(log2D - 1) < 2**31:
+        rnd = 2**(log2D - 1)
+        peak = np.maximum(np.abs(lo * mul + add + rnd), np.abs(hi * mul + add + rnd)).max()
+        if mul > 0 and peak < 2**31:
             return mul, add, log2D
     return None
 
@@ -97,7 +116,7 @@ def _replaceWithRequantShift(graph: gs.Graph, dq: gs.Node, q: gs.Node, name: str
             return graph
         offset = offset + values * _scalar(q.attrs['scale'])
 
-    fp = _fixedPoint(M, int(zIn), int(zOut), _absMax(x), offset)
+    fp = _fixedPoint(M, int(zIn), int(zOut), _range(x), offset)
     if fp is None:
         return graph
     mul, addVec, log2D = fp
