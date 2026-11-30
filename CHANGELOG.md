@@ -27,6 +27,7 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - Match GAP9 SDK MLPerf Tiny Performance with Specialised Depthwise and Pointwise Kernels [#206](https://github.com/pulp-platform/Deeploy/pull/206)
 - Add support for the X-HEEP platform [#200](https://github.com/pulp-platform/Deeploy/pull/200)
 - Add support for Operators for Generic target needed in MAGIA (again) [#195]( https://github.com/pulp-platform/Deeploy/pull/195)
+- Add FP32 AveragePool and GlobalAveragePool on PULPOpen [#222](https://github.com/pulp-platform/Deeploy/pull/222)
 
 ### Added
 - tests for Regular and DW Conv2D with 3x3 kernel
@@ -62,6 +63,7 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - Kernel tests `Kernels/FP32/BatchNorm/{ChannelsFirst,ChannelsLast,NonDefaultEpsilon}` and `Kernels/FP32/Conv/Transpose_2D`, and unit tests `test_mul_layer.py` and `test_reduce_log_sum_exp_parser.py`
 - Siracusa L3-tiled kernel tests `Kernels/FP32/Slice/{StartStep2,NegativeStep}` (input larger than L2, non-zero starts on tiled axes, strided and reversed slices)
 - Siracusa tiled Pad2D kernel tests `Kernels/FP32/Pad2D/PaddingTail` and `Kernels/Integer/Pad/PaddingTail_2D` (L1 budgets that leave a tail tile made only of bottom padding) and the L3-tiled `Kernels/FP32/Pad2D/L3`
+- FP32 `AveragePool` (1D and 2D, `ceil_mode` and `count_include_pad` 0 or 1) and `GlobalAveragePool` on PULPOpen, with 8-core kernels, tiling and the `Kernels/FP32/AveragePool/CNN_Pools` test; `NCHWtoNHWCAveragePoolPass` moves both to channels-last in the PULP and N-EUREKA layout passes
 
 ### Changed
 - Refactor the topology optimization pass `NeurekaReshapePointwiseConvolutionPass` and Neureka's Tile constraints
@@ -93,6 +95,7 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - The test runner passes `--cores` to the generator for tiled runs
 - Siracusa/PULPOpen float output comparison uses a combined absolute + relative tolerance
 - Add `pre-commit` to `requirements-dev.txt` and run the reuse hook serially
+- The Generic `AveragePoolParser` and `GlobalPoolParser` take the channel count of a channels-last tensor from its last dimension
 
 ### Fixed
 - Reject non-finite outputs in the PULPOpen/Siracusa floating-point test comparison.
