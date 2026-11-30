@@ -10,8 +10,8 @@ import onnx_graphsurgeon as gs
 from Deeploy.CommonExtensions.OptimizationPasses.TopologyOptimizationPasses.LoweringOptimizationPasses import \
     isPULPPointwise, isPULPStemConv
 from Deeploy.DeeployTypes import NetworkContext
-from Deeploy.Targets.Generic.Parsers import Conv2DParser, ConvTranspose2DParser, GEMMParser, ReduceMeanParser, \
-    RQSConv1DParser, RQSConv2DParser, RQSParserInterface
+from Deeploy.Targets.Generic.Parsers import AveragePoolParser, Conv2DParser, ConvTranspose2DParser, GEMMParser, \
+    GlobalAveragePoolParser, ReduceMeanParser, RQSConv1DParser, RQSConv2DParser, RQSParserInterface
 
 
 class PULPConv2DParser(RQSConv2DParser):
@@ -587,3 +587,55 @@ class PULPReduceMeanParser(ReduceMeanParser):
             return newCtxt, True
         else:
             return ctxt, False
+
+
+class PULPAveragePoolParser(AveragePoolParser):
+
+    supportedCeilModes = (0, 1)
+    supportedCountIncludePads = (0, 1)
+
+    def parseNodeCtxt(self,
+                      ctxt: NetworkContext,
+                      node: gs.Node,
+                      channels_first: bool = True) -> Tuple[NetworkContext, bool]:
+
+        newCtxt, ret = super().parseNodeCtxt(ctxt, node, channels_first)
+        if not ret:
+            return ctxt, False
+
+        opRep = self.operatorRepresentation
+        outShape = newCtxt.lookup(opRep['data_out']).shape
+        outSpatial = tuple(outShape[2:] if channels_first else outShape[1:-1])
+        kernel, strides, pads = opRep['kernel_shape'], opRep['strides'], opRep['pads']
+
+        # A 1D pool runs as a 2D pool of height one
+        if len(kernel) == 1:
+            inSpatial, outSpatial = (1, opRep['length']), (1, *outSpatial)
+            kernel, strides, pads = (1, *kernel), (1, *strides), (0, pads[0], 0, pads[1])
+        else:
+            inSpatial = (opRep['height'], opRep['width'])
+
+        opRep['ch_im_in'] = opRep['num_channels']
+        opRep['dim_im_in_x'], opRep['dim_im_in_y'] = inSpatial
+        opRep['dim_im_out_x'], opRep['dim_im_out_y'] = outSpatial
+        opRep['dim_kernel_x'], opRep['dim_kernel_y'] = kernel
+        opRep['stride_x'], opRep['stride_y'] = strides
+        opRep['pad_top'], opRep['pad_left'], opRep['pad_bottom'], opRep['pad_right'] = pads
+
+        return newCtxt, True
+
+
+class PULPGlobalAveragePoolParser(GlobalAveragePoolParser):
+
+    def parseNodeCtxt(self,
+                      ctxt: NetworkContext,
+                      node: gs.Node,
+                      channels_first: bool = True) -> Tuple[NetworkContext, bool]:
+
+        newCtxt, ret = super().parseNodeCtxt(ctxt, node, channels_first)
+        if not ret:
+            return ctxt, False
+
+        self.operatorRepresentation['ch_im_in'] = self.operatorRepresentation['num_channels']
+
+        return newCtxt, True
