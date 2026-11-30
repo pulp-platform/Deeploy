@@ -10,6 +10,7 @@ DEFAULT_MEM_ALLOC_STRATEGY = "MiniMalloc"
 DEFAULT_SEARCH_STRATEGY = "random-max"
 
 L2_SINGLEBUFFER_KERNELS = {
+    "Kernels/Integer/MatMul/Unsigned": [3000],
     "Kernels/Integer/MatMul/Regular": [64000, 32000, 16000],
     "Kernels/Integer/Conv/Regular_2D_RQ": [8000, 6000, 4000],
     "Kernels/Integer/Conv/StriddedPadded_2D_RQ": [600],
@@ -37,6 +38,7 @@ L2_SINGLEBUFFER_KERNELS = {
 }
 
 L2_DOUBLEBUFFER_KERNELS = {
+    "Kernels/Integer/MatMul/Unsigned": [6000],
     "Kernels/Integer/MatMul/Regular": [64000, 32000, 16000],
     "Kernels/Integer/Conv/Regular_2D_RQ": [8000, 6000, 5000],
     "Kernels/Integer/Conv/DW_2D_RQ": [5121],
