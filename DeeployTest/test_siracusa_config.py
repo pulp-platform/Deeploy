@@ -64,6 +64,7 @@ KERNEL_TESTS = [
     "Kernels/Integer/Mul/ScalarConst",
     "Kernels/Integer/Pad/Regular_1D",
     "Kernels/Integer/Pad/Regular_2D",
+    "Kernels/Integer/ReLU",
     "Kernels/Integer/RMSNorm",
     "Models/TinyViT/5M/Layers/FP32/ReduceMean",
     "Others/Backtracking",
@@ -97,4 +98,6 @@ MODEL_TESTS = [
     "Models/Autoencoder2D/MicroBlocks/EncoderPCMRLTra",
     "Models/Autoencoder2D/MicroBlocks/EncoderPCMRLin",
     "Models/Autoencoder2D/MicroBlocks/Encoder_mini",
+    "Models/SimpleCNN_DeepQuant",
+    "Models/MHSA_DeepQuant",
 ]

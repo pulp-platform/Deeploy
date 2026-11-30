@@ -11,6 +11,7 @@ DEFAULT_SEARCH_STRATEGY = "random-max"
 
 L2_SINGLEBUFFER_KERNELS = {
     "Kernels/FP32/ReLU": [2000],
+    "Kernels/Integer/ReLU": [400],
     "Kernels/FP32/Softmax/Regular": [4000],
     "Kernels/FP32/Add/Large": [220000],
     "Kernels/FP32/Conv/DW_2D_Bias": [7200],
@@ -70,6 +71,7 @@ L2_SINGLEBUFFER_KERNELS = {
 
 L2_DOUBLEBUFFER_KERNELS = {
     "Kernels/FP32/ReLU": [20],
+    "Kernels/Integer/ReLU": [800],
     "Kernels/FP32/Softmax/Regular": [8000],
     "Kernels/FP32/Conv/DW_2D_Bias": [10000],
     "Kernels/FP32/Conv/DW_2D_NoBias": [9800],
