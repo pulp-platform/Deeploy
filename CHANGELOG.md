@@ -128,6 +128,7 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - Fix Deeploy 101 tutorial errors: `--profileTiling` usage and the moved intrinsics inventory path
 - Fix `ConvTranspose` layer: output buffer shape computation.
 - `--cores` is now applied to GAP9 cluster engines (previously GAP9 always used the default 8 cores)
+- GAP9 tests (pytest and `deeployRunner_*gap9.py`) now pass `--cores` to the code generator, so the generated code and the C build (`NUM_CORES`) agree on the core count. Without it, FP32 Conv im2col buffers were sized for 1 core while 8 cores ran.
 
 ### Removed
 - removed experimental `enable3x3` flag, from Neureka Engine. Now, 3x3 mode is enabled by default.
