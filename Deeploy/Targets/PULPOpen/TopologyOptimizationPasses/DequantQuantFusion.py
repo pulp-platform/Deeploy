@@ -217,26 +217,28 @@ def _positiveFactor(node):
 
 
 def _hoistQuant(graph: gs.Graph, q: gs.Node) -> bool:
+    # With zero point 0, Quant(Relu(x)) is Relu(Quant(x)), and an unsigned Quant already clamps at 0
+    relu = 'Relu' if _scalar(q.attrs['zero_point']) == 0 else None
+    signed = _scalar(q.attrs['signed'])
     chain, factor, tensor = [], 1.0, q.inputs[0]
     while True:
         node = _producer(tensor)
         if node is None or len(tensor.outputs) != 1 or tensor in graph.outputs:
-            return False
-        if node.op == 'Dequant':
             break
         f = _positiveFactor(node)
         if f is not None:
             factor *= f
             tensor = next(t for t in node.inputs if not isinstance(t, gs.Constant))
-        elif node.op in _ORDER_PRESERVING:
+        elif node.op in _ORDER_PRESERVING or node.op == relu:
             tensor = node.inputs[0]
         else:
-            return False
+            break
         chain.append(node)
     if not chain:
         return False
 
-    ops = [n for n in reversed(chain) if n.op in _ORDER_PRESERVING]
+    kept = lambda n: n.op in _ORDER_PRESERVING or (n.op == 'Relu' and signed)
+    ops = [n for n in reversed(chain) if kept(n)]
     out = q.outputs[0]
     hoisted = gs.Variable(q.name + '_hoisted', dtype = np.float32, shape = tensor.shape)
     attrs = dict(q.attrs)
@@ -245,7 +247,7 @@ def _hoistQuant(graph: gs.Graph, q: gs.Node) -> bool:
     q.outputs.clear()
     graph.nodes.append(gs.Node(op = 'Quant', name = q.name, attrs = attrs, inputs = [tensor], outputs = [hoisted]))
     for n in chain:
-        if n.op not in _ORDER_PRESERVING:
+        if not kept(n):
             n.inputs.clear()
             n.outputs.clear()
     prev = hoisted
