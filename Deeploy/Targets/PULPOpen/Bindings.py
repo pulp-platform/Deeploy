@@ -372,7 +372,9 @@ PULPDWConv1DBinding = NodeBinding(
 
 PULPMatMulBindings = [
     NodeBinding(MatMulChecker([PointerClass(int8_t), PointerClass(int8_t)], [PointerClass(int32_t)]),
-                GEMMTemplate.PULPMM_8_Template, ClusterTransformer)
+                GEMMTemplate.PULPMM_8_Template, ClusterTransformer),
+    NodeBinding(MatMulChecker([PointerClass(uint8_t), PointerClass(int8_t)], [PointerClass(int32_t)]),
+                GEMMTemplate.PULPMM_u8_Template, ForkTransformer)
 ] + [
     NodeBinding(MatMulChecker([PointerClass(float32_t), PointerClass(float32_t)], [PointerClass(float32_t)]),
                 FloatMatMulTemplate.referenceTemplate, ForkTransformer)

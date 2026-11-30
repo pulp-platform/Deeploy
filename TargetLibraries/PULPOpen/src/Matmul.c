@@ -83,3 +83,29 @@ void PULP_MatMul_fp32_fp32_fp32_unroll1x7(const float32_t *__restrict__ pSrcA,
     }
   }
 }
+
+void PULP_MatMul_u8_s8_s32(const uint8_t *__restrict__ pSrcA,
+                           const int8_t *__restrict__ pSrcB,
+                           int32_t *__restrict__ pDstC, uint32_t M, uint32_t N,
+                           uint32_t O) {
+
+  int8_t core_id = pi_core_id();
+  int8_t log2Core = LOG2(NUM_CORES);
+
+  // Split the outputs, not the rows, so that a single row also uses all cores
+  uint32_t size = M * O;
+  uint32_t chunk = (size >> log2Core) + ((size & (NUM_CORES - 1)) != 0);
+  uint32_t start = MIN(chunk * core_id, size);
+  uint32_t end = MIN(start + chunk, size);
+
+  for (uint32_t idx = start; idx < end; idx++) {
+    uint32_t i = idx / O;
+    const uint8_t *pA = pSrcA + i * N;
+    const int8_t *pB = pSrcB + (idx - i * O);
+    int32_t sum = 0;
+    for (uint32_t k = 0; k < N; k++) {
+      sum += (int32_t)pA[k] * (int32_t)pB[k * O];
+    }
+    pDstC[idx] = sum;
+  }
+}

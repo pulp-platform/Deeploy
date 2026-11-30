@@ -61,6 +61,7 @@ KERNEL_TESTS = [
     "Kernels/Integer/Concat",
     "Kernels/Integer/MatMul/Add",
     "Kernels/Integer/MatMul/Regular",
+    "Kernels/Integer/MatMul/Unsigned",
     "Kernels/Integer/Mul/ScalarConst",
     "Kernels/Integer/Pad/Regular_1D",
     "Kernels/Integer/Pad/Regular_2D",

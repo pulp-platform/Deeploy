@@ -271,7 +271,9 @@ GAP9DWConv1DBinding = NodeBinding(
 
 GAP9MatMulBindings = [
     NodeBinding(MatMulChecker([PointerClass(int8_t), PointerClass(int8_t)], [PointerClass(int32_t)]),
-                GEMMTemplate.PULPMM_8_Template, GAP9ClusterTransformer)
+                GEMMTemplate.PULPMM_8_Template, GAP9ClusterTransformer),
+    NodeBinding(MatMulChecker([PointerClass(uint8_t), PointerClass(int8_t)], [PointerClass(int32_t)]),
+                GEMMTemplate.PULPMM_u8_Template, GAP9Transformer)
 ] + [
     NodeBinding(MatMulChecker([PointerClass(float32_t), PointerClass(float32_t)], [PointerClass(float32_t)]),
                 FloatMatMulTemplate.referenceTemplate, GAP9Transformer)

@@ -116,3 +116,25 @@ BEGIN_SINGLE_CORE
     }
 END_SINGLE_CORE
 """)
+
+PULPMM_u8_Template = NodeTemplate("""
+// MatMul, uint8 by int8 (Name: ${nodeName}, Op: ${nodeOp})
+for (uint32_t b = 0; b < ${batch}; b++) {
+    PULP_MatMul_u8_s8_s32(
+        % if A_batched:
+        ${A} + b * ${M} * ${N},
+        % else:
+        ${A},
+        % endif
+        % if B_batched:
+        ${B} + b * ${N} * ${O},
+        % else:
+        ${B},
+        % endif
+        ${data_out} + b * ${M} * ${O},
+        ${M},
+        ${N},
+        ${O}
+    );
+}
+""")
