@@ -6,7 +6,7 @@ import numpy as np
 import onnx_graphsurgeon as gs
 
 from Deeploy.CommonExtensions.OptimizationPasses.Matchers import Match
-from Deeploy.CommonExtensions.OptimizationPasses.PassClasses import ReplaceSequentialPatternPass, contextagnostic
+from Deeploy.CommonExtensions.OptimizationPasses.PassClasses import Pass, ReplaceSequentialPatternPass, contextagnostic
 
 
 def _scalar(attr) -> float:
@@ -85,7 +85,8 @@ def _fixedPoint(M: float, zIn: int, zOut: int, xRange, offset: np.ndarray):
         mul = int(round(M * 2**log2D))
         add = zOut * 2**log2D - zIn * mul + np.round(offset * 2**log2D).astype(np.int64)
         rnd = 2**(log2D - 1)
-        peak = np.maximum(np.abs(lo * mul + add + rnd), np.abs(hi * mul + add + rnd)).max()
+        partials = [x * mul + a for x in (lo, hi) for a in (0, add, add + rnd)] + [add + rnd]
+        peak = max(float(np.abs(p).max()) for p in partials)
         if mul > 0 and peak < 2**31:
             return mul, add, log2D
     return None
@@ -195,3 +196,109 @@ class DequantBiasQuantToRequantShiftPass(ReplaceSequentialPatternPass):
 
         name = "_DEQUANT_BIAS_QUANT_TO_RQS_PASS"
         super().__init__(graph, _dequant_bias_quant_to_rqs_fun, name)
+
+
+_ORDER_PRESERVING = ('Reshape', 'Flatten', 'Transpose', 'Squeeze', 'Unsqueeze', 'MaxPool')
+
+
+def _positiveFactor(node):
+    const = _constInput(node)
+    if node.op not in ('Mul', 'Div') or const is None or const.values.size != 1 or \
+            (node.op == 'Div' and node.inputs[0] is const):
+        return None
+    value = float(const.values.reshape(-1)[0])
+    if value <= 0:
+        return None
+    return value if node.op == 'Mul' else 1.0 / value
+
+
+def _hoistQuant(graph: gs.Graph, q: gs.Node) -> bool:
+    chain, factor, tensor = [], 1.0, q.inputs[0]
+    while True:
+        node = _producer(tensor)
+        if node is None or len(tensor.outputs) != 1 or tensor in graph.outputs:
+            return False
+        if node.op == 'Dequant':
+            break
+        f = _positiveFactor(node)
+        if f is not None:
+            factor *= f
+            tensor = next(t for t in node.inputs if not isinstance(t, gs.Constant))
+        elif node.op in _ORDER_PRESERVING:
+            tensor = node.inputs[0]
+        else:
+            return False
+        chain.append(node)
+    if not chain:
+        return False
+
+    ops = [n for n in reversed(chain) if n.op in _ORDER_PRESERVING]
+    out = q.outputs[0]
+    hoisted = gs.Variable(q.name + '_hoisted', dtype = np.float32, shape = tensor.shape)
+    attrs = dict(q.attrs)
+    attrs['scale'] = np.array([_scalar(q.attrs['scale']) * factor], dtype = np.float32)
+    q.inputs.clear()
+    q.outputs.clear()
+    graph.nodes.append(gs.Node(op = 'Quant', name = q.name, attrs = attrs, inputs = [tensor], outputs = [hoisted]))
+    for n in chain:
+        if n.op not in _ORDER_PRESERVING:
+            n.inputs.clear()
+            n.outputs.clear()
+    prev = hoisted
+    for i, n in enumerate(ops):
+        n.inputs[0] = prev
+        if i == len(ops) - 1:
+            n.outputs[0] = out
+        prev = n.outputs[0]
+    if not ops:
+        graph.nodes[-1].outputs[0] = out
+    return True
+
+
+@contextagnostic
+class QuantHoistPass(Pass):
+
+    def run_pass(self, graph: gs.Graph) -> gs.Graph:
+        for q in [n for n in graph.nodes if n.op == 'Quant']:
+            if _hoistQuant(graph, q):
+                graph.cleanup().toposort()
+        return graph
+
+
+def _isInt8(tensor: gs.Tensor) -> bool:
+    lo, hi = _range(tensor)
+    return float(np.min(lo)) >= -128 and float(np.max(hi)) <= 127
+
+
+def _integerMatMul(graph: gs.Graph, mm: gs.Node) -> bool:
+    if mm.op != 'MatMul' or len(mm.inputs) != 2:
+        return False
+    dqs = [_producer(t) for t in mm.inputs]
+    if any(d is None or d.op != 'Dequant' or _scalar(d.attrs['zero_point']) != 0 for d in dqs):
+        return False
+    if any(len(t.outputs) != 1 or t in graph.outputs for t in mm.inputs):
+        return False
+    if not all(_isInt8(d.inputs[0]) for d in dqs):
+        return False
+    out = mm.outputs[0]
+    acc = gs.Variable(mm.name + '_acc', dtype = np.float32, shape = out.shape)
+    scale = _scalar(dqs[0].attrs['scale']) * _scalar(dqs[1].attrs['scale'])
+    mm.inputs[0], mm.inputs[1] = dqs[0].inputs[0], dqs[1].inputs[0]
+    mm.outputs[0] = acc
+    for d in dqs:
+        d.inputs.clear()
+        d.outputs.clear()
+    attrs = {'scale': scale, 'zero_point': 0.0, 'bit_width': 32, 'signed': True}
+    graph.nodes.append(
+        gs.Node(op = 'Dequant', name = mm.name + '_dequant', attrs = attrs, inputs = [acc], outputs = [out]))
+    return True
+
+
+@contextagnostic
+class DequantMatMulPass(Pass):
+
+    def run_pass(self, graph: gs.Graph) -> gs.Graph:
+        for mm in [n for n in graph.nodes if n.op == 'MatMul']:
+            if _integerMatMul(graph, mm):
+                graph.cleanup().toposort()
+        return graph

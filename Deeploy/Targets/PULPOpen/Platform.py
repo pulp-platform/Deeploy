@@ -53,7 +53,7 @@ from Deeploy.Targets.PULPOpen.Tiler import PULPAddTilingReadyBindings, PULPBatch
     PULPSoftmaxCrossEntropyTilingReadyBindings, PULPSoftmaxGradTilingReadyBindings, PULPSoftmaxTilingReadyBindings, \
     PULPTransposeTilingReadyBindings, PULPUniformRQSTilingReadyBindings
 from Deeploy.Targets.PULPOpen.TopologyOptimizationPasses.DequantQuantFusion import DequantBiasQuantToRequantShiftPass, \
-    DequantQuantToRequantShiftPass
+    DequantMatMulPass, DequantQuantToRequantShiftPass, QuantHoistPass
 from Deeploy.Targets.PULPOpen.TopologyOptimizationPasses.Passes import PULPAddRequantMergePass, \
     PULPConvRequantMergePass, PULPGEMMRequantMergePass, PULPMatMulRequantMergePass
 
@@ -243,6 +243,8 @@ class PULPStructBuffer(StructBuffer):
 PULPOptimizer = TopologyOptimizer([
     QuantPatternPass(),
     DequantPatternPass(),
+    QuantHoistPass(),
+    DequantMatMulPass(),
     DequantQuantToRequantShiftPass(),
     DequantBiasQuantToRequantShiftPass(),
     SkipEmptyConcatPass(),
