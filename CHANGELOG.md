@@ -64,6 +64,10 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - Siracusa L3-tiled kernel tests `Kernels/FP32/Slice/{StartStep2,NegativeStep}` (input larger than L2, non-zero starts on tiled axes, strided and reversed slices)
 - Siracusa tiled Pad2D kernel tests `Kernels/FP32/Pad2D/PaddingTail` and `Kernels/Integer/Pad/PaddingTail_2D` (L1 budgets that leave a tail tile made only of bottom padding) and the L3-tiled `Kernels/FP32/Pad2D/L3`
 - `DequantQuantToRequantShiftPass` and `DequantBiasQuantToRequantShiftPass` for PULPOpen, which lower DeepQuant's fp32 requantisation (Dequant, optional bias Add, Quant) to an integer `RequantShift`
+- `QuantHoistPass` for PULPOpen, which moves a DeepQuant `Quant` up to its `Dequant` over MaxPool, shape ops, ReLU and a positive scalar `Mul` or `Div`, so that these run on 8-bit codes and the pair fuses into the layer before it
+- `DequantMatMulPass` for PULPOpen, which runs a `MatMul` of two DeepQuant `Dequant`s in integer: int8 by int8 always, uint8 by int8 when a requant follows and merges into it
+- 8-core int8 `Relu` on PULPOpen
+- Siracusa tests `Models/SimpleCNN_DeepQuant` and `Models/MHSA_DeepQuant`, from DeepQuant's own test models with golden data from the integer graph, and `Kernels/Integer/ReLU`
 
 ### Changed
 - Refactor the topology optimization pass `NeurekaReshapePointwiseConvolutionPass` and Neureka's Tile constraints
