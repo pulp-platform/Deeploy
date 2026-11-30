@@ -245,6 +245,7 @@ PULPOptimizer = TopologyOptimizer([
     DequantPatternPass(),
     QuantHoistPass(),
     DequantMatMulPass(),
+    QuantHoistPass(),
     DequantQuantToRequantShiftPass(),
     DequantBiasQuantToRequantShiftPass(),
     SkipEmptyConcatPass(),

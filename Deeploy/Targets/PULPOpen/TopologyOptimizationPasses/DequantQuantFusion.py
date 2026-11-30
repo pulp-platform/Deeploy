@@ -71,6 +71,10 @@ def _range(tensor: gs.Tensor):
             b = np.asarray(node.inputs[2].values, dtype = np.float64).reshape(-1)
             down, up = down + b, up + b
         return down, up
+    if node.op == 'MatMul' and node.inputs[0].shape is not None and isinstance(node.inputs[0].shape[-1], int):
+        (alo, ahi), (blo, bhi) = ((float(np.min(lo)), float(np.max(hi))) for lo, hi in map(_range, node.inputs))
+        corners = [x * y for x in (alo, ahi) for y in (blo, bhi)]
+        return node.inputs[0].shape[-1] * min(corners), node.inputs[0].shape[-1] * max(corners)
     return -2.0**24, 2.0**24
 
 
@@ -265,9 +269,25 @@ class QuantHoistPass(Pass):
         return graph
 
 
-def _isInt8(tensor: gs.Tensor) -> bool:
+def _codes(tensor: gs.Tensor):
     lo, hi = _range(tensor)
-    return float(np.min(lo)) >= -128 and float(np.max(hi)) <= 127
+    lo, hi = float(np.min(lo)), float(np.max(hi))
+    if lo >= -128 and hi <= 127:
+        return 'int8'
+    if lo >= 0 and hi <= 255:
+        return 'uint8'
+    return None
+
+
+def _feedsQuant(tensor: gs.Tensor, graph: gs.Graph) -> bool:
+    while len(tensor.outputs) == 1 and tensor not in graph.outputs:
+        node = tensor.outputs[0]
+        if node.op == 'Quant':
+            return True
+        if node.op not in _ORDER_PRESERVING and _positiveFactor(node) is None:
+            return False
+        tensor = node.outputs[0]
+    return False
 
 
 def _integerMatMul(graph: gs.Graph, mm: gs.Node) -> bool:
@@ -278,7 +298,9 @@ def _integerMatMul(graph: gs.Graph, mm: gs.Node) -> bool:
         return False
     if any(len(t.outputs) != 1 or t in graph.outputs for t in mm.inputs):
         return False
-    if not all(_isInt8(d.inputs[0]) for d in dqs):
+    # Without a following requant, PULPOpen only has the int8 x int8 integer MatMul
+    a, b = (_codes(d.inputs[0]) for d in dqs)
+    if b != 'int8' or a not in ('int8', 'uint8') or (a == 'uint8' and not _feedsQuant(mm.outputs[0], graph)):
         return False
     out = mm.outputs[0]
     acc = gs.Variable(mm.name + '_acc', dtype = np.float32, shape = out.shape)
