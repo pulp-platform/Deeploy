@@ -27,6 +27,7 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - Match GAP9 SDK MLPerf Tiny Performance with Specialised Depthwise and Pointwise Kernels [#206](https://github.com/pulp-platform/Deeploy/pull/206)
 - Add support for the X-HEEP platform [#200](https://github.com/pulp-platform/Deeploy/pull/200)
 - Add support for Operators for Generic target needed in MAGIA (again) [#195]( https://github.com/pulp-platform/Deeploy/pull/195)
+- REFACTOR: Break PULPOpen ↔ GAP9 cycle and core → Generic import [#224](https://github.com/pulp-platform/Deeploy/pull/224)
 
 ### Added
 - tests for Regular and DW Conv2D with 3x3 kernel
@@ -93,6 +94,8 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - The test runner passes `--cores` to the generator for tiled runs
 - Siracusa/PULPOpen float output comparison uses a combined absolute + relative tolerance
 - Add `pre-commit` to `requirements-dev.txt` and run the reuse hook serially
+- `GAP9ClusterEngine` now subclasses `PULPClusterEngine`, so `PULPDeployer` no longer imports from the GAP9 target (removes the PULPOpen ↔ GAP9 import cycle)
+- Move `UntiledTileConstraint` from `Deeploy.Targets.Generic.TileConstraints` to `Deeploy.TilingExtension`, so core no longer imports from `Deeploy.Targets`
 
 ### Fixed
 - Reject non-finite outputs in the PULPOpen/Siracusa floating-point test comparison.
@@ -124,6 +127,7 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - Fix GAP9 board tests with `--defaultMemLevel L3` reading garbage inputs: place all gapy `--flash-property` options before the positional subcommand and use `image flash run` so the readfs partition (input hex files) is flashed to the device
 - Fix Deeploy 101 tutorial errors: `--profileTiling` usage and the moved intrinsics inventory path
 - Fix `ConvTranspose` layer: output buffer shape computation.
+- `--cores` is now applied to GAP9 cluster engines (previously GAP9 always used the default 8 cores)
 
 ### Removed
 - removed experimental `enable3x3` flag, from Neureka Engine. Now, 3x3 mode is enabled by default.

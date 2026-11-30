@@ -5,8 +5,8 @@
 import numpy as np
 import onnx_graphsurgeon as gs
 
-from Deeploy.DeeployTypes import ConstantBuffer, DeploymentEngine, DeploymentPlatform, NetworkContext, NodeMapper, \
-    NodeTemplate, StructBuffer, TransientBuffer, VariableBuffer
+from Deeploy.DeeployTypes import ConstantBuffer, DeploymentPlatform, NetworkContext, NodeMapper, NodeTemplate, \
+    StructBuffer, TransientBuffer, VariableBuffer
 from Deeploy.MemoryLevelExtension.MemoryLevels import MemoryHierarchy, MemoryLevel
 from Deeploy.MemoryLevelExtension.NetworkDeployers.MemoryLevelDeployer import MemoryPlatform, MemoryPlatformWrapper
 from Deeploy.Targets.GAP9.Templates import AllocateTemplate, FreeTemplate
@@ -43,6 +43,7 @@ from Deeploy.Targets.PULPOpen.Layers import PULPRQSConvLayer, PULPRQSGEMMLayer
 from Deeploy.Targets.PULPOpen.Parsers import PULPConv1DParser, PULPConv2DParser, PULPDWConv1DParser, \
     PULPDWConv2DParser, PULPFPConv2DParser, PULPFPDWConv2DParser, PULPGEMMParser, PULPMatrixVecParser, \
     PULPPWConv2DParser, PULPStemConv2DParser, PULPTallGEMMParser
+from Deeploy.Targets.PULPOpen.Platform import PULPClusterEngine
 
 # Create GAP9-specific NodeMappers
 GAP9_RQAddMapper = NodeMapper(RQAddParser(), GAP9RQAddTilingReadyBindings)
@@ -253,7 +254,7 @@ class GAP9StructBuffer(StructBuffer):
 _includeList = ["pmsis.h", "DeeployGAP9Math.h", "pulp_nn_kernels.h", "DeeployMchan.h"]
 
 
-class GAP9ClusterEngine(DeploymentEngine):
+class GAP9ClusterEngine(PULPClusterEngine):
 
     def __init__(self,
                  name: str,
@@ -261,8 +262,7 @@ class GAP9ClusterEngine(DeploymentEngine):
                  initCode = "",
                  includeList = _includeList,
                  n_cores: int = 8) -> None:
-        super().__init__(name, Mapping, initCode, includeList)
-        self.n_cores = n_cores
+        super().__init__(name, Mapping, initCode, includeList, n_cores)
 
 
 class GAP9Platform(DeploymentPlatform):
