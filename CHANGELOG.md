@@ -129,6 +129,8 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - Fix `ConvTranspose` layer: output buffer shape computation.
 - `--cores` is now applied to GAP9 cluster engines (previously GAP9 always used the default 8 cores)
 - GAP9 tests (pytest and `deeployRunner_*gap9.py`) now pass `--cores` to the code generator, so the generated code and the C build (`NUM_CORES`) agree on the core count. Without it, FP32 Conv im2col buffers were sized for 1 core while 8 cores ran.
+- Pin the picolibc version used by chimera-sdk (`CHIMERA_PICOLIBC_TAG`, default `1.8.12`). chimera-sdk fetches picolibc at `main`, where `mktemp.c` (picolibc 9df5a9c0bc) makes PULP clang 15 hang. The Chimera CI applies the pin to the current image until it is rebuilt.
+- Chimera CI: force `http.version HTTP/1.1` for git, since git 2.34 / libcurl 7.81 in the image get a 401 from GitHub over HTTP/2.
 
 ### Removed
 - removed experimental `enable3x3` flag, from Neureka Engine. Now, 3x3 mode is enabled by default.

@@ -26,6 +26,14 @@ jobs:
     steps:
       - name: Mark workspace as safe
         run: git config --global --add safe.directory '*'
+      # Workarounds for the current image; remove once it is rebuilt (see CHIMERA_PICOLIBC_TAG in Makefile):
+      # - git 2.34 / libcurl 7.81 get a 401 from GitHub over HTTP/2 (103 Early Hints)
+      # - chimera-sdk fetches picolibc at `main`, whose mktemp.c hangs PULP clang 15
+      - name: Apply image workarounds
+        shell: bash
+        run: |
+          git config --global http.version HTTP/1.1
+          sed -i 's/GIT_TAG main/GIT_TAG 1.8.12/' "${CHIMERA_SDK_HOME:-/app/install/chimera-sdk}/cmake/picolibc.cmake"
       - name: Checkout Repo
         uses: actions/checkout@v4
         with:
