@@ -152,14 +152,14 @@ class TilingVariableReplacement(CodeTransformationPass, IntrospectiveCodeTransfo
 
         # Swap any original tensor occurances with the tiled targetMemLevel-local tensor
         for codeSnippet in executionBlock.codeSnippets:
-            template, opRepr = codeSnippet.template, codeSnippet.operatorRepresentation
+            template, snippet_op_repr = codeSnippet.template, codeSnippet.operatorRepresentation
 
-            for key, value in opRepr.items():
+            for key, value in snippet_op_repr.items():
                 if isinstance(value, str) and value in tilingReplacedRefMap:
-                    opRepr[key] = tilingReplacedRefMap[value]
+                    snippet_op_repr[key] = tilingReplacedRefMap[value]
 
-            if "closureStructArgs" in opRepr:
-                closureArgsStruct: Struct = opRepr['closureStructArgs']
+            if "closureStructArgs" in snippet_op_repr:
+                closureArgsStruct: Struct = snippet_op_repr['closureStructArgs']
                 structDict = closureArgsStruct.value
 
                 for key, value in structDict.items():
