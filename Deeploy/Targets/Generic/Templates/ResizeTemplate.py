@@ -3,7 +3,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
 from fractions import Fraction
-from typing import Dict, List, Tuple
 
 from Deeploy.AbstractDataTypes import FloatImmediate
 from Deeploy.DeeployTypes import NetworkContext, NodeTemplate, OperatorRepresentation
@@ -57,7 +56,7 @@ def _typeSuffix(ref_type) -> str:
 class _ResizeTemplate(NodeTemplate):
 
     def alignToContext(self, ctxt: NetworkContext,
-                       operatorRepresentation: OperatorRepresentation) -> Tuple[NetworkContext, Dict, List[str]]:
+                       operatorRepresentation: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
 
         rep = operatorRepresentation
 

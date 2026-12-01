@@ -2,7 +2,6 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from typing import Tuple
 
 from Deeploy.DeeployTypes import CodeGenVerbosity, CodeTransformationPass, ExecutionBlock, NetworkContext, \
     NodeTemplate, _NoVerbosity
@@ -48,7 +47,7 @@ class SnitchClusterTiling(CodeTransformationPass):
               ctxt: NetworkContext,
               executionBlock: ExecutionBlock,
               name: str,
-              verbose: CodeGenVerbosity = _NoVerbosity) -> Tuple[NetworkContext, ExecutionBlock]:
+              verbose: CodeGenVerbosity = _NoVerbosity) -> tuple[NetworkContext, ExecutionBlock]:
         if verbose.tilingProfiling:
             ctxt, executionBlock = self.profilingSB.apply(ctxt, executionBlock, name)
             ctxt, executionBlock = self.profilingDB.apply(ctxt, executionBlock, name)

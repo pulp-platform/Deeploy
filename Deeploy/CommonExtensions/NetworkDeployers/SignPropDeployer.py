@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from typing import Callable, Dict, Optional, Type
+from collections.abc import Callable
 
 import onnx_graphsurgeon as gs
 
@@ -16,13 +16,13 @@ class SignPropDeployer(NetworkDeployer):
     def __init__(self,
                  graph: gs.Graph,
                  deploymentPlatform: DeploymentPlatform,
-                 inputTypes: Dict[str, Type[Pointer]],
+                 inputTypes: dict[str, type[Pointer]],
                  loweringOptimizer: TopologyOptimizer,
                  scheduler: Callable = lambda x: x,
                  name: str = 'DeeployNetwork',
                  default_channels_first: bool = True,
                  deeployStateDir: str = "DeeployState",
-                 inputOffsets: Optional[Dict[str, int]] = None):
+                 inputOffsets: dict[str, int] | None = None):
         super().__init__(graph, deploymentPlatform, inputTypes, loweringOptimizer, scheduler, name,
                          default_channels_first, deeployStateDir)
 

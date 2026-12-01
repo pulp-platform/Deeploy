@@ -3,7 +3,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
 import math
-from typing import Dict, List, Tuple
 
 from Deeploy.AbstractDataTypes import PointerClass
 from Deeploy.CommonExtensions.DataTypes import uint8_t, uint16_t
@@ -18,7 +17,7 @@ from Deeploy.TilingExtension.TilingCodegen import AbsoluteHyperRectangle, HyperR
 class GEMMTileConstraint(TileConstraint):
 
     @staticmethod
-    def addGeometricalConstraint(tilerModel: TilerModel, parseDict: Dict, ctxt: NetworkContext) -> TilerModel:
+    def addGeometricalConstraint(tilerModel: TilerModel, parseDict: dict, ctxt: NetworkContext) -> TilerModel:
 
         # Get to-be-tiled tensor's buffers
         bufferA = ctxt.lookup(name = parseDict['A'])
@@ -60,7 +59,7 @@ class GEMMTileConstraint(TileConstraint):
         return tilerModel
 
     @staticmethod
-    def addPolicyConstraint(tilerModel: TilerModel, parseDict: Dict, ctxt: NetworkContext) -> TilerModel:
+    def addPolicyConstraint(tilerModel: TilerModel, parseDict: dict, ctxt: NetworkContext) -> TilerModel:
 
         bufferA = ctxt.lookup(name = parseDict['A'])
         bufferB = ctxt.lookup(name = parseDict['B'])
@@ -88,9 +87,9 @@ class GEMMTileConstraint(TileConstraint):
 
     @classmethod
     def serializeTilingSolution(
-            cls, tilingSolution: NodeMemoryConstraint, absoluteOutputCubes: List[AbsoluteHyperRectangle],
+            cls, tilingSolution: NodeMemoryConstraint, absoluteOutputCubes: list[AbsoluteHyperRectangle],
             targetMemLevel: str, ctxt: NetworkContext,
-            operatorRepresentation: OperatorRepresentation) -> Tuple[VariableReplacementScheme, TilingSchedule]:
+            operatorRepresentation: OperatorRepresentation) -> tuple[VariableReplacementScheme, TilingSchedule]:
         outputCubes = [cube.rectangle for cube in absoluteOutputCubes]
 
         addrNames = ['A', 'B', 'mul', 'C', 'data_out']
@@ -191,7 +190,7 @@ class GEMMTileConstraint(TileConstraint):
 class FloatGEMMTileConstraint(TileConstraint):
 
     @staticmethod
-    def addGeometricalConstraint(tilerModel: TilerModel, parseDict: Dict, ctxt: NetworkContext) -> TilerModel:
+    def addGeometricalConstraint(tilerModel: TilerModel, parseDict: dict, ctxt: NetworkContext) -> TilerModel:
 
         # Get to-be-tiled tensor's buffers
         bufferA = ctxt.lookup(name = parseDict['A'])
@@ -242,7 +241,7 @@ class FloatGEMMTileConstraint(TileConstraint):
         return tilerModel
 
     @staticmethod
-    def addPolicyConstraint(tilerModel: TilerModel, parseDict: Dict, ctxt: NetworkContext) -> TilerModel:
+    def addPolicyConstraint(tilerModel: TilerModel, parseDict: dict, ctxt: NetworkContext) -> TilerModel:
 
         bufferA = ctxt.lookup(name = parseDict['A'])
         bufferB = ctxt.lookup(name = parseDict['B'])
@@ -270,9 +269,9 @@ class FloatGEMMTileConstraint(TileConstraint):
 
     @classmethod
     def serializeTilingSolution(
-            cls, tilingSolution: NodeMemoryConstraint, absoluteOutputCubes: List[AbsoluteHyperRectangle],
+            cls, tilingSolution: NodeMemoryConstraint, absoluteOutputCubes: list[AbsoluteHyperRectangle],
             targetMemLevel: str, ctxt: NetworkContext,
-            operatorRepresentation: OperatorRepresentation) -> Tuple[VariableReplacementScheme, TilingSchedule]:
+            operatorRepresentation: OperatorRepresentation) -> tuple[VariableReplacementScheme, TilingSchedule]:
 
         outputCubes = [
             HyperRectangle(tuple(cube.rectangle.offset), tuple(cube.rectangle.dims)) for cube in absoluteOutputCubes

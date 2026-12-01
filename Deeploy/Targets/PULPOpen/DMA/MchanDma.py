@@ -3,7 +3,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
 import math
-from typing import Dict, Tuple
 
 from Deeploy.DeeployTypes import NetworkContext, NodeTemplate, OperatorRepresentation, VariableBuffer
 from Deeploy.TilingExtension.AsyncDma import AsyncDma, DirectionWaitingStrategy, DmaDirection, Future
@@ -33,11 +32,11 @@ class MchanDma(AsyncDma):
     }
     _waitingStrategy = DirectionWaitingStrategy(MchanChannelFuture, "channel")
 
-    def __init__(self, transferTemplates: Dict[int, NodeTemplate] = _transferTemplates) -> None:
+    def __init__(self, transferTemplates: dict[int, NodeTemplate] = _transferTemplates) -> None:
         super().__init__(transferTemplates)
 
     def checkTransfer(self, ctxt: NetworkContext, externalBuffer: VariableBuffer, localBuffer: VariableBuffer,
-                      shape: Tuple[int, ...], strideExt: Tuple[int, ...], strideLoc: Tuple[int, ...],
+                      shape: tuple[int, ...], strideExt: tuple[int, ...], strideLoc: tuple[int, ...],
                       direction: DmaDirection) -> None:
         super().checkTransfer(ctxt, externalBuffer, localBuffer, shape, strideExt, strideLoc, direction)
 
@@ -50,8 +49,8 @@ class MchanDma(AsyncDma):
             assert strideLoc[0] == shape[1] and strideLoc[
                 1] == 1, "Mchan supports only contigous transfers for local memory"
 
-    def transferOpRepr(self, externalBuffer: VariableBuffer, localBuffer: VariableBuffer, shape: Tuple[int, ...],
-                       strideExt: Tuple[int, ...], strideLoc: Tuple[int, ...], direction: DmaDirection,
+    def transferOpRepr(self, externalBuffer: VariableBuffer, localBuffer: VariableBuffer, shape: tuple[int, ...],
+                       strideExt: tuple[int, ...], strideLoc: tuple[int, ...], direction: DmaDirection,
                        future: Future) -> OperatorRepresentation:
         operatorRepresentation = super().transferOpRepr(externalBuffer, localBuffer, shape, strideExt, strideLoc,
                                                         direction, future)

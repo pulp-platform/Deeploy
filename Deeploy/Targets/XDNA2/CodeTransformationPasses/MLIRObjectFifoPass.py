@@ -21,7 +21,7 @@ tile-size derivation function.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Tuple
+from typing import TYPE_CHECKING
 
 import aie.ir as ir
 import numpy as np
@@ -98,7 +98,7 @@ class MLIRObjectFifoPass(MLIRCodeTransformationPass):
         self.fifoDepth = fifoDepth
 
     def apply(self, ctxt: NetworkContext, mlirBlock: MLIRExecutionBlock,
-              name: str) -> Tuple[NetworkContext, MLIRExecutionBlock]:
+              name: str) -> tuple[NetworkContext, MLIRExecutionBlock]:
         opRepr = mlirBlock.operatorRepresentation
         numElements = int(opRepr['size'])
         tileSize = _deriveTileSize(numElements, mlirBlock.patternMemoryConstraint)

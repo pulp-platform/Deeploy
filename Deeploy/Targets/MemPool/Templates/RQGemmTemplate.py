@@ -2,8 +2,6 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from typing import Dict, List, Tuple
-
 from Deeploy.DeeployTypes import ConstantBuffer, NetworkContext, NodeTemplate, OperatorRepresentation
 
 
@@ -13,7 +11,7 @@ class _RQGemmTemplate(NodeTemplate, OperatorRepresentation):
         super().__init__(templateStr)
 
     def alignToContext(self, ctxt: NetworkContext,
-                       operatorRepresentation: OperatorRepresentation) -> Tuple[NetworkContext, Dict]:
+                       operatorRepresentation: OperatorRepresentation) -> tuple[NetworkContext, dict]:
 
         A = ctxt.lookup(operatorRepresentation['A'])
         B = ctxt.lookup(operatorRepresentation['B'])
@@ -38,7 +36,7 @@ class _RQGemmTemplate(NodeTemplate, OperatorRepresentation):
         return ctxt, operatorRepresentation, []
 
     def hoistTransientBuffers(self, ctxt: NetworkContext,
-                              operatorRepresentation: OperatorRepresentation) -> Tuple[NetworkContext, Dict, List[str]]:
+                              operatorRepresentation: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
         # Allocate buffer in L1 if original data lives in L2 to speed up the calculation,
         # by first transferring it to L2 with the DMA.
 

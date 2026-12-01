@@ -2,8 +2,6 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from typing import Dict, List, Tuple, Union
-
 from ortools.constraint_solver.pywrapcp import IntVar
 
 from Deeploy.AbstractDataTypes import PointerClass
@@ -18,7 +16,7 @@ from Deeploy.TilingExtension.TilingCodegen import AbsoluteHyperRectangle, Tiling
 class ReduceSumTileConstraint(TileConstraint):
 
     @staticmethod
-    def addGeometricalConstraint(tilerModel: TilerModel, parseDict: Dict, ctxt: NetworkContext) -> TilerModel:
+    def addGeometricalConstraint(tilerModel: TilerModel, parseDict: dict, ctxt: NetworkContext) -> TilerModel:
         inputBufferName = parseDict['data_in']
         outputBufferName = parseDict['data_out']
 
@@ -124,14 +122,14 @@ class ReduceSumTileConstraint(TileConstraint):
         return tilerModel
 
     @staticmethod
-    def addPolicyConstraint(tilerModel: TilerModel, parseDict: Dict, ctxt: NetworkContext) -> TilerModel:
+    def addPolicyConstraint(tilerModel: TilerModel, parseDict: dict, ctxt: NetworkContext) -> TilerModel:
         # No constraints - let the tiler handle dimensions normally
         # We'll handle the actual ReduceSum logic in serializeTilingSolution
         return tilerModel
 
     @staticmethod
-    def constructSymbolicNodeRep(tilerModel: TilerModel, parseDict: Dict,
-                                 ctxt: NetworkContext) -> Dict[str, Union[int, IntVar]]:
+    def constructSymbolicNodeRep(tilerModel: TilerModel, parseDict: dict,
+                                 ctxt: NetworkContext) -> dict[str, int | IntVar]:
 
         inputBufferName = parseDict['data_in']
         inputBuffer = ctxt.lookup(inputBufferName)
@@ -169,9 +167,9 @@ class ReduceSumTileConstraint(TileConstraint):
 
     @classmethod
     def serializeTilingSolution(
-            cls, tilingSolution: NodeMemoryConstraint, absoluteOutputCubes: List[AbsoluteHyperRectangle],
+            cls, tilingSolution: NodeMemoryConstraint, absoluteOutputCubes: list[AbsoluteHyperRectangle],
             targetMemLevel: str, ctxt: NetworkContext,
-            operatorRepresentation: OperatorRepresentation) -> Tuple[VariableReplacementScheme, TilingSchedule]:
+            operatorRepresentation: OperatorRepresentation) -> tuple[VariableReplacementScheme, TilingSchedule]:
 
         # Get original tensor shapes from context
         inputBufferName = operatorRepresentation['data_in']

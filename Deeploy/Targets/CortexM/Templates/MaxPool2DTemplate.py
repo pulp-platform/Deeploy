@@ -2,8 +2,6 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from typing import Dict, List, Tuple
-
 from Deeploy.DeeployTypes import NetworkContext, NodeTemplate, OperatorRepresentation
 from Deeploy.Targets.CortexM.DataTypes import cmsis_nn_context, cmsis_nn_dims, cmsis_nn_pool_params
 
@@ -14,7 +12,7 @@ class _MaxPool2DTemplate(NodeTemplate):
         super().__init__(templateStr)
 
     def alignToContext(self, ctxt: NetworkContext,
-                       operatorRepresentation: OperatorRepresentation) -> Tuple[NetworkContext, Dict, List[str]]:
+                       operatorRepresentation: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
 
         nameList = []
 

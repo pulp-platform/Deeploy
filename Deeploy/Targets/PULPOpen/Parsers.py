@@ -3,7 +3,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
 import math
-from typing import Tuple
 
 import onnx_graphsurgeon as gs
 
@@ -50,7 +49,7 @@ class PULPConv2DParser(RQSConv2DParser):
     def parseNodeCtxt(self,
                       ctxt: NetworkContext,
                       node: gs.Node,
-                      channels_first: bool = True) -> Tuple[NetworkContext, bool]:
+                      channels_first: bool = True) -> tuple[NetworkContext, bool]:
 
         newCtxt, ret = super().parseNodeCtxt(ctxt, node, channels_first)
 
@@ -84,7 +83,7 @@ class PULPPWConv2DParser(PULPConv2DParser):
     def parseNodeCtxt(self,
                       ctxt: NetworkContext,
                       node: gs.Node,
-                      channels_first: bool = True) -> Tuple[NetworkContext, bool]:
+                      channels_first: bool = True) -> tuple[NetworkContext, bool]:
 
         newCtxt, ret = super().parseNodeCtxt(ctxt, node, channels_first)
 
@@ -113,7 +112,7 @@ class PULPStemConv2DParser(PULPConv2DParser):
     def parseNodeCtxt(self,
                       ctxt: NetworkContext,
                       node: gs.Node,
-                      channels_first: bool = True) -> Tuple[NetworkContext, bool]:
+                      channels_first: bool = True) -> tuple[NetworkContext, bool]:
         # both sides of this node kept the channels-first order
         return super().parseNodeCtxt(ctxt, node, True)
 
@@ -153,7 +152,7 @@ class PULPFPConv2DParser(Conv2DParser):
     def parseNodeCtxt(self,
                       ctxt: NetworkContext,
                       node: gs.Node,
-                      channels_first: bool = True) -> Tuple[NetworkContext, bool]:
+                      channels_first: bool = True) -> tuple[NetworkContext, bool]:
 
         newCtxt, ret = super().parseNodeCtxt(ctxt, node, channels_first)
 
@@ -211,7 +210,7 @@ class PULPFPDWConv2DParser(Conv2DParser):
     def parseNodeCtxt(self,
                       ctxt: NetworkContext,
                       node: gs.Node,
-                      channels_first: bool = True) -> Tuple[NetworkContext, bool]:
+                      channels_first: bool = True) -> tuple[NetworkContext, bool]:
         # Parse node context for 2D conv
         newCtxt, ret = super().parseNodeCtxt(ctxt, node, channels_first)
 
@@ -257,7 +256,7 @@ class PULPConvTranspose2DParser(ConvTranspose2DParser):
     def parseNodeCtxt(self,
                       ctxt: NetworkContext,
                       node: gs.Node,
-                      channels_first: bool = True) -> Tuple[NetworkContext, bool]:
+                      channels_first: bool = True) -> tuple[NetworkContext, bool]:
         if node.attrs.get("channels_first", True) == False:
             return ctxt, False
 
@@ -322,7 +321,7 @@ class PULPDWConv1DParser(RQSConv1DParser):
     def parseNodeCtxt(self,
                       ctxt: NetworkContext,
                       node: gs.Node,
-                      channels_first: bool = True) -> Tuple[NetworkContext, bool]:
+                      channels_first: bool = True) -> tuple[NetworkContext, bool]:
 
         newCtxt, ret = super().parseNodeCtxt(ctxt, node, channels_first)
 
@@ -396,7 +395,7 @@ class PULPDWConv2DParser(RQSConv2DParser):
     def parseNodeCtxt(self,
                       ctxt: NetworkContext,
                       node: gs.Node,
-                      channels_first: bool = True) -> Tuple[NetworkContext, bool]:
+                      channels_first: bool = True) -> tuple[NetworkContext, bool]:
 
         newCtxt, ret = super().parseNodeCtxt(ctxt, node)
 
@@ -470,7 +469,7 @@ class PULPConv1DParser(RQSConv1DParser):
     def parseNodeCtxt(self,
                       ctxt: NetworkContext,
                       node: gs.Node,
-                      channels_first: bool = True) -> Tuple[NetworkContext, bool]:
+                      channels_first: bool = True) -> tuple[NetworkContext, bool]:
 
         newCtxt, ret = super().parseNodeCtxt(ctxt, node, channels_first)
 
@@ -509,7 +508,7 @@ class PULPGEMMParser(GEMMParser, RQSParserInterface):
     def parseNodeCtxt(self,
                       ctxt: NetworkContext,
                       node: gs.Node,
-                      channels_first: bool = True) -> Tuple[NetworkContext, bool]:
+                      channels_first: bool = True) -> tuple[NetworkContext, bool]:
 
         newCtxt, ret = super().parseNodeCtxt(ctxt, node, channels_first)
 
@@ -529,7 +528,7 @@ class PULPMatrixVecParser(PULPGEMMParser):
     def parseNodeCtxt(self,
                       ctxt: NetworkContext,
                       node: gs.Node,
-                      channels_first: bool = True) -> Tuple[NetworkContext, bool]:
+                      channels_first: bool = True) -> tuple[NetworkContext, bool]:
 
         newCtxt, ret = super().parseNodeCtxt(ctxt, node, channels_first)
 
@@ -547,7 +546,7 @@ class PULPTallGEMMParser(PULPGEMMParser):
     def parseNodeCtxt(self,
                       ctxt: NetworkContext,
                       node: gs.Node,
-                      channels_first: bool = True) -> Tuple[NetworkContext, bool]:
+                      channels_first: bool = True) -> tuple[NetworkContext, bool]:
 
         newCtxt, ret = super().parseNodeCtxt(ctxt, node, channels_first)
 
@@ -571,7 +570,7 @@ class PULPReduceMeanParser(ReduceMeanParser):
     def parseNodeCtxt(self,
                       ctxt: NetworkContext,
                       node: gs.Node,
-                      channels_first: bool = True) -> Tuple[NetworkContext, bool]:
+                      channels_first: bool = True) -> tuple[NetworkContext, bool]:
         # Inherit the generic ReduceMean parsing
         newCtxt, ret = super().parseNodeCtxt(ctxt, node, channels_first)
 

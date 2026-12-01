@@ -25,7 +25,7 @@ prior passes (e.g. :class:`MLIRObjectFifoPass`).
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, List, Tuple
+from typing import TYPE_CHECKING
 
 from aie.dialects import aie as aie_d
 from aie.dialects import scf as scf_d
@@ -52,12 +52,12 @@ class MLIRComputeCorePass(MLIRCodeTransformationPass):
         Keys that name output tensors.
     """
 
-    def __init__(self, inputTensorKeys: List[str], outputTensorKeys: List[str]) -> None:
+    def __init__(self, inputTensorKeys: list[str], outputTensorKeys: list[str]) -> None:
         self.inputTensorKeys = inputTensorKeys
         self.outputTensorKeys = outputTensorKeys
 
     def apply(self, ctxt: NetworkContext, mlirBlock: MLIRExecutionBlock,
-              name: str) -> Tuple[NetworkContext, MLIRExecutionBlock]:
+              name: str) -> tuple[NetworkContext, MLIRExecutionBlock]:
         computeTile = mlirBlock.computeTile
         tileSize = mlirBlock.tileSize
         numTiles = mlirBlock.numTiles

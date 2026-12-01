@@ -5,7 +5,7 @@
 import copy
 import math
 from abc import abstractmethod
-from typing import List, Optional, Tuple, TypeVar
+from typing import TypeVar
 
 import numpy as np
 
@@ -25,7 +25,7 @@ from Deeploy.TilingExtension.TilingCodegen import HyperRectangle, TilingSchedule
 T = TypeVar('T')
 
 
-def transposeListOfLists(listOfLists: List[List[T]]) -> List[List[T]]:
+def transposeListOfLists(listOfLists: list[list[T]]) -> list[list[T]]:
     transposedListOfLists = []
     for _list in listOfLists:
         for i, element in enumerate(_list):
@@ -67,13 +67,13 @@ class TilingCodeGeneration(CodeTransformationPass, IntrospectiveCodeTransformati
     def _tilingLoop(self, ctxt: NetworkContext, executionBlock: ExecutionBlock,
                     nodeMemoryConstraint: NodeMemoryConstraint, tilingSchedule: TilingSchedule,
                     variableReplacement: VariableReplacementScheme,
-                    operatorRepresentation: OperatorRepresentation) -> Tuple[NetworkContext, ExecutionBlock, bool]:
+                    operatorRepresentation: OperatorRepresentation) -> tuple[NetworkContext, ExecutionBlock, bool]:
         pass
 
     def generateTilingLoop(
             self, ctxt: NetworkContext, executionBlock: ExecutionBlock, nodeMemoryConstraint: NodeMemoryConstraint,
-            tilingSchedules: List[TilingSchedule], variableReplacement: VariableReplacementScheme,
-            operatorRepresentation: OperatorRepresentation) -> Tuple[NetworkContext, ExecutionBlock, bool]:
+            tilingSchedules: list[TilingSchedule], variableReplacement: VariableReplacementScheme,
+            operatorRepresentation: OperatorRepresentation) -> tuple[NetworkContext, ExecutionBlock, bool]:
 
         flatTilingSchedule = copy.copy(tilingSchedules[0])
         for tilingSchedule in tilingSchedules[1:]:
@@ -112,9 +112,9 @@ class TilingCodeGeneration(CodeTransformationPass, IntrospectiveCodeTransformati
             return True
         return self.localMemory in memoryOrder[:2]
 
-    def _generateDmaTransferCalls(self, ctxt: NetworkContext, tensorName: str, transfers: List[HyperRectangle],
+    def _generateDmaTransferCalls(self, ctxt: NetworkContext, tensorName: str, transfers: list[HyperRectangle],
                                   tileIdxVar: str, localBuffer: VariableBuffer, externalBuffer: VariableBuffer,
-                                  direction: DmaDirection, future: Future) -> List[CodeSnippet]:
+                                  direction: DmaDirection, future: Future) -> list[CodeSnippet]:
         assert all(len(transfers[0].dims) == len(rect.dims) for rect in transfers), \
             "Currently supporting only rectangles of same rank"
 
@@ -141,15 +141,15 @@ class TilingCodeGeneration(CodeTransformationPass, IntrospectiveCodeTransformati
             for i, snippet in enumerate(snippets):
                 opReprUpdates[i].append(snippet.operatorRepresentation)
 
-        tiledSnippets: List[CodeSnippet] = [
+        tiledSnippets: list[CodeSnippet] = [
             CodeSnippet(*self._tileTemplate(ctxt, opReprUpdate, template, tileIdxVar, f"{tensorName}_"))
             for template, opReprUpdate in zip(templates, opReprUpdates)
         ]
 
         return tiledSnippets
 
-    def _generateExternalReferenceUpdate(self, ctxt: NetworkContext, tensorName: str, transfers: List[HyperRectangle],
-                                         tileIdxVar: str, externalBuffer: VariableBuffer) -> Optional[CodeSnippet]:
+    def _generateExternalReferenceUpdate(self, ctxt: NetworkContext, tensorName: str, transfers: list[HyperRectangle],
+                                         tileIdxVar: str, externalBuffer: VariableBuffer) -> CodeSnippet | None:
         externalBufferStrides = stridesFromShape(externalBuffer.shape)
         offsets = [calculateFlatOffset(rect.offset, externalBufferStrides) for rect in transfers]
         relativeOffsets = [_next - _prev for _prev, _next in zip(offsets[:-1], offsets[1:])]
@@ -177,8 +177,8 @@ class TilingCodeGeneration(CodeTransformationPass, IntrospectiveCodeTransformati
 
     # TODO: Not super sure this should go here. It could be shared, but it seems a little bit too specific
     # with the `isFinalMemory` thing.
-    def _legalizeTransfers(self, transfers: List[HyperRectangle], outerShape: Tuple[int, ...], typeWidth: int,
-                           isFinalMemoryLevel: bool) -> Tuple[List[HyperRectangle], Tuple[int, ...]]:
+    def _legalizeTransfers(self, transfers: list[HyperRectangle], outerShape: tuple[int, ...], typeWidth: int,
+                           isFinalMemoryLevel: bool) -> tuple[list[HyperRectangle], tuple[int, ...]]:
         # A scalar is one element, so DMA geometry must have at least one dimension.
         if not outerShape and any(rect.offset or rect.dims for rect in transfers):
             raise ValueError(f"Inconsistent scalar DMA transfer: {transfers}")
@@ -226,8 +226,8 @@ Old minOuterShape produced by outerDims: {outerShape} and rects:
 
         return transfers, outerShape
 
-    def _tileTemplate(self, ctxt: NetworkContext, perTileOpReprs: List[OperatorRepresentation], template: NodeTemplate,
-                      tileIdxVar: str, prefix: str) -> Tuple[NodeTemplate, OperatorRepresentation]:
+    def _tileTemplate(self, ctxt: NetworkContext, perTileOpReprs: list[OperatorRepresentation], template: NodeTemplate,
+                      tileIdxVar: str, prefix: str) -> tuple[NodeTemplate, OperatorRepresentation]:
         opRepr, hoistedNames = self._hoistOpReprUpdates(ctxt, perTileOpReprs, prefix)
         if len(hoistedNames) > 0:
             template = copy.deepcopy(template)
@@ -239,7 +239,7 @@ Old minOuterShape produced by outerDims: {outerShape} and rects:
               ctxt: NetworkContext,
               executionBlock: ExecutionBlock,
               name: str,
-              verbose: CodeGenVerbosity = _NoVerbosity) -> Tuple[NetworkContext, ExecutionBlock]:
+              verbose: CodeGenVerbosity = _NoVerbosity) -> tuple[NetworkContext, ExecutionBlock]:
         if isinstance(executionBlock, ClosureExecutionBlock):
             baseExecutionBlock = executionBlock.baseBlock
         else:

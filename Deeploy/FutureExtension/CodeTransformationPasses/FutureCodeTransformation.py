@@ -2,7 +2,6 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from typing import List, Tuple
 
 from Deeploy.CommonExtensions.CodeTransformationPasses.IntrospectiveCodeTransformation import \
     IntrospectiveCodeTransformationMixIn
@@ -16,12 +15,12 @@ class FutureGeneration(CodeTransformationPass, IntrospectiveCodeTransformationMi
               ctxt: NetworkContext,
               executionBlock: ExecutionBlock,
               name: str,
-              verbose: CodeGenVerbosity = _NoVerbosity) -> Tuple[NetworkContext, ExecutionBlock]:
+              verbose: CodeGenVerbosity = _NoVerbosity) -> tuple[NetworkContext, ExecutionBlock]:
         ctxt, executionBlock = self._dispatchFutures(ctxt, executionBlock, name)
         ctxt, executionBlock = self._resolveFutures(ctxt, executionBlock, name)
         return ctxt, executionBlock
 
-    def _extractFutureArgs(self, ctxt: NetworkContext, executionBlock: ExecutionBlock) -> List[str]:
+    def _extractFutureArgs(self, ctxt: NetworkContext, executionBlock: ExecutionBlock) -> list[str]:
         futures = []
         dynamicReferences = self.extractDynamicReferences(ctxt, executionBlock, unrollStructs = True)
         references = [ctxt.lookup(key) for key in dynamicReferences]
@@ -36,7 +35,7 @@ class FutureGeneration(CodeTransformationPass, IntrospectiveCodeTransformationMi
         return futures
 
     def _resolveFutures(self, ctxt: NetworkContext, executionBlock: ExecutionBlock,
-                        name: str) -> Tuple[NetworkContext, ExecutionBlock]:
+                        name: str) -> tuple[NetworkContext, ExecutionBlock]:
 
         futures = self._extractFutureArgs(ctxt, executionBlock)
         for reference in futures:
@@ -61,7 +60,7 @@ class FutureGeneration(CodeTransformationPass, IntrospectiveCodeTransformationMi
         return ctxt, executionBlock
 
     def _dispatchFutures(self, ctxt: NetworkContext, executionBlock: ExecutionBlock,
-                         name: str) -> Tuple[NetworkContext, ExecutionBlock]:
+                         name: str) -> tuple[NetworkContext, ExecutionBlock]:
         futures = self._extractFutureArgs(ctxt, executionBlock)
         for reference in futures:
             stateReference = reference._instance.stateReference.name

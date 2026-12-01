@@ -4,8 +4,8 @@
 
 from __future__ import annotations
 
+from collections.abc import Generator, Sequence
 from dataclasses import dataclass
-from typing import Dict, Generator, List, Sequence, Tuple, Type
 
 import numpy as np
 
@@ -84,11 +84,11 @@ class HyperRectangle():
     >>> # Creates a 2D rectangle starting at (0,5) with size 10x15
     """
     # position of the hyperrectangle in feature map space
-    offset: Tuple[int, ...]
+    offset: tuple[int, ...]
     # size of the hyperrectangle
-    dims: Tuple[int, ...]
+    dims: tuple[int, ...]
 
-    def __init__(self, offset: Tuple[int, ...], dims: Tuple[int, ...]):
+    def __init__(self, offset: tuple[int, ...], dims: tuple[int, ...]):
         """
         Initialize a HyperRectangle with given offset and dimensions.
 
@@ -147,9 +147,9 @@ class AbsoluteHyperRectangle:
     memory spaces.
     """
     rectangle: HyperRectangle
-    absoluteOffset: Tuple[int, ...]
+    absoluteOffset: tuple[int, ...]
 
-    def __init__(self, rectangle: HyperRectangle, absoluteOffset: Tuple[int, ...]):
+    def __init__(self, rectangle: HyperRectangle, absoluteOffset: tuple[int, ...]):
         """
         Initialize an AbsoluteHyperRectangle with rectangle and absolute offset.
 
@@ -217,22 +217,22 @@ class TilingSchedule():
     """
     # the places to store input tiles
     # Should have length numTiles
-    inputBaseOffsets: Dict[str, List[int]]
+    inputBaseOffsets: dict[str, list[int]]
 
     # the places to store output tiles
     # Should have length numTiles
-    outputBaseOffsets: Dict[str, List[int]]
+    outputBaseOffsets: dict[str, list[int]]
 
     # the hypercubes to load in each step
     # Should have length numTiles
-    inputLoadSchedule: List[Dict[str, HyperRectangle]]
+    inputLoadSchedule: list[dict[str, HyperRectangle]]
 
     # the hypercubes to store in each step
     # Should have length numTiles
-    outputLoadSchedule: List[Dict[str, HyperRectangle]]
+    outputLoadSchedule: list[dict[str, HyperRectangle]]
 
-    def __init__(self, inputBaseOffsets: Dict[str, List[int]], outputBaseOffsets: Dict[str, List[int]],
-                 inputLoadSchedule: List[Dict[str, HyperRectangle]], outputLoadSchedule: List[Dict[str,
+    def __init__(self, inputBaseOffsets: dict[str, list[int]], outputBaseOffsets: dict[str, list[int]],
+                 inputLoadSchedule: list[dict[str, HyperRectangle]], outputLoadSchedule: list[dict[str,
                                                                                                    HyperRectangle]]):
         """
         Initialize a TilingSchedule with specified offsets and load schedules.
@@ -368,10 +368,10 @@ class VariableReplacementScheme():
     This scheme is used to replace compile-time constants with runtime
     arrays during tiled execution, enabling different values for each tile.
     """
-    perTileReplacements: Dict[str, List]
-    replacementTypes: Dict[str, Type[Pointer]]
+    perTileReplacements: dict[str, list]
+    replacementTypes: dict[str, type[Pointer]]
 
-    def __init__(self, perTileReplacements: Dict[str, List], replacementTypes: Dict[str, Type[Pointer]]):
+    def __init__(self, perTileReplacements: dict[str, list], replacementTypes: dict[str, type[Pointer]]):
         """
         Initialize a VariableReplacementScheme with replacements and types.
 
@@ -442,7 +442,7 @@ class VariableReplacementScheme():
 
 def minimizeVariableReplacement(
         scheme: VariableReplacementScheme,
-        operatorRepresentation: OperatorRepresentation) -> Tuple[VariableReplacementScheme, Dict]:
+        operatorRepresentation: OperatorRepresentation) -> tuple[VariableReplacementScheme, dict]:
     """
     Optimize a variable replacement scheme by eliminating constant replacements.
 
@@ -483,7 +483,7 @@ def minimizeVariableReplacement(
     return VariableReplacementScheme(newPerTileRep, newRepTypes), operatorRepresentation
 
 
-def minimizeRectangle(rect: HyperRectangle, referenceShape: Sequence[int]) -> Tuple[HyperRectangle, Tuple[int, ...]]:
+def minimizeRectangle(rect: HyperRectangle, referenceShape: Sequence[int]) -> tuple[HyperRectangle, tuple[int, ...]]:
     """
     Minimize a hyperrectangle by collapsing dimensions where possible.
 
@@ -526,9 +526,9 @@ def minimizeRectangle(rect: HyperRectangle, referenceShape: Sequence[int]) -> Tu
     >>> minimizeRectangle(rect, (4, 2))
         (HyperRectangle(offset=(0,), dims=(4,)), (8,))
     """
-    minRectShape: List[int] = []
-    minRectOffset: List[int] = []
-    minReferenceShape: List[int] = []
+    minRectShape: list[int] = []
+    minRectOffset: list[int] = []
+    minReferenceShape: list[int] = []
 
     # SCHEREMO: Collapse dimensions right to left
     currentCollapsedDim = 1
@@ -550,7 +550,7 @@ def minimizeRectangle(rect: HyperRectangle, referenceShape: Sequence[int]) -> Tu
     return HyperRectangle(tuple(minRectOffset), tuple(minRectShape)), tuple(minReferenceShape)
 
 
-def padShape(shape: Tuple[int, ...], rank: int) -> Tuple[int, ...]:
+def padShape(shape: tuple[int, ...], rank: int) -> tuple[int, ...]:
     """
     Pad a shape tuple to a target rank by prepending ones.
 
@@ -589,7 +589,7 @@ def padShape(shape: Tuple[int, ...], rank: int) -> Tuple[int, ...]:
     return ret
 
 
-def padOffset(offset: Tuple[int, ...], rank: int) -> Tuple[int, ...]:
+def padOffset(offset: tuple[int, ...], rank: int) -> tuple[int, ...]:
     """
     Pad an offset tuple to a target rank by prepending zeros.
 
@@ -628,7 +628,7 @@ def padOffset(offset: Tuple[int, ...], rank: int) -> Tuple[int, ...]:
     return ret
 
 
-def padStride(stride: Tuple[int, ...], rank: int, paddingStride: int) -> Tuple[int, ...]:
+def padStride(stride: tuple[int, ...], rank: int, paddingStride: int) -> tuple[int, ...]:
     """
     Pad a stride tuple to a target rank by prepending a specified stride value.
 
@@ -669,7 +669,7 @@ def padStride(stride: Tuple[int, ...], rank: int, paddingStride: int) -> Tuple[i
     return ret
 
 
-def stridesFromShape(shape: Sequence[int]) -> Tuple[int, ...]:
+def stridesFromShape(shape: Sequence[int]) -> tuple[int, ...]:
     """
     Calculate memory strides from a tensor shape.
 
@@ -778,7 +778,7 @@ def calculateFlatOffsetInBytes(tile: HyperRectangle, referenceBuffer: VariableBu
         (referenceBuffer._type.referencedType.typeWidth // 8))
 
 
-def computeTileHyperRectangles(memoryTransfer: MemoryTransfer) -> List[HyperRectangle]:
+def computeTileHyperRectangles(memoryTransfer: MemoryTransfer) -> list[HyperRectangle]:
     """
     Compute hyperrectangle tiles for a memory transfer operation.
 
@@ -827,7 +827,7 @@ def computeTileHyperRectangles(memoryTransfer: MemoryTransfer) -> List[HyperRect
     for dimIdx, (dimSizeSmall, dimSizeLarge) in enumerate(zip(smallShape, largeShape)):
         assert dimSizeSmall <= dimSizeLarge, f"smallShape[{dimIdx}] should not be bigger then largeShape[{dimIdx}]. ({dimSizeSmall} > {dimSizeLarge})"
 
-    def nextTileIndex(tileIndexEnd: List[int]) -> Generator[List[int]]:
+    def nextTileIndex(tileIndexEnd: list[int]) -> Generator[list[int]]:
         """
         Generate tile indices in row-major order.
 

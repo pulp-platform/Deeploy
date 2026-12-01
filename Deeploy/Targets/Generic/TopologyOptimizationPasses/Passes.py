@@ -5,7 +5,6 @@
 import copy
 from collections import OrderedDict
 from functools import partial
-from typing import List
 
 import numpy as np
 import onnx_graphsurgeon as gs
@@ -859,7 +858,7 @@ class ReshapeMergePass(ReplaceSequentialPatternPass):
         super().__init__(graph, _merge_reshape_fun, name)
 
 
-def _split_rqs_fun(graph: gs.Graph, match: Match, name: str, splitSet: List[str]):
+def _split_rqs_fun(graph: gs.Graph, match: Match, name: str, splitSet: list[str]):
     matched_nodes = [m for k, m in match.nodes_map.items()]
     t1 = matched_nodes[0]
 

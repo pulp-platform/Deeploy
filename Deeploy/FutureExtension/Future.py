@@ -2,8 +2,6 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from typing import Optional, Type
-
 from Deeploy.AbstractDataTypes import BaseType, Pointer
 from Deeploy.DeeployTypes import NetworkContext, NodeTemplate, StructBuffer
 
@@ -11,11 +9,11 @@ from Deeploy.DeeployTypes import NetworkContext, NodeTemplate, StructBuffer
 class Future(Pointer):
 
     __slots__ = ['stateReference']
-    stateReferenceType: Type[Pointer]
+    stateReferenceType: type[Pointer]
     resolveCheckTemplate: NodeTemplate
     dispatchCheckTemplate: NodeTemplate
 
-    def assignStateReference(self, stateReference: StructBuffer, ctxt: Optional[NetworkContext] = None):
+    def assignStateReference(self, stateReference: StructBuffer, ctxt: NetworkContext | None = None):
         if self.stateReferenceType.checkPromotion(stateReference.structDict, ctxt):  # type: ignore
             self.stateReference = stateReference
         else:
@@ -25,8 +23,8 @@ class Future(Pointer):
         return {"stateReference": self.stateReference.name}
 
 
-def FutureClass(underlyingType: BaseType, stateReferenceType: Type[Pointer], resolveCheckTemplate: NodeTemplate,
-                dispatchCheckTemplate: NodeTemplate) -> Type[Future]:
+def FutureClass(underlyingType: BaseType, stateReferenceType: type[Pointer], resolveCheckTemplate: NodeTemplate,
+                dispatchCheckTemplate: NodeTemplate) -> type[Future]:
 
     typeName = stateReferenceType.typeName + "Future"
     if typeName not in globals().keys():

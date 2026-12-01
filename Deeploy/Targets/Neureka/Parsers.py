@@ -2,8 +2,6 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from typing import Tuple
-
 import numpy as np
 import onnx_graphsurgeon as gs
 
@@ -38,7 +36,7 @@ class NeurekaConv2DBaseParser(Conv2DParser):
     def parseNodeCtxt(self,
                       ctxt: NetworkContext,
                       node: gs.Node,
-                      channels_first: bool = True) -> Tuple[NetworkContext, bool]:
+                      channels_first: bool = True) -> tuple[NetworkContext, bool]:
         # LMACAN: Cannot reuse the Conv2DParser's parserNodeCtxt because it requires the weight shape
         #         to be of length 4 whereas neureka does a specific weight encoding so the shape
         #         ends up being equal to 3.
@@ -132,7 +130,7 @@ class NeurekaRQSDWConv2DParser(NeurekaDWConv2DParser, RQSParserInterface):
     def parseNodeCtxt(self,
                       ctxt: NetworkContext,
                       node: gs.Node,
-                      channels_first: bool = True) -> Tuple[NetworkContext, bool]:
+                      channels_first: bool = True) -> tuple[NetworkContext, bool]:
         newCtxt, ret = super().parseNodeCtxt(ctxt, node, channels_first)
 
         if not ret:
@@ -184,7 +182,7 @@ class NeurekaRQSPWConv2DParser(NeurekaPWConv2DParser, RQSParserInterface):
     def parseNodeCtxt(self,
                       ctxt: NetworkContext,
                       node: gs.Node,
-                      channels_first: bool = True) -> Tuple[NetworkContext, bool]:
+                      channels_first: bool = True) -> tuple[NetworkContext, bool]:
         newCtxt, ret = super().parseNodeCtxt(ctxt, node, channels_first)
 
         if not ret:
@@ -251,7 +249,7 @@ class NeurekaRQSDenseConv2DParser(NeurekaDenseConv2DParser, RQSParserInterface):
     def parseNodeCtxt(self,
                       ctxt: NetworkContext,
                       node: gs.Node,
-                      channels_first: bool = True) -> Tuple[NetworkContext, bool]:
+                      channels_first: bool = True) -> tuple[NetworkContext, bool]:
         newCtxt, ret = super().parseNodeCtxt(ctxt, node, channels_first)
 
         if not ret:

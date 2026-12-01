@@ -2,8 +2,6 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from typing import Dict, List, Tuple
-
 from Deeploy.AbstractDataTypes import PointerClass
 from Deeploy.CommonExtensions.DataTypes import uint8_t, uint16_t
 from Deeploy.DeeployTypes import NetworkContext, OperatorRepresentation
@@ -18,7 +16,7 @@ from Deeploy.TilingExtension.TilingCodegen import AbsoluteHyperRectangle, HyperR
 class MaxPoolHWTileConstraint(TileConstraint):
 
     @staticmethod
-    def addGeometricalConstraint(tilerModel: TilerModel, parseDict: Dict, ctxt: NetworkContext) -> TilerModel:
+    def addGeometricalConstraint(tilerModel: TilerModel, parseDict: dict, ctxt: NetworkContext) -> TilerModel:
 
         # Get to-be-tiled tensor's buffers
         inputBuffer = ctxt.lookup(name = parseDict['data_in'])
@@ -55,7 +53,7 @@ class MaxPoolHWTileConstraint(TileConstraint):
         return tilerModel
 
     @staticmethod
-    def addPolicyConstraint(tilerModel: TilerModel, parseDict: Dict, ctxt: NetworkContext) -> TilerModel:
+    def addPolicyConstraint(tilerModel: TilerModel, parseDict: dict, ctxt: NetworkContext) -> TilerModel:
 
         # Get to-be-tiled tensor's buffers
         inputBuffer = ctxt.lookup(name = parseDict['data_in'])
@@ -78,9 +76,9 @@ class MaxPoolHWTileConstraint(TileConstraint):
 
     @classmethod
     def serializeTilingSolution(
-            cls, tilingSolution: NodeMemoryConstraint, absoluteOutputCubes: List[AbsoluteHyperRectangle],
+            cls, tilingSolution: NodeMemoryConstraint, absoluteOutputCubes: list[AbsoluteHyperRectangle],
             targetMemLevel: str, ctxt: NetworkContext,
-            operatorRepresentation: OperatorRepresentation) -> Tuple[VariableReplacementScheme, TilingSchedule]:
+            operatorRepresentation: OperatorRepresentation) -> tuple[VariableReplacementScheme, TilingSchedule]:
         outputCubes = [cube.rectangle for cube in absoluteOutputCubes]
 
         addrNames = ['data_in', 'data_out']
@@ -89,7 +87,7 @@ class MaxPoolHWTileConstraint(TileConstraint):
         varOut = operatorRepresentation['data_out']
 
         inputInCubes = []
-        replacements: Dict[str, List[int]] = {
+        replacements: dict[str, list[int]] = {
             "dim_im_in_x": [],
             "dim_im_in_y": [],
             "dim_im_out_x": [],
@@ -161,7 +159,7 @@ class MaxPoolHWTileConstraint(TileConstraint):
 class MaxPoolCTileConstraint(TileConstraint):
 
     @staticmethod
-    def addGeometricalConstraint(tilerModel: TilerModel, parseDict: Dict, ctxt: NetworkContext) -> TilerModel:
+    def addGeometricalConstraint(tilerModel: TilerModel, parseDict: dict, ctxt: NetworkContext) -> TilerModel:
         inputBufferName = parseDict['data_in']
         outputBufferName = parseDict['data_out']
 
@@ -178,7 +176,7 @@ class MaxPoolCTileConstraint(TileConstraint):
         return tilerModel
 
     @staticmethod
-    def addPolicyConstraint(tilerModel: TilerModel, parseDict: Dict, ctxt: NetworkContext) -> TilerModel:
+    def addPolicyConstraint(tilerModel: TilerModel, parseDict: dict, ctxt: NetworkContext) -> TilerModel:
         inputBufferName = parseDict['data_in']
         outputBufferName = parseDict['data_out']
         numDims = len(ctxt.lookup(inputBufferName).shape)
@@ -196,9 +194,9 @@ class MaxPoolCTileConstraint(TileConstraint):
 
     @classmethod
     def serializeTilingSolution(
-            cls, tilingSolution: NodeMemoryConstraint, absoluteOutputCubes: List[AbsoluteHyperRectangle],
+            cls, tilingSolution: NodeMemoryConstraint, absoluteOutputCubes: list[AbsoluteHyperRectangle],
             targetMemLevel: str, ctxt: NetworkContext,
-            operatorRepresentation: OperatorRepresentation) -> Tuple[VariableReplacementScheme, TilingSchedule]:
+            operatorRepresentation: OperatorRepresentation) -> tuple[VariableReplacementScheme, TilingSchedule]:
         outputCubes = [cube.rectangle for cube in absoluteOutputCubes]
 
         addrNames = ['data_in', 'data_out']
@@ -207,7 +205,7 @@ class MaxPoolCTileConstraint(TileConstraint):
 
         inputInCubes = []
         replacementTypes = {}
-        replacements: Dict[str, List[int]] = {}
+        replacements: dict[str, list[int]] = {}
 
         numDims = len(ctxt.lookup(operatorRepresentation['data_in']).shape)
         replacementTypes["ch_im_in"] = PointerClass(uint16_t)

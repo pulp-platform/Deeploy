@@ -2,8 +2,6 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from typing import Dict, List, Tuple, Union
-
 from ortools.constraint_solver.pywrapcp import IntVar
 
 from Deeploy.DeeployTypes import NetworkContext, OperatorRepresentation, TransientBuffer
@@ -17,7 +15,7 @@ from Deeploy.TilingExtension.TilingCodegen import AbsoluteHyperRectangle, HyperR
 class UntiledTileConstraint(TileConstraint):
 
     @staticmethod
-    def _normalizedShape(shape) -> Tuple[int, ...]:
+    def _normalizedShape(shape) -> tuple[int, ...]:
         normalized = tuple(shape)
         if len(normalized) == 0:
             return (1,)
@@ -25,9 +23,9 @@ class UntiledTileConstraint(TileConstraint):
         return normalized
 
     @staticmethod
-    def addGeometricalConstraint(tilerModel: TilerModel, parseDict: Dict, ctxt: NetworkContext) -> TilerModel:
+    def addGeometricalConstraint(tilerModel: TilerModel, parseDict: dict, ctxt: NetworkContext) -> TilerModel:
 
-        pointer: List[str] = []
+        pointer: list[str] = []
 
         for key, value in parseDict.items():
             if not isinstance(value, str):
@@ -50,8 +48,8 @@ class UntiledTileConstraint(TileConstraint):
         return tilerModel
 
     @staticmethod
-    def constructSymbolicNodeRep(tilerModel: TilerModel, parseDict: Dict,
-                                 ctxt: NetworkContext) -> Dict[str, Union[int, IntVar]]:
+    def constructSymbolicNodeRep(tilerModel: TilerModel, parseDict: dict,
+                                 ctxt: NetworkContext) -> dict[str, int | IntVar]:
 
         symbolicParseDict = parseDict.copy()
 
@@ -59,20 +57,20 @@ class UntiledTileConstraint(TileConstraint):
 
     @classmethod
     def serializeTilingSolution(
-            cls, tilingSolution: NodeMemoryConstraint, absoluteOutputCubes: List[AbsoluteHyperRectangle],
+            cls, tilingSolution: NodeMemoryConstraint, absoluteOutputCubes: list[AbsoluteHyperRectangle],
             targetMemLevel: str, ctxt: NetworkContext,
-            operatorRepresentation: OperatorRepresentation) -> Tuple[VariableReplacementScheme, TilingSchedule]:
+            operatorRepresentation: OperatorRepresentation) -> tuple[VariableReplacementScheme, TilingSchedule]:
         repScheme = VariableReplacementScheme({}, {})
 
         # "Untiled" describes the tensor geometry, not its memory placement. A full-shape tensor
         # can still travel through multiple memory levels (for example L3 -> L2 -> L1), so it needs
         # one schedule step containing the complete input and output rectangles.
-        inputLoadSchedule: List[Dict[str, HyperRectangle]] = [{}]
-        outputLoadSchedule: List[Dict[str, HyperRectangle]] = [{}]
-        inputBaseOffsets: Dict[str, List[int]] = {}
-        outputBaseOffsets: Dict[str, List[int]] = {}
+        inputLoadSchedule: list[dict[str, HyperRectangle]] = [{}]
+        outputLoadSchedule: list[dict[str, HyperRectangle]] = [{}]
+        inputBaseOffsets: dict[str, list[int]] = {}
+        outputBaseOffsets: dict[str, list[int]] = {}
 
-        addrNames: List[str] = []
+        addrNames: list[str] = []
         for key, value in operatorRepresentation.items():
             if not isinstance(value, str):
                 continue

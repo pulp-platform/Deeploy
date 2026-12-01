@@ -2,8 +2,6 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from typing import Dict, List
-
 from Deeploy.DeeployTypes import NetworkContext, OperatorRepresentation
 from Deeploy.TilingExtension.TilerModel import TilerModel
 from Deeploy.TilingExtension.TilingCodegen import AbsoluteHyperRectangle, HyperRectangle
@@ -33,10 +31,10 @@ def requantAddGeometricalConstraint(tilerModel: TilerModel, operatorRepresentati
 
 
 def requantLoadSchedule(
-    absoluteOutputCubes: List[AbsoluteHyperRectangle],
+    absoluteOutputCubes: list[AbsoluteHyperRectangle],
     ctxt: NetworkContext,
     operatorRepresentation: OperatorRepresentation,
-) -> List[Dict[str, HyperRectangle]]:
+) -> list[dict[str, HyperRectangle]]:
     outputCubes = [cube.rectangle for cube in absoluteOutputCubes]
 
     shapeMul = ctxt.lookup(operatorRepresentation["mul"]).shape

@@ -2,8 +2,6 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from typing import Dict, List, Tuple, Union
-
 from ortools.constraint_solver.pywrapcp import IntVar
 
 from Deeploy.DeeployTypes import NetworkContext, NodeTemplate, OperatorRepresentation
@@ -11,16 +9,15 @@ from Deeploy.DeeployTypes import NetworkContext, NodeTemplate, OperatorRepresent
 
 class PULPiSoftmaxTemplate(NodeTemplate):
 
-    def computeTransientBuffersSize(
-            self, ctxt: NetworkContext,
-            operatorRepresentation: OperatorRepresentation) -> List[Tuple[str, Union[int, IntVar]]]:
+    def computeTransientBuffersSize(self, ctxt: NetworkContext,
+                                    operatorRepresentation: OperatorRepresentation) -> list[tuple[str, int | IntVar]]:
 
         lastDimBuffer_dim = 8 * 4 * operatorRepresentation['lastDimLength']
         lastDimBuffer_name = operatorRepresentation['nodeName'] + "_lastDimBuffer"
         return [(lastDimBuffer_name, lastDimBuffer_dim)]
 
     def hoistTransientBuffers(self, ctxt: NetworkContext,
-                              operatorRepresentation: OperatorRepresentation) -> Tuple[NetworkContext, Dict, List[str]]:
+                              operatorRepresentation: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
         lastDimBuffer_name, lastDimBuffer_dim = self.computeTransientBuffersSize(ctxt, operatorRepresentation)[0]
         ctxt.hoistTransientBuffer(lastDimBuffer_name, lastDimBuffer_dim)
 
@@ -29,7 +26,7 @@ class PULPiSoftmaxTemplate(NodeTemplate):
         return ctxt, operatorRepresentation, [lastDimBuffer_name]
 
     def alignToContext(self, ctxt: NetworkContext,
-                       operatorRepresentation: OperatorRepresentation) -> Tuple[NetworkContext, Dict, List[str]]:
+                       operatorRepresentation: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
 
         signedI = ctxt.lookup(operatorRepresentation['data_in'])._type.referencedType.typeMin < 0
         signedO = ctxt.lookup(operatorRepresentation['data_out'])._type.referencedType.typeMin < 0

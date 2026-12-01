@@ -2,8 +2,6 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from typing import Dict, List, Tuple, Union
-
 from ortools.constraint_solver.pywrapcp import IntVar
 
 from Deeploy.AbstractDataTypes import PointerClass
@@ -24,7 +22,7 @@ class ReduceMeanTileConstraint(TileConstraint):
     '''
 
     @staticmethod
-    def addGeometricalConstraint(tilerModel: TilerModel, parseDict: Dict, ctxt: NetworkContext) -> TilerModel:
+    def addGeometricalConstraint(tilerModel: TilerModel, parseDict: dict, ctxt: NetworkContext) -> TilerModel:
         # ===== GET NECESSARY INFORMATION =====
         #   Get I/O buffer names
         inputBufferName = parseDict['data_in']
@@ -62,7 +60,7 @@ class ReduceMeanTileConstraint(TileConstraint):
         return tilerModel
 
     @staticmethod
-    def addPolicyConstraint(tilerModel: TilerModel, parseDict: Dict, ctxt: NetworkContext) -> TilerModel:
+    def addPolicyConstraint(tilerModel: TilerModel, parseDict: dict, ctxt: NetworkContext) -> TilerModel:
         # ===== GET NECESSARY INFORMATION =====
         #   Get I/O buffer names
         inputBufferName = parseDict['data_in']
@@ -89,8 +87,8 @@ class ReduceMeanTileConstraint(TileConstraint):
         return tilerModel
 
     @staticmethod
-    def constructSymbolicNodeRep(tilerModel: TilerModel, parseDict: Dict,
-                                 ctxt: NetworkContext) -> Dict[str, Union[int, IntVar]]:
+    def constructSymbolicNodeRep(tilerModel: TilerModel, parseDict: dict,
+                                 ctxt: NetworkContext) -> dict[str, int | IntVar]:
         symbolicParseDict = parseDict.copy()
 
         inputBuffer = ctxt.lookup(name = parseDict['data_in'])
@@ -102,7 +100,7 @@ class ReduceMeanTileConstraint(TileConstraint):
         return symbolicParseDict
 
     @staticmethod
-    def computeInputCubeFromOutputCube(outputCube: HyperRectangle, parseDict: Dict) -> HyperRectangle:
+    def computeInputCubeFromOutputCube(outputCube: HyperRectangle, parseDict: dict) -> HyperRectangle:
         # Get required parameters
         originalInputShape = parseDict['data_in_shape']
         keepDims = parseDict['keepdims']
@@ -131,9 +129,9 @@ class ReduceMeanTileConstraint(TileConstraint):
 
     @classmethod
     def serializeTilingSolution(
-            cls, tilingSolution: NodeMemoryConstraint, absoluteOutputCubes: List[AbsoluteHyperRectangle],
+            cls, tilingSolution: NodeMemoryConstraint, absoluteOutputCubes: list[AbsoluteHyperRectangle],
             targetMemLevel: str, ctxt: NetworkContext,
-            operatorRepresentation: OperatorRepresentation) -> Tuple[VariableReplacementScheme, TilingSchedule]:
+            operatorRepresentation: OperatorRepresentation) -> tuple[VariableReplacementScheme, TilingSchedule]:
 
         # Prepare address names
         addrNames = ['data_in', 'data_out']
@@ -144,7 +142,7 @@ class ReduceMeanTileConstraint(TileConstraint):
                                                                   operatorRepresentation, addrNames)
 
         # Prepare replacements for non-reduced input sizes
-        replacements: Dict[str, List[int]] = dict()
+        replacements: dict[str, list[int]] = dict()
         replacementTypes = dict()
 
         for ax in range(len(operatorRepresentation['data_in_shape'])):

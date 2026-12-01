@@ -2,8 +2,6 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from typing import List, Optional
-
 import onnx_graphsurgeon as gs
 
 from Deeploy.AbstractDataTypes import IntegerImmediate
@@ -13,12 +11,12 @@ from Deeploy.Logging import DEFAULT_LOGGER as log
 
 class SignPropTypeChecker(NodeTypeChecker):
 
-    def _inferNumLevels(self, inputs: List[VariableBuffer],
-                        operatorRepresentation: OperatorRepresentation) -> Optional[List[int]]:
+    def _inferNumLevels(self, inputs: list[VariableBuffer],
+                        operatorRepresentation: OperatorRepresentation) -> list[int] | None:
         return None
 
-    def _inferSignedness(self, inputs: List[VariableBuffer],
-                         operatorRepresentation: OperatorRepresentation) -> Optional[List[int]]:
+    def _inferSignedness(self, inputs: list[VariableBuffer],
+                         operatorRepresentation: OperatorRepresentation) -> list[int] | None:
         return None
 
     def typeInferGlobalCtxt(self, ctxt: NetworkContext, node: gs.Node) -> NetworkContext:

@@ -5,7 +5,7 @@
 import logging
 from dataclasses import dataclass
 from pprint import pformat
-from typing import Dict, List, Literal, Optional, Tuple, Union
+from typing import Literal
 
 import numpy as np
 from ortools.constraint_solver.pywrapcp import IntExpr, IntVar, SolutionCollector, Solver
@@ -34,20 +34,20 @@ class PerformanceHint(AddConstraintStrategy):
 class TilerModel():
 
     def __init__(self,
-                 copyIdxSuffix: Optional[str] = None,
+                 copyIdxSuffix: str | None = None,
                  searchStrategy: Literal['min', 'max', 'random-max'] = 'random-max'):
 
         self._model: Solver = Solver('CPSimple')
-        self._objectives: List[Tuple[IntVar, bool]] = []
-        self._constraints: List[IntExpr] = []
-        self._memoryConstraints: List[Tuple[MemoryLevel, IntExpr]] = []
-        self._performanceConstraints: List[Tuple[int, IntExpr]] = []
-        self._performanceMemoryConstraints: List[Tuple[int, Tuple[MemoryLevel, IntExpr]]] = []
-        self._variables: Dict[str, IntVar] = {}
+        self._objectives: list[tuple[IntVar, bool]] = []
+        self._constraints: list[IntExpr] = []
+        self._memoryConstraints: list[tuple[MemoryLevel, IntExpr]] = []
+        self._performanceConstraints: list[tuple[int, IntExpr]] = []
+        self._performanceMemoryConstraints: list[tuple[int, tuple[MemoryLevel, IntExpr]]] = []
+        self._variables: dict[str, IntVar] = {}
 
         self.copyIdx: int = 0
         self._copyIdxSuffix: str = copyIdxSuffix if copyIdxSuffix is not None else _COPYIDXSUFFIX
-        self._collector: Optional[SolutionCollector] = None
+        self._collector: SolutionCollector | None = None
 
         self.searchStrategy: Literal['min', 'max', 'random-max'] = searchStrategy
 
@@ -68,21 +68,21 @@ class TilerModel():
         self._variables[name] = self._model.IntVar(int(lowerBound), int(upperBound), name)
         return self._variables[name]
 
-    def _getSuffix(self, copyIdx: Optional[int]) -> str:
+    def _getSuffix(self, copyIdx: int | None) -> str:
         if copyIdx is not None:
             varName = f"{self._copyIdxSuffix}{copyIdx}"
         else:
             varName = f"{self._copyIdxSuffix}{self.copyIdx}"
         return varName
 
-    def getNameCopyIdx(self, variableName: str) -> Tuple[str, int]:
+    def getNameCopyIdx(self, variableName: str) -> tuple[str, int]:
         splitList = variableName.split(self._copyIdxSuffix)
         varName = splitList[0]
         copyIdx = splitList[1]
 
         return (varName, int(copyIdx))
 
-    def existsCopyIdx(self, name: str, copyIdx: Optional[int] = None) -> bool:
+    def existsCopyIdx(self, name: str, copyIdx: int | None = None) -> bool:
 
         if copyIdx is None:
             _copyIdx = self.copyIdx
@@ -94,7 +94,7 @@ class TilerModel():
         ret = (varName1 in self._variables) or (varName2 in self._variables)
         return ret
 
-    def addObjective(self, objective: IntVar, objectiveType: Union[Literal['maximize'], Literal['minimize']]):
+    def addObjective(self, objective: IntVar, objectiveType: Literal['maximize'] | Literal['minimize']):
         if objectiveType == 'maximize':
             self._objectives.append((objective, False))
         else:
@@ -102,8 +102,8 @@ class TilerModel():
 
     def addConstraint(self,
                       constraintExpression: IntExpr,
-                      memoryLevel: Optional[MemoryLevel] = None,
-                      strategy: Optional[AddConstraintStrategy] = None):
+                      memoryLevel: MemoryLevel | None = None,
+                      strategy: AddConstraintStrategy | None = None):
         # Skip TrueConstraints
         if constraintExpression.DebugString() == "TrueConstraint()":
             return
@@ -119,28 +119,28 @@ class TilerModel():
             else:
                 self._memoryConstraints.append((memoryLevel, constraintExpression))
 
-    def addVariable(self, name: str, lowerBound: int, upperBound: int, copyIdx: Optional[int] = None) -> IntVar:
+    def addVariable(self, name: str, lowerBound: int, upperBound: int, copyIdx: int | None = None) -> IntVar:
 
         varName = name + self._getSuffix(copyIdx)
         return self._addVariable(varName, lowerBound, upperBound)
 
-    def getVariable(self, name: str, copyIdx: Optional[int] = None) -> IntVar:
+    def getVariable(self, name: str, copyIdx: int | None = None) -> IntVar:
         varName = name + self._getSuffix(copyIdx)
         return self._variables[varName]
 
-    def getTensorDimVar(self, tensorName: str, dimIdx: int, copyIdx: Optional[int] = None):
+    def getTensorDimVar(self, tensorName: str, dimIdx: int, copyIdx: int | None = None):
 
         varName = f"{tensorName}_dim_{dimIdx}" + self._getSuffix(copyIdx)
 
         return self._variables[varName]
 
-    def getTensorNumberOfEltVar(self, tensorName: str, copyIdx: Optional[int] = None):
+    def getTensorNumberOfEltVar(self, tensorName: str, copyIdx: int | None = None):
 
         varName = f"{tensorName}_num_elements" + self._getSuffix(copyIdx)
 
         return self._variables[varName]
 
-    def addTensorDimToModel(self, ctxt: NetworkContext, tensorName: str, copyIdx: Optional[int] = None):
+    def addTensorDimToModel(self, ctxt: NetworkContext, tensorName: str, copyIdx: int | None = None):
         '''
         Add every dimensions of an unseen tensors in the given list as Integer Variable of the Model and the context.
         Namespace of added variables is: f"{tensor.name}_dim_{idx}".
@@ -158,7 +158,7 @@ class TilerModel():
 
             self._addVariable(name = varName, lowerBound = 1, upperBound = dim)
 
-    def addTensorNumOfEltToModel(self, ctxt: NetworkContext, tensorName: str, copyIdx: Optional[int] = None):
+    def addTensorNumOfEltToModel(self, ctxt: NetworkContext, tensorName: str, copyIdx: int | None = None):
         '''
         For each tensor in the given list, add a variable equal to the product of dimension variables of this tensor.
         Namespace of those new variables are f"{tensor.name}_num_elements".
@@ -185,7 +185,7 @@ class TilerModel():
 
         self._model.Add(tensorDimProductVar == tensorDimProductExpr)
 
-    def addTransientBufferSizeToModel(self, tensorName: str, memorySizeExpr: Union[IntExpr, IntVar, int]) -> IntVar:
+    def addTransientBufferSizeToModel(self, tensorName: str, memorySizeExpr: IntExpr | IntVar | int) -> IntVar:
 
         transientName = tensorName
 
@@ -207,7 +207,7 @@ class TilerModel():
                                  intvar: IntVar,
                                  modulo: int,
                                  prefix: str = "",
-                                 strategy: Optional[AddConstraintStrategy] = None) -> IntVar:
+                                 strategy: AddConstraintStrategy | None = None) -> IntVar:
 
         tileSizeVar = self.addVariable(prefix + operatorRepresentation["nodeName"] + f"_{variableName}" + "_tileSize",
                                        1, operatorRepresentation[variableName])
@@ -228,7 +228,7 @@ class TilerModel():
                                        intvar: IntVar,
                                        modulo: int,
                                        prefix: str = "",
-                                       strategy: Optional[AddConstraintStrategy] = None) -> IntVar:
+                                       strategy: AddConstraintStrategy | None = None) -> IntVar:
 
         tileSizeVar = self.addVariable(prefix + operatorRepresentation["nodeName"] + f"_{variableName}" + "_tileSize",
                                        1, operatorRepresentation[variableName])
@@ -251,8 +251,8 @@ class TilerModel():
 
     def debugConstraints(self) -> bool:
 
-        offendingGeometricalConstraints: List[IntExpr] = []
-        offendingMemoryConstraints: List[Tuple[MemoryLevel, IntVar, IntExpr]] = []
+        offendingGeometricalConstraints: list[IntExpr] = []
+        offendingMemoryConstraints: list[tuple[MemoryLevel, IntVar, IntExpr]] = []
 
         for constraint in self._constraints:
             if self._model.CheckConstraint(constraint):
@@ -286,7 +286,7 @@ class TilerModel():
 
         collector = self._solveModel('min')
 
-        minimumRequirement: Dict[str, int] = {}
+        minimumRequirement: dict[str, int] = {}
         for memLevel, memRequirement, _ in offendingMemoryConstraints:
             value = collector.Value(collector.SolutionCount() - 1, memRequirement)
 
@@ -330,7 +330,7 @@ class TilerModel():
 
         return self._model.CheckConstraint(self._model.TrueConstraint())
 
-    def _setupObjective(self, patternIdx: Optional[int] = None):
+    def _setupObjective(self, patternIdx: int | None = None):
 
         _patternIdx: int
 
@@ -360,9 +360,9 @@ class TilerModel():
         return self._solveModel(self.searchStrategy)
 
     def _solveModel(
-        self,
-        searchStrategy: Union[Literal['min'], Literal['max'],
-                              Literal['random-max']] = 'random-max') -> SolutionCollector:
+            self,
+            searchStrategy: Literal['min'] | Literal['max'] | Literal['random-max'] = 'random-max'
+    ) -> SolutionCollector:
         variablesList = [var for varName, var in self._variables.items()]
 
         if searchStrategy == 'random-max':

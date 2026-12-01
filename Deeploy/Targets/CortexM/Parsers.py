@@ -3,7 +3,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
 import math
-from typing import Tuple
 
 import numpy as np
 import onnx_graphsurgeon as gs
@@ -32,7 +31,7 @@ class CMSISMaxPool2DParser(MaxPool2DParser):
     def parseNodeCtxt(self,
                       ctxt: NetworkContext,
                       node: gs.Node,
-                      channels_first: bool = True) -> Tuple[NetworkContext, bool]:
+                      channels_first: bool = True) -> tuple[NetworkContext, bool]:
 
         return super().parseNodeCtxt(ctxt, node, channels_first)
 
@@ -62,7 +61,7 @@ class CMSISDWConv2DParser(RQSConv2DParser):
     def parseNodeCtxt(self,
                       ctxt: NetworkContext,
                       node: gs.Node,
-                      channels_first: bool = True) -> Tuple[NetworkContext, bool]:
+                      channels_first: bool = True) -> tuple[NetworkContext, bool]:
 
         ctxt = ctxt.copy()
         newCtxt, ret = super().parseNodeCtxt(ctxt, node, channels_first)
@@ -120,7 +119,7 @@ class CMSISConv2DParser(RQSConv2DParser):
     def parseNodeCtxt(self,
                       ctxt: NetworkContext,
                       node: gs.Node,
-                      channels_first: bool = True) -> Tuple[NetworkContext, bool]:
+                      channels_first: bool = True) -> tuple[NetworkContext, bool]:
 
         ctxt = ctxt.copy()
         newCtxt, ret = super().parseNodeCtxt(ctxt, node, channels_first)
@@ -158,7 +157,7 @@ class CMSISDWConv1DParser(RQSConv1DParser):
     def parseNodeCtxt(self,
                       ctxt: NetworkContext,
                       node: gs.Node,
-                      channels_first: bool = True) -> Tuple[NetworkContext, bool]:
+                      channels_first: bool = True) -> tuple[NetworkContext, bool]:
 
         ctxt = ctxt.copy()
         newCtxt, ret = super().parseNodeCtxt(ctxt, node, channels_first)
@@ -202,7 +201,7 @@ class CMSISConv1DParser(RQSConv1DParser):
     def parseNodeCtxt(self,
                       ctxt: NetworkContext,
                       node: gs.Node,
-                      channels_first: bool = True) -> Tuple[NetworkContext, bool]:
+                      channels_first: bool = True) -> tuple[NetworkContext, bool]:
 
         ctxt = ctxt.copy()
         newCtxt, ret = super().parseNodeCtxt(ctxt, node, channels_first)
@@ -230,7 +229,7 @@ class CMSISLinearParser(GEMMParser):
     def parseNodeCtxt(self,
                       ctxt: NetworkContext,
                       node: gs.Node,
-                      channels_first: bool = True) -> Tuple[NetworkContext, bool]:
+                      channels_first: bool = True) -> tuple[NetworkContext, bool]:
 
         ctxt = ctxt.copy()
         newCtxt, ret = super().parseNodeCtxt(ctxt, node, channels_first)
@@ -316,7 +315,7 @@ class CMSISGEMMParser(CMSISLinearParser, RQSParserInterface):
     def parseNodeCtxt(self,
                       ctxt: NetworkContext,
                       node: gs.Node,
-                      channels_first: bool = True) -> Tuple[NetworkContext, bool]:
+                      channels_first: bool = True) -> tuple[NetworkContext, bool]:
 
         ctxt = ctxt.copy()
         newCtxt, ret = super().parseNodeCtxt(ctxt, node, channels_first)
@@ -383,7 +382,7 @@ class CMSISMHSAParser(MHSAParser):
     def parseNodeCtxt(self,
                       ctxt: NetworkContext,
                       node: gs.Node,
-                      channels_first: bool = True) -> Tuple[NetworkContext, bool]:
+                      channels_first: bool = True) -> tuple[NetworkContext, bool]:
 
         ctxt = ctxt.copy()
         newCtxt, ret = super().parseNodeCtxt(ctxt, node, channels_first)
@@ -408,7 +407,7 @@ class CMSISLinearAttentionParser(LinearAttentionParser):
     def parseNodeCtxt(self,
                       ctxt: NetworkContext,
                       node: gs.Node,
-                      channels_first: bool = True) -> Tuple[NetworkContext, bool]:
+                      channels_first: bool = True) -> tuple[NetworkContext, bool]:
 
         ctxt = ctxt.copy()
         newCtxt, ret = super().parseNodeCtxt(ctxt, node, channels_first)
@@ -432,7 +431,7 @@ class CMSISCLCAParser(CLCAParser):
     def parseNodeCtxt(self,
                       ctxt: NetworkContext,
                       node: gs.Node,
-                      channels_first: bool = True) -> Tuple[NetworkContext, bool]:
+                      channels_first: bool = True) -> tuple[NetworkContext, bool]:
 
         ctxt = ctxt.copy()
         newCtxt, ret = super().parseNodeCtxt(ctxt, node, channels_first)

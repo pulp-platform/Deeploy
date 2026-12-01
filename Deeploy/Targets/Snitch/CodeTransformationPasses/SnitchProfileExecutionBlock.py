@@ -2,7 +2,6 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from typing import Tuple
 
 from Deeploy.DeeployTypes import CodeGenVerbosity, CodeTransformationPass, ExecutionBlock, NetworkContext, \
     NodeTemplate, _NoVerbosity
@@ -25,7 +24,7 @@ class SnitchProfileExecutionBlockPass(CodeTransformationPass):
               ctxt: NetworkContext,
               executionBlock: ExecutionBlock,
               name: str,
-              verbose: CodeGenVerbosity = _NoVerbosity) -> Tuple[NetworkContext, ExecutionBlock]:
+              verbose: CodeGenVerbosity = _NoVerbosity) -> tuple[NetworkContext, ExecutionBlock]:
         executionBlock.addLeft(_dumpCycleCntTemplate, {"position": "Start", "nodeName": name})
         executionBlock.addRight(_dumpCycleCntTemplate, {"position": "End", "nodeName": name})
         return ctxt, executionBlock

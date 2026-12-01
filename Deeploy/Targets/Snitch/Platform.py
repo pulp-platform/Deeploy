@@ -2,8 +2,6 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from typing import List, Type
-
 import numpy as np
 
 from Deeploy.AbstractDataTypes import Pointer, PointerClass, VoidType
@@ -129,7 +127,7 @@ class SnitchConstantBuffer(ConstantBuffer):
         super().__init__(name, shape, values)
         # Initialize _type with a default value to prevent AttributeError
         # The actual type will be set later via annotateType
-        self._type: Type[Pointer] = PointerClass(VoidType)
+        self._type: type[Pointer] = PointerClass(VoidType)
 
     def _bufferRepresentation(self):
         operatorRepresentation = super()._bufferRepresentation()
@@ -187,7 +185,7 @@ class SnitchPlatform(DeploymentPlatform):
                  constantBuffer = SnitchConstantBuffer,
                  structBuffer = SnitchStructBuffer,
                  transientBuffer = SnitchTransientBuffer,
-                 includeList: List[str] = _includeList):
+                 includeList: list[str] = _includeList):
         if engines is None:
             engines = [SnitchClusterEngine("SnitchCluster")]
         super().__init__(engines, variableBuffer, constantBuffer, structBuffer, transientBuffer)

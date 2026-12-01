@@ -1,7 +1,6 @@
 # SPDX-FileCopyrightText: 2025 ETH Zurich and University of Bologna
 #
 # SPDX-License-Identifier: Apache-2.0
-from typing import Dict, List, Tuple
 
 import numpy as np
 
@@ -11,7 +10,7 @@ from Deeploy.DeeployTypes import NetworkContext, NodeTemplate, OperatorRepresent
 class _PowTemplate(NodeTemplate):
 
     def alignToContext(self, ctxt: NetworkContext,
-                       operatorRepresentation: OperatorRepresentation) -> Tuple[NetworkContext, Dict, List[str]]:
+                       operatorRepresentation: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
         # Get input and output tensors
         data_in = ctxt.lookup(operatorRepresentation['data_in'])
         exponent = ctxt.lookup(operatorRepresentation['exponent'])

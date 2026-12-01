@@ -2,8 +2,6 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from typing import Dict, List, Tuple, Type
-
 from Deeploy.AbstractDataTypes import Pointer, PointerClass
 from Deeploy.CommonExtensions.DataTypes import uint8_t, uint16_t, uint32_t
 from Deeploy.DeeployTypes import NetworkContext, OperatorRepresentation, VariableBuffer
@@ -28,17 +26,17 @@ class PerTileReplacements:
     """
 
     def __init__(self) -> None:
-        self._types: Dict[str, Type] = {}
-        self._values: Dict[str, List] = {}
+        self._types: dict[str, type] = {}
+        self._values: dict[str, list] = {}
 
-    def append(self, name: str, dtype: Type, value) -> None:
+    def append(self, name: str, dtype: type, value) -> None:
         if name not in self._types:
             self._types[name] = dtype
             self._values[name] = []
         self._values[name].append(value)
 
     def scheme(self) -> VariableReplacementScheme:
-        replacementTypes: Dict[str, Type[Pointer]] = {name: PointerClass(dtype) for name, dtype in self._types.items()}
+        replacementTypes: dict[str, type[Pointer]] = {name: PointerClass(dtype) for name, dtype in self._types.items()}
         return VariableReplacementScheme(self._values, replacementTypes)
 
 
@@ -54,7 +52,7 @@ class NeurekaConvTileConstraint(TileConstraint):
     """
 
     # Set by each concrete variant to its Neureka2D*ConvTemplate subclass.
-    _ConvTemplate: Type[NeurekaConvTemplate]
+    _ConvTemplate: type[NeurekaConvTemplate]
 
     @classmethod
     def _adjustInputCube(cls, inCube: HyperRectangle, outputCube: HyperRectangle) -> HyperRectangle:
@@ -62,9 +60,9 @@ class NeurekaConvTileConstraint(TileConstraint):
         return inCube
 
     @classmethod
-    def _addWeightSchedule(cls, rep: PerTileReplacements, inputLoadSchedule: List[Dict[str, HyperRectangle]],
-                           inputBaseOffsets: Dict[str, List[int]], outputBaseOffsets: Dict[str, List[int]],
-                           absoluteOutputCubes: List[AbsoluteHyperRectangle], tilingSolution: NodeMemoryConstraint,
+    def _addWeightSchedule(cls, rep: PerTileReplacements, inputLoadSchedule: list[dict[str, HyperRectangle]],
+                           inputBaseOffsets: dict[str, list[int]], outputBaseOffsets: dict[str, list[int]],
+                           absoluteOutputCubes: list[AbsoluteHyperRectangle], tilingSolution: NodeMemoryConstraint,
                            targetMemLevel: str, ctxt: NetworkContext,
                            operatorRepresentation: OperatorRepresentation) -> None:
         """Emit the per-tile weight addressing (offset and/or load schedule). Variant-specific."""
@@ -72,9 +70,9 @@ class NeurekaConvTileConstraint(TileConstraint):
 
     @classmethod
     def serializeTilingSolution(
-            cls, tilingSolution: NodeMemoryConstraint, absoluteOutputCubes: List[AbsoluteHyperRectangle],
+            cls, tilingSolution: NodeMemoryConstraint, absoluteOutputCubes: list[AbsoluteHyperRectangle],
             targetMemLevel: str, ctxt: NetworkContext,
-            operatorRepresentation: OperatorRepresentation) -> Tuple[VariableReplacementScheme, TilingSchedule]:
+            operatorRepresentation: OperatorRepresentation) -> tuple[VariableReplacementScheme, TilingSchedule]:
         outputCubes = [cube.rectangle for cube in absoluteOutputCubes]
 
         inputBaseOffsets, outputBaseOffsets = cls.extractBaseAddr(tilingSolution, targetMemLevel,
@@ -151,15 +149,15 @@ class NeurekaRQSConvTileConstraint(NeurekaConvTileConstraint):
     """
 
     @classmethod
-    def addGeometricalConstraint(cls, tilerModel, parseDict: Dict, ctxt: NetworkContext):
+    def addGeometricalConstraint(cls, tilerModel, parseDict: dict, ctxt: NetworkContext):
         tilerModel = super().addGeometricalConstraint(tilerModel, parseDict, ctxt)
         return requantAddGeometricalConstraint(tilerModel, parseDict, ctxt)
 
     @classmethod
     def serializeTilingSolution(
-            cls, tilingSolution: NodeMemoryConstraint, absoluteOutputCubes: List[AbsoluteHyperRectangle],
+            cls, tilingSolution: NodeMemoryConstraint, absoluteOutputCubes: list[AbsoluteHyperRectangle],
             targetMemLevel: str, ctxt: NetworkContext,
-            operatorRepresentation: OperatorRepresentation) -> Tuple[VariableReplacementScheme, TilingSchedule]:
+            operatorRepresentation: OperatorRepresentation) -> tuple[VariableReplacementScheme, TilingSchedule]:
 
         variableReplacementSchedule, tilingSchedule = super().serializeTilingSolution(
             tilingSolution, absoluteOutputCubes, targetMemLevel, ctxt, operatorRepresentation)

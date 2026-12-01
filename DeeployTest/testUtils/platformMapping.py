@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from typing import Callable, Dict, Optional, Tuple, Type, Union
+from collections.abc import Callable
 
 import onnx_graphsurgeon as gs
 
@@ -40,7 +40,7 @@ def defaultScheduler(graph: gs.Graph):
     return graph.nodes
 
 
-def mapPlatform(platformName: str) -> Tuple[DeploymentPlatform, bool]:
+def mapPlatform(platformName: str) -> tuple[DeploymentPlatform, bool]:
 
     assert platformName in _PLATFORMS,\
         "Platform's signprop preference is unknown! Add it in platformMapping.py."
@@ -91,7 +91,7 @@ def mapPlatform(platformName: str) -> Tuple[DeploymentPlatform, bool]:
 
 
 def setupMemoryPlatform(platform: DeploymentPlatform, memoryHierarchy: MemoryHierarchy,
-                        defaultTargetMemoryLevel: MemoryLevel) -> Union[MemoryPlatform, MemoryPlatformWrapper]:
+                        defaultTargetMemoryLevel: MemoryLevel) -> MemoryPlatform | MemoryPlatformWrapper:
     if isinstance(platform, PULPPlatform):
         return MemoryPULPPlatformWrapper(platform, memoryHierarchy, defaultTargetMemoryLevel)
     elif isinstance(platform, NeurekaPlatform):
@@ -106,13 +106,13 @@ def setupMemoryPlatform(platform: DeploymentPlatform, memoryHierarchy: MemoryHie
 
 def mapDeployer(platform: DeploymentPlatform,
                 graph: gs.Graph,
-                inputTypes: Dict[str, Type[Pointer]],
-                loweringOptimizer: Optional[TopologyOptimizer] = None,
-                scheduler: Optional[Callable] = None,
-                name: Optional[str] = None,
-                default_channels_first: Optional[bool] = None,
-                deeployStateDir: Optional[str] = None,
-                inputOffsets: Optional[Dict[str, int]] = None) -> NetworkDeployer:
+                inputTypes: dict[str, type[Pointer]],
+                loweringOptimizer: TopologyOptimizer | None = None,
+                scheduler: Callable | None = None,
+                name: str | None = None,
+                default_channels_first: bool | None = None,
+                deeployStateDir: str | None = None,
+                inputOffsets: dict[str, int] | None = None) -> NetworkDeployer:
 
     if scheduler is None:
         scheduler = defaultScheduler

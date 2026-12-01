@@ -4,7 +4,6 @@
 
 import copy
 from itertools import zip_longest
-from typing import List, Tuple
 
 import numpy as np
 
@@ -20,7 +19,7 @@ class SingleOperationPerElementLayer(ONNXLayer):
 
 class ConcatLayer(ONNXLayer):
 
-    def __init__(self, maps: List[NodeMapper]):
+    def __init__(self, maps: list[NodeMapper]):
         super().__init__(maps)
 
 
@@ -30,31 +29,31 @@ class SplitLayer(ONNXLayer):
 
 class iRMSNormLayer(ONNXLayer):
 
-    def __init__(self, maps: List[NodeMapper]):
+    def __init__(self, maps: list[NodeMapper]):
         super().__init__(maps)
 
 
 class SliceLayer(ONNXLayer):
 
-    def __init__(self, maps: List[NodeMapper]):
+    def __init__(self, maps: list[NodeMapper]):
         super().__init__(maps)
 
 
 class ReshapeLayer(ONNXLayer):
 
-    def __init__(self, maps: List[NodeMapper]):
+    def __init__(self, maps: list[NodeMapper]):
         super().__init__(maps)
 
 
 class GatherLayer(ONNXLayer):
 
-    def __init__(self, maps: List[NodeMapper]):
+    def __init__(self, maps: list[NodeMapper]):
         super().__init__(maps)
 
 
 class GELULayer(ONNXLayer):
 
-    def __init__(self, maps: List[NodeMapper]):
+    def __init__(self, maps: list[NodeMapper]):
         super().__init__(maps)
 
     def computeOps(self):
@@ -72,7 +71,7 @@ class GELULayer(ONNXLayer):
 
 class GELUGradLayer(ONNXLayer):
 
-    def __init__(self, maps: List[NodeMapper]):
+    def __init__(self, maps: list[NodeMapper]):
         super().__init__(maps)
 
     def computeOps(self):
@@ -84,20 +83,20 @@ class GELUGradLayer(ONNXLayer):
 
 class iHardswishLayer(ONNXLayer):
 
-    def __init__(self, maps: List[NodeMapper]):
+    def __init__(self, maps: list[NodeMapper]):
         super().__init__(maps)
 
 
 class iNoNormLayer(ONNXLayer):
 
-    def __init__(self, maps: List[NodeMapper]):
+    def __init__(self, maps: list[NodeMapper]):
         super().__init__(maps)
 
     def computeOps(self):
         return self.mapper.parser.operatorRepresentation['size'] * 4  # 2 mul, 1 add, 1 right shift
 
     def computeShapes(self, inputShapes: Shape, outputShapes: Shape, operatorRepresentation: OperatorRepresentation,
-                      channels_first: bool) -> Tuple[Shape]:
+                      channels_first: bool) -> tuple[Shape]:
 
         # JUNGVI: Broadcast the weights and bias to have as many dimensions as the inputs
         inputShapes[1] = [1] * (len(inputShapes[0]) - len(inputShapes[1])) + list(inputShapes[1])
@@ -107,19 +106,19 @@ class iNoNormLayer(ONNXLayer):
 
 class RQSiGELULayer(GELULayer):
 
-    def __init__(self, maps: List[NodeMapper]):
+    def __init__(self, maps: list[NodeMapper]):
         super().__init__(maps)
 
 
 class RQSiHardswishLayer(iHardswishLayer):
 
-    def __init__(self, maps: List[NodeMapper]):
+    def __init__(self, maps: list[NodeMapper]):
         super().__init__(maps)
 
 
 class SoftmaxLayer(ONNXLayer):
 
-    def __init__(self, maps: List[NodeMapper]):
+    def __init__(self, maps: list[NodeMapper]):
         super().__init__(maps)
 
     def computeOps(self):
@@ -140,7 +139,7 @@ class SoftmaxLayer(ONNXLayer):
 
 class SoftmaxGradLayer(ONNXLayer):
 
-    def __init__(self, maps: List[NodeMapper]):
+    def __init__(self, maps: list[NodeMapper]):
         super().__init__(maps)
 
     def computeOps(self):
@@ -158,17 +157,17 @@ class SoftmaxGradLayer(ONNXLayer):
 
 class ITAMaxLayer(ONNXLayer):
 
-    def __init__(self, maps: List[NodeMapper]):
+    def __init__(self, maps: list[NodeMapper]):
         super().__init__(maps)
 
 
 class RequantShiftLayer(ONNXLayer):
 
-    def __init__(self, maps: List[NodeMapper]):
+    def __init__(self, maps: list[NodeMapper]):
         super().__init__(maps)
 
-    def computeShapes(self, inputShapes: List[Shape], outputShapes: Shape, operatorRepresentation,
-                      channels_first) -> Tuple[Shape, Shape]:
+    def computeShapes(self, inputShapes: list[Shape], outputShapes: Shape, operatorRepresentation,
+                      channels_first) -> tuple[Shape, Shape]:
 
         # Resolve the layout once, from the parameter shapes before broadcasting. RequantShiftParser.parseNodeCtxt and
         # the templates read it back from operatorRepresentation.
@@ -198,7 +197,7 @@ class RequantShiftLayer(ONNXLayer):
 class AddLayer(SingleOperationPerElementLayer):
 
     def computeShapes(self, inputShapes: Shape, outputShapes: Shape, operatorRepresentation,
-                      channels_first) -> Tuple[Shape, Shape]:
+                      channels_first) -> tuple[Shape, Shape]:
 
         if len(inputShapes[0]) > len(inputShapes[1]):
             inputShapes[1] = inputShapes[0]
@@ -214,15 +213,15 @@ SubLayer = AddLayer
 
 class MatMulLayer(ONNXLayer):
 
-    def __init__(self, maps: List[NodeMapper]):
+    def __init__(self, maps: list[NodeMapper]):
         super().__init__(maps)
 
     def computeOps(self):
         return 2 * self.mapper.parser.operatorRepresentation['M'] * self.mapper.parser.operatorRepresentation[
             'N'] * self.mapper.parser.operatorRepresentation['O'] * self.mapper.parser.operatorRepresentation['batch']
 
-    def computeShapes(self, inputShapes: Tuple[Shape, Shape], outputShapes: Shape, operatorRepresentation,
-                      channels_first) -> Tuple[Tuple[Shape, Shape], Shape]:
+    def computeShapes(self, inputShapes: tuple[Shape, Shape], outputShapes: Shape, operatorRepresentation,
+                      channels_first) -> tuple[tuple[Shape, Shape], Shape]:
 
         A_shape, B_shape = inputShapes
         if len(A_shape) < 2:
@@ -245,11 +244,11 @@ class MatMulLayer(ONNXLayer):
 
 class RQMatMulLayer(MatMulLayer):
 
-    def __init__(self, maps: List[NodeMapper]):
+    def __init__(self, maps: list[NodeMapper]):
         super().__init__(maps)
 
-    def computeShapes(self, inputShapes: List[Shape], outputShapes: Shape, operatorRepresentation,
-                      channels_first) -> Tuple[Shape, Shape]:
+    def computeShapes(self, inputShapes: list[Shape], outputShapes: Shape, operatorRepresentation,
+                      channels_first) -> tuple[Shape, Shape]:
 
         channel_dim = inputShapes[0][1]
         inputShapes[3] = [inputShapes[0][0]] + list(inputShapes[3][1:])
@@ -265,35 +264,35 @@ class RQMatMulLayer(MatMulLayer):
 
 class PowLayer(ONNXLayer):
 
-    def __init__(self, maps: List[NodeMapper]):
+    def __init__(self, maps: list[NodeMapper]):
         super().__init__(maps)
 
 
 class SqrtLayer(ONNXLayer):
 
-    def __init__(self, maps: List[NodeMapper]):
+    def __init__(self, maps: list[NodeMapper]):
         super().__init__(maps)
 
 
 class DivLayer(ONNXLayer):
 
-    def __init__(self, maps: List[NodeMapper]):
+    def __init__(self, maps: list[NodeMapper]):
         super().__init__(maps)
 
 
 class RQIntegerDivLayer(DivLayer):
 
-    def __init__(self, maps: List[NodeMapper]):
+    def __init__(self, maps: list[NodeMapper]):
         super().__init__(maps)
 
 
 class GEMMLayer(ONNXLayer):
 
-    def __init__(self, maps: List[NodeMapper]):
+    def __init__(self, maps: list[NodeMapper]):
         super().__init__(maps)
 
     def computeShapes(self, inputShapes: Shape, outputShapes: Shape, operatorRepresentation,
-                      channels_first) -> Tuple[Shape, Shape]:
+                      channels_first) -> tuple[Shape, Shape]:
         if operatorRepresentation['transA']:
             M = inputShapes[0][-1]
         else:
@@ -320,11 +319,11 @@ class GEMMLayer(ONNXLayer):
 
 class RQGEMMLayer(GEMMLayer):
 
-    def __init__(self, maps: List[NodeMapper]):
+    def __init__(self, maps: list[NodeMapper]):
         super().__init__(maps)
 
-    def computeShapes(self, inputShapes: List[Shape], outputShapes: Shape, operatorRepresentation,
-                      channels_first) -> Tuple[Shape, Shape]:
+    def computeShapes(self, inputShapes: list[Shape], outputShapes: Shape, operatorRepresentation,
+                      channels_first) -> tuple[Shape, Shape]:
         if operatorRepresentation['transA']:
             M = inputShapes[0][-1]
         else:
@@ -368,10 +367,10 @@ class MulLayer(SingleOperationPerElementLayer):
     """
 
     # Per input: whether it is a ConstantBuffer. Set by broadcast(), since computeShapes only receives shapes.
-    _constantInputs: Tuple[bool, ...] = ()
+    _constantInputs: tuple[bool, ...] = ()
 
     @staticmethod
-    def broadcastShape(lhsShape: Shape, rhsShape: Shape) -> Tuple[int, ...]:
+    def broadcastShape(lhsShape: Shape, rhsShape: Shape) -> tuple[int, ...]:
         lhsShape = tuple(lhsShape)
         rhsShape = tuple(rhsShape)
         broadcastShape = []
@@ -384,7 +383,7 @@ class MulLayer(SingleOperationPerElementLayer):
         return tuple(reversed(broadcastShape))
 
     def computeShapes(self, inputShapes: Shape, outputShapes: Shape, operatorRepresentation,
-                      channels_first) -> Tuple[Shape, Shape]:
+                      channels_first) -> tuple[Shape, Shape]:
 
         outShape = self.broadcastShape(inputShapes[0], inputShapes[1])
         outSize = int(np.prod(outShape))
@@ -409,11 +408,11 @@ class MulLayer(SingleOperationPerElementLayer):
 
 class ConvLayer(ONNXLayer):
 
-    def __init__(self, maps: List[NodeMapper]):
+    def __init__(self, maps: list[NodeMapper]):
         super().__init__(maps)
 
     def computeShapes(self, inputShapes: Shape, outputShapes: Shape, operatorRepresentation,
-                      channels_first) -> Tuple[Shape, Shape]:
+                      channels_first) -> tuple[Shape, Shape]:
         if len(inputShapes) == 3:
             inputShapes[2] = (inputShapes[1][0],)
         return (inputShapes, outputShapes)
@@ -437,7 +436,7 @@ class ConvLayer(ONNXLayer):
 
 class RQSConvLayer(ConvLayer):
 
-    def __init__(self, maps: List[NodeMapper]):
+    def __init__(self, maps: list[NodeMapper]):
         super().__init__(maps)
 
     def computeOps(self):
@@ -454,13 +453,13 @@ class RQSConvLayer(ConvLayer):
 
 class PadLayer(ONNXLayer):
 
-    def __init__(self, maps: List[NodeMapper]):
+    def __init__(self, maps: list[NodeMapper]):
         super().__init__(maps)
 
 
 class MaxPoolLayer(ONNXLayer):
 
-    def __init__(self, maps: List[NodeMapper]):
+    def __init__(self, maps: list[NodeMapper]):
         super().__init__(maps)
 
     def computeOps(self):
@@ -474,17 +473,17 @@ class MaxPoolLayer(ONNXLayer):
 
 class ReduceMeanLayer(ONNXLayer):
 
-    def __init__(self, maps: List[NodeMapper]):
+    def __init__(self, maps: list[NodeMapper]):
         super().__init__(maps)
 
 
 class ReduceSumLayer(ONNXLayer):
 
-    def __init__(self, maps: List[NodeMapper]):
+    def __init__(self, maps: list[NodeMapper]):
         super().__init__(maps)
 
     def computeShapes(self, inputShapes: Shape, outputShapes: Shape, operatorRepresentation,
-                      channels_first) -> Tuple[Shape, Shape]:
+                      channels_first) -> tuple[Shape, Shape]:
         outputShapes = copy.deepcopy(inputShapes)
         axis = operatorRepresentation['axes'][0]
 
@@ -497,11 +496,11 @@ class ReduceSumLayer(ONNXLayer):
 
 class ReduceLogSumExpLayer(ONNXLayer):
 
-    def __init__(self, maps: List[NodeMapper]):
+    def __init__(self, maps: list[NodeMapper]):
         super().__init__(maps)
 
     def computeShapes(self, inputShapes: Shape, outputShapes: Shape, operatorRepresentation,
-                      channels_first) -> Tuple[Shape, Shape]:
+                      channels_first) -> tuple[Shape, Shape]:
         # parseNode already normalized the axes (non-negative, sorted) and rejected non-consecutive ones.
         axes = [int(axis) for axis in operatorRepresentation['axes']]
         reduction = ReduceLogSumExpParser._reductionShapeAndSizes(list(inputShapes[0]), axes,
@@ -519,7 +518,7 @@ class ReluLayer(SingleOperationPerElementLayer):
 
 class LayerNormLayer(ONNXLayer):
 
-    def __init__(self, maps: List[NodeMapper]):
+    def __init__(self, maps: list[NodeMapper]):
         super().__init__(maps)
 
     def computeOps(self):
@@ -534,41 +533,41 @@ class LayerNormLayer(ONNXLayer):
 
 class LayerNormGradLayer(ONNXLayer):
 
-    def __init__(self, maps: List[NodeMapper]):
+    def __init__(self, maps: list[NodeMapper]):
         super().__init__(maps)
 
 
 class TransposeLayer(ONNXLayer):
 
-    def __init__(self, maps: List[NodeMapper]):
+    def __init__(self, maps: list[NodeMapper]):
         super().__init__(maps)
 
 
 class SoftmaxCrossEntropyLossLayer(ONNXLayer):
 
-    def __init__(self, maps: List[NodeMapper]):
+    def __init__(self, maps: list[NodeMapper]):
         super().__init__(maps)
 
 
 class SoftmaxCrossEntropyLossGradLayer(ONNXLayer):
 
-    def __init__(self, maps: List[NodeMapper]):
+    def __init__(self, maps: list[NodeMapper]):
         super().__init__(maps)
 
 
 class SGDLayer(ONNXLayer):
 
-    def __init__(self, maps: List[NodeMapper]):
+    def __init__(self, maps: list[NodeMapper]):
         super().__init__(maps)
 
 
 class LinearAttentionLayer(ONNXLayer):
 
-    def __init__(self, maps: List[NodeMapper]):
+    def __init__(self, maps: list[NodeMapper]):
         super().__init__(maps)
 
     def computeShapes(self, inputShapes: Shape, outputShapes: Shape, operatorRepresentation,
-                      channels_first) -> Tuple[Shape, Shape]:
+                      channels_first) -> tuple[Shape, Shape]:
         inputShapes[4] = inputShapes[3][0]
         inputShapes[6] = inputShapes[5][0]
         inputShapes[8] = inputShapes[7][0]
@@ -582,11 +581,11 @@ class LinearAttentionLayer(ONNXLayer):
 
 class CLCALayer(ONNXLayer):
 
-    def __init__(self, maps: List[NodeMapper]):
+    def __init__(self, maps: list[NodeMapper]):
         super().__init__(maps)
 
     def computeShapes(self, inputShapes: Shape, outputShapes: Shape, operatorRepresentation,
-                      channels_first) -> Tuple[Shape, Shape]:
+                      channels_first) -> tuple[Shape, Shape]:
         inputShapes[3] = inputShapes[2][0]
         inputShapes[5] = inputShapes[4][0]
         inputShapes[7] = inputShapes[6][0]
@@ -653,11 +652,11 @@ class CLCALayer(ONNXLayer):
 
 class MHSALayer(ONNXLayer):
 
-    def __init__(self, maps: List[NodeMapper]):
+    def __init__(self, maps: list[NodeMapper]):
         super().__init__(maps)
 
     def computeShapes(self, inputShapes: Shape, outputShapes: Shape, operatorRepresentation,
-                      channels_first) -> Tuple[Shape, Shape]:
+                      channels_first) -> tuple[Shape, Shape]:
         outputShapes = [[inputShapes[0][0], operatorRepresentation['heads']] + inputShapes[0][1:]]
 
         return (inputShapes, outputShapes)
@@ -685,25 +684,25 @@ class MHSALayer(ONNXLayer):
 
 class DebugPrintLayer(ONNXLayer):
 
-    def __init__(self, maps: List[NodeMapper]):
+    def __init__(self, maps: list[NodeMapper]):
         super().__init__(maps)
 
 
 class QuantLayer(ONNXLayer):
 
-    def __init__(self, maps: List[NodeMapper]):
+    def __init__(self, maps: list[NodeMapper]):
         super().__init__(maps)
 
 
 class DequantLayer(ONNXLayer):
 
-    def __init__(self, maps: List[NodeMapper]):
+    def __init__(self, maps: list[NodeMapper]):
         super().__init__(maps)
 
 
 class BatchNormalizationLayer(ONNXLayer):
 
-    def __init__(self, maps: List[NodeMapper]):
+    def __init__(self, maps: list[NodeMapper]):
         super().__init__(maps)
 
     def computeOps(self):
@@ -717,7 +716,7 @@ class BatchNormalizationLayer(ONNXLayer):
 class ConvTransposeLayer(ONNXLayer):
 
     def computeShapes(self, inputShapes: Shape, outputShapes: Shape, operatorRepresentation,
-                      channels_first) -> Tuple[Shape, Shape]:
+                      channels_first) -> tuple[Shape, Shape]:
         """
         Infers output shapes for ConvTranspose using only static info.
         - inputShapes[0]: input tensor shape (e.g., [N, C_in, W] for 1D, [N, C_in, H, W] for 2D)
@@ -771,7 +770,7 @@ class RMSNormLayer(ONNXLayer):
     https://onnx.ai/onnx/operators/onnx__RMSNormalization.html#rmsnormalization-23
     """
 
-    def __init__(self, maps: List[NodeMapper]):
+    def __init__(self, maps: list[NodeMapper]):
         super().__init__(maps)
 
     def computeOps(self):

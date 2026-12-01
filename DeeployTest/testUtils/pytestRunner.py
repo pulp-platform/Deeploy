@@ -4,7 +4,7 @@
 
 import os
 from pathlib import Path
-from typing import List, Literal, Optional
+from typing import Literal
 
 from .core import DeeployTestConfig, build_binary, configure_cmake, get_test_paths, run_complete_test, run_simulation
 
@@ -34,11 +34,11 @@ def create_test_config(
     simulator: Literal['gvsoc', 'banshee', 'qemu', 'vsim', 'vsim.gui', 'verilator', 'host', 'board', 'none'],
     deeploy_test_dir: str,
     toolchain: str,
-    toolchain_dir: Optional[str],
-    cmake_args: List[str],
+    toolchain_dir: str | None,
+    cmake_args: list[str],
     tiling: bool = False,
-    cores: Optional[int] = None,
-    l1: Optional[int] = None,
+    cores: int | None = None,
+    l1: int | None = None,
     l2: int = 1024000,
     default_mem_level: str = "L2",
     double_buffer: bool = False,
@@ -49,7 +49,7 @@ def create_test_config(
     plot_mem_alloc: bool = False,
     randomized_mem_scheduler: bool = False,
     profile_untiled: bool = False,
-    gen_args: Optional[List[str]] = None,
+    gen_args: list[str] | None = None,
 ) -> DeeployTestConfig:
 
     test_dir = f"Tests/{test_name}"

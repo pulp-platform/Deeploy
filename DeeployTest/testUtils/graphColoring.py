@@ -2,12 +2,10 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from typing import List, Union
-
 import onnx_graphsurgeon as gs
 
 
-def graph_coloring(graph: gs.Graph, colors: List[str], frequency: Union[int, List[int]], color_attr: str):
+def graph_coloring(graph: gs.Graph, colors: list[str], frequency: int | list[int], color_attr: str):
     color_count = 0
     i_color = 0
     graph = graph.copy()

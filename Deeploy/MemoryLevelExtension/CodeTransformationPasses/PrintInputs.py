@@ -3,7 +3,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
 import re
-from typing import Optional, Tuple
 
 from Deeploy.CommonExtensions.CodeTransformationPasses.PrintInputs import PrintConstantGeneration, \
     PrintInputGeneration, PrintOutputGeneration, _DebugPrintTemplate
@@ -43,7 +42,7 @@ class _MemoryAwareGeneration():
     deployments.
     """
 
-    def __init__(self, memoryHierarchyRegex: Optional[str] = None):
+    def __init__(self, memoryHierarchyRegex: str | None = None):
         """
         Initialize the MemoryAwareGeneration base class.
 
@@ -125,7 +124,7 @@ class MemoryAwarePrintInputGeneration(_MemoryAwareGeneration, PrintInputGenerati
               ctxt: NetworkContext,
               executionBlock: ExecutionBlock,
               name: str,
-              verbose: CodeGenVerbosity = _NoVerbosity) -> Tuple[NetworkContext, ExecutionBlock]:
+              verbose: CodeGenVerbosity = _NoVerbosity) -> tuple[NetworkContext, ExecutionBlock]:
         """
         Apply memory-aware input tensor printing transformation.
 
@@ -199,7 +198,7 @@ class MemoryAwarePrintOutputGeneration(_MemoryAwareGeneration, PrintOutputGenera
               ctxt: NetworkContext,
               executionBlock: ExecutionBlock,
               name: str,
-              verbose: CodeGenVerbosity = _NoVerbosity) -> Tuple[NetworkContext, ExecutionBlock]:
+              verbose: CodeGenVerbosity = _NoVerbosity) -> tuple[NetworkContext, ExecutionBlock]:
         """
         Apply memory-aware output tensor printing transformation.
 
@@ -278,7 +277,7 @@ class MemoryAwarePrintConstantGeneration(_MemoryAwareGeneration, PrintConstantGe
               ctxt: NetworkContext,
               executionBlock: ExecutionBlock,
               name: str,
-              verbose: CodeGenVerbosity = _NoVerbosity) -> Tuple[NetworkContext, ExecutionBlock]:
+              verbose: CodeGenVerbosity = _NoVerbosity) -> tuple[NetworkContext, ExecutionBlock]:
         """
         Apply memory-aware constant tensor printing transformation.
 

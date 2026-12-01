@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from typing import Callable, Dict, List, Type
+from collections.abc import Callable
 
 import numpy as np
 import onnx_graphsurgeon as gs
@@ -32,7 +32,7 @@ class PULPDeployer(SignPropDeployer):
     def __init__(self,
                  graph: gs.Graph,
                  deploymentPlatform: DeploymentPlatform,
-                 inputTypes: Dict[str, Type[Pointer]],
+                 inputTypes: dict[str, type[Pointer]],
                  loweringOptimizer: TopologyOptimizer,
                  scheduler: Callable = lambda x: x,
                  name: str = 'DeeployNetwork',
@@ -91,7 +91,7 @@ class PULPDeployer(SignPropDeployer):
         self.ctxt.hoistGlobalDefinition("cluster_dev", "extern struct pi_device cluster_dev;")
         return True
 
-    def _l3ConstBuffer(self) -> List[VariableBuffer]:
+    def _l3ConstBuffer(self) -> list[VariableBuffer]:
         return [
             buf for buf in self.ctxt.globalObjects.values() if all([
                 isinstance(buf, VariableBuffer) and buf._deploy,

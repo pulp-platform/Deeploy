@@ -3,7 +3,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
 from abc import abstractmethod
-from typing import Dict, List, Tuple
 
 import numpy as np
 
@@ -18,7 +17,7 @@ def _getBorderTileSize(fullDim: int, tileDim: int) -> int:
     return fullDim % tileDim if fullDim % tileDim > 0 else tileDim
 
 
-def ioStridesFromDimensions(width: int, channel: int, bits: int) -> Tuple[int, int]:
+def ioStridesFromDimensions(width: int, channel: int, bits: int) -> tuple[int, int]:
     """stridesFromDimensions
     Returns strides in bytes.
     """
@@ -57,12 +56,12 @@ class NeurekaConvTemplate(NodeTemplate):
     def getCounters(
             cls, channel_in: int, height_out: int, width_out: int, channel_out: int, padding_bottom: int,
             padding_right: int,
-            operatorRepresentation: OperatorRepresentation) -> Tuple[int, int, int, int, int, int, int, int, int, int]:
+            operatorRepresentation: OperatorRepresentation) -> tuple[int, int, int, int, int, int, int, int, int, int]:
         pass
 
     @classmethod
     @abstractmethod
-    def getWeightStrides(cls, channel_in: int) -> Tuple[int, int, int]:
+    def getWeightStrides(cls, channel_in: int) -> tuple[int, int, int]:
         pass
 
     @classmethod
@@ -71,7 +70,7 @@ class NeurekaConvTemplate(NodeTemplate):
         pass
 
     def alignToContext(self, ctxt: NetworkContext,
-                       operatorRepresentation: OperatorRepresentation) -> Tuple[NetworkContext, Dict, List[str]]:
+                       operatorRepresentation: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
         data_in: ConstantBuffer = ctxt.lookup(operatorRepresentation['data_in'])
         data_out: ConstantBuffer = ctxt.lookup(operatorRepresentation['data_out'])
         weight: ConstantBuffer = ctxt.lookup(operatorRepresentation['weight'])
@@ -157,7 +156,7 @@ class Neureka2DPWConvTemplate(NeurekaConvTemplate):
     def getCounters(
             cls, channel_in: int, height_out: int, width_out: int, channel_out: int, padding_bottom: int,
             padding_right: int,
-            operatorRepresentation: OperatorRepresentation) -> Tuple[int, int, int, int, int, int, int, int, int, int]:
+            operatorRepresentation: OperatorRepresentation) -> tuple[int, int, int, int, int, int, int, int, int, int]:
         n_channel_out_subtiles = _getNumTiles(channel_out, 32)
         n_channel_in_subtiles = _getNumTiles(channel_in, 32)
         n_height_out_subtiles = _getNumTiles(height_out, 6)
@@ -175,7 +174,7 @@ class Neureka2DPWConvTemplate(NeurekaConvTemplate):
                 width_in_border)
 
     @classmethod
-    def getWeightStrides(cls, channel_in: int) -> Tuple[int, int, int]:
+    def getWeightStrides(cls, channel_in: int) -> tuple[int, int, int]:
         n_channel_in = _getNumTiles(channel_in, 32)
         _NEUREKA_WEIGHT_BANDWIDTH_BYTES = 32
         return _NEUREKA_WEIGHT_BANDWIDTH_BYTES, _NEUREKA_WEIGHT_BANDWIDTH_BYTES * n_channel_in, 0
@@ -204,7 +203,7 @@ class Neureka2DDWConvTemplate(NeurekaConvTemplate):
     def getCounters(
             cls, channel_in: int, height_out: int, width_out: int, channel_out: int, padding_bottom: int,
             padding_right: int,
-            operatorRepresentation: OperatorRepresentation) -> Tuple[int, int, int, int, int, int, int, int, int, int]:
+            operatorRepresentation: OperatorRepresentation) -> tuple[int, int, int, int, int, int, int, int, int, int]:
         _ = operatorRepresentation  # operatorRepresentation not accessed for now because it's just for pointwise kernels
 
         n_channel_out_subtiles = _getNumTiles(channel_out, 28)
@@ -224,7 +223,7 @@ class Neureka2DDWConvTemplate(NeurekaConvTemplate):
                 width_in_border)
 
     @classmethod
-    def getWeightStrides(cls, channel_in: int) -> Tuple[int, int, int]:
+    def getWeightStrides(cls, channel_in: int) -> tuple[int, int, int]:
         _NEUREKA_WEIGHT_BANDWIDTH_BYTES = 32
         return _NEUREKA_WEIGHT_BANDWIDTH_BYTES, 0, 0
 
@@ -252,7 +251,7 @@ class Neureka2DDenseConvTemplate(NeurekaConvTemplate):
     def getCounters(
             cls, channel_in: int, height_out: int, width_out: int, channel_out: int, padding_bottom: int,
             padding_right: int,
-            operatorRepresentation: OperatorRepresentation) -> Tuple[int, int, int, int, int, int, int, int, int, int]:
+            operatorRepresentation: OperatorRepresentation) -> tuple[int, int, int, int, int, int, int, int, int, int]:
         _ = operatorRepresentation  # operatorRepresentation not accessed for now because it's just for pointwise kernels
 
         n_channel_out_subtiles = _getNumTiles(channel_out, 32)
@@ -272,7 +271,7 @@ class Neureka2DDenseConvTemplate(NeurekaConvTemplate):
                 width_in_border)
 
     @classmethod
-    def getWeightStrides(cls, channel_in: int) -> Tuple[int, int, int]:
+    def getWeightStrides(cls, channel_in: int) -> tuple[int, int, int]:
         n_channel_in = _getNumTiles(channel_in, 28)
         _NEUREKA_WEIGHT_BANDWIDTH_BYTES = 32
         return _NEUREKA_WEIGHT_BANDWIDTH_BYTES, _NEUREKA_WEIGHT_BANDWIDTH_BYTES * 8 * n_channel_in, 0

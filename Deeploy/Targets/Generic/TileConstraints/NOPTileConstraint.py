@@ -2,8 +2,6 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from typing import Dict, List
-
 from Deeploy.DeeployTypes import NetworkContext
 from Deeploy.TilingExtension.TileConstraint import TileConstraint
 from Deeploy.TilingExtension.TilerModel import TilerModel
@@ -12,12 +10,12 @@ from Deeploy.TilingExtension.TilerModel import TilerModel
 class NOPTileConstraint(TileConstraint):
 
     @staticmethod
-    def addGeometricalConstraint(tilerModel: TilerModel, parseDict: Dict, ctxt: NetworkContext) -> TilerModel:
+    def addGeometricalConstraint(tilerModel: TilerModel, parseDict: dict, ctxt: NetworkContext) -> TilerModel:
 
         inputBufferName = parseDict['data_in']
         outputBufferName = parseDict['data_out']
 
-        pointer: List[str] = []
+        pointer: list[str] = []
 
         for key, value in parseDict.items():
             if not isinstance(value, str):

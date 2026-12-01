@@ -2,8 +2,6 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from typing import Dict, List, Tuple, Union
-
 from ortools.constraint_solver.pywrapcp import IntVar
 
 from Deeploy.DeeployTypes import NetworkContext, NodeTemplate, OperatorRepresentation
@@ -15,7 +13,7 @@ class PULP2DConvTemplate(NodeTemplate):
         super().__init__(templateStr)
 
     def alignToContext(self, ctxt: NetworkContext,
-                       operatorRepresentation: OperatorRepresentation) -> Tuple[NetworkContext, Dict, List[str]]:
+                       operatorRepresentation: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
         # Extract signedness information of input, weights and output
         signedW = ctxt.lookup(operatorRepresentation['weight'])._type.referencedType.typeMin < 0
         signedI = ctxt.lookup(operatorRepresentation['data_in'])._type.referencedType.typeMin < 0
@@ -26,16 +24,15 @@ class PULP2DConvTemplate(NodeTemplate):
 
         return ctxt, operatorRepresentation, []
 
-    def computeTransientBuffersSize(
-            self, ctxt: NetworkContext,
-            operatorRepresentation: OperatorRepresentation) -> List[Tuple[str, Union[int, IntVar]]]:
+    def computeTransientBuffersSize(self, ctxt: NetworkContext,
+                                    operatorRepresentation: OperatorRepresentation) -> list[tuple[str, int | IntVar]]:
         im2col_dim = 2 * 8 * (operatorRepresentation['ch_im_in'] * operatorRepresentation['dim_kernel_x'] *
                               operatorRepresentation['dim_kernel_y'])
         im2col_name = operatorRepresentation['nodeName'] + "_buffer"
         return [(im2col_name, im2col_dim)]
 
     def hoistTransientBuffers(self, ctxt: NetworkContext,
-                              operatorRepresentation: OperatorRepresentation) -> Tuple[NetworkContext, Dict, List[str]]:
+                              operatorRepresentation: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
         im2col_name, im2col_dim = self.computeTransientBuffersSize(ctxt, operatorRepresentation)[0]
         ctxt.hoistTransientBuffer(im2col_name, im2col_dim)
 
@@ -47,9 +44,8 @@ class PULP2DConvTemplate(NodeTemplate):
 class PULPStemConvTemplate(PULP2DConvTemplate):
 
     @staticmethod
-    def computeTransientBuffersSize(
-            ctxt: NetworkContext,
-            operatorRepresentation: OperatorRepresentation) -> List[Tuple[str, Union[int, IntVar]]]:
+    def computeTransientBuffersSize(ctxt: NetworkContext,
+                                    operatorRepresentation: OperatorRepresentation) -> list[tuple[str, int | IntVar]]:
         # PULPStemConv3x3.c sums the input channels through one column of 32-bit
         # accumulators per core, so this follows the output tile's height.
         dim = 4 * 8 * operatorRepresentation['dim_im_out_x']
@@ -57,7 +53,7 @@ class PULPStemConvTemplate(PULP2DConvTemplate):
         return [(name, dim)]
 
     def hoistTransientBuffers(self, ctxt: NetworkContext,
-                              operatorRepresentation: OperatorRepresentation) -> Tuple[NetworkContext, Dict, List[str]]:
+                              operatorRepresentation: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
         # the inherited one asks PULP2DConvTemplate for the size by name, which
         # would hand back the im2col bound instead of the one above
         name, dim = self.computeTransientBuffersSize(ctxt, operatorRepresentation)[0]
@@ -73,7 +69,7 @@ class PULP2DDWConvTemplate(PULP2DConvTemplate):
         super().__init__(templateStr)
 
     def alignToContext(self, ctxt: NetworkContext,
-                       operatorRepresentation: OperatorRepresentation) -> Tuple[NetworkContext, Dict, List[str]]:
+                       operatorRepresentation: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
         # Extract signedness information of input, weights and output
         signedW = ctxt.lookup(operatorRepresentation['weight'])._type.referencedType.typeMin < 0
         signedI = ctxt.lookup(operatorRepresentation['data_in'])._type.referencedType.typeMin < 0
@@ -84,9 +80,8 @@ class PULP2DDWConvTemplate(PULP2DConvTemplate):
 
         return ctxt, operatorRepresentation, []
 
-    def computeTransientBuffersSize(
-            self, ctxt: NetworkContext,
-            operatorRepresentation: OperatorRepresentation) -> List[Tuple[str, Union[int, IntVar]]]:
+    def computeTransientBuffersSize(self, ctxt: NetworkContext,
+                                    operatorRepresentation: OperatorRepresentation) -> list[tuple[str, int | IntVar]]:
         # One column-shaped im2col scratch per core, sized with the kernel's parameters. The call
         # below passes the spatial axes transposed, so dim_in_y is dim_im_in_x and dim_kernel_x is
         # dim_kernel_y.
@@ -106,7 +101,7 @@ class PULP1DConvTemplate(NodeTemplate):
         super().__init__(templateStr)
 
     def alignToContext(self, ctxt: NetworkContext,
-                       operatorRepresentation: OperatorRepresentation) -> Tuple[NetworkContext, Dict, List[str]]:
+                       operatorRepresentation: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
         # Extract signedness information of input, weights and output
         signedW = ctxt.lookup(operatorRepresentation['weight'])._type.referencedType.typeMin < 0
         signedI = ctxt.lookup(operatorRepresentation['data_in'])._type.referencedType.typeMin < 0
@@ -121,15 +116,14 @@ class PULP1DConvTemplate(NodeTemplate):
 
         return ctxt, operatorRepresentation, []
 
-    def computeTransientBuffersSize(
-            self, ctxt: NetworkContext,
-            operatorRepresentation: OperatorRepresentation) -> List[Tuple[str, Union[int, IntVar]]]:
+    def computeTransientBuffersSize(self, ctxt: NetworkContext,
+                                    operatorRepresentation: OperatorRepresentation) -> list[tuple[str, int | IntVar]]:
         im2col_dim = 8 * 2 * operatorRepresentation['ch_im_in'] * operatorRepresentation['dim_kernel_y']
         im2col_name = operatorRepresentation['nodeName'] + "_buffer"
         return [(im2col_name, im2col_dim)]
 
     def hoistTransientBuffers(self, ctxt: NetworkContext,
-                              operatorRepresentation: OperatorRepresentation) -> Tuple[NetworkContext, Dict, List[str]]:
+                              operatorRepresentation: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
         im2col_name, im2col_dim = self.computeTransientBuffersSize(ctxt, operatorRepresentation)[0]
         ctxt.hoistTransientBuffer(im2col_name, im2col_dim)
         operatorRepresentation['ctxtBuffer'] = im2col_name
@@ -142,9 +136,8 @@ class PULP1DDWConvTemplate(PULP1DConvTemplate):
     def __init__(self, templateStr):
         super().__init__(templateStr)
 
-    def computeTransientBuffersSize(
-            self, ctxt: NetworkContext,
-            operatorRepresentation: OperatorRepresentation) -> List[Tuple[str, Union[int, IntVar]]]:
+    def computeTransientBuffersSize(self, ctxt: NetworkContext,
+                                    operatorRepresentation: OperatorRepresentation) -> list[tuple[str, int | IntVar]]:
         # The depthwise pulp-nn kernel reuses one column-shaped im2col scratch
         # per core. Per core it needs `dim_kernel_y * (dim_in_y + pad_top + pad_bot) + dim_kernel_y` bytes (the trailing `+ dim_kernel_y` is the safety zone for the last v4u write).
         pad_top = operatorRepresentation['padding_y_top']

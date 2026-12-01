@@ -2,8 +2,6 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from typing import Dict, List, Tuple
-
 from Deeploy.DeeployTypes import NetworkContext, NodeTemplate, OperatorRepresentation
 
 
@@ -13,12 +11,12 @@ class _ITAMaxTemplate(NodeTemplate):
         super().__init__(templateStr)
 
     def alignToContext(self, ctxt: NetworkContext,
-                       operatorRepresentation: OperatorRepresentation) -> Tuple[NetworkContext, Dict]:
+                       operatorRepresentation: OperatorRepresentation) -> tuple[NetworkContext, dict]:
 
         return ctxt, operatorRepresentation, []
 
     def hoistTransientBuffers(self, ctxt: NetworkContext,
-                              operatorRepresentation: OperatorRepresentation) -> Tuple[NetworkContext, Dict, List[str]]:
+                              operatorRepresentation: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
         # WIESEP: Hack: Allocate a buffer for each core
         size = operatorRepresentation['lastDimLength'] * 192
         name = operatorRepresentation['nodeName'] + f"_buffer"

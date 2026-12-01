@@ -4,7 +4,6 @@
 
 import re
 from functools import partial
-from typing import List, Optional, Tuple
 
 from Deeploy.CommonExtensions.CodeTransformationPasses.IntrospectiveCodeTransformation import \
     IntrospectiveCodeTransformationMixIn
@@ -44,7 +43,7 @@ class ArgumentStructGeneration(CodeTransformationPass, IntrospectiveCodeTransfor
               ctxt: NetworkContext,
               executionBlock: ExecutionBlock,
               name: str,
-              verbose: CodeGenVerbosity = _NoVerbosity) -> Tuple[NetworkContext, ExecutionBlock]:
+              verbose: CodeGenVerbosity = _NoVerbosity) -> tuple[NetworkContext, ExecutionBlock]:
         """Apply the argument struct generation transformation.
 
         This transformation generates a struct for the function arguments. It allocates
@@ -92,7 +91,7 @@ class MemoryManagementGeneration(CodeTransformationPass, IntrospectiveCodeTransf
     This pass is responsible for ensuring that memory is allocated for buffers when they are needed and deallocated when
     they are no longer in use."""
 
-    def __init__(self, memoryLevelRegex: Optional[str] = None):
+    def __init__(self, memoryLevelRegex: str | None = None):
         """Initialize the memory management generation pass.
 
         Parameters
@@ -169,7 +168,7 @@ class MemoryManagementGeneration(CodeTransformationPass, IntrospectiveCodeTransf
         return isinstance(buffer, TransientBuffer) and nodeName in buffer._users
 
     @staticmethod
-    def topologicallySortBuffers(buffers: List[VariableBuffer]) -> List[VariableBuffer]:
+    def topologicallySortBuffers(buffers: list[VariableBuffer]) -> list[VariableBuffer]:
         """
         Topologically sorts a list of VariableBuffer objects based on their reference dependencies.
 
@@ -218,7 +217,7 @@ class MemoryManagementGeneration(CodeTransformationPass, IntrospectiveCodeTransf
               ctxt: NetworkContext,
               executionBlock: ExecutionBlock,
               name: str,
-              verbose: CodeGenVerbosity = _NoVerbosity) -> Tuple[NetworkContext, ExecutionBlock]:
+              verbose: CodeGenVerbosity = _NoVerbosity) -> tuple[NetworkContext, ExecutionBlock]:
         """Apply the memory management generation transformation.
 
         This function is responsible for analyzing the memory usage of the given execution block
@@ -298,7 +297,7 @@ class MemoryPassthroughGeneration(MemoryManagementGeneration):
     code that reflects these changes.
     """
 
-    def __init__(self, memoryHierarchyRegex: Optional[str] = None):
+    def __init__(self, memoryHierarchyRegex: str | None = None):
         """Initialize the memory management passthrough pass.
 
         Args:
@@ -311,7 +310,7 @@ class MemoryPassthroughGeneration(MemoryManagementGeneration):
               ctxt: NetworkContext,
               executionBlock: ExecutionBlock,
               name: str,
-              verbose: CodeGenVerbosity = _NoVerbosity) -> Tuple[NetworkContext, ExecutionBlock]:
+              verbose: CodeGenVerbosity = _NoVerbosity) -> tuple[NetworkContext, ExecutionBlock]:
         """Apply the memory management passthrough transformation.
 
         This function marks buffers as live or dead based on their usage, without performing any actual

@@ -2,8 +2,6 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from typing import Dict, List
-
 from Deeploy.CommonExtensions.DataTypes import uint32_t
 from Deeploy.DeeployTypes import NetworkContext, OperatorRepresentation, VariableBuffer
 from Deeploy.Targets.Neureka.Templates.ConvTemplate import Neureka2DPWConvTemplate
@@ -24,7 +22,7 @@ class NeurekaPWConv2DTileConstraint(NeurekaConvTileConstraint):
     _ConvTemplate = Neureka2DPWConvTemplate
 
     @staticmethod
-    def addGeometricalConstraint(tilerModel: TilerModel, parseDict: Dict, ctxt: NetworkContext) -> TilerModel:
+    def addGeometricalConstraint(tilerModel: TilerModel, parseDict: dict, ctxt: NetworkContext) -> TilerModel:
         inputBufferName = parseDict['data_in']
         weightBufferName = parseDict['weight']
         outputBufferName = parseDict['data_out']
@@ -60,7 +58,7 @@ class NeurekaPWConv2DTileConstraint(NeurekaConvTileConstraint):
         return tilerModel
 
     @staticmethod
-    def addPolicyConstraint(tilerModel: TilerModel, parseDict: Dict, ctxt: NetworkContext) -> TilerModel:
+    def addPolicyConstraint(tilerModel: TilerModel, parseDict: dict, ctxt: NetworkContext) -> TilerModel:
 
         # Get to-be-tiled tensor's buffers
         inputBuffer = ctxt.lookup(name = parseDict['data_in'])
@@ -125,9 +123,9 @@ class NeurekaPWConv2DTileConstraint(NeurekaConvTileConstraint):
         return tilerModel
 
     @classmethod
-    def _addWeightSchedule(cls, rep: PerTileReplacements, inputLoadSchedule: List[Dict[str, HyperRectangle]],
-                           inputBaseOffsets: Dict[str, List[int]], outputBaseOffsets: Dict[str, List[int]],
-                           absoluteOutputCubes: List[AbsoluteHyperRectangle], tilingSolution: NodeMemoryConstraint,
+    def _addWeightSchedule(cls, rep: PerTileReplacements, inputLoadSchedule: list[dict[str, HyperRectangle]],
+                           inputBaseOffsets: dict[str, list[int]], outputBaseOffsets: dict[str, list[int]],
+                           absoluteOutputCubes: list[AbsoluteHyperRectangle], tilingSolution: NodeMemoryConstraint,
                            targetMemLevel: str, ctxt: NetworkContext,
                            operatorRepresentation: OperatorRepresentation) -> None:
 

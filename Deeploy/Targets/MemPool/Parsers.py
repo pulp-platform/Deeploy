@@ -2,8 +2,6 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from typing import Tuple
-
 import onnx_graphsurgeon as gs
 
 from Deeploy.DeeployTypes import NetworkContext
@@ -41,7 +39,7 @@ class MemPoolMHSAParser(MHSAParser):
     def parseNodeCtxt(self,
                       ctxt: NetworkContext,
                       node: gs.Node,
-                      channels_first: bool = True) -> Tuple[NetworkContext, bool]:
+                      channels_first: bool = True) -> tuple[NetworkContext, bool]:
 
         newCtxt, ret = super().parseNodeCtxt(ctxt, node, channels_first)
 
@@ -74,7 +72,7 @@ class MemPoolM1HSAParser(MemPoolMHSAParser):
     def parseNodeCtxt(self,
                       ctxt: NetworkContext,
                       node: gs.Node,
-                      channels_first: bool = True) -> Tuple[NetworkContext, bool]:
+                      channels_first: bool = True) -> tuple[NetworkContext, bool]:
 
         newCtxt, ret = super().parseNodeCtxt(ctxt, node, channels_first)
 
@@ -98,7 +96,7 @@ class MemPoolM2HSAParser(MemPoolMHSAParser):
     def parseNodeCtxt(self,
                       ctxt: NetworkContext,
                       node: gs.Node,
-                      channels_first: bool = True) -> Tuple[NetworkContext, bool]:
+                      channels_first: bool = True) -> tuple[NetworkContext, bool]:
         ctxt = ctxt.copy()
         newCtxt, ret = super().parseNodeCtxt(ctxt, node, channels_first)
 
@@ -122,7 +120,7 @@ class MemPoolITAM4HSAParser(MemPoolMHSAParser):
     def parseNodeCtxt(self,
                       ctxt: NetworkContext,
                       node: gs.Node,
-                      channels_first: bool = True) -> Tuple[NetworkContext, bool]:
+                      channels_first: bool = True) -> tuple[NetworkContext, bool]:
         ctxt = ctxt.copy()
         newCtxt, ret = super().parseNodeCtxt(ctxt, node, channels_first)
 

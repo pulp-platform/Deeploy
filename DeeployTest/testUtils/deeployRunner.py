@@ -7,7 +7,6 @@ import codecs
 import os
 import sys
 from pathlib import Path
-from typing import Optional
 
 import coloredlogs
 
@@ -33,7 +32,7 @@ class DeeployRunnerArgumentParser(argparse.ArgumentParser):
 
     def __init__(self,
                  tiling_arguments: bool,
-                 description: Optional[str] = None,
+                 description: str | None = None,
                  platform_required: bool = True,
                  allow_extra_args: bool = False):
         formatter = _ArgumentDefaultMetavarTypeFormatter
@@ -194,7 +193,7 @@ def create_config_from_args(args: argparse.Namespace,
                             platform: str,
                             simulator: str,
                             tiling: bool,
-                            platform_specific_cmake_args: Optional[list] = None) -> DeeployTestConfig:
+                            platform_specific_cmake_args: list | None = None) -> DeeployTestConfig:
 
     script_path = Path(__file__).resolve()
     base_dir = script_path.parent.parent
@@ -335,11 +334,11 @@ def print_configuration(config: DeeployTestConfig):
     print(f"\n{BOLD}{CYAN}═══════════════════════════════════════════════════════════════{RESET}\n")
 
 
-def main(default_platform: Optional[str] = None,
-         default_simulator: Optional[str] = None,
+def main(default_platform: str | None = None,
+         default_simulator: str | None = None,
          tiling_enabled: bool = False,
-         platform_specific_cmake_args: Optional[list] = None,
-         parsed_args: Optional[argparse.Namespace] = None,
+         platform_specific_cmake_args: list | None = None,
+         parsed_args: argparse.Namespace | None = None,
          parser_setup_callback = None):
     """
     Main entry point for Deeploy test runners.

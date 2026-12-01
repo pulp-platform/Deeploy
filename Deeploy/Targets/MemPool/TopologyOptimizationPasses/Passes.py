@@ -3,7 +3,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
 from functools import partial
-from typing import Dict, Union
 
 import numpy as np
 import onnx_graphsurgeon as gs
@@ -89,7 +88,7 @@ class MemPoolGEMMRequantMergePass(ReplaceSequentialPatternPass):
 def _fuse_mhsa_fun(graph: gs.Graph, match: Match, name: str, batchedMatMul = False):
     # matched_nodes = [m for k, m in match.nodes_map.items()]
 
-    def get_named_node(nodes_map: Dict, name: str) -> Union[gs.Node, None]:
+    def get_named_node(nodes_map: dict, name: str) -> gs.Node | None:
         if name in nodes_map:
             return nodes_map[name]
         return None
@@ -397,7 +396,7 @@ class MemPoolFuseMHSAPass(ReplaceSequentialPatternPass):
 
 def _split_mhsa_fun(graph: gs.Graph, match: Match, name: str):
 
-    def get_named_node(nodes_map: Dict, name: str) -> gs.Node:
+    def get_named_node(nodes_map: dict, name: str) -> gs.Node:
         if name in nodes_map:
             return nodes_map[name]
         raise KeyError(f"Did not find node with name {name}")

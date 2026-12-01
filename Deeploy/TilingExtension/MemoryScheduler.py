@@ -7,7 +7,7 @@ from __future__ import annotations
 import random
 from collections import OrderedDict
 from dataclasses import dataclass
-from typing import Dict, List, Literal, Optional, Tuple, Union
+from typing import Literal
 
 import numpy as np
 from ortools.constraint_solver.pywrapcp import IntVar
@@ -23,15 +23,15 @@ from Deeploy.TilingExtension.TilerModel import TilerModel
 class MemoryBlock:
     name: str
     level: str
-    _lifetime: Tuple[int, int]
-    _addrSpace: Optional[Tuple[int, int]] = None
+    _lifetime: tuple[int, int]
+    _addrSpace: tuple[int, int] | None = None
 
     @property
-    def addrSpace(self) -> Optional[Tuple[int, int]]:
+    def addrSpace(self) -> tuple[int, int] | None:
         return self._addrSpace
 
     @addrSpace.setter
-    def addrSpace(self, addrSpace: Optional[Tuple[int, int]]):
+    def addrSpace(self, addrSpace: tuple[int, int] | None):
         if addrSpace is None:
             self._addrSpace = None
             return
@@ -40,15 +40,15 @@ class MemoryBlock:
         self._addrSpace = addrSpace
 
     @property
-    def lifetime(self) -> Tuple[int, int]:
+    def lifetime(self) -> tuple[int, int]:
         return self._lifetime
 
     @lifetime.setter
-    def lifetime(self, lifetime: Tuple[int, int]):
+    def lifetime(self, lifetime: tuple[int, int]):
         assert lifetime[0] <= lifetime[1], "Lifetime range needs to be ordered from lesser to greater!"
         self._lifetime = lifetime
 
-    def __init__(self, name: str, level: str, lifetime: Tuple[int, int], addrSpace: Optional[Tuple[int, int]]):
+    def __init__(self, name: str, level: str, lifetime: tuple[int, int], addrSpace: tuple[int, int] | None):
         self.name = name
         self.level = level
         self.lifetime = lifetime
@@ -86,7 +86,7 @@ class MemoryScheduler():
     byteAlignment = 4
 
     @staticmethod
-    def overlap(lifetimeA: Tuple[int, int], lifetimeB: Tuple[int, int]) -> bool:
+    def overlap(lifetimeA: tuple[int, int], lifetimeB: tuple[int, int]) -> bool:
         overlap: bool = False
         overlap |= (lifetimeA[0] >= lifetimeB[0] and lifetimeA[0] <= lifetimeB[1])
         overlap |= (lifetimeB[0] >= lifetimeA[0] and lifetimeB[0] <= lifetimeA[1])
@@ -99,14 +99,13 @@ class MemoryScheduler():
         self.tileScheduler = tileScheduler
 
         self.seed = seed
-        self.memoryMap: Dict[str, List[List[MemoryBlock]]] = {}
+        self.memoryMap: dict[str, list[list[MemoryBlock]]] = {}
 
-        self._permutationState: Dict[str, Union[List[List[Union[IntVar]]], np.ndarray]] = {}
+        self._permutationState: dict[str, list[list[IntVar]] | np.ndarray] = {}
 
-    def _addPermutationMatrix(self, tilerModel: TilerModel, numVars: int,
-                              patternIdx: int) -> List[List[Union[IntVar, int]]]:
+    def _addPermutationMatrix(self, tilerModel: TilerModel, numVars: int, patternIdx: int) -> list[list[IntVar | int]]:
 
-        permMat: List[List[Union[IntVar, int]]] = []
+        permMat: list[list[IntVar | int]] = []
 
         for i in range(numVars):
             rowSumName = f"{self._ROWSUMNAME}_{i}" + self.stringSuffix
@@ -132,8 +131,8 @@ class MemoryScheduler():
 
         return permMat
 
-    def _permuteMatrices(self, tilerModel: TilerModel, permutationMatrix: List[List[Union[IntVar, int]]],
-                         adjacencyMatrix: List[List[int]], costVector: List[Union[int, IntVar]], patternIdx: int):
+    def _permuteMatrices(self, tilerModel: TilerModel, permutationMatrix: list[list[IntVar | int]],
+                         adjacencyMatrix: list[list[int]], costVector: list[int | IntVar], patternIdx: int):
 
         def boolMatMulSingle(A, B, row, col, transposeB = False):
 
@@ -158,9 +157,9 @@ class MemoryScheduler():
 
             return constr
 
-        permAdj_intermediate: List[List[Union[IntVar, int]]] = []
-        permAdj: List[List[Union[IntVar, int]]] = []
-        permCost: List[Union[IntVar, int]] = []
+        permAdj_intermediate: list[list[IntVar | int]] = []
+        permAdj: list[list[IntVar | int]] = []
+        permCost: list[IntVar | int] = []
 
         numVars = len(costVector)
 
@@ -199,8 +198,8 @@ class MemoryScheduler():
 
         return permAdj, permCost
 
-    def _generateCost(self, tilerModel: TilerModel, adjMatrix: List[List[Union[int, IntVar]]],
-                      costVector: List[Union[int, IntVar]], patternIdx: int):
+    def _generateCost(self, tilerModel: TilerModel, adjMatrix: list[list[int | IntVar]], costVector: list[int | IntVar],
+                      patternIdx: int):
 
         def maxVal(val) -> int:
             if isinstance(val, int):
@@ -239,11 +238,11 @@ class MemoryScheduler():
 
         return cost
 
-    def _buildInterferenceGraph(self, lifetimeMap) -> Dict[str, List[str]]:
+    def _buildInterferenceGraph(self, lifetimeMap) -> dict[str, list[str]]:
 
-        interferenceGraph: Dict[str, List[str]] = {}
+        interferenceGraph: dict[str, list[str]] = {}
         for name, lifetime in lifetimeMap.items():
-            neighbors: List[str] = []
+            neighbors: list[str] = []
             for neighborName, neighborLifetime in lifetimeMap.items():
                 if neighborName == name:
                     continue
@@ -290,7 +289,7 @@ class MemoryScheduler():
             return False
 
         tensorMap = OrderedDict()
-        tensorLifetimeMap: Dict[str, Tuple[int, int]] = dict()
+        tensorLifetimeMap: dict[str, tuple[int, int]] = dict()
         maxStepIdx = len(patternMemoryConstraint.nodeConstraints)
 
         for stepIdx, nodeConstraint in enumerate(patternMemoryConstraint.nodeConstraints):
@@ -342,7 +341,7 @@ class MemoryScheduler():
         return adjacencyMatrix
 
     def _buildCostVector(self, ctxt, graph, tensorMap, memoryLevel):
-        costVector: List[Union[int, IntVar]] = []
+        costVector: list[int | IntVar] = []
         numVars = len(graph)
 
         if numVars == 0:
@@ -376,7 +375,7 @@ class MemoryScheduler():
 
         return costVector
 
-    def heuristicPermutation(self, adjacencyMatrix, costVector) -> List[int]:
+    def heuristicPermutation(self, adjacencyMatrix, costVector) -> list[int]:
         permutationList = list(range(len(costVector)))
         random.seed(self.seed)
         random.shuffle(permutationList)
@@ -403,7 +402,7 @@ class MemoryScheduler():
 
     # SCHEREMO: Set the end of the lifetime of in-place operator inputs to the lifetime of their outputs
     def _dealiasLifetimeMap(self, ctxt: NetworkContext,
-                            tensorLifetimeMap: Dict[str, Tuple[int, int]]) -> Dict[str, Tuple[int, int]]:
+                            tensorLifetimeMap: dict[str, tuple[int, int]]) -> dict[str, tuple[int, int]]:
 
         tensorLifetimeMap = tensorLifetimeMap.copy()
 
@@ -437,7 +436,7 @@ class MemoryScheduler():
     def _scheduleMemoryConstraints(self,
                                    tilerModel: TilerModel,
                                    ctxt: NetworkContext,
-                                   allMemoryConstraints: List[PatternMemoryConstraints],
+                                   allMemoryConstraints: list[PatternMemoryConstraints],
                                    memoryHierarchy: MemoryHierarchy,
                                    memoryAllocStrategy: Literal["TetrisRandom", "TetrisCo-Opt"],
                                    memoryLevel: str = "L1"):
@@ -457,7 +456,7 @@ class MemoryScheduler():
 
             adjacencyMatrix = self._buildAdjacencyMatrix(interferenceGraph, tensorMap)
             costVector = self._buildCostVector(ctxt, interferenceGraph, tensorMap, memoryLevel)
-            nameVector: List[str] = []
+            nameVector: list[str] = []
 
             blockList = []
 
@@ -506,7 +505,7 @@ class MemoryScheduler():
     def scheduleMemoryConstraints(self,
                                   tilerModel: TilerModel,
                                   ctxt: NetworkContext,
-                                  allMemoryConstraints: List[PatternMemoryConstraints],
+                                  allMemoryConstraints: list[PatternMemoryConstraints],
                                   memoryHierarchy: MemoryHierarchy,
                                   memoryAllocStrategy: Literal["TetrisRandom", "TetrisCo-Opt"],
                                   memoryLevel: str = "L1"):
@@ -587,7 +586,7 @@ class MemoryScheduler():
 
         return hVec
 
-    def getBlockVector(self, patternIdx: int, memoryLevel: str) -> List[MemoryBlock]:
+    def getBlockVector(self, patternIdx: int, memoryLevel: str) -> list[MemoryBlock]:
 
         return self.memoryMap[memoryLevel][patternIdx]
 
@@ -608,7 +607,7 @@ class MemoryScheduler():
 
     def annotateSolution(self, ctxt: NetworkContext, tilerModel: TilerModel):
 
-        def permMatrix2permList(permMatrix: np.ndarray) -> List[int]:
+        def permMatrix2permList(permMatrix: np.ndarray) -> list[int]:
 
             _permMatrix = []
 

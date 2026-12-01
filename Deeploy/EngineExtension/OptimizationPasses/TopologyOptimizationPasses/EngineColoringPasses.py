@@ -2,8 +2,6 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from typing import Dict, Optional, Tuple
-
 import onnx_graphsurgeon as gs
 
 from Deeploy.CommonExtensions.OptimizationPasses.Matchers import Match, SubgraphMatcher
@@ -13,11 +11,11 @@ from Deeploy.DeeployTypes import DeploymentEngine, TopologyOptimizationPass
 
 class EngineMapper:
 
-    def __init__(self, engineDict: Dict[str, DeploymentEngine]) -> None:
+    def __init__(self, engineDict: dict[str, DeploymentEngine]) -> None:
         self.engineDict = engineDict
 
     # Override for a different allocation strategy
-    def mapNodeToEngine(self, node: gs.Node, graph: gs.Graph) -> Optional[DeploymentEngine]:
+    def mapNodeToEngine(self, node: gs.Node, graph: gs.Graph) -> DeploymentEngine | None:
         _ = graph
         for engine in self.engineDict.values():
             if engine.canExecute(node):
@@ -31,7 +29,7 @@ class EngineColoringPass(TopologyOptimizationPass):
         super().__init__()
         self.engineMapper = engineMapper
 
-    def apply(self, graph: gs.Graph) -> Tuple[gs.Graph]:
+    def apply(self, graph: gs.Graph) -> tuple[gs.Graph]:
         for node in filter(lambda node: "engine" not in node.attrs, graph.nodes):
             engine = self.engineMapper.mapNodeToEngine(node, graph)
             if engine is not None:
@@ -50,5 +48,5 @@ def _engine_discoloration_fun(graph: gs.Graph, match: Match, name: str):
 @contextagnostic
 class EngineDiscolorationPass(ReplaceSequentialPatternPass):
 
-    def __init__(self, pattern: gs.Graph, name: str, matcher: Optional[SubgraphMatcher] = None, **kwargs):
+    def __init__(self, pattern: gs.Graph, name: str, matcher: SubgraphMatcher | None = None, **kwargs):
         super().__init__(pattern, _engine_discoloration_fun, name, matcher, **kwargs)

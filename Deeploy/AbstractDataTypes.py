@@ -7,8 +7,9 @@ from __future__ import annotations
 import copy
 import math
 from abc import abstractmethod
+from collections.abc import Iterable
 from dataclasses import dataclass
-from typing import Dict, Generic, Iterable, List, Optional, Type, TypeVar, Union
+from typing import Generic, Optional, TypeVar, Union
 
 import numpy as np
 
@@ -19,7 +20,7 @@ _ImmediateType = TypeVar("Immediate", bound = "Immediate")
 _StructType = TypeVar("Struct", bound = "Struct")
 
 _DeeployType = TypeVar("_DeeployType", _PointerType, _ImmediateType, _StructType)
-_PythonType = TypeVar("_PythonType", str, int, float, Dict[str, "_PythonType"], Iterable["_PythonType"])
+_PythonType = TypeVar("_PythonType", str, int, float, dict[str, "_PythonType"], Iterable["_PythonType"])
 
 from Deeploy.Logging import DEFAULT_LOGGER as log
 
@@ -78,7 +79,7 @@ class BaseType(Generic[_PythonType, _DeeployType], _SlotPickleMixin):
 
     @classmethod
     @abstractmethod
-    def checkValue(cls, value: _PythonType, ctxt: Optional[_NetworkContext] = None) -> bool:
+    def checkValue(cls, value: _PythonType, ctxt: _NetworkContext | None = None) -> bool:
         """Checks whether a given Python-type value (usually FP64) can be represented with a Deeploy type
 
         Parameters
@@ -98,7 +99,7 @@ class BaseType(Generic[_PythonType, _DeeployType], _SlotPickleMixin):
 
     @classmethod
     @abstractmethod
-    def checkPromotion(cls, value: Union[_PythonType, _DeeployType], ctxt: Optional[_NetworkContext] = None) -> bool:
+    def checkPromotion(cls, value: _PythonType | _DeeployType, ctxt: _NetworkContext | None = None) -> bool:
         """Checks whether a given Python-typed or Deeploy-typed value can be represented with the Deeploy type
 
         Parameters
@@ -131,12 +132,12 @@ class Immediate(BaseType[_PythonType, _ImmediateType]):
     """Represents any immediate value, e.g. 6, 7.48,... Can not be used to represent values that are deferenced at runtime.
     """
 
-    def __init__(self, value: Union[int, float, Immediate], ctxt: Optional[_NetworkContext] = None):
+    def __init__(self, value: int | float | Immediate, ctxt: _NetworkContext | None = None):
         assert self.checkPromotion(value), f"Cannot assign {value} to a {self.typeName}"
         self.value = value
 
     @classmethod
-    def partialOrderUpcast(cls, otherCls: Type[Immediate]) -> bool:
+    def partialOrderUpcast(cls, otherCls: type[Immediate]) -> bool:
         """This method checks whether a data type (cls) can be used to represent any value that can be represented by another data type (otherCls). For more information on partial order sets and type conversion, check:https://en.wikipedia.org/wiki/Partially_ordered_set https://en.wikipedia.org/wiki/Type_conversion
 
         Parameters
@@ -154,7 +155,7 @@ class Immediate(BaseType[_PythonType, _ImmediateType]):
         return False
 
     @classmethod
-    def checkPromotion(cls, value: Union[_PythonType, _ImmediateType], ctxt: Optional[_NetworkContext] = None):
+    def checkPromotion(cls, value: _PythonType | _ImmediateType, ctxt: _NetworkContext | None = None):
         # SCHEREMO: np.ndarray is Iterable
         if isinstance(value, Immediate):
             return cls.checkPromotion(value.value, ctxt)
@@ -195,14 +196,14 @@ class IntegerImmediate(Immediate[Union[int, Iterable[int]], _ImmediateType]):
         return cls.typeMax - cls.typeMin + 1
 
     @classmethod
-    def partialOrderUpcast(cls, otherCls: Type[Immediate]) -> bool:
+    def partialOrderUpcast(cls, otherCls: type[Immediate]) -> bool:
         if issubclass(otherCls, IntegerImmediate):
             return cls.typeMax >= otherCls.typeMax and cls.typeMin <= otherCls.typeMin
         else:
             return False
 
     @classmethod
-    def checkValue(cls, value: Union[int, Iterable[int], np.ndarray], ctxt: Optional[_NetworkContext] = None):
+    def checkValue(cls, value: int | Iterable[int] | np.ndarray, ctxt: _NetworkContext | None = None):
 
         if isinstance(value, int):
             _max, _min = (value, value)
@@ -247,14 +248,14 @@ class FloatImmediate(Immediate[Union[float, Iterable[float]], _ImmediateType]):
         return -math.inf
 
     @classmethod
-    def partialOrderUpcast(cls, otherCls: Type[Immediate]) -> bool:
+    def partialOrderUpcast(cls, otherCls: type[Immediate]) -> bool:
         if issubclass(otherCls, FloatImmediate):
             return cls.typeMantissa >= otherCls.typeMantissa and cls.typeExponent >= otherCls.typeExponent
         else:
             return False
 
     @classmethod
-    def checkValue(cls, value: Union[float, Iterable[float], np.ndarray], ctxt: Optional[_NetworkContext] = None):
+    def checkValue(cls, value: float | Iterable[float] | np.ndarray, ctxt: _NetworkContext | None = None):
         """
         This method tries to manually cast standard python's standard immediate float precision values
         (64 bits) to an arbitrary FP representation and check if the new representation is close enough
@@ -304,8 +305,8 @@ class Pointer(BaseType[Optional[str], _PointerType]):
     """Represents a C Pointer type to an underlying BaseType data type
     """
 
-    __slots__: List[str] = ["referenceName", "_mangledReferenceName"]
-    referencedType: Type[
+    __slots__: list[str] = ["referenceName", "_mangledReferenceName"]
+    referencedType: type[
         _DeeployType]  #: Type[_DeeployType]: type definition of the underlying type that this type points to
 
     @_classproperty
@@ -313,7 +314,7 @@ class Pointer(BaseType[Optional[str], _PointerType]):
         return cls.referencedType.typeName + "*"
 
     @classmethod
-    def checkValue(cls, value: Optional[str], ctxt: Optional[_NetworkContext] = None) -> bool:
+    def checkValue(cls, value: str | None, ctxt: _NetworkContext | None = None) -> bool:
         if ctxt is None:
             return False
 
@@ -335,7 +336,7 @@ class Pointer(BaseType[Optional[str], _PointerType]):
         return cls.referencedType.checkPromotion(reference.value, ctxt)
 
     @classmethod
-    def checkPromotion(cls, _value: Union[Optional[str], Pointer], ctxt: Optional[_NetworkContext] = None) -> bool:
+    def checkPromotion(cls, _value: str | None | Pointer, ctxt: _NetworkContext | None = None) -> bool:
         if isinstance(_value, Pointer):
             value = _value.referenceName
         else:
@@ -346,7 +347,7 @@ class Pointer(BaseType[Optional[str], _PointerType]):
     def fitsNumLevels(cls, nLevels: int) -> bool:
         return cls.referencedType.fitsNumLevels(nLevels)
 
-    def __init__(self, _value: Union[Optional[str], Pointer], ctxt: Optional[_NetworkContext] = None):
+    def __init__(self, _value: str | None | Pointer, ctxt: _NetworkContext | None = None):
         """Initializes a pointer to a registered object in the NetworkContext
 
         Parameters
@@ -388,11 +389,11 @@ class Pointer(BaseType[Optional[str], _PointerType]):
         return f"{self._mangledReferenceName}"
 
 
-class Struct(BaseType[Union[str, Dict[str, _DeeployType]], _StructType]):
+class Struct(BaseType[Union[str, dict[str, _DeeployType]], _StructType]):
     """Deeploy data type abstraction for C-like packed structs
     """
 
-    structTypeDict: Dict[str, Type[BaseType]] = {
+    structTypeDict: dict[str, type[BaseType]] = {
     }  #: Dict[str, Type[BaseType]]: The definition of the struct mapping its field names to their associated Deeploy-types
 
     @_classproperty
@@ -401,8 +402,8 @@ class Struct(BaseType[Union[str, Dict[str, _DeeployType]], _StructType]):
 
     @classmethod
     def _castDict(cls,
-                  inputValue: Union[str, Struct, Dict[str, BaseType]],
-                  ctxt: Optional[_NetworkContext] = None) -> Dict[str, BaseType]:
+                  inputValue: str | Struct | dict[str, BaseType],
+                  ctxt: _NetworkContext | None = None) -> dict[str, BaseType]:
 
         if isinstance(inputValue, str):
             inputDict = ctxt.lookup(inputValue).structDict.value
@@ -411,7 +412,7 @@ class Struct(BaseType[Union[str, Dict[str, _DeeployType]], _StructType]):
         else:
             inputDict = inputValue
 
-        castedDict: Dict[str, BaseType] = {}
+        castedDict: dict[str, BaseType] = {}
 
         for key, value in copy.deepcopy(inputDict).items():
             castedDict[key] = cls.structTypeDict[key](inputDict[key], ctxt)
@@ -419,7 +420,7 @@ class Struct(BaseType[Union[str, Dict[str, _DeeployType]], _StructType]):
         return castedDict
 
     @classmethod
-    def checkValue(cls, value: Union[str, Dict[str, BaseType]], ctxt: Optional[_NetworkContext] = None):
+    def checkValue(cls, value: str | dict[str, BaseType], ctxt: _NetworkContext | None = None):
 
         if isinstance(value, str):
             value = ctxt.lookup(value).structDict.value
@@ -437,7 +438,7 @@ class Struct(BaseType[Union[str, Dict[str, _DeeployType]], _StructType]):
         return True
 
     @classmethod
-    def checkPromotion(cls, _other: Union[str, Dict[str, BaseType], Struct], ctxt: Optional[_NetworkContext] = None):
+    def checkPromotion(cls, _other: str | dict[str, BaseType] | Struct, ctxt: _NetworkContext | None = None):
 
         if isinstance(_other, Struct):
             other = _other.value
@@ -446,7 +447,7 @@ class Struct(BaseType[Union[str, Dict[str, _DeeployType]], _StructType]):
 
         return cls.checkValue(other, ctxt)
 
-    def __init__(self, structDict: Union[str, Struct, Dict[str, BaseType]], ctxt: Optional[_NetworkContext] = None):
+    def __init__(self, structDict: str | Struct | dict[str, BaseType], ctxt: _NetworkContext | None = None):
         """Initialize a new struct object
 
         Parameters
@@ -503,7 +504,7 @@ class Struct(BaseType[Union[str, Dict[str, _DeeployType]], _StructType]):
         return _repr
 
 
-def StructClass(typeName: str, _structTypeDict: Dict[str, Type[BaseType]]) -> Type[Struct]:  # type: ignore
+def StructClass(typeName: str, _structTypeDict: dict[str, type[BaseType]]) -> type[Struct]:  # type: ignore
     """Helper function to dynamically generate a Struct class from a structTypeDict definition. Used in Closure Generation to capture a closure's arguments.
 
     Parameters
@@ -533,7 +534,7 @@ def StructClass(typeName: str, _structTypeDict: Dict[str, Type[BaseType]]) -> Ty
     return retCls
 
 
-def PointerClass(DeeployType: _DeeployType) -> Type[Pointer[BaseType]]:  # type: ignore
+def PointerClass(DeeployType: _DeeployType) -> type[Pointer[BaseType]]:  # type: ignore
     """Generates a Pointer class definition at runtime that wraps around the given referenceType
 
     Parameters

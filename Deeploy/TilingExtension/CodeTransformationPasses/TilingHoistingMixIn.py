@@ -3,7 +3,8 @@
 # SPDX-License-Identifier: Apache-2.0
 
 import math
-from typing import List, Mapping, Optional, Sequence, Tuple, Type, TypeVar, Union
+from collections.abc import Mapping, Sequence
+from typing import TypeVar
 
 import Deeploy.CommonExtensions.DataTypes as BasicDataTypes
 from Deeploy.AbstractDataTypes import BaseType, PointerClass, VoidType
@@ -16,8 +17,8 @@ KT = TypeVar('KT')
 VT = TypeVar('VT')
 
 
-def dictOfArrays(arrayOfDicts: Sequence[Mapping[KT, VT]]) -> Mapping[KT, List[VT]]:
-    ret: Mapping[KT, List[VT]] = {}
+def dictOfArrays(arrayOfDicts: Sequence[Mapping[KT, VT]]) -> Mapping[KT, list[VT]]:
+    ret: Mapping[KT, list[VT]] = {}
     for i, _dict in enumerate(arrayOfDicts):
         if i == 0:
             ret.update({key: [value] for key, value in _dict.items()})
@@ -32,7 +33,7 @@ class TilingHoistingMixIn:
 
     # JUNGVI: This attributes is here to override manually where the tiling informations are stored.
     # It is useful for debugging purposes but too nice to expose to the CLI.
-    tileControlTableMemoryLevel: Optional[str] = None
+    tileControlTableMemoryLevel: str | None = None
 
     _DEFAULT_HOIST_PREFIX = "TILING_CODEGEN_"
 
@@ -54,8 +55,8 @@ class TilingHoistingMixIn:
     def _hoistValues(self,
                      ctxt: NetworkContext,
                      name: str,
-                     values: List[int],
-                     override_type: Optional[Type[BaseType]] = None) -> ConstantBuffer:
+                     values: list[int],
+                     override_type: type[BaseType] | None = None) -> ConstantBuffer:
         assert all(isinstance(value, int) for value in values)
         cb = ctxt.ConstantBuffer(self.prefix + name, [len(values)], values)
         ctxt.add(cb, 'global')
@@ -71,9 +72,9 @@ class TilingHoistingMixIn:
                         ctxt: NetworkContext,
                         name: str,
                         reference: VariableBuffer,
-                        shape: Tuple[int, ...] = (1,),
-                        offset: Union[int, str, VariableBuffer] = 0,
-                        override_type: Optional[Type[BaseType]] = None) -> _ReferenceBuffer:
+                        shape: tuple[int, ...] = (1,),
+                        offset: int | str | VariableBuffer = 0,
+                        override_type: type[BaseType] | None = None) -> _ReferenceBuffer:
         refName = self.prefix + name
 
         # The same tensor can appear in multiple transfer schedules of one tiled node. Those
@@ -97,7 +98,7 @@ class TilingHoistingMixIn:
         return ref
 
     def _hoistTileNumAndIdxPtr(self, ctxt: NetworkContext,
-                               tilingSchedules: List[TilingSchedule]) -> Tuple[ConstantBuffer, VariableBuffer]:
+                               tilingSchedules: list[TilingSchedule]) -> tuple[ConstantBuffer, VariableBuffer]:
         stepsNumTiles = [len(tilingSchedule.outputLoadSchedule) for tilingSchedule in tilingSchedules]
 
         cumulativeNumTiles = [0]
@@ -124,8 +125,8 @@ class TilingHoistingMixIn:
 
     def _hoistOpReprUpdates(self,
                             ctxt: NetworkContext,
-                            opReprs: List[OperatorRepresentation],
-                            prefix: str = "") -> Tuple[OperatorRepresentation, List[str]]:
+                            opReprs: list[OperatorRepresentation],
+                            prefix: str = "") -> tuple[OperatorRepresentation, list[str]]:
         # Early exit if the opReprs list is empty because the following code assumes at least 1 opRepr is in the list
         if len(opReprs) == 0:
             return {}, []
@@ -142,7 +143,7 @@ class TilingHoistingMixIn:
         return newOpRepr, hoistedReprNames
 
     def _hoistMultibufferReferences(self, ctxt: NetworkContext, buffer: VariableBuffer,
-                                    tensorMemoryConstraint: TensorMemoryConstraint) -> List[_ReferenceBuffer]:
+                                    tensorMemoryConstraint: TensorMemoryConstraint) -> list[_ReferenceBuffer]:
         tensorName = tensorMemoryConstraint.tensorName
         memoryConstraint = tensorMemoryConstraint.memoryConstraints[self.memory]
         assert memoryConstraint.addrSpace is not None, "Assuming address space is set"

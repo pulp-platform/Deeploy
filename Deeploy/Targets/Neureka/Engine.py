@@ -2,8 +2,6 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from typing import List
-
 import onnx_graphsurgeon as gs
 
 from Deeploy.DeeployTypes import DeploymentEngine, NodeMapper
@@ -48,7 +46,7 @@ class NeurekaEngine(DeploymentEngine):
                  name: str,
                  Mapping = NeurekaMapping,
                  initCode: str = _neurekaInitCode,
-                 includeList: List[str] = _includeList,
+                 includeList: list[str] = _includeList,
                  enableStrides: bool = False) -> None:
         super().__init__(name, Mapping, initCode, includeList)
 

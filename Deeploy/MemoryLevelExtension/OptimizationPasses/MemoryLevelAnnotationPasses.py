@@ -2,8 +2,6 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from typing import List, Tuple
-
 import onnx_graphsurgeon as gs
 
 from Deeploy.CommonExtensions.OptimizationPasses.PassClasses import SequentialPass
@@ -17,7 +15,7 @@ class AnnotateDefaultMemoryLevel(SequentialPass):
         super().__init__()
         self.memoryHierarchy = memoryHierarchy
 
-    def apply(self, ctxt: NetworkContext, graph: gs.Graph) -> Tuple[NetworkContext, gs.Graph]:
+    def apply(self, ctxt: NetworkContext, graph: gs.Graph) -> tuple[NetworkContext, gs.Graph]:
         for _buffer in {**ctxt.localObjects, **ctxt.globalObjects}.values():
             if not hasattr(_buffer, "_memoryLevel"):
                 _buffer._memoryLevel = self.memoryHierarchy.getDefaultMemoryLevel().name
@@ -30,10 +28,10 @@ class AnnotateIOMemoryLevel(SequentialPass):
         super().__init__()
         self.ioLevel = ioLevel
 
-    def apply(self, ctxt: NetworkContext, graph: gs.Graph) -> Tuple[NetworkContext, gs.Graph]:
+    def apply(self, ctxt: NetworkContext, graph: gs.Graph) -> tuple[NetworkContext, gs.Graph]:
         buffers = []
 
-        def globalBuffers(tensors: List[gs.Tensor]) -> List[VariableBuffer]:
+        def globalBuffers(tensors: list[gs.Tensor]) -> list[VariableBuffer]:
             return [ctxt.globalObjects[tensor.name] for tensor in tensors if tensor.name in ctxt.globalObjects.keys()]
 
         inputBuffers = globalBuffers(graph.inputs)

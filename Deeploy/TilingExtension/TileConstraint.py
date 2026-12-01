@@ -4,7 +4,6 @@
 
 import copy
 from abc import abstractmethod
-from typing import Dict, List, Optional, Tuple, Union
 
 import numpy as np
 from ortools.constraint_solver.pywrapcp import IntVar
@@ -20,7 +19,7 @@ class TileConstraint():
 
     # Override this
     @staticmethod
-    def addGeometricalConstraint(tilerModel: TilerModel, parseDict: Dict, ctxt: NetworkContext) -> TilerModel:
+    def addGeometricalConstraint(tilerModel: TilerModel, parseDict: dict, ctxt: NetworkContext) -> TilerModel:
         '''
         Override this function to add your geometric constraints.
         Each dimension of the output tensors should be determinable through a linear equation that utilizes the dimensions of the input tensors and the attributes of the nodes.
@@ -29,19 +28,19 @@ class TileConstraint():
 
     # Override this
     @staticmethod
-    def addPolicyConstraint(tilerModel: TilerModel, parseDict: Dict, ctxt: NetworkContext) -> TilerModel:
+    def addPolicyConstraint(tilerModel: TilerModel, parseDict: dict, ctxt: NetworkContext) -> TilerModel:
         '''
         Override this function to add your custom constraints to your node.
         '''
         return tilerModel
 
     @staticmethod
-    def constructSymbolicNodeRep(tilerModel: TilerModel, parseDict: Dict,
-                                 ctxt: NetworkContext) -> Dict[str, Union[int, IntVar]]:
+    def constructSymbolicNodeRep(tilerModel: TilerModel, parseDict: dict,
+                                 ctxt: NetworkContext) -> dict[str, int | IntVar]:
         return {}
 
     @staticmethod
-    def getBaseAddr(tilingSolution, targetMemLevel, name) -> List[Optional[int]]:
+    def getBaseAddr(tilingSolution, targetMemLevel, name) -> list[int | None]:
         mc = tilingSolution.tensorMemoryConstraints[name].memoryConstraints[targetMemLevel]
 
         if mc.addrSpace is None:
@@ -55,7 +54,7 @@ class TileConstraint():
     @staticmethod
     def extractBaseAddr(tilingSolution: NodeMemoryConstraint, targetMemLevel: str,
                         operatorRepresentation: OperatorRepresentation,
-                        addrNames: List[str]) -> Tuple[Dict[str, int], Dict[str, int]]:
+                        addrNames: list[str]) -> tuple[dict[str, int], dict[str, int]]:
 
         varList = list(map(lambda x: operatorRepresentation[x], addrNames))
         addrList = list(map(lambda x: TileConstraint.getBaseAddr(tilingSolution, targetMemLevel, x), varList))
@@ -107,7 +106,7 @@ class TileConstraint():
     @classmethod
     def wrapTilingSolution(
             cls, tilingSolution: NodeMemoryConstraint, targetMemLevel: str, ctxt: NetworkContext,
-            operatorRepresentation: OperatorRepresentation) -> Tuple[VariableReplacementScheme, List[TilingSchedule]]:
+            operatorRepresentation: OperatorRepresentation) -> tuple[VariableReplacementScheme, list[TilingSchedule]]:
 
         def getMemoryTransfer(tensorConstraint: TensorMemoryConstraint, sourceCube: HyperRectangle,
                               sourceMemoryLevel: str, targetMemoryLevel: str) -> MemoryTransfer:
@@ -123,12 +122,12 @@ class TileConstraint():
 
             return MemoryTransfer(sourceConstraint, destConstraint)
 
-        def _offsetAdd(offsetA: Tuple[int, ...], offsetB: Tuple[int, ...]) -> Tuple[int, ...]:
+        def _offsetAdd(offsetA: tuple[int, ...], offsetB: tuple[int, ...]) -> tuple[int, ...]:
             return tuple(dimA + dimB for dimA, dimB in zip(offsetA, offsetB))
 
-        def getCubeTransfers(tensorConstraint: TensorMemoryConstraint, sourceCubes: List[AbsoluteHyperRectangle],
+        def getCubeTransfers(tensorConstraint: TensorMemoryConstraint, sourceCubes: list[AbsoluteHyperRectangle],
                              sourceMemoryLevel: str,
-                             targetMemoryLevel: str) -> Tuple[List[AbsoluteHyperRectangle], List[int]]:
+                             targetMemoryLevel: str) -> tuple[list[AbsoluteHyperRectangle], list[int]]:
             solution = []
             solutionLengths = []
 
@@ -197,9 +196,9 @@ class TileConstraint():
     @classmethod
     @abstractmethod
     def serializeTilingSolution(
-            cls, tilingSolution: NodeMemoryConstraint, absoluteOutputCubes: List[AbsoluteHyperRectangle],
+            cls, tilingSolution: NodeMemoryConstraint, absoluteOutputCubes: list[AbsoluteHyperRectangle],
             targetMemLevel: str, ctxt: NetworkContext,
-            operatorRepresentation: OperatorRepresentation) -> Tuple[VariableReplacementScheme, TilingSchedule]:
+            operatorRepresentation: OperatorRepresentation) -> tuple[VariableReplacementScheme, TilingSchedule]:
         """Compute the required input tiles as a sequence of HyperRectangles
 
         Parameters

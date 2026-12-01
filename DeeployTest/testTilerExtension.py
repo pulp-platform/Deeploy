@@ -4,7 +4,6 @@
 
 import os
 from collections import OrderedDict
-from typing import List
 
 import numpy as np
 import onnx
@@ -26,14 +25,14 @@ from Deeploy.TilingExtension.TilerExtension import TilerDeployerWrapper
 # Inner list represent the patter over which we tile
 
 
-def _mockScheduler(graph: gs.Graph) -> List[List[gs.Node]]:
+def _mockScheduler(graph: gs.Graph) -> list[list[gs.Node]]:
 
     schedule = [[node] for node in graph.nodes]
 
     return schedule
 
 
-def _filterSchedule(schedule: List[List[gs.Node]], layerBinding: 'OrderedDict[str, ONNXLayer]') -> List[List[gs.Node]]:
+def _filterSchedule(schedule: list[list[gs.Node]], layerBinding: 'OrderedDict[str, ONNXLayer]') -> list[list[gs.Node]]:
 
     filteredSchedule = []
 

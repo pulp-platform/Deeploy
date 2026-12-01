@@ -4,7 +4,7 @@
 
 import re
 from dataclasses import dataclass
-from typing import Dict, List, Literal, get_args
+from typing import Literal, get_args
 
 BufferingMode = Literal["SB", "DB"]
 
@@ -13,9 +13,9 @@ BufferingMode = Literal["SB", "DB"]
 class LayerProfiling:
     bufferingMode: BufferingMode
     ops: int
-    kernelCycles: List[int]
-    inputDmaCycles: List[int]
-    outputDmaCycles: List[int]
+    kernelCycles: list[int]
+    inputDmaCycles: list[int]
+    outputDmaCycles: list[int]
 
 
 class ProfilingTraceParser:
@@ -23,8 +23,8 @@ class ProfilingTraceParser:
     lineRegex = re.compile(
         r"\[(\w+)\]\[(SB|DB)\]\[(\d+) ops\]\[Tile \d+\] (Input DMA|Output DMA|Kernel) took (\d+) cycles\n")
 
-    def parse(self, trace: str) -> Dict[str, LayerProfiling]:
-        layerProfilings: Dict[str, LayerProfiling] = {}
+    def parse(self, trace: str) -> dict[str, LayerProfiling]:
+        layerProfilings: dict[str, LayerProfiling] = {}
         for match in ProfilingTraceParser.lineRegex.finditer(trace):
             layerName, bufferingMode, ops, measurementName, cycles = match.groups()
 

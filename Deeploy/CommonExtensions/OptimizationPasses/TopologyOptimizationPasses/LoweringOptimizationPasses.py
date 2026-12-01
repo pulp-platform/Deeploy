@@ -2,8 +2,9 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
+from collections.abc import Sequence
 from functools import partial
-from typing import List, Optional, Sequence, Tuple, TypeVar, Union
+from typing import TypeVar
 
 import numpy as np
 import onnx_graphsurgeon as gs
@@ -35,8 +36,8 @@ def _isDepthwise(node: gs.Node) -> bool:
 
 def _createReshape(tensorIn: gs.Tensor,
                    name: str,
-                   newShape: Sequence[Union[int, str]],
-                   tensorOut: Optional[gs.Tensor] = None) -> Tuple[gs.Node, gs.Tensor]:
+                   newShape: Sequence[int | str],
+                   tensorOut: gs.Tensor | None = None) -> tuple[gs.Node, gs.Tensor]:
     newShapeConst = gs.Constant(name = name + tensorIn.name + "_NewShape", values = np.array(newShape))
 
     if tensorOut is None:
@@ -52,7 +53,7 @@ def _createReshape(tensorIn: gs.Tensor,
     return reshapeNode, tensorOut
 
 
-def _appendExpandDims(tensor: gs.Tensor, name: str, axis: Union[int, Sequence[int]]) -> Tuple[gs.Node, gs.Tensor]:
+def _appendExpandDims(tensor: gs.Tensor, name: str, axis: int | Sequence[int]) -> tuple[gs.Node, gs.Tensor]:
     if isinstance(axis, int):
         axes = [axis]
     elif isinstance(axis, tuple):
@@ -76,7 +77,7 @@ def _appendExpandDims(tensor: gs.Tensor, name: str, axis: Union[int, Sequence[in
     return _createReshape(tensor, name, newShape.tolist())
 
 
-def _prependSqueezeDims(tensor: gs.Tensor, name: str, axis: Union[int, Sequence[int]]) -> Tuple[gs.Node, gs.Tensor]:
+def _prependSqueezeDims(tensor: gs.Tensor, name: str, axis: int | Sequence[int]) -> tuple[gs.Node, gs.Tensor]:
     if isinstance(axis, int):
         axes = [axis]
     elif isinstance(axis, tuple):
@@ -105,14 +106,14 @@ def _prependSqueezeDims(tensor: gs.Tensor, name: str, axis: Union[int, Sequence[
 
 
 # Permute (0,1,2,3,...,N-2,N-1) -> (0,1,2,3,...,N-1,N-2)
-def _swapLastTwoDimsPermutation(N: int) -> List[int]:
+def _swapLastTwoDimsPermutation(N: int) -> list[int]:
     assert N >= 2, "N needs to be larger than 2"
     return [*range(N - 2), N - 1, N - 2]
 
 
 # Permute channels first <-> channels last:
 #   (*<batch dims>, ch, *<spatial dims>) <-> (*<batch dims>, *<spatial dims>, ch)
-def _transformLayoutPermutation(dims: int, spatialDims: int, targetChannelsFirst: bool) -> List[int]:
+def _transformLayoutPermutation(dims: int, spatialDims: int, targetChannelsFirst: bool) -> list[int]:
     batchDims = dims - spatialDims - 1
     if targetChannelsFirst:
         ch = dims - 1
@@ -124,24 +125,24 @@ def _transformLayoutPermutation(dims: int, spatialDims: int, targetChannelsFirst
 
 
 # Calculate permutation q = p^(-1) s.t. q(p(i)) = i
-def _invertPermutation(permutation: Sequence[int]) -> List[int]:
+def _invertPermutation(permutation: Sequence[int]) -> list[int]:
     return [permutation.index(i) for i in range(len(permutation))]
 
 
 T = TypeVar('T')
 
 
-def _permute(_list: Sequence[T], permutation: Sequence[int]) -> List[T]:
+def _permute(_list: Sequence[T], permutation: Sequence[int]) -> list[T]:
     assert len(_list) == len(permutation), "Permuted list and permutation must have equal length!"
     return [_list[i] for i in permutation]
 
 
-def _permuteHyperRectangle(rect: HyperRectangle, permutation: List[int]) -> HyperRectangle:
+def _permuteHyperRectangle(rect: HyperRectangle, permutation: list[int]) -> HyperRectangle:
     assert len(rect.dims) == len(permutation), "Permutation list and HyperRectangle must have equal dimensionality!"
     return HyperRectangle(tuple(_permute(rect.offset, permutation)), tuple(_permute(rect.dims, permutation)))
 
 
-def _prependTranspose(tensor: gs.Variable, prevNode: gs.Node, perm: List[int]) -> gs.Node:
+def _prependTranspose(tensor: gs.Variable, prevNode: gs.Node, perm: list[int]) -> gs.Node:
     prevNodeTensorIdx = prevNode.outputs.index(tensor)
     preTransposeTensor = gs.Variable(f"{prevNode.name}_{tensor.name}_pre_transposed", tensor.dtype,
                                      _permute(tensor.shape, _invertPermutation(perm)))
@@ -154,7 +155,7 @@ def _prependTranspose(tensor: gs.Variable, prevNode: gs.Node, perm: List[int]) -
     return transposeNode
 
 
-def _appendTranspose(tensor: gs.Variable, nextNode: gs.Node, perm: List[int]) -> gs.Node:
+def _appendTranspose(tensor: gs.Variable, nextNode: gs.Node, perm: list[int]) -> gs.Node:
     nextNodeTensorIdx = nextNode.inputs.index(tensor)
     transposedTensor = gs.Variable(f"{nextNode.name}_{tensor.name}_transposed", tensor.dtype,
                                    _permute(tensor.shape, perm))

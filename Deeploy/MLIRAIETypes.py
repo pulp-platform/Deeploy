@@ -24,7 +24,7 @@ backends (NVGPU, Linalg, …) can reuse them.
 from __future__ import annotations
 
 from abc import abstractmethod
-from typing import TYPE_CHECKING, Any, Dict, List, Optional, Tuple
+from typing import TYPE_CHECKING, Any
 
 from Deeploy.DeeployTypes import NodeTemplate
 
@@ -68,24 +68,24 @@ class MLIRExecutionBlock:
         self.patternMemoryConstraint: Any = None
 
         # Populated by device-phase passes (e.g. MLIRObjectFifoPass)
-        self.fifoMap: Dict[str, str] = {}  # tensor name → FIFO name
-        self.fifoTypes: Dict[str, Any] = {}  # tensor name → MemRefType
+        self.fifoMap: dict[str, str] = {}  # tensor name → FIFO name
+        self.fifoTypes: dict[str, Any] = {}  # tensor name → MemRefType
         self.tileSize: int = 0
         self.numTiles: int = 0
         self.numElements: int = 0
-        self.kernelFuncName: Optional[str] = None
-        self.kernelObjFile: Optional[str] = None
+        self.kernelFuncName: str | None = None
+        self.kernelObjFile: str | None = None
 
         # The MLIRNodeTemplate for this node (set by deployer, called by
         # MLIRComputeCorePass to emit the kernel call inside the core block)
-        self.template: Optional[Any] = None
+        self.template: Any | None = None
 
         # Set by deployer before runtime-sequence phase
-        self.runtimeSequenceArgs: List[Any] = []
+        self.runtimeSequenceArgs: list[Any] = []
 
         # Input / output tensor name lists (set by deployer from parser)
-        self.inputNames: List[str] = []
-        self.outputNames: List[str] = []
+        self.inputNames: list[str] = []
+        self.outputNames: list[str] = []
 
 
 # ======================================================================
@@ -101,7 +101,7 @@ class MLIRCodeTransformationPass:
     """
 
     def apply(self, ctxt: NetworkContext, mlirBlock: MLIRExecutionBlock,
-              name: str) -> Tuple[NetworkContext, MLIRExecutionBlock]:
+              name: str) -> tuple[NetworkContext, MLIRExecutionBlock]:
         return ctxt, mlirBlock
 
 
@@ -119,19 +119,19 @@ class MLIRCodeTransformation:
     """
 
     def __init__(self,
-                 devicePasses: Optional[List[MLIRCodeTransformationPass]] = None,
-                 runtimeSequencePasses: Optional[List[MLIRCodeTransformationPass]] = None) -> None:
-        self.devicePasses: List[MLIRCodeTransformationPass] = devicePasses or []
-        self.runtimeSequencePasses: List[MLIRCodeTransformationPass] = runtimeSequencePasses or []
+                 devicePasses: list[MLIRCodeTransformationPass] | None = None,
+                 runtimeSequencePasses: list[MLIRCodeTransformationPass] | None = None) -> None:
+        self.devicePasses: list[MLIRCodeTransformationPass] = devicePasses or []
+        self.runtimeSequencePasses: list[MLIRCodeTransformationPass] = runtimeSequencePasses or []
 
     def applyDevicePasses(self, ctxt: NetworkContext, mlirBlock: MLIRExecutionBlock,
-                          name: str) -> Tuple[NetworkContext, MLIRExecutionBlock]:
+                          name: str) -> tuple[NetworkContext, MLIRExecutionBlock]:
         for _pass in self.devicePasses:
             ctxt, mlirBlock = _pass.apply(ctxt, mlirBlock, name)
         return ctxt, mlirBlock
 
     def applyRuntimeSequencePasses(self, ctxt: NetworkContext, mlirBlock: MLIRExecutionBlock,
-                                   name: str) -> Tuple[NetworkContext, MLIRExecutionBlock]:
+                                   name: str) -> tuple[NetworkContext, MLIRExecutionBlock]:
         for _pass in self.runtimeSequencePasses:
             ctxt, mlirBlock = _pass.apply(ctxt, mlirBlock, name)
         return ctxt, mlirBlock

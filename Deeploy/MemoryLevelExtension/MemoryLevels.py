@@ -2,12 +2,10 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from typing import Dict, List, Optional
-
 
 class MemoryLevel():
 
-    def __init__(self, name: str, neighbourNames: List[str], size: int = 0):
+    def __init__(self, name: str, neighbourNames: list[str], size: int = 0):
         self.name = name
         self.neighbourNames = neighbourNames
         self.size = size  # By convention the size is in Bytes
@@ -29,10 +27,10 @@ class MemoryLevel():
 
 class MemoryHierarchy():
 
-    def __init__(self, node_list: List[MemoryLevel]):
+    def __init__(self, node_list: list[MemoryLevel]):
         '''Effectively build the MemoryHierarchy from a list of MemoryLevels and check the validity of the hierarchy'''
-        self.memoryLevels: Dict[str, MemoryLevel] = {}
-        self._defaultMemoryLevel: Optional[MemoryLevel] = None
+        self.memoryLevels: dict[str, MemoryLevel] = {}
+        self._defaultMemoryLevel: MemoryLevel | None = None
 
         for node in node_list:
             self._add(node)
@@ -68,7 +66,7 @@ class MemoryHierarchy():
             assert len(violatingNodes) == 0, \
                 f'Invalid Memory Hierarchy graph, node {node.name} point to non-existing neighbour(s) {violatingNodes}'
 
-    def bfs(self, start: str, target: str) -> List[str]:
+    def bfs(self, start: str, target: str) -> list[str]:
 
         visited = [start]
 

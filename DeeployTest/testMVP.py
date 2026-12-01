@@ -7,7 +7,6 @@ import hashlib
 import os
 import sys
 from collections import OrderedDict
-from typing import List, Tuple
 
 import numpy as np
 import onnx
@@ -35,14 +34,14 @@ from Deeploy.TilingExtension.TilerExtension import TilerDeployerWrapper
 # Mock of the Global Scheduler's inteface
 # Returns a list of list of nodes instead of simply a list
 # Inner list represent the patter over which we tile
-def _mockScheduler(graph: gs.Graph) -> List[List[gs.Node]]:
+def _mockScheduler(graph: gs.Graph) -> list[list[gs.Node]]:
 
     schedule = [[node] for node in graph.nodes]
 
     return schedule
 
 
-def _filterSchedule(schedule: List[List[gs.Node]], layerBinding: 'OrderedDict[str, ONNXLayer]') -> List[List[gs.Node]]:
+def _filterSchedule(schedule: list[list[gs.Node]], layerBinding: 'OrderedDict[str, ONNXLayer]') -> list[list[gs.Node]]:
 
     filteredSchedule = []
 
@@ -59,7 +58,7 @@ def _filterSchedule(schedule: List[List[gs.Node]], layerBinding: 'OrderedDict[st
 
 def setupDeployer(graph: gs.Graph, memoryHierarchy: MemoryHierarchy, defaultTargetMemoryLevel: MemoryLevel,
                   defaultIoMemoryLevel: MemoryLevel, verbose: CodeGenVerbosity,
-                  args: argparse.Namespace) -> Tuple[NetworkDeployer, bool]:
+                  args: argparse.Namespace) -> tuple[NetworkDeployer, bool]:
 
     inputTypes = {}
     inputOffsets = {}
