@@ -543,7 +543,8 @@ ${QEMU_INSTALL_DIR}: ${TOOLCHAIN_DIR}/qemu
 	cd ${TOOLCHAIN_DIR}/qemu/ && \
 	mkdir -p build && cd build && \
 	../configure --target-list=arm-softmmu,arm-linux-user,riscv32-softmmu,riscv32-linux-user \
-	--prefix=${QEMU_INSTALL_DIR} && \
+	--prefix=${QEMU_INSTALL_DIR} \
+	--disable-werror && \
 	make -j && \
 	make install
 

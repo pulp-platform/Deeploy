@@ -136,7 +136,12 @@ RUN sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master
 COPY --from=toolchain /app/core-requirements.txt ./core-requirements.txt
 COPY --from=toolchain /app/gapy-requirements.txt ./gapy-requirements.txt
 COPY requirements-dev.txt ./
-RUN pip install -r requirements-dev.txt -r core-requirements.txt -r gapy-requirements.txt
+# Ubuntu 24.04 installs `packaging` through apt without a pip RECORD file, so pip cannot upgrade it in place;
+# install pip's own copy over it first.
+# The GVSoC requirements leave pandas unpinned; on Python 3.12 that resolves to pandas 3, which needs numpy 2.
+# Keep Deeploy's numpy<2 in this resolve and pandas on 2.x.
+RUN pip install --ignore-installed packaging && \
+    pip install -r requirements-dev.txt -r core-requirements.txt -r gapy-requirements.txt "numpy<2" "pandas<3"
 
 # Copy pre-built toolchains and emulators
 COPY --from=toolchain /app/install /app/install
