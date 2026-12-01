@@ -816,9 +816,6 @@ def test_siracusa_neureka_tiled_models_l3_doublebuffer_wmem(test_params, deeploy
 def test_gap9_kernels(test_name, deeploy_test_dir, toolchain, toolchain_dir, cmake_args, skipgen, skipsim) -> None:
     platform_config = PLATFORM_CONFIGS["gap9"]
 
-    # Add GAP9-specific CMake args for number of cores
-    gap9_cmake_args = cmake_args + [f"NUM_CORES={platform_config['default_num_cores']}"]
-
     config = create_test_config(
         test_name = test_name,
         platform = platform_config["platform"],
@@ -826,7 +823,8 @@ def test_gap9_kernels(test_name, deeploy_test_dir, toolchain, toolchain_dir, cma
         deeploy_test_dir = deeploy_test_dir,
         toolchain = toolchain,
         toolchain_dir = toolchain_dir,
-        cmake_args = gap9_cmake_args,
+        cmake_args = cmake_args,
+        cores = platform_config["default_num_cores"],
         tiling = False,
     )
     run_and_assert_test(test_name, config, skipgen, skipsim)
@@ -838,9 +836,6 @@ def test_gap9_kernels(test_name, deeploy_test_dir, toolchain, toolchain_dir, cma
 def test_gap9_models(test_name, deeploy_test_dir, toolchain, toolchain_dir, cmake_args, skipgen, skipsim) -> None:
     platform_config = PLATFORM_CONFIGS["gap9"]
 
-    # Add GAP9-specific CMake args for number of cores
-    gap9_cmake_args = cmake_args + [f"NUM_CORES={platform_config['default_num_cores']}"]
-
     config = create_test_config(
         test_name = test_name,
         platform = platform_config["platform"],
@@ -848,7 +843,8 @@ def test_gap9_models(test_name, deeploy_test_dir, toolchain, toolchain_dir, cmak
         deeploy_test_dir = deeploy_test_dir,
         toolchain = toolchain,
         toolchain_dir = toolchain_dir,
-        cmake_args = gap9_cmake_args,
+        cmake_args = cmake_args,
+        cores = platform_config["default_num_cores"],
         tiling = False,
     )
     run_and_assert_test(test_name, config, skipgen, skipsim)
@@ -867,9 +863,6 @@ def test_gap9_tiled_kernels_l2_singlebuffer(test_params, deeploy_test_dir, toolc
                                             skipgen, skipsim) -> None:
     test_name, l1, config_name = test_params
 
-    # Add GAP9-specific CMake args
-    gap9_cmake_args = cmake_args + [f"NUM_CORES={GAP9_TILED_DEFAULT_CORES}"]
-
     config = create_test_config(
         test_name = test_name,
         platform = "GAP9",
@@ -877,7 +870,7 @@ def test_gap9_tiled_kernels_l2_singlebuffer(test_params, deeploy_test_dir, toolc
         deeploy_test_dir = deeploy_test_dir,
         toolchain = toolchain,
         toolchain_dir = toolchain_dir,
-        cmake_args = gap9_cmake_args,
+        cmake_args = cmake_args,
         tiling = True,
         cores = GAP9_TILED_DEFAULT_CORES,
         l1 = l1,
@@ -900,9 +893,6 @@ def test_gap9_tiled_kernels_l2_doublebuffer(test_params, deeploy_test_dir, toolc
                                             skipgen, skipsim) -> None:
     test_name, l1, config_name = test_params
 
-    # Add GAP9-specific CMake args
-    gap9_cmake_args = cmake_args + [f"NUM_CORES={GAP9_TILED_DEFAULT_CORES}"]
-
     config = create_test_config(
         test_name = test_name,
         platform = "GAP9",
@@ -910,7 +900,7 @@ def test_gap9_tiled_kernels_l2_doublebuffer(test_params, deeploy_test_dir, toolc
         deeploy_test_dir = deeploy_test_dir,
         toolchain = toolchain,
         toolchain_dir = toolchain_dir,
-        cmake_args = gap9_cmake_args,
+        cmake_args = cmake_args,
         tiling = True,
         cores = GAP9_TILED_DEFAULT_CORES,
         l1 = l1,
@@ -933,9 +923,6 @@ def test_gap9_tiled_models_l2_singlebuffer(test_params, deeploy_test_dir, toolch
                                            skipsim) -> None:
     test_name, l1, config_name = test_params
 
-    # Add GAP9-specific CMake args
-    gap9_cmake_args = cmake_args + [f"NUM_CORES={GAP9_TILED_DEFAULT_CORES}"]
-
     config = create_test_config(
         test_name = test_name,
         platform = "GAP9",
@@ -943,7 +930,7 @@ def test_gap9_tiled_models_l2_singlebuffer(test_params, deeploy_test_dir, toolch
         deeploy_test_dir = deeploy_test_dir,
         toolchain = toolchain,
         toolchain_dir = toolchain_dir,
-        cmake_args = gap9_cmake_args,
+        cmake_args = cmake_args,
         tiling = True,
         cores = GAP9_TILED_DEFAULT_CORES,
         l1 = l1,
@@ -966,9 +953,6 @@ def test_gap9_tiled_models_l2_doublebuffer(test_params, deeploy_test_dir, toolch
                                            skipsim) -> None:
     test_name, l1, config_name = test_params
 
-    # Add GAP9-specific CMake args
-    gap9_cmake_args = cmake_args + [f"NUM_CORES={GAP9_TILED_DEFAULT_CORES}"]
-
     config = create_test_config(
         test_name = test_name,
         platform = "GAP9",
@@ -976,7 +960,7 @@ def test_gap9_tiled_models_l2_doublebuffer(test_params, deeploy_test_dir, toolch
         deeploy_test_dir = deeploy_test_dir,
         toolchain = toolchain,
         toolchain_dir = toolchain_dir,
-        cmake_args = gap9_cmake_args,
+        cmake_args = cmake_args,
         tiling = True,
         cores = GAP9_TILED_DEFAULT_CORES,
         l1 = l1,
@@ -999,9 +983,6 @@ def test_gap9_tiled_models_l3_singlebuffer(test_params, deeploy_test_dir, toolch
                                            skipsim) -> None:
     test_name, l1, config_name = test_params
 
-    # Add GAP9-specific CMake args
-    gap9_cmake_args = cmake_args + [f"NUM_CORES={GAP9_TILED_DEFAULT_CORES}"]
-
     config = create_test_config(
         test_name = test_name,
         platform = "GAP9",
@@ -1009,7 +990,7 @@ def test_gap9_tiled_models_l3_singlebuffer(test_params, deeploy_test_dir, toolch
         deeploy_test_dir = deeploy_test_dir,
         toolchain = toolchain,
         toolchain_dir = toolchain_dir,
-        cmake_args = gap9_cmake_args,
+        cmake_args = cmake_args,
         tiling = True,
         cores = GAP9_TILED_DEFAULT_CORES,
         l1 = l1,
@@ -1032,9 +1013,6 @@ def test_gap9_tiled_models_l3_doublebuffer(test_params, deeploy_test_dir, toolch
                                            skipsim) -> None:
     test_name, l1, config_name = test_params
 
-    # Add GAP9-specific CMake args
-    gap9_cmake_args = cmake_args + [f"NUM_CORES={GAP9_TILED_DEFAULT_CORES}"]
-
     config = create_test_config(
         test_name = test_name,
         platform = "GAP9",
@@ -1042,7 +1020,7 @@ def test_gap9_tiled_models_l3_doublebuffer(test_params, deeploy_test_dir, toolch
         deeploy_test_dir = deeploy_test_dir,
         toolchain = toolchain,
         toolchain_dir = toolchain_dir,
-        cmake_args = gap9_cmake_args,
+        cmake_args = cmake_args,
         tiling = True,
         cores = GAP9_TILED_DEFAULT_CORES,
         l1 = l1,

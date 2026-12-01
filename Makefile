@@ -52,6 +52,8 @@ SOFTHIER_COMMIT_HASH ?= 0       # bowwang: to be updated
 GVSOC_COMMIT_HASH ?= edfcd8398840ceb1e151711befa06678b05f06a0
 MINIMALLOC_COMMMIT_HASH ?= e9eaf54094025e1c246f9ec231b905f8ef42a29d
 CHIMERA_SDK_COMMIT_HASH ?= b2392f6efcff75c03f4c65eaf3e12104442b22ea
+# chimera-sdk fetches picolibc at `main`; pin it (picolibc 9df5a9c0bc hangs PULP clang 15 on mktemp.c)
+CHIMERA_PICOLIBC_TAG ?= 1.8.12
 XTL_VERSION ?= 0.7.5
 XSIMD_VERSION ?= 13.2.0
 XTENSOR_VERSION ?= 0.25.0
@@ -575,7 +577,8 @@ ${TOOLCHAIN_DIR}/minimalloc:
 ${CHIMERA_SDK_INSTALL_DIR}:
 	mkdir -p ${DEEPLOY_INSTALL_DIR} && cd ${DEEPLOY_INSTALL_DIR} && \
 	git clone https://github.com/pulp-platform/chimera-sdk.git && \
-	cd ${CHIMERA_SDK_INSTALL_DIR} && git checkout ${CHIMERA_SDK_COMMIT_HASH}
+	cd ${CHIMERA_SDK_INSTALL_DIR} && git checkout ${CHIMERA_SDK_COMMIT_HASH} && \
+	sed -i 's/GIT_TAG main/GIT_TAG ${CHIMERA_PICOLIBC_TAG}/' cmake/picolibc.cmake
 
 chimera-sdk: ${CHIMERA_SDK_INSTALL_DIR}
 

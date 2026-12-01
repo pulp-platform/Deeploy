@@ -27,6 +27,7 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - Match GAP9 SDK MLPerf Tiny Performance with Specialised Depthwise and Pointwise Kernels [#206](https://github.com/pulp-platform/Deeploy/pull/206)
 - Add support for the X-HEEP platform [#200](https://github.com/pulp-platform/Deeploy/pull/200)
 - Add support for Operators for Generic target needed in MAGIA (again) [#195]( https://github.com/pulp-platform/Deeploy/pull/195)
+- REFACTOR: Break PULPOpen ↔ GAP9 cycle and core → Generic import [#224](https://github.com/pulp-platform/Deeploy/pull/224)
 
 ### Added
 - tests for Regular and DW Conv2D with 3x3 kernel
@@ -93,6 +94,8 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - The test runner passes `--cores` to the generator for tiled runs
 - Siracusa/PULPOpen float output comparison uses a combined absolute + relative tolerance
 - Add `pre-commit` to `requirements-dev.txt` and run the reuse hook serially
+- `GAP9ClusterEngine` now subclasses `PULPClusterEngine`, so `PULPDeployer` no longer imports from the GAP9 target (removes the PULPOpen ↔ GAP9 import cycle)
+- Move `UntiledTileConstraint` from `Deeploy.Targets.Generic.TileConstraints` to `Deeploy.TilingExtension`, so core no longer imports from `Deeploy.Targets`
 
 ### Fixed
 - Reject non-finite outputs in the PULPOpen/Siracusa floating-point test comparison.
@@ -124,6 +127,10 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - Fix GAP9 board tests with `--defaultMemLevel L3` reading garbage inputs: place all gapy `--flash-property` options before the positional subcommand and use `image flash run` so the readfs partition (input hex files) is flashed to the device
 - Fix Deeploy 101 tutorial errors: `--profileTiling` usage and the moved intrinsics inventory path
 - Fix `ConvTranspose` layer: output buffer shape computation.
+- `--cores` is now applied to GAP9 cluster engines (previously GAP9 always used the default 8 cores)
+- GAP9 tests (pytest and `deeployRunner_*gap9.py`) now pass `--cores` to the code generator, so the generated code and the C build (`NUM_CORES`) agree on the core count. Without it, FP32 Conv im2col buffers were sized for 1 core while 8 cores ran.
+- Pin the picolibc version used by chimera-sdk (`CHIMERA_PICOLIBC_TAG`, default `1.8.12`). chimera-sdk fetches picolibc at `main`, where `mktemp.c` (picolibc 9df5a9c0bc) makes PULP clang 15 hang. The Chimera CI applies the pin to the current image until it is rebuilt.
+- Chimera CI: force `http.version HTTP/1.1` for git, since git 2.34 / libcurl 7.81 in the image get a 401 from GitHub over HTTP/2.
 
 ### Removed
 - removed experimental `enable3x3` flag, from Neureka Engine. Now, 3x3 mode is enabled by default.

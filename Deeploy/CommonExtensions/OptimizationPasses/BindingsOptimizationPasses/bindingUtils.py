@@ -11,7 +11,7 @@ import onnx_graphsurgeon as gs
 from Deeploy.CommonExtensions.CodeTransformationPasses.MemoryAllocation import MemoryManagementGeneration, \
     MemoryPassthroughGeneration
 from Deeploy.DeeployTypes import CodeTransformation, NetworkContext, NodeTemplate, ONNXLayer
-from Deeploy.Targets.Generic.TileConstraints.UntiledTileConstraint import UntiledTileConstraint
+from Deeploy.TilingExtension.UntiledTileConstraint import UntiledTileConstraint
 
 _bypassNodeTemplate = NodeTemplate("""
 // BYPASSED (Name: ${nodeName}, Op: ${nodeOp})
