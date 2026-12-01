@@ -1,0 +1,18 @@
+# SPDX-FileCopyrightText: 2026 ETH Zurich and University of Bologna
+#
+# SPDX-License-Identifier: Apache-2.0
+
+# Allow-list of the files the Container/Dockerfile.* images COPY from the
+# repository. Everything else (local toolchain clones, install/, test builds,
+# .git, ...) stays out of the build context, so local image builds match CI.
+# When a Dockerfile COPYs a new file, add it here too.
+*
+!Makefile
+!pyproject.toml
+!requirements-dev.txt
+!requirements-xdna.txt
+!toolchain/*.patch
+!toolchain/*.txt
+!Container/.zshrc
+!Container/gap9-*.patch
+!scripts/gap9-build_sdk.sh
