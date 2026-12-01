@@ -726,18 +726,18 @@ class ConvTransposeLayer(ONNXLayer):
         assert channels_first, "ConvTransposeLayer only supports channels_first (NCHW) layout: " \
             "there is no NHWC lowering pass for ConvTranspose, and ConvTransposeParser/computeOps assume NCHW indexing."
 
-        input_shapes = list(inputShapes)
-        output_shapes = list(outputShapes)
+        in_shapes = list(inputShapes)
+        out_shapes = list(outputShapes)
         group = operatorRepresentation.get('group', 1)
         weight_shape = inputShapes[1]
 
-        if output_shapes and len(output_shapes[0]) >= 2:
+        if out_shapes and len(out_shapes[0]) >= 2:
             # For 1D: weight_shape = [C_in, C_out // group, kW]
             # For 2D: weight_shape = [C_in, C_out // group, kH, kW]
             ch_out = weight_shape[1] * group
-            output_shapes[0][1] = ch_out
+            out_shapes[0][1] = ch_out
 
-        return input_shapes, output_shapes
+        return in_shapes, out_shapes
 
     def computeOps(self):
         rep = self.mapper.parser.operatorRepresentation
