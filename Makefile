@@ -52,7 +52,8 @@ PICOLIBC_COMMIT_HASH ?= 31ff1b3601b379e4cab63837f253f59729ce1fef
 PULP_SDK_COMMIT_HASH ?= 7f4f22516157a1b7c55bcbbc72ca81326180b3b4
 MEMPOOL_COMMIT_HASH ?= affd45d94e05e375a6966af6a762deeb182a7bd6
 SNITCH_COMMIT_HASH ?= e02cc9e3f24b92d4607455d5345caba3eb6273b2
-SOFTHIER_COMMIT_HASH ?= 0       # bowwang: to be updated
+# Head of the bowwang-dev/softhier-deeploy branch (2026-07-31); pinned so toolchain/softhier_gvsoc_core.patch applies.
+SOFTHIER_COMMIT_HASH ?= 99b60c3b367673c05c970e7db60b1e69bdbfaf49
 GVSOC_COMMIT_HASH ?= edfcd8398840ceb1e151711befa06678b05f06a0
 MINIMALLOC_COMMMIT_HASH ?= e9eaf54094025e1c246f9ec231b905f8ef42a29d
 CHIMERA_SDK_COMMIT_HASH ?= b2392f6efcff75c03f4c65eaf3e12104442b22ea
@@ -487,6 +488,9 @@ ${TOOLCHAIN_DIR}/softhier:
 	cd ${TOOLCHAIN_DIR} && \
 	git clone https://github.com/gvsoc/gvsoc.git -b bowwang-dev/softhier-deeploy softhier && \
 	cd ${TOOLCHAIN_DIR}/softhier && \
+	git checkout ${SOFTHIER_COMMIT_HASH} && \
+	git submodule update --init --recursive && \
+	git -C core apply ${TOOLCHAIN_DIR}/softhier_gvsoc_core.patch && \
 	rm ${TOOLCHAIN_DIR}/softhier/soft_hier/flex_cluster_sdk/runtime/flex_memory.ld && \
 	rm ${TOOLCHAIN_DIR}/softhier/soft_hier/flex_cluster_sdk/runtime/include/flex_alloc.h && \
 	rm ${TOOLCHAIN_DIR}/softhier/soft_hier/flex_cluster_sdk/runtime/include/flex_runtime.h && \
