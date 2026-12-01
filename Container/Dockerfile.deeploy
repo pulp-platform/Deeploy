@@ -9,7 +9,7 @@ FROM ${BASE_IMAGE} AS toolchain
 # Intermediate Stage
 ARG DEBIAN_FRONTEND=noninteractive
 ARG BENDER_VERSION=0.29.1
-ARG UBUNTU_VERSION=22.04
+ARG UBUNTU_VERSION=24.04
 ARG TARGETPLATFORM
 
 ENV DEBIAN_FRONTEND=noninteractive
@@ -67,10 +67,13 @@ WORKDIR /app
 RUN rm -rf /app/build
 
 ########## Stage 2: Lightweight image with precompiled toolchain and emulators ##########
-FROM ubuntu:22.04 AS deeploy
+FROM ubuntu:24.04 AS deeploy
 
 ARG TARGETPLATFORM
 ARG DEBIAN_FRONTEND=noninteractive
+# Ubuntu 24.04 marks the system Python as externally managed (PEP 668); this image is single-purpose,
+# so pip (including `pip install -e .` in CI) keeps installing into it directly.
+ENV PIP_BREAK_SYSTEM_PACKAGES=1
 ENV TZ=Etc/UTC
 ENV LANG=C.UTF-8
 ENV LC_ALL=C.UTF-8
@@ -104,8 +107,7 @@ RUN apt-get update && \
     libpixman-1-dev \
     libsdl2-dev \
     python-is-python3 \
-    python3.10-venv \
-    python3.10-distutils \
+    python3-venv \
     gcc \
     zsh && \
     curl https://bootstrap.pypa.io/get-pip.py -o get-pip.py && \

@@ -16,7 +16,7 @@ authors = [
 license = "Apache-2.0"
 readme = "README.md"
 
-requires-python = ">=3.10"
+requires-python = ">=3.12"
 dependencies = [
 'setuptools==81.0.0',
 'protobuf==4.23.3',
