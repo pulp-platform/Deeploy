@@ -2,8 +2,6 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from typing import Dict, List, Tuple
-
 import numpy as np
 
 from Deeploy.AbstractDataTypes import PointerClass
@@ -39,7 +37,7 @@ class BOPTileConstraint(TileConstraint):
     dataOutName = 'data_out'  #: str: Name of the output tensor as defined by the operator's parser
 
     @classmethod
-    def addGeometricalConstraint(cls, tilerModel: TilerModel, parseDict: Dict, ctxt: NetworkContext) -> TilerModel:
+    def addGeometricalConstraint(cls, tilerModel: TilerModel, parseDict: dict, ctxt: NetworkContext) -> TilerModel:
 
         inputBuffer1Name = parseDict[cls.dataIn1Name]
         inputBuffer2Name = parseDict[cls.dataIn2Name]
@@ -75,9 +73,9 @@ class BOPTileConstraint(TileConstraint):
 
     @classmethod
     def serializeTilingSolution(
-            cls, tilingSolution: NodeMemoryConstraint, absoluteOutputCubes: List[AbsoluteHyperRectangle],
+            cls, tilingSolution: NodeMemoryConstraint, absoluteOutputCubes: list[AbsoluteHyperRectangle],
             targetMemLevel: str, ctxt: NetworkContext,
-            operatorRepresentation: OperatorRepresentation) -> Tuple[VariableReplacementScheme, TilingSchedule]:
+            operatorRepresentation: OperatorRepresentation) -> tuple[VariableReplacementScheme, TilingSchedule]:
         outputCubes = [cube.rectangle for cube in absoluteOutputCubes]
 
         addrNames = [cls.dataIn1Name, cls.dataIn2Name, cls.dataOutName]

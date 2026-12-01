@@ -16,7 +16,7 @@ tensor.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Tuple
+from typing import TYPE_CHECKING
 
 import aie.ir as ir
 from aie.dialects import aie as aie_d
@@ -44,7 +44,7 @@ class MLIRRuntimeSequencePass(MLIRCodeTransformationPass):
         self.outputTensorKeys = outputTensorKeys
 
     def apply(self, ctxt: NetworkContext, mlirBlock: MLIRExecutionBlock,
-              name: str) -> Tuple[NetworkContext, MLIRExecutionBlock]:
+              name: str) -> tuple[NetworkContext, MLIRExecutionBlock]:
         numElements = mlirBlock.numElements
         seqArgs = mlirBlock.runtimeSequenceArgs
 

@@ -4,7 +4,7 @@
 
 import copy
 from collections import namedtuple
-from typing import Iterable, List, Optional, Set, Tuple
+from collections.abc import Iterable
 
 import numpy as np
 import onnx_graphsurgeon as gs
@@ -20,29 +20,29 @@ TensorMemLevelTuple = namedtuple("TensorMemLevelTuple", "tensorName targetMemory
 
 class PatternMemoryConstraintFlow(GenericFlow[TensorMemLevelTuple, gs.Node]):
 
-    def __init__(self, ctxt: NetworkContext, pattern: List[gs.Node],
+    def __init__(self, ctxt: NetworkContext, pattern: list[gs.Node],
                  targetMemoryLevelMapping: TargetMemoryLevelMapping):
         super().__init__()
         self.ctxt = ctxt
         self.pattern = pattern
-        self.patternNodeNames: Set[str] = {node.name for node in pattern}
+        self.patternNodeNames: set[str] = {node.name for node in pattern}
         self.targetMemoryLevelMapping = targetMemoryLevelMapping
 
     def flow(self,
              iterator: Iterable[gs.Node],
-             initialLiveSet: Optional[Set[TensorMemLevelTuple]] = None) -> List[GenericFlowState[TensorMemLevelTuple]]:
+             initialLiveSet: set[TensorMemLevelTuple] | None = None) -> list[GenericFlowState[TensorMemLevelTuple]]:
 
         if initialLiveSet is None:
-            _initialLiveSet: Set[TensorMemLevelTuple] = self._getIOConstraints()[0]
+            _initialLiveSet: set[TensorMemLevelTuple] = self._getIOConstraints()[0]
         else:
             _initialLiveSet = initialLiveSet | self._getIOConstraints()[0]
 
         flowStates = super().flow(iterator, _initialLiveSet)
         return flowStates
 
-    def _getInputTensorTuples(self, inputTensorNames: List[str]) -> Set[TensorMemLevelTuple]:
+    def _getInputTensorTuples(self, inputTensorNames: list[str]) -> set[TensorMemLevelTuple]:
 
-        inputTensorTuples: Set[TensorMemLevelTuple] = set()
+        inputTensorTuples: set[TensorMemLevelTuple] = set()
 
         for tensorName in inputTensorNames:
             tensorUserSet = set(copy.deepcopy(self.ctxt.lookup(tensorName)._users))
@@ -54,9 +54,9 @@ class PatternMemoryConstraintFlow(GenericFlow[TensorMemLevelTuple, gs.Node]):
 
         return inputTensorTuples
 
-    def _getOutputTensorTuples(self, outputTensorNames: List[str]) -> Set[TensorMemLevelTuple]:
+    def _getOutputTensorTuples(self, outputTensorNames: list[str]) -> set[TensorMemLevelTuple]:
 
-        outputTensorTuples: Set[TensorMemLevelTuple] = set()
+        outputTensorTuples: set[TensorMemLevelTuple] = set()
 
         for node in self.pattern:
             outputNames = [tensor.name for tensor in node.outputs]
@@ -68,9 +68,9 @@ class PatternMemoryConstraintFlow(GenericFlow[TensorMemLevelTuple, gs.Node]):
 
         return outputTensorTuples
 
-    def _getIONames(self) -> Tuple[List[str], List[str]]:
+    def _getIONames(self) -> tuple[list[str], list[str]]:
 
-        def _containsAll(listA: List, listB: List) -> bool:
+        def _containsAll(listA: list, listB: list) -> bool:
             if not len(listB) < len(listA):
                 return False
 
@@ -97,7 +97,7 @@ class PatternMemoryConstraintFlow(GenericFlow[TensorMemLevelTuple, gs.Node]):
 
         return inputTensors, outputTensors
 
-    def _getIOConstraints(self) -> Tuple[Set[TensorMemLevelTuple], Set[TensorMemLevelTuple]]:
+    def _getIOConstraints(self) -> tuple[set[TensorMemLevelTuple], set[TensorMemLevelTuple]]:
 
         inputTensorNames, outputTensorNames = self._getIONames()
 
@@ -106,19 +106,19 @@ class PatternMemoryConstraintFlow(GenericFlow[TensorMemLevelTuple, gs.Node]):
 
         return patternInputConstraints, patternOutputConstraints
 
-    def computeGenSet(self, step: gs.Node) -> Set[TensorMemLevelTuple]:
+    def computeGenSet(self, step: gs.Node) -> set[TensorMemLevelTuple]:
 
-        returnSet: Set[TensorMemLevelTuple] = set()
+        returnSet: set[TensorMemLevelTuple] = set()
         for tensor in step.outputs:
             targetMemoryLevel = self.targetMemoryLevelMapping.lookup(step.name, tensor.name)
             returnSet.add(TensorMemLevelTuple(tensor.name, targetMemoryLevel))
 
         return returnSet
 
-    def computeKillSet(self, step: gs.Node) -> Set[TensorMemLevelTuple]:
+    def computeKillSet(self, step: gs.Node) -> set[TensorMemLevelTuple]:
 
-        returnSet: Set[TensorMemLevelTuple] = set()
-        killTensorNames: List[str] = []
+        returnSet: set[TensorMemLevelTuple] = set()
+        killTensorNames: list[str] = []
 
         _, outputTensorNames = self._getIONames()
 
@@ -136,11 +136,11 @@ class PatternMemoryConstraintFlow(GenericFlow[TensorMemLevelTuple, gs.Node]):
         return returnSet
 
 
-class GraphMemoryConstraintFlow(GenericFlow[TensorMemLevelTuple, List[gs.Node]]):
+class GraphMemoryConstraintFlow(GenericFlow[TensorMemLevelTuple, list[gs.Node]]):
 
     def __init__(self, ctxt: NetworkContext, targetMemoryLevelMapping: TargetMemoryLevelMapping):
         self.ctxt = ctxt
-        self._patternFlowStates: List[List[GenericFlowState[TensorMemLevelTuple]]] = []
+        self._patternFlowStates: list[list[GenericFlowState[TensorMemLevelTuple]]] = []
         self.targetMemoryLevelMapping = targetMemoryLevelMapping
 
     @property
@@ -150,7 +150,7 @@ class GraphMemoryConstraintFlow(GenericFlow[TensorMemLevelTuple, List[gs.Node]])
 
         return self._patternFlowStates[-1]
 
-    def preComputeStep(self, step: List[gs.Node]) -> None:
+    def preComputeStep(self, step: list[gs.Node]) -> None:
 
         constraintFlow = PatternMemoryConstraintFlow(self.ctxt, step, self.targetMemoryLevelMapping)
         if self.patternFlowState is not None:
@@ -160,7 +160,7 @@ class GraphMemoryConstraintFlow(GenericFlow[TensorMemLevelTuple, List[gs.Node]])
 
         self._patternFlowStates.append(flowStates)
 
-    def computeGenSet(self, step: List[gs.Node]) -> Set[TensorMemLevelTuple]:
+    def computeGenSet(self, step: list[gs.Node]) -> set[TensorMemLevelTuple]:
 
         genSet = set()
         outputConstraints = self.patternFlowState[-1].liveSet - self.patternFlowState[0].liveSet
@@ -169,7 +169,7 @@ class GraphMemoryConstraintFlow(GenericFlow[TensorMemLevelTuple, List[gs.Node]])
 
         return genSet
 
-    def computeKillSet(self, step: List[gs.Node]) -> Set[TensorMemLevelTuple]:
+    def computeKillSet(self, step: list[gs.Node]) -> set[TensorMemLevelTuple]:
 
         killSet = set()
 

@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from typing import Callable, Dict, Type
+from collections.abc import Callable
 
 import onnx_graphsurgeon as gs
 
@@ -16,7 +16,7 @@ class ChimeraDeployer(SignPropDeployer):
     def __init__(self,
                  graph: gs.Graph,
                  deploymentPlatform: DeploymentPlatform,
-                 inputTypes: Dict[str, Type[Pointer]],
+                 inputTypes: dict[str, type[Pointer]],
                  loweringOptimizer: TopologyOptimizer,
                  scheduler: Callable = lambda x: x,
                  name: str = 'DeeployNetwork',

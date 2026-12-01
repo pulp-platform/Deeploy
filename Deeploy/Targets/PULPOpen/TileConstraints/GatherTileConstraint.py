@@ -2,8 +2,6 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from typing import Dict, List, Tuple, Union
-
 from ortools.constraint_solver.pywrapcp import IntVar
 
 from Deeploy.DeeployTypes import NetworkContext, OperatorRepresentation, TransientBuffer
@@ -16,9 +14,9 @@ from Deeploy.TilingExtension.TilingCodegen import AbsoluteHyperRectangle, Tiling
 class GatherTileConstraint(TileConstraint):
 
     @staticmethod
-    def addGeometricalConstraint(tilerModel: TilerModel, parseDict: Dict, ctxt: NetworkContext) -> TilerModel:
+    def addGeometricalConstraint(tilerModel: TilerModel, parseDict: dict, ctxt: NetworkContext) -> TilerModel:
 
-        pointer: List[str] = []
+        pointer: list[str] = []
 
         for key, value in parseDict.items():
             if not isinstance(value, str):
@@ -41,8 +39,8 @@ class GatherTileConstraint(TileConstraint):
         return tilerModel
 
     @staticmethod
-    def constructSymbolicNodeRep(tilerModel: TilerModel, parseDict: Dict,
-                                 ctxt: NetworkContext) -> Dict[str, Union[int, IntVar]]:
+    def constructSymbolicNodeRep(tilerModel: TilerModel, parseDict: dict,
+                                 ctxt: NetworkContext) -> dict[str, int | IntVar]:
 
         symbolicParseDict = parseDict.copy()
 
@@ -50,9 +48,9 @@ class GatherTileConstraint(TileConstraint):
 
     @classmethod
     def serializeTilingSolution(
-            cls, tilingSolution: NodeMemoryConstraint, absoluteOutputCubes: List[AbsoluteHyperRectangle],
+            cls, tilingSolution: NodeMemoryConstraint, absoluteOutputCubes: list[AbsoluteHyperRectangle],
             targetMemLevel: str, ctxt: NetworkContext,
-            operatorRepresentation: OperatorRepresentation) -> Tuple[VariableReplacementScheme, TilingSchedule]:
+            operatorRepresentation: OperatorRepresentation) -> tuple[VariableReplacementScheme, TilingSchedule]:
 
         schedule = TilingSchedule({}, {}, [], [])
         repScheme = VariableReplacementScheme({}, {})

@@ -2,8 +2,6 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from typing import Dict, Optional, Tuple, Type, Union
-
 from Deeploy.AbstractDataTypes import Immediate, Pointer, PointerClass, Struct, StructClass, VoidType
 from Deeploy.CommonExtensions.CodeTransformationPasses.IntrospectiveCodeTransformation import \
     IntrospectiveCodeTransformationMixIn
@@ -67,7 +65,7 @@ class ClosureExecutionBlock(ExecutionBlock):
     relationship between the closure wrapper and the original execution block.
     """
 
-    def __init__(self, nodeTemplate = None, closureBlock: Optional[ExecutionBlock] = None):
+    def __init__(self, nodeTemplate = None, closureBlock: ExecutionBlock | None = None):
         """
         Initialize a ClosureExecutionBlock.
 
@@ -124,8 +122,8 @@ class ClosureGeneration(CodeTransformationPass, IntrospectiveCodeTransformationM
     5. Optionally generating argument writeback code
     """
 
-    closureStructArgType: Dict[str, Type[Union[Pointer, Immediate, Struct]]]
-    closureStructArgs: Dict[str, Union[Pointer, Immediate, Struct]]
+    closureStructArgType: dict[str, type[Pointer | Immediate | Struct]]
+    closureStructArgs: dict[str, Pointer | Immediate | Struct]
 
     def __init__(self,
                  closureCallTemplate: NodeTemplate = _closureCallTemplate,
@@ -186,8 +184,8 @@ class ClosureGeneration(CodeTransformationPass, IntrospectiveCodeTransformationM
         """
 
         # Add closure struct info to operatorRepresentation
-        closureStructArgsType: Dict[str, Type[Union[Pointer, Immediate, Struct]]] = {}
-        closureStruct: Dict[str, Union[Pointer, Immediate, Struct]] = {}
+        closureStructArgsType: dict[str, type[Pointer | Immediate | Struct]] = {}
+        closureStruct: dict[str, Pointer | Immediate | Struct] = {}
         makoDynamicReferences = self.extractDynamicReferences(ctxt, executionBlock, True)
 
         for arg in makoDynamicReferences:
@@ -255,7 +253,7 @@ class ClosureGeneration(CodeTransformationPass, IntrospectiveCodeTransformationM
 
     # Don't override this
     def _generateClosureCall(self, ctxt: NetworkContext, executionBlock: ExecutionBlock,
-                             nodeName: str) -> Tuple[NetworkContext, ExecutionBlock]:
+                             nodeName: str) -> tuple[NetworkContext, ExecutionBlock]:
         """
         Generate the closure call and replace the original execution block.
 
@@ -310,7 +308,7 @@ class ClosureGeneration(CodeTransformationPass, IntrospectiveCodeTransformationM
               ctxt: NetworkContext,
               executionBlock: ExecutionBlock,
               name: str,
-              verbose: CodeGenVerbosity = _NoVerbosity) -> Tuple[NetworkContext, ExecutionBlock]:
+              verbose: CodeGenVerbosity = _NoVerbosity) -> tuple[NetworkContext, ExecutionBlock]:
         """
         Apply the closure generation transformation.
 

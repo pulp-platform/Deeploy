@@ -3,7 +3,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
 import math
-from typing import Dict, List, Tuple
 
 from Deeploy.AbstractDataTypes import VoidType
 from Deeploy.DeeployTypes import CodeSnippet, ExecutionBlock, NetworkContext, NodeTemplate, OperatorRepresentation, \
@@ -45,7 +44,7 @@ class DoubleBufferingTilingCodeGeneration(TilingCodeGeneration):
     def __init__(self, externalMemory: str, localMemory: str, dma: AsyncDma):
         super().__init__(externalMemory, localMemory, dma, 2)
 
-    def _switch(self, caseBlocks: List[List[CodeSnippet]], tileIdxVar: str) -> List[CodeSnippet]:
+    def _switch(self, caseBlocks: list[list[CodeSnippet]], tileIdxVar: str) -> list[CodeSnippet]:
         assert len(caseBlocks) == self.bufferCount, f"Expected {self.bufferCount} cases, got {len(caseBlocks)}`"
         callStack = [CodeSnippet(self._switchOpen, {"tileIdxVar": tileIdxVar, "bufferCount": self.bufferCount})]
         for i, block in enumerate(caseBlocks):
@@ -56,7 +55,7 @@ class DoubleBufferingTilingCodeGeneration(TilingCodeGeneration):
         return callStack
 
     def _generateBufferChoice(self, reference: VariableBuffer,
-                              buffers: List[_ReferenceBuffer]) -> List[List[CodeSnippet]]:
+                              buffers: list[_ReferenceBuffer]) -> list[list[CodeSnippet]]:
         return [[
             CodeSnippet(self._referenceUpdate, {
                 "reference": reference.name,
@@ -68,7 +67,7 @@ class DoubleBufferingTilingCodeGeneration(TilingCodeGeneration):
     def _tilingLoop(self, ctxt: NetworkContext, executionBlock: ExecutionBlock,
                     nodeMemoryConstraint: NodeMemoryConstraint, tilingSchedule: TilingSchedule,
                     variableReplacement: VariableReplacementScheme,
-                    operatorRepresentation: OperatorRepresentation) -> Tuple[NetworkContext, ExecutionBlock, bool]:
+                    operatorRepresentation: OperatorRepresentation) -> tuple[NetworkContext, ExecutionBlock, bool]:
 
         # Double Buffering Tiling Loop Strategy
         # ===================================
@@ -99,23 +98,23 @@ class DoubleBufferingTilingCodeGeneration(TilingCodeGeneration):
         #   - 4.4.2) Start transfer for current output tile
         #   - 4.4.3) Update outut reference for next tile
 
-        setupStatements: List[CodeSnippet] = []
-        openLoopStatements: List[CodeSnippet] = [CodeSnippet(self._openTileLoopTemplate, {**operatorRepresentation})]
+        setupStatements: list[CodeSnippet] = []
+        openLoopStatements: list[CodeSnippet] = [CodeSnippet(self._openTileLoopTemplate, {**operatorRepresentation})]
 
-        ingressDMAStatements: List[CodeSnippet] = []
-        ingressFutures: Dict[Future, None] = {}
+        ingressDMAStatements: list[CodeSnippet] = []
+        ingressFutures: dict[Future, None] = {}
 
-        egressDMAStatements: List[CodeSnippet] = []
-        egressFutures: Dict[Future, None] = {}
+        egressDMAStatements: list[CodeSnippet] = []
+        egressFutures: dict[Future, None] = {}
 
-        closeLoopStatements: List[CodeSnippet] = [CodeSnippet(self._closeTileLoopTemplate, {**operatorRepresentation})]
-        teardownStatements: List[CodeSnippet] = []
+        closeLoopStatements: list[CodeSnippet] = [CodeSnippet(self._closeTileLoopTemplate, {**operatorRepresentation})]
+        teardownStatements: list[CodeSnippet] = []
 
         # 4.2) Input Data Transfers
         # -----------------------------------
 
-        buffer_choices: List[List[CodeSnippet]] = [[], []]
-        transferredInputs: Dict[str, Tuple[List[HyperRectangle], List[_ReferenceBuffer]]] = {}
+        buffer_choices: list[list[CodeSnippet]] = [[], []]
+        transferredInputs: dict[str, tuple[list[HyperRectangle], list[_ReferenceBuffer]]] = {}
         for tensorName, rectangles in dictOfArrays(tilingSchedule.inputLoadSchedule).items():
             localBuffer = ctxt.lookup(operatorRepresentation[tensorName])
             assert localBuffer._memoryLevel == self.localMemory
@@ -316,8 +315,8 @@ class ProfilingDoubleBufferingTilingMixIn(PrototypeTilingMixIn, ProfilingPrototy
 
     @classmethod
     def generateSetupAndTeardownCode(cls, executionBlock: ExecutionBlock, metaInfo: TilingMetaInfo,
-                                     setupStatements: List[CodeSnippet],
-                                     teardownStatements: List[CodeSnippet]) -> ExecutionBlock:
+                                     setupStatements: list[CodeSnippet],
+                                     teardownStatements: list[CodeSnippet]) -> ExecutionBlock:
 
         nodeName = metaInfo.nodeName
         totalNumTiles = metaInfo.totalNumTiles
@@ -342,9 +341,9 @@ class ProfilingDoubleBufferingTilingMixIn(PrototypeTilingMixIn, ProfilingPrototy
 
     @classmethod
     def generateLoopCode(cls, executionBlock: ExecutionBlock, metaInfo: TilingMetaInfo,
-                         openLoopStatements: List[CodeSnippet], ingressDMAStatements: List[CodeSnippet],
-                         egressDMAStatements: List[CodeSnippet],
-                         closeLoopStatements: List[CodeSnippet]) -> ExecutionBlock:
+                         openLoopStatements: list[CodeSnippet], ingressDMAStatements: list[CodeSnippet],
+                         egressDMAStatements: list[CodeSnippet],
+                         closeLoopStatements: list[CodeSnippet]) -> ExecutionBlock:
 
         nodeName = metaInfo.nodeName
         tileIdxVar = metaInfo.tileIdxVar

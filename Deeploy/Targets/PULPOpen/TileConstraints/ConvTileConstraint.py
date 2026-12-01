@@ -2,8 +2,6 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from typing import Dict, List, Optional, Tuple, Union
-
 from ortools.constraint_solver.pywrapcp import IntVar
 
 from Deeploy.AbstractDataTypes import PointerClass
@@ -19,7 +17,7 @@ from Deeploy.TilingExtension.TilingCodegen import AbsoluteHyperRectangle, HyperR
 class RQConv2DTileConstraint(TileConstraint):
 
     @staticmethod
-    def addGeometricalConstraint(tilerModel: TilerModel, parseDict: Dict, ctxt: NetworkContext) -> TilerModel:
+    def addGeometricalConstraint(tilerModel: TilerModel, parseDict: dict, ctxt: NetworkContext) -> TilerModel:
         '''
         This function add geometrical constraints for a PULP Im2Col Convolution Tilling.
         '''
@@ -75,7 +73,7 @@ class RQConv2DTileConstraint(TileConstraint):
         return tilerModel
 
     @staticmethod
-    def addPolicyConstraint(tilerModel: TilerModel, parseDict: Dict, ctxt: NetworkContext) -> TilerModel:
+    def addPolicyConstraint(tilerModel: TilerModel, parseDict: dict, ctxt: NetworkContext) -> TilerModel:
 
         # Get to-be-tiled tensor's buffers
         inputBuffer = ctxt.lookup(name = parseDict['data_in'])
@@ -116,8 +114,8 @@ class RQConv2DTileConstraint(TileConstraint):
         return tilerModel
 
     @staticmethod
-    def constructSymbolicNodeRep(tilerModel: TilerModel, parseDict: Dict,
-                                 ctxt: NetworkContext) -> Dict[str, Union[int, IntVar]]:
+    def constructSymbolicNodeRep(tilerModel: TilerModel, parseDict: dict,
+                                 ctxt: NetworkContext) -> dict[str, int | IntVar]:
 
         inputBuffer = ctxt.lookup(name = parseDict['data_in'])
         weightBuffer = ctxt.lookup(name = parseDict['weight'])
@@ -131,9 +129,9 @@ class RQConv2DTileConstraint(TileConstraint):
 
     @classmethod
     def serializeTilingSolution(
-            cls, tilingSolution: NodeMemoryConstraint, absoluteOutputCubes: List[AbsoluteHyperRectangle],
+            cls, tilingSolution: NodeMemoryConstraint, absoluteOutputCubes: list[AbsoluteHyperRectangle],
             targetMemLevel: str, ctxt: NetworkContext,
-            operatorRepresentation: OperatorRepresentation) -> Tuple[VariableReplacementScheme, TilingSchedule]:
+            operatorRepresentation: OperatorRepresentation) -> tuple[VariableReplacementScheme, TilingSchedule]:
         outputCubes = [cube.rectangle for cube in absoluteOutputCubes]
 
         addrNames = ['data_in', 'weight', 'mul', 'add', 'data_out']
@@ -148,7 +146,7 @@ class RQConv2DTileConstraint(TileConstraint):
         inputAddCubes = []
         inputMulCubes = []
         inputWeightCubes = []
-        replacements: Dict[str, List[int]] = {
+        replacements: dict[str, list[int]] = {
             "dim_im_in_x": [],
             "dim_im_in_y": [],
             "dim_im_out_x": [],
@@ -233,7 +231,7 @@ class RQConv2DTileConstraint(TileConstraint):
 class Conv2DTileConstraint(TileConstraint):
 
     @staticmethod
-    def addGeometricalConstraint(tilerModel: TilerModel, parseDict: Dict, ctxt: NetworkContext) -> TilerModel:
+    def addGeometricalConstraint(tilerModel: TilerModel, parseDict: dict, ctxt: NetworkContext) -> TilerModel:
         """
         Add geometrical constraints for Conv2D tiling.
 
@@ -334,7 +332,7 @@ class Conv2DTileConstraint(TileConstraint):
         return tilerModel
 
     @staticmethod
-    def addPolicyConstraint(tilerModel: TilerModel, parseDict: Dict, ctxt: NetworkContext) -> TilerModel:
+    def addPolicyConstraint(tilerModel: TilerModel, parseDict: dict, ctxt: NetworkContext) -> TilerModel:
 
         # ===== GET NECESSARY INFORMATION =====
         #   Get to-be-tiled tensor buffers
@@ -386,8 +384,8 @@ class Conv2DTileConstraint(TileConstraint):
         return tilerModel
 
     @staticmethod
-    def constructSymbolicNodeRep(tilerModel: TilerModel, parseDict: Dict,
-                                 ctxt: NetworkContext) -> Dict[str, Union[int, IntVar]]:
+    def constructSymbolicNodeRep(tilerModel: TilerModel, parseDict: dict,
+                                 ctxt: NetworkContext) -> dict[str, int | IntVar]:
 
         inputBuffer = ctxt.lookup(name = parseDict['data_in'])
         weightBuffer = ctxt.lookup(name = parseDict['weight'])
@@ -408,15 +406,15 @@ class Conv2DTileConstraint(TileConstraint):
 
     @staticmethod
     def computeInputCube(
-        kernelShape: Tuple[int, int],
-        pads: Tuple[int, int, int, int],
-        strides: Tuple[int, int],
+        kernelShape: tuple[int, int],
+        pads: tuple[int, int, int, int],
+        strides: tuple[int, int],
         inputCSize: int,
         outputCube: HyperRectangle,
-        outputDims: Tuple[int, int, int],
-        inputDims: Optional[Tuple[int, int, int]] = None,
-        outputAbsoluteOffsets: Optional[Tuple[int, int, int, int]] = None,
-    ) -> Tuple[HyperRectangle, Tuple[int, int, int, int]]:
+        outputDims: tuple[int, int, int],
+        inputDims: tuple[int, int, int] | None = None,
+        outputAbsoluteOffsets: tuple[int, int, int, int] | None = None,
+    ) -> tuple[HyperRectangle, tuple[int, int, int, int]]:
 
         # Obtain relative and absolute information about the output tile
         (outputBatchOffset, outputHOffset, outputWOffset, _) = outputCube.offset
@@ -460,9 +458,9 @@ class Conv2DTileConstraint(TileConstraint):
 
     @classmethod
     def serializeTilingSolution(
-            cls, tilingSolution: NodeMemoryConstraint, absoluteOutputCubes: List[AbsoluteHyperRectangle],
+            cls, tilingSolution: NodeMemoryConstraint, absoluteOutputCubes: list[AbsoluteHyperRectangle],
             targetMemLevel: str, ctxt: NetworkContext,
-            operatorRepresentation: OperatorRepresentation) -> Tuple[VariableReplacementScheme, TilingSchedule]:
+            operatorRepresentation: OperatorRepresentation) -> tuple[VariableReplacementScheme, TilingSchedule]:
 
         # Extract rectangle information (offsets and dimensions) from output cubes
         outputCubes = [cube.rectangle for cube in absoluteOutputCubes]
@@ -493,7 +491,7 @@ class Conv2DTileConstraint(TileConstraint):
 
         # Prepare replacement lists for the elements inside the operator representation,
         # for the cubes to be computed further down in this function
-        replacements: Dict[str, List[int]] = {
+        replacements: dict[str, list[int]] = {
             "dim_im_in_x": [],
             "dim_im_in_y": [],
             "dim_im_out_x": [],
@@ -601,7 +599,7 @@ class Conv2DTileConstraint(TileConstraint):
 class RQConv1DTileConstraint(TileConstraint):
 
     @staticmethod
-    def addGeometricalConstraint(tilerModel: TilerModel, parseDict: Dict, ctxt: NetworkContext) -> TilerModel:
+    def addGeometricalConstraint(tilerModel: TilerModel, parseDict: dict, ctxt: NetworkContext) -> TilerModel:
         '''
         Add geometrical constraints for a PULP Im2Col Convolution Tiling.
         '''
@@ -649,7 +647,7 @@ class RQConv1DTileConstraint(TileConstraint):
         return tilerModel
 
     @staticmethod
-    def addPolicyConstraint(tilerModel: TilerModel, parseDict: Dict, ctxt: NetworkContext) -> TilerModel:
+    def addPolicyConstraint(tilerModel: TilerModel, parseDict: dict, ctxt: NetworkContext) -> TilerModel:
 
         inputBuffer = ctxt.lookup(name = parseDict['data_in'])
         weightBuffer = ctxt.lookup(name = parseDict['weight'])
@@ -678,8 +676,8 @@ class RQConv1DTileConstraint(TileConstraint):
         return tilerModel
 
     @staticmethod
-    def constructSymbolicNodeRep(tilerModel: TilerModel, parseDict: Dict,
-                                 ctxt: NetworkContext) -> Dict[str, Union[int, IntVar]]:
+    def constructSymbolicNodeRep(tilerModel: TilerModel, parseDict: dict,
+                                 ctxt: NetworkContext) -> dict[str, int | IntVar]:
 
         inputBuffer = ctxt.lookup(name = parseDict['data_in'])
         weightBuffer = ctxt.lookup(name = parseDict['weight'])
@@ -694,9 +692,9 @@ class RQConv1DTileConstraint(TileConstraint):
 
     @classmethod
     def serializeTilingSolution(
-            cls, tilingSolution: NodeMemoryConstraint, absoluteOutputCubes: List[AbsoluteHyperRectangle],
+            cls, tilingSolution: NodeMemoryConstraint, absoluteOutputCubes: list[AbsoluteHyperRectangle],
             targetMemLevel: str, ctxt: NetworkContext,
-            operatorRepresentation: OperatorRepresentation) -> Tuple[VariableReplacementScheme, TilingSchedule]:
+            operatorRepresentation: OperatorRepresentation) -> tuple[VariableReplacementScheme, TilingSchedule]:
         outputCubes = [cube.rectangle for cube in absoluteOutputCubes]
 
         addrNames = ['data_in', 'weight', 'mul', 'add', 'data_out']
@@ -711,7 +709,7 @@ class RQConv1DTileConstraint(TileConstraint):
         inputAddCubes = []
         inputMulCubes = []
         inputWeightCubes = []
-        replacements: Dict[str, List[int]] = {
+        replacements: dict[str, list[int]] = {
             "dim_im_in_y": [],
             "dim_im_out_y": [],
             "ch_im_out": [],
@@ -780,7 +778,7 @@ class RQConv1DTileConstraint(TileConstraint):
 class Conv1DTileConstraint(TileConstraint):
 
     @staticmethod
-    def addGeometricalConstraint(tilerModel: TilerModel, parseDict: Dict, ctxt: NetworkContext) -> TilerModel:
+    def addGeometricalConstraint(tilerModel: TilerModel, parseDict: dict, ctxt: NetworkContext) -> TilerModel:
         """
         Add geometrical constraints for Conv1D tiling.
         """
@@ -853,7 +851,7 @@ class Conv1DTileConstraint(TileConstraint):
         return tilerModel
 
     @staticmethod
-    def addPolicyConstraint(tilerModel: TilerModel, parseDict: Dict, ctxt: NetworkContext) -> TilerModel:
+    def addPolicyConstraint(tilerModel: TilerModel, parseDict: dict, ctxt: NetworkContext) -> TilerModel:
 
         inputBuffer = ctxt.lookup(name = parseDict['data_in'])
         weightBuffer = ctxt.lookup(name = parseDict['weight'])
@@ -881,8 +879,8 @@ class Conv1DTileConstraint(TileConstraint):
         return tilerModel
 
     @staticmethod
-    def constructSymbolicNodeRep(tilerModel: TilerModel, parseDict: Dict,
-                                 ctxt: NetworkContext) -> Dict[str, Union[int, IntVar]]:
+    def constructSymbolicNodeRep(tilerModel: TilerModel, parseDict: dict,
+                                 ctxt: NetworkContext) -> dict[str, int | IntVar]:
 
         inputBuffer = ctxt.lookup(name = parseDict['data_in'])
         weightBuffer = ctxt.lookup(name = parseDict['weight'])
@@ -898,14 +896,14 @@ class Conv1DTileConstraint(TileConstraint):
     @staticmethod
     def computeInputCube(
         kernelLength: int,
-        pads: Tuple[int, int],
+        pads: tuple[int, int],
         stride: int,
         inputCSize: int,
         outputCube: HyperRectangle,
-        outputDims: Tuple[int, int],
-        inputDims: Optional[Tuple[int, int]] = None,
-        outputAbsoluteOffsets: Optional[Tuple[int, int, int]] = None,
-    ) -> Tuple[HyperRectangle, Tuple[int, int]]:
+        outputDims: tuple[int, int],
+        inputDims: tuple[int, int] | None = None,
+        outputAbsoluteOffsets: tuple[int, int, int] | None = None,
+    ) -> tuple[HyperRectangle, tuple[int, int]]:
 
         if outputAbsoluteOffsets is None:
             outputAbsoluteOffsets = outputCube.offset
@@ -944,9 +942,9 @@ class Conv1DTileConstraint(TileConstraint):
 
     @classmethod
     def serializeTilingSolution(
-            cls, tilingSolution: NodeMemoryConstraint, absoluteOutputCubes: List[AbsoluteHyperRectangle],
+            cls, tilingSolution: NodeMemoryConstraint, absoluteOutputCubes: list[AbsoluteHyperRectangle],
             targetMemLevel: str, ctxt: NetworkContext,
-            operatorRepresentation: OperatorRepresentation) -> Tuple[VariableReplacementScheme, TilingSchedule]:
+            operatorRepresentation: OperatorRepresentation) -> tuple[VariableReplacementScheme, TilingSchedule]:
 
         # Extract rectangle information (offsets and dimensions) from output cubes
         outputCubes = [cube.rectangle for cube in absoluteOutputCubes]
@@ -976,7 +974,7 @@ class Conv1DTileConstraint(TileConstraint):
 
         # Prepare replacement lists for the elements inside the operator representation,
         # for the cubes to be computed further down in this function
-        replacements: Dict[str, List[int]] = {
+        replacements: dict[str, list[int]] = {
             "dim_im_in_y": [],
             "dim_im_out_y": [],
             "ch_im_in": [],

@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from typing import Literal, Tuple
+from typing import Literal
 
 from Deeploy.DeeployTypes import CodeGenVerbosity, CodeTransformationPass, ExecutionBlock, NetworkContext, \
     NodeTemplate, _NoVerbosity
@@ -18,7 +18,7 @@ class SnitchCoreFilterPass(CodeTransformationPass):
               ctxt: NetworkContext,
               executionBlock: ExecutionBlock,
               name: str,
-              verbose: CodeGenVerbosity = _NoVerbosity) -> Tuple[NetworkContext, ExecutionBlock]:
+              verbose: CodeGenVerbosity = _NoVerbosity) -> tuple[NetworkContext, ExecutionBlock]:
         executionBlock.addLeft(NodeTemplate(f"if (snrt_is_{self.coreType}_core()) {{\n"), {})
         if self.coreType == "compute":
             # The FPU is decoupled from the integer core: wait until all issued

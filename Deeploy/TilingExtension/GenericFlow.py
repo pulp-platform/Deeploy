@@ -3,8 +3,9 @@
 # SPDX-License-Identifier: Apache-2.0
 
 from abc import abstractmethod
+from collections.abc import Iterable
 from dataclasses import dataclass
-from typing import Generic, Iterable, List, Optional, Set, TypeVar
+from typing import Generic, TypeVar
 
 flowType = TypeVar("flowType")
 iteratorType = TypeVar("iteratorType")
@@ -12,9 +13,9 @@ iteratorType = TypeVar("iteratorType")
 
 @dataclass
 class GenericFlowState(Generic[flowType]):
-    liveSet: Set[flowType]
-    killSet: Set[flowType]
-    genSet: Set[flowType]
+    liveSet: set[flowType]
+    killSet: set[flowType]
+    genSet: set[flowType]
 
     def __repr__(self) -> str:
         retStr = ""
@@ -30,7 +31,7 @@ class GenericFlowState(Generic[flowType]):
 # SCHEREMO: Checkout data flow analysis (https://en.wikipedia.org/wiki/Data-flow_analysis)
 class GenericFlow(Generic[flowType, iteratorType]):
 
-    def flowStep(self, liveSet: Set[flowType], killSet: Set[flowType], genSet: Set[flowType]) -> Set[flowType]:
+    def flowStep(self, liveSet: set[flowType], killSet: set[flowType], genSet: set[flowType]) -> set[flowType]:
 
         # SCHEREMO: Assert general flow invariants
         assert (genSet & killSet) == set(
@@ -46,16 +47,16 @@ class GenericFlow(Generic[flowType, iteratorType]):
 
     def flow(self,
              iterator: Iterable[iteratorType],
-             initialLiveSet: Optional[Set[flowType]] = None) -> List[GenericFlowState[flowType]]:
+             initialLiveSet: set[flowType] | None = None) -> list[GenericFlowState[flowType]]:
 
-        flowStates: List[GenericFlowState[flowType]] = []
+        flowStates: list[GenericFlowState[flowType]] = []
 
-        liveSet: Set[flowType] = set()
+        liveSet: set[flowType] = set()
         if initialLiveSet is not None:
             liveSet = initialLiveSet
 
-        killSet: Set[flowType]
-        genSet: Set[flowType]
+        killSet: set[flowType]
+        genSet: set[flowType]
 
         for step in iterator:
 
@@ -76,9 +77,9 @@ class GenericFlow(Generic[flowType, iteratorType]):
         pass
 
     @abstractmethod
-    def computeGenSet(self, step: iteratorType) -> Set[flowType]:
+    def computeGenSet(self, step: iteratorType) -> set[flowType]:
         pass
 
     @abstractmethod
-    def computeKillSet(self, step: iteratorType) -> Set[flowType]:
+    def computeKillSet(self, step: iteratorType) -> set[flowType]:
         pass

@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 import copy
-from typing import Any, Dict, List, Tuple, Union
+from typing import Any
 
 import numpy as np
 import onnx_graphsurgeon as gs
@@ -19,8 +19,8 @@ SINGLE_CORE ${data_out} = ${data_in};
 """)
 
 
-def bypassNode(ctxt: NetworkContext, layerBinding: Dict[str, ONNXLayer],
-               node: gs.Node) -> Tuple[NetworkContext, Dict[str, ONNXLayer]]:
+def bypassNode(ctxt: NetworkContext, layerBinding: dict[str, ONNXLayer],
+               node: gs.Node) -> tuple[NetworkContext, dict[str, ONNXLayer]]:
 
     assert len(node.inputs) == 1 and len(node.outputs) == 1, "Can only bypass nodes with single input and output!"
 
@@ -41,7 +41,7 @@ def bypassNode(ctxt: NetworkContext, layerBinding: Dict[str, ONNXLayer],
     return ctxt, layerBinding
 
 
-def editAttribute(layerBinding: Dict[str, ONNXLayer], node: gs.Node, attrName: str, attrValue: Union[List[Any], Any]):
+def editAttribute(layerBinding: dict[str, ONNXLayer], node: gs.Node, attrName: str, attrValue: list[Any] | Any):
     nodeName = node.name
     operatorRepresentation = layerBinding[nodeName].mapper.parser.operatorRepresentation
     operatorRepresentation[attrName] = attrValue

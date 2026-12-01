@@ -2,8 +2,6 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from typing import List, Optional
-
 import onnx_graphsurgeon as gs
 
 from Deeploy.DeeployTypes import NetworkContext
@@ -30,7 +28,7 @@ class _MemoReach():
         retList = [node for node in self.graph.nodes if node.name in nodeNames]
         return retList
 
-    def _reachingSet(self, node: gs.Node) -> List[gs.Node]:
+    def _reachingSet(self, node: gs.Node) -> list[gs.Node]:
 
         if node.name in self.memo.keys():
             return self.memo[node.name]
@@ -86,7 +84,7 @@ def deleteNode(self, node: gs.Node):
     self.cleanup()
 
 
-def _reachableNodes(graph: gs.Graph, inputTensors: List[gs.Tensor], outputTensors: List[gs.Tensor]) -> List[gs.Node]:
+def _reachableNodes(graph: gs.Graph, inputTensors: list[gs.Tensor], outputTensors: list[gs.Tensor]) -> list[gs.Node]:
 
     _inputTensors = [tensor for tensor in inputTensors.copy() if tensor.name in graph.tensors().keys()]
     _outputTensors = [tensor for tensor in outputTensors.copy() if tensor.name in graph.tensors().keys()]
@@ -270,7 +268,7 @@ class ReplaceSequentialPatternPass(SequentialPass):
                  pattern: gs.Graph,
                  replacement_fn: callable,
                  name: str,
-                 matcher: Optional[SubgraphMatcher] = None,
+                 matcher: SubgraphMatcher | None = None,
                  **kwargs):
         super().__init__(name_prefix = name)
         self.pattern = pattern

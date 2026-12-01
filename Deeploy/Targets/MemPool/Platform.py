@@ -2,8 +2,6 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from typing import Dict
-
 import numpy as np
 
 from Deeploy.DeeployTypes import ConstantBuffer, DeploymentEngine, DeploymentPlatform, NodeMapper, NodeTemplate, \
@@ -144,7 +142,7 @@ class MemPoolConstantBuffer(ConstantBuffer):
     allocTemplate = AllocateTemplate.MemPoolGlobalAllocateTemplate
     deallocTemplate = FreeTemplate.MemPoolGlobalTemplate
 
-    def _bufferRepresentation(self) -> Dict:
+    def _bufferRepresentation(self) -> dict:
         retDict = super()._bufferRepresentation()
         # WIESEP: Workaround for banshee simulations.
         # Due to problems wrongly copied bytes, we want array sized a multiple of 4

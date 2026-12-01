@@ -2,8 +2,6 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from typing import Dict, List, Tuple, Union
-
 from ortools.constraint_solver.pywrapcp import IntVar
 
 from Deeploy.AbstractDataTypes import PointerClass
@@ -23,7 +21,7 @@ class SoftmaxCrossEntropyTileConstraint(TileConstraint):
     dataOutName = 'log_prob'
 
     @classmethod
-    def addGeometricalConstraint(cls, tilerModel: TilerModel, parseDict: Dict, ctxt: NetworkContext) -> TilerModel:
+    def addGeometricalConstraint(cls, tilerModel: TilerModel, parseDict: dict, ctxt: NetworkContext) -> TilerModel:
         input1BufferName = parseDict[cls.dataIn1Name]
         input2BufferName = parseDict[cls.dataIn2Name]
         outputBufferName = parseDict[cls.dataOutName]
@@ -43,7 +41,7 @@ class SoftmaxCrossEntropyTileConstraint(TileConstraint):
         return tilerModel
 
     @classmethod
-    def addPolicyConstraint(cls, tilerModel: TilerModel, parseDict: Dict, ctxt: NetworkContext) -> TilerModel:
+    def addPolicyConstraint(cls, tilerModel: TilerModel, parseDict: dict, ctxt: NetworkContext) -> TilerModel:
         inputBufferName = parseDict[cls.dataIn1Name]
         inputBuffer = ctxt.lookup(inputBufferName)
 
@@ -56,8 +54,8 @@ class SoftmaxCrossEntropyTileConstraint(TileConstraint):
         return tilerModel
 
     @classmethod
-    def constructSymbolicNodeRep(cls, tilerModel: TilerModel, parseDict: Dict,
-                                 ctxt: NetworkContext) -> Dict[str, Union[int, IntVar]]:
+    def constructSymbolicNodeRep(cls, tilerModel: TilerModel, parseDict: dict,
+                                 ctxt: NetworkContext) -> dict[str, int | IntVar]:
 
         inputBufferName = parseDict[cls.dataIn1Name]
         inputBuffer = ctxt.lookup(inputBufferName)
@@ -71,9 +69,9 @@ class SoftmaxCrossEntropyTileConstraint(TileConstraint):
 
     @classmethod
     def serializeTilingSolution(
-            cls, tilingSolution: NodeMemoryConstraint, absoluteOutputCubes: List[AbsoluteHyperRectangle],
+            cls, tilingSolution: NodeMemoryConstraint, absoluteOutputCubes: list[AbsoluteHyperRectangle],
             targetMemLevel: str, ctxt: NetworkContext,
-            operatorRepresentation: OperatorRepresentation) -> Tuple[VariableReplacementScheme, TilingSchedule]:
+            operatorRepresentation: OperatorRepresentation) -> tuple[VariableReplacementScheme, TilingSchedule]:
         outputCubes = [cube.rectangle for cube in absoluteOutputCubes]
 
         addrNames = [cls.dataIn1Name, cls.dataIn2Name, cls.dataOutName]

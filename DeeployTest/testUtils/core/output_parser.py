@@ -4,7 +4,6 @@
 
 import re
 from dataclasses import dataclass
-from typing import Optional
 
 
 @dataclass
@@ -14,7 +13,7 @@ class TestResult:
     total_count: int
     stdout: str
     stderr: str = ""
-    runtime_cycles: Optional[int] = None
+    runtime_cycles: int | None = None
 
 
 def parse_test_output(stdout: str, stderr: str = "") -> TestResult:

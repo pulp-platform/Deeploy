@@ -3,8 +3,8 @@
 # SPDX-License-Identifier: Apache-2.0
 
 import math
+from collections.abc import Generator
 from functools import partial
-from typing import Generator, List, Tuple
 
 import numpy as np
 import numpy.typing as npt
@@ -164,7 +164,7 @@ class NeurekaAdjustWeightMemoryLayoutPass(ReplaceSequentialPatternPass):
             NonBranchingMatcher(regex_op = True))
 
 
-def _spatialFactorPairs(n: int) -> Generator[Tuple[int, int], None, None]:
+def _spatialFactorPairs(n: int) -> Generator[tuple[int, int], None, None]:
     """Yield every (a, b) with a * b == n and a >= b."""
     for b in range(1, math.isqrt(n) + 1):
         if n % b == 0:
@@ -176,7 +176,7 @@ def _nSubtiles(height: int, width: int) -> int:
     return math.ceil(height / 6) * math.ceil(width / 6)
 
 
-def _bestSpatialReshape(n: int) -> Tuple[int, int]:
+def _bestSpatialReshape(n: int) -> tuple[int, int]:
     """Find the (height, width) factorization of n needing the fewest 6x6 HW subtiles.
 
     Ties are broken toward the more square-like factorization, since that also
@@ -195,11 +195,11 @@ def _bestSpatialReshape(n: int) -> Tuple[int, int]:
     return best
 
 
-def _extractSpatialDims(shape: List[int], channels_first: bool) -> List[int]:
+def _extractSpatialDims(shape: list[int], channels_first: bool) -> list[int]:
     return shape[-2:] if channels_first else shape[-3:-1]
 
 
-def _replaceSpatialDims(shape: List[int], newSpatialDims: Tuple[int, int], channels_first: bool) -> List[int]:
+def _replaceSpatialDims(shape: list[int], newSpatialDims: tuple[int, int], channels_first: bool) -> list[int]:
     if channels_first:
         return shape[:-2] + list(newSpatialDims)
     return shape[:-3] + list(newSpatialDims) + shape[-1:]

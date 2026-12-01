@@ -2,8 +2,6 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from typing import Dict, List, Tuple
-
 import numpy as np
 
 from Deeploy.AbstractDataTypes import PointerClass
@@ -19,12 +17,12 @@ from Deeploy.TilingExtension.TilingCodegen import AbsoluteHyperRectangle, HyperR
 class Pad2DTileConstraint(TileConstraint):
 
     @staticmethod
-    def _layoutDims(channels_first: bool) -> Tuple[int, int, int, int]:
+    def _layoutDims(channels_first: bool) -> tuple[int, int, int, int]:
         """Return the ``(batch, channel, height, width)`` axis indices of a 4D NCHW or NHWC tensor."""
         return (0, 1, 2, 3) if channels_first else (0, 3, 1, 2)
 
     @staticmethod
-    def addGeometricalConstraint(tilerModel: TilerModel, parseDict: Dict, ctxt: NetworkContext) -> TilerModel:
+    def addGeometricalConstraint(tilerModel: TilerModel, parseDict: dict, ctxt: NetworkContext) -> TilerModel:
         inputBufferName = parseDict['data_in']
         outputBufferName = parseDict['data_out']
 
@@ -61,7 +59,7 @@ class Pad2DTileConstraint(TileConstraint):
         return tilerModel
 
     @staticmethod
-    def addPolicyConstraint(tilerModel: TilerModel, parseDict: Dict, ctxt: NetworkContext) -> TilerModel:
+    def addPolicyConstraint(tilerModel: TilerModel, parseDict: dict, ctxt: NetworkContext) -> TilerModel:
         inputBufferName = parseDict['data_in']
         outputBufferName = parseDict['data_out']
 
@@ -91,8 +89,8 @@ class Pad2DTileConstraint(TileConstraint):
         return tilerModel
 
     @staticmethod
-    def _computeInputCube(outputCube: HyperRectangle, parseDict: Dict,
-                          inputShape: Tuple[int, ...]) -> Tuple[HyperRectangle, int, int]:
+    def _computeInputCube(outputCube: HyperRectangle, parseDict: dict,
+                          inputShape: tuple[int, ...]) -> tuple[HyperRectangle, int, int]:
         """Return the input cube of ``outputCube`` and its tile-local top and bottom padding.
 
         ``outputCube.offset`` must be in full-output coordinates, and the returned cube is in full-input
@@ -144,9 +142,9 @@ class Pad2DTileConstraint(TileConstraint):
 
     @classmethod
     def serializeTilingSolution(
-            cls, tilingSolution: NodeMemoryConstraint, absoluteOutputCubes: List[AbsoluteHyperRectangle],
+            cls, tilingSolution: NodeMemoryConstraint, absoluteOutputCubes: list[AbsoluteHyperRectangle],
             targetMemLevel: str, ctxt: NetworkContext,
-            operatorRepresentation: OperatorRepresentation) -> Tuple[VariableReplacementScheme, TilingSchedule]:
+            operatorRepresentation: OperatorRepresentation) -> tuple[VariableReplacementScheme, TilingSchedule]:
         """Serialize the output tiles of one parent tile.
 
         ``wrapTilingSolution`` calls this once per parent output tile with that parent's children.
@@ -184,7 +182,7 @@ class Pad2DTileConstraint(TileConstraint):
         inputBaseOffsets, outputBaseOffsets = cls.extractBaseAddr(tilingSolution, targetMemLevel,
                                                                   operatorRepresentation, addrNames)
 
-        replacements: Dict[str, List[int]] = {
+        replacements: dict[str, list[int]] = {
             "batch": [],
             "dim_im_in_x": [],
             "dim_im_in_y": [],

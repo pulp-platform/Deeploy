@@ -2,8 +2,6 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from typing import Dict, Tuple
-
 import numpy as np
 
 from Deeploy.DeeployTypes import NetworkContext, NodeTemplate, OperatorRepresentation
@@ -15,7 +13,7 @@ class _ConcatTemplate(NodeTemplate):
         super().__init__(templateStr)
 
     def alignToContext(self, ctxt: NetworkContext,
-                       operatorRepresentation: OperatorRepresentation) -> Tuple[NetworkContext, Dict]:
+                       operatorRepresentation: OperatorRepresentation) -> tuple[NetworkContext, dict]:
 
         dataIn1 = ctxt.lookup(operatorRepresentation['data_in_1'])
         dataIn2 = ctxt.lookup(operatorRepresentation['data_in_2'])

@@ -2,7 +2,6 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from typing import List
 
 from Deeploy.DeeployTypes import ConstantBuffer, DeploymentEngine, DeploymentPlatform, NodeMapper, NodeTemplate, \
     StructBuffer, TopologyOptimizer, TransientBuffer, VariableBuffer
@@ -73,5 +72,5 @@ class ChimeraPlatform(DeploymentPlatform):
                  constantBuffer = ChimeraConstantBuffer,
                  structBuffer = ChimeraStructBuffer,
                  transientBuffer = ChimeraTransientBuffer,
-                 includeList: List[str] = _includeList):
+                 includeList: list[str] = _includeList):
         super().__init__(engines, variableBuffer, constantBuffer, structBuffer, transientBuffer)

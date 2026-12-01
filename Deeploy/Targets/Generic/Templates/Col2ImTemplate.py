@@ -2,8 +2,6 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from typing import Dict, List, Tuple
-
 from Deeploy.AbstractDataTypes import FloatImmediate
 from Deeploy.DeeployTypes import NetworkContext, NodeTemplate, OperatorRepresentation
 
@@ -20,7 +18,7 @@ def _typeSuffix(ref_type) -> str:
 class _Col2ImTemplate(NodeTemplate):
 
     def alignToContext(self, ctxt: NetworkContext,
-                       operatorRepresentation: OperatorRepresentation) -> Tuple[NetworkContext, Dict, List[str]]:
+                       operatorRepresentation: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
 
         data_in = ctxt.lookup(operatorRepresentation['data_in'])
         operatorRepresentation['type_suffix'] = _typeSuffix(data_in._type.referencedType)

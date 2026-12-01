@@ -8,7 +8,7 @@ This deployer extends PULPDeployer to use GAP9-specific DMA (ClDma) via
 the GAP9Bindings transformers.
 """
 
-from typing import Callable, Dict, Type
+from collections.abc import Callable
 
 import numpy as np
 import onnx_graphsurgeon as gs
@@ -45,7 +45,7 @@ class GAP9Deployer(PULPDeployer):
     def __init__(self,
                  graph: gs.Graph,
                  deploymentPlatform: DeploymentPlatform,
-                 inputTypes: Dict[str, Type[Pointer]],
+                 inputTypes: dict[str, type[Pointer]],
                  loweringOptimizer: TopologyOptimizer,
                  scheduler: Callable = lambda x: x,
                  name: str = 'DeeployNetwork',

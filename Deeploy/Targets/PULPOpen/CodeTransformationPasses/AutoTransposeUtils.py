@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 import copy
-from typing import Dict, List, Literal, Tuple
+from typing import Literal
 
 from Deeploy.CommonExtensions.OptimizationPasses.TopologyOptimizationPasses.LoweringOptimizationPasses import \
     _invertPermutation, _permute, _permuteHyperRectangle
@@ -13,7 +13,7 @@ from Deeploy.TilingExtension.TilingCodegen import HyperRectangle, minimizeRectan
 
 
 def _transposedDMAStrides(ctxt: NetworkContext, rect: HyperRectangle, direction: Literal["ToL1", "FromL1"],
-                          perm: List[int], L1Name: str, L2Name: str) -> Tuple[HyperRectangle, List[int], List[int]]:
+                          perm: list[int], L1Name: str, L2Name: str) -> tuple[HyperRectangle, list[int], list[int]]:
     _invPerm = _invertPermutation(perm)
     inRect = _permuteHyperRectangle(rect, _invPerm)
 
@@ -58,10 +58,10 @@ def _transposedDMAStrides(ctxt: NetworkContext, rect: HyperRectangle, direction:
 
 
 def allNumTransfers(ctxt: NetworkContext, operatorRepresentation: OperatorRepresentation,
-                    loadSchedule: List[Dict[str, HyperRectangle]], direction: Literal["ToL1",
-                                                                                      "FromL1"]) -> List[List[int]]:
+                    loadSchedule: list[dict[str, HyperRectangle]], direction: Literal["ToL1",
+                                                                                      "FromL1"]) -> list[list[int]]:
 
-    allNumTransfer: List[List[int]] = []
+    allNumTransfer: list[list[int]] = []
 
     for stepIdx, loadStep in enumerate(loadSchedule):
         for idx, (key, rectangle) in enumerate(loadStep.items()):
@@ -83,8 +83,8 @@ def allNumTransfers(ctxt: NetworkContext, operatorRepresentation: OperatorRepres
 
 
 def generateTransposedDMAStruct(ctxt: NetworkContext, rectangle: HyperRectangle, direction: Literal["ToL1", "FromL1"],
-                                perm: List[int], L1Name: str,
-                                L2Name: str) -> Tuple[PULPStructDataTypes.DMA_copy, List[int], List[int]]:
+                                perm: list[int], L1Name: str,
+                                L2Name: str) -> tuple[PULPStructDataTypes.DMA_copy, list[int], list[int]]:
 
     #rect, referenceRect = minimizeRectangleDims(maxTransferRect, referenceBuffer)
     referenceBuffer = ctxt.lookup(L2Name)

@@ -2,8 +2,6 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from typing import Dict, List, Tuple
-
 from Deeploy.DeeployTypes import NetworkContext, NodeTemplate, OperatorRepresentation
 from Deeploy.Targets.Generic.Templates.PadTemplate import _Pad2DTemplate
 
@@ -40,8 +38,8 @@ class _TiledPad2DTemplate(NodeTemplate):
         self.alignValue = alignValue
 
     def alignToContext(self, ctxt: NetworkContext,
-                       operatorRepresentation: OperatorRepresentation) -> Tuple[NetworkContext, Dict, List[str]]:
-        nameList: List[str] = []
+                       operatorRepresentation: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
+        nameList: list[str] = []
         if self.alignValue:
             ctxt, operatorRepresentation, nameList = _Pad2DTemplate.alignToContext(self, ctxt, operatorRepresentation)
         operatorRepresentation['pad_y_top'] = operatorRepresentation['pad_y']

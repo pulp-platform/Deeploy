@@ -3,7 +3,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
 import os
-from typing import List, Tuple
 
 import numpy as np
 
@@ -31,7 +30,7 @@ def _shapeBroadcast(ctxt, value, name):
     return broadcastNum
 
 
-def generateTestInputsHeader(deployer: NetworkDeployer, test_inputs: List) -> str:
+def generateTestInputsHeader(deployer: NetworkDeployer, test_inputs: list) -> str:
     vectors = []
     retStr = ""
     for index, values in enumerate(test_inputs):
@@ -88,7 +87,7 @@ def generateTestInputsHeader(deployer: NetworkDeployer, test_inputs: List) -> st
     return retStr
 
 
-def generateTestOutputsHeader(deployer: NetworkDeployer, test_outputs: List[np.ndarray]) -> str:
+def generateTestOutputsHeader(deployer: NetworkDeployer, test_outputs: list[np.ndarray]) -> str:
     retStr = ""
     for index, values in enumerate(test_outputs):
         typeName = deployer.ctxt.lookup(f'output_{index}')._type.referencedType.typeName
@@ -212,9 +211,9 @@ def generateTestNetworkImplementation(deployer: NetworkDeployer, verbosityCfg: C
     return retStr
 
 
-def generateL3HexDump(deployer: NetworkDeployer, path: str, test_inputs: List, test_outputs: List):
+def generateL3HexDump(deployer: NetworkDeployer, path: str, test_inputs: list, test_outputs: list):
 
-    def type2TypeStr(dataType) -> Tuple[str, int]:
+    def type2TypeStr(dataType) -> tuple[str, int]:
         if dataType.referencedType.typeName == "float32_t":
             retStr = "float32"
             width = 32
@@ -267,7 +266,7 @@ def generateL3HexDump(deployer: NetworkDeployer, path: str, test_inputs: List, t
             dumpBuffer(buf, pathName)
 
 
-def generateTestNetwork(deployer: NetworkDeployer, test_inputs: List[np.ndarray], test_outputs: List[np.ndarray],
+def generateTestNetwork(deployer: NetworkDeployer, test_inputs: list[np.ndarray], test_outputs: list[np.ndarray],
                         dumpdir: str, verbosityCfg: CodeGenVerbosity) -> None:
     assert deployer.prepared, "An unprepared deployer was given"
 

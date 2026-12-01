@@ -2,8 +2,6 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from typing import Dict, Tuple
-
 import numpy as np
 
 from Deeploy.AbstractDataTypes import PointerClass
@@ -81,7 +79,7 @@ class _1HSATemplate(NodeTemplate):
         super().__init__(templateStr)
 
     def alignToContext(self, ctxt: NetworkContext,
-                       operatorRepresentation: OperatorRepresentation) -> Tuple[NetworkContext, Dict]:
+                       operatorRepresentation: OperatorRepresentation) -> tuple[NetworkContext, dict]:
         nameList = []
 
         ctxt, operatorRepresentation, wq_bias_ita, wk_bias_ita, wv_bias_ita, wo_bias_ita, wq_weight_ita, wk_weight_ita, wv_weight_ita, wo_weight_ita, q_ita, k_ita = _transformITAInputs(
@@ -201,7 +199,7 @@ class _MHSATemplate(NodeTemplate):
         super().__init__(templateStr)
 
     def alignToContext(self, ctxt: NetworkContext,
-                       operatorRepresentation: OperatorRepresentation) -> Tuple[NetworkContext, Dict]:
+                       operatorRepresentation: OperatorRepresentation) -> tuple[NetworkContext, dict]:
         nameList = []
 
         ctxt, operatorRepresentation, wq_bias_ita, wk_bias_ita, wv_bias_ita, wo_bias_ita, wq_weight_ita, wk_weight_ita, wv_weight_ita, wo_weight_ita, q_ita, k_ita = _transformITAInputs(

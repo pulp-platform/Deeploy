@@ -12,9 +12,10 @@ import re
 import time
 from abc import abstractmethod
 from collections import OrderedDict, deque
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from functools import reduce
-from typing import Any, Callable, Dict, List, Literal, Optional, Sequence, Set, Tuple, Type, TypeVar, Union
+from typing import Any, Literal, Optional, TypeVar, Union
 
 import mako
 import numpy as np
@@ -30,12 +31,12 @@ from Deeploy.Logging import FAILURE_MARK, SUCCESS_MARK
 from .AbstractDataTypes import BaseType, FloatImmediate, IntegerImmediate, Pointer, PointerClass, Struct, VoidType
 
 Shape = TypeVar("Shape", bound = Any)
-SubGraph = List[gs.Node]
-Schedule = Union[List[SubGraph], SubGraph]
+SubGraph = list[gs.Node]
+Schedule = Union[list[SubGraph], SubGraph]
 
-OperatorRepresentation = Dict[str, Union[
-    str,
-    Any]]  # Represents the expressions used to describe an operator's parametrization. This is populated by the parser, typechecker, and nodebinding.
+OperatorRepresentation = dict[
+    str, str |
+    Any]  # Represents the expressions used to describe an operator's parametrization. This is populated by the parser, typechecker, and nodebinding.
 
 
 @dataclass
@@ -51,9 +52,9 @@ class CodeGenVerbosity:
     Encapsulates verbosity options for downstream configuration
     """
 
-    tilingProfiling: Optional[bool] = False  # Specifies if we should profile the tiling code
-    untiledProfiling: Optional[bool] = None  #  Specifies if we should profile the untilied code
-    microbenchmarkProfiling: Optional[bool] = False  # Wrap each layer with PULP perf-counter microbenchmark
+    tilingProfiling: bool | None = False  # Specifies if we should profile the tiling code
+    untiledProfiling: bool | None = None  #  Specifies if we should profile the untilied code
+    microbenchmarkProfiling: bool | None = False  # Wrap each layer with PULP perf-counter microbenchmark
 
 
 _NoVerbosity = CodeGenVerbosity(None)
@@ -101,8 +102,8 @@ class NodeTemplate():
 
         """
         self.template = _Template(templateStr, strict_undefined = True)
-        self.subTemplates: Dict[str, Tuple[NodeTemplate, Callable[[NetworkContext, OperatorRepresentation],
-                                                                  Tuple[NetworkContext, OperatorRepresentation]]]] = {}
+        self.subTemplates: dict[str, tuple[NodeTemplate, Callable[[NetworkContext, OperatorRepresentation],
+                                                                  tuple[NetworkContext, OperatorRepresentation]]]] = {}
         self.subTemplateGenerators = {}
 
     def internalSize(self) -> int:
@@ -119,7 +120,7 @@ class NodeTemplate():
     # Override this. Used to hoist optional structs, constants and so on to the GLOBAL context for specialized kernels
     def alignToContext(
             self, ctxt: NetworkContext,
-            operatorRepresentation: OperatorRepresentation) -> Tuple[NetworkContext, OperatorRepresentation, List[str]]:
+            operatorRepresentation: OperatorRepresentation) -> tuple[NetworkContext, OperatorRepresentation, list[str]]:
         """Helper method to extract Mako template expressions used in the backend's code generation step. Also hoists transient buffers.
 
         Parameters
@@ -140,9 +141,8 @@ class NodeTemplate():
         return ctxt, operatorRepresentation, []
 
     # Override this
-    def computeTransientBuffersSize(
-            self, ctxt: NetworkContext,
-            operatorRepresentation: OperatorRepresentation) -> List[Tuple[str, Union[int, IntVar]]]:
+    def computeTransientBuffersSize(self, ctxt: NetworkContext,
+                                    operatorRepresentation: OperatorRepresentation) -> list[tuple[str, int | IntVar]]:
         """Computes the size of transient buffers hoisted by this template given expressions for each variable added by the operator's parser.
 
         Parameters
@@ -165,7 +165,7 @@ class NodeTemplate():
     # Override this
     def hoistTransientBuffers(
             self, ctxt: NetworkContext,
-            operatorRepresentation: OperatorRepresentation) -> Tuple[NetworkContext, OperatorRepresentation, List[str]]:
+            operatorRepresentation: OperatorRepresentation) -> tuple[NetworkContext, OperatorRepresentation, list[str]]:
         """Registers the transient buffers required by this template. If tiling is applied, this method is called AFTER tiling.
 
         Parameters
@@ -188,7 +188,7 @@ class NodeTemplate():
     # Don't override this
     def _alignToContext(
             self, ctxt: NetworkContext,
-            operatorRepresentation: OperatorRepresentation) -> Tuple[NetworkContext, OperatorRepresentation, List[str]]:
+            operatorRepresentation: OperatorRepresentation) -> tuple[NetworkContext, OperatorRepresentation, list[str]]:
         ctxt, operatorRepresentation, nameList = self.alignToContext(ctxt, operatorRepresentation)
         for key, (template, repGenerator) in self.subTemplates.items():
             ctxt, subNodeRep, _nameList = template.alignToContext(*(repGenerator(ctxt, operatorRepresentation.copy())))
@@ -239,14 +239,14 @@ class VariableBuffer():
     allocTemplate: NodeTemplate  #: NodeTemplate: Holds the buffer's allocation code
     deallocTemplate: NodeTemplate  #: NodeTemplate: Holds the buffer's deallocation code
 
-    def __init__(self, name: str = '', shape = [1], aliases: Optional[List[str]] = None):
+    def __init__(self, name: str = '', shape = [1], aliases: list[str] | None = None):
         self.name: str = name  #: str: Canonical name that this buffer is registered as in the NetworkContext
         self.shape: Sequence[
             int] = shape  #: Sequence[int]: Represents the dimensions of the underlying tensor as a sequence of dimension sizes
 
-        self._users: List[gs.Node] = [
+        self._users: list[gs.Node] = [
         ]  #: List[gs.Node]: DO NOT OVERRIDE - this variable stores all downstream users of this buffer
-        self._type: Type[
+        self._type: type[
             Pointer]  #: Type[Pointer]: DO NOT OVERRIDE - this variable stores the type assigned by the type checking pass
         self._instance: Pointer  #: Pointer: DO NOT OVERRIDE - this variable stores an instantiated POinter assigned by the type checking pass
         self._live: bool = False  #: bool: DO NOT OVERRIDE - this variable is true if a previous Memory allocation pass has allocated the buffer, and false if this buffer has been deallocated or has not been allocated yet.
@@ -258,12 +258,12 @@ class VariableBuffer():
         self.is_input: bool = False
         self.is_output: bool = False
 
-        self.aliases: Set[str] = set(aliases) if aliases is not None else set()
+        self.aliases: set[str] = set(aliases) if aliases is not None else set()
         # Directed "I am an alias of these storage ancestors" (tiling / dealiasBuffer).
         # Distinct from symmetric self.aliases used by has_live_aliases.
-        self.alias_of: Set[str] = set()
+        self.alias_of: set[str] = set()
 
-    def _bufferRepresentation(self) -> Dict:
+    def _bufferRepresentation(self) -> dict:
         return {"type": self._instance, "name": self.name, "size": int(np.prod(self.shape))}
 
     def init(self) -> str:
@@ -375,14 +375,14 @@ class TransientBuffer(VariableBuffer):
         super().__init__(name, shape = (size,))
 
         # Do not override - Should be written in the parsing passes
-        self._type: Type[Pointer] = PointerClass(VoidType)
+        self._type: type[Pointer] = PointerClass(VoidType)
         self.size = size
 
     def __eq__(self, other):
         ret = all([self.name == other.name, self.size == other.size])
         return ret
 
-    def _bufferRepresentation(self) -> Dict:
+    def _bufferRepresentation(self) -> dict:
         return {"type": self._type, "name": self.name, "size": int(self.size)}
 
     def __str__(self) -> str:
@@ -444,7 +444,7 @@ class ConstantBuffer(VariableBuffer):
     def __repr__(self) -> str:
         return f'ConstantBuffer: name: {self.name}, type: {self._type}'
 
-    def _bufferRepresentation(self) -> Dict:
+    def _bufferRepresentation(self) -> dict:
         return {"type": self._type, "name": self.name, "size": int(np.prod(self.shape)), "values": self._valueString()}
 
 
@@ -453,7 +453,7 @@ class StructBuffer(VariableBuffer):
 
     """
 
-    def __init__(self, name: str, structDict: Dict):
+    def __init__(self, name: str, structDict: dict):
         super().__init__(name, None)
         self.structDict = structDict
 
@@ -467,7 +467,7 @@ class StructBuffer(VariableBuffer):
     def __repr__(self) -> str:
         return f'StructBuffer: name: {self.name}, type: {self._type}'
 
-    def _bufferRepresentation(self) -> Dict:
+    def _bufferRepresentation(self) -> dict:
         return {"type": self._type, "name": self.name, "size": int(self._type.typeWidth), "structDict": self.structDict}
 
 
@@ -507,8 +507,8 @@ class _ReferenceBuffer(VariableBuffer):
     def __init__(self,
                  name: str,
                  reference: VariableBuffer,
-                 shape: Tuple[int, ...] = (1,),
-                 offset: Optional[Union[int, str, VariableBuffer]] = None):
+                 shape: tuple[int, ...] = (1,),
+                 offset: int | str | VariableBuffer | None = None):
         super().__init__(name, shape)
         self._referenceName = reference.name
         if isinstance(offset, VariableBuffer):
@@ -516,7 +516,7 @@ class _ReferenceBuffer(VariableBuffer):
         else:
             self._offset = offset
 
-    def _bufferRepresentation(self) -> Dict:
+    def _bufferRepresentation(self) -> dict:
         repr = super()._bufferRepresentation()
         repr['referenceName'] = self._referenceName
         repr['offset'] = self._offset
@@ -539,12 +539,12 @@ class NetworkContext():
     """
 
     def __init__(self,
-                 variableBuffer: Type[VariableBuffer],
-                 constantBuffer: Type[ConstantBuffer],
-                 structBuffer: Type[StructBuffer],
-                 transientBuffer: Type[TransientBuffer],
-                 globalObjects: Optional[OrderedDict] = None,
-                 localObjects: Optional[OrderedDict] = None,
+                 variableBuffer: type[VariableBuffer],
+                 constantBuffer: type[ConstantBuffer],
+                 structBuffer: type[StructBuffer],
+                 transientBuffer: type[TransientBuffer],
+                 globalObjects: OrderedDict | None = None,
+                 localObjects: OrderedDict | None = None,
                  name: str = 'DeeployNetwork'):
         self.globalObjects = globalObjects if globalObjects is not None else OrderedDict()
         self.localObjects = localObjects if localObjects is not None else OrderedDict()
@@ -577,14 +577,14 @@ class NetworkContext():
             is no underlying VariableBuffer
         """
 
-        def _roots(bufName: str, seen: Set[str]) -> Set[str]:
+        def _roots(bufName: str, seen: set[str]) -> set[str]:
             buf = self.lookup(bufName)
             assert isinstance(buf, VariableBuffer)
             if not buf.alias_of:
                 return {buf.name}
             assert buf.name not in seen, "Circular aliasing detected!"
             nextSeen = seen | {buf.name}
-            roots: Set[str] = set()
+            roots: set[str] = set()
             for parentName in buf.alias_of:
                 roots |= _roots(parentName, nextSeen)
             return roots
@@ -756,7 +756,7 @@ class NetworkContext():
         else:
             raise ValueError("Expected either local or global context")
 
-    def lookup(self, name: str, _id: str = "") -> Union[VariableBuffer, GlobalDefinition]:
+    def lookup(self, name: str, _id: str = "") -> VariableBuffer | GlobalDefinition:
         """Returns the VariableBuffer or GlobalDefinition registered under a given name
 
         Parameters
@@ -893,7 +893,7 @@ class NetworkContext():
         _definition = GlobalDefinition(name, definition)
         self.add(_definition, 'global')
 
-    def hoistStruct(self, _struct: Union[Dict[str, BaseType], Struct], name: str, _type: Type[Struct]) -> str:
+    def hoistStruct(self, _struct: dict[str, BaseType] | Struct, name: str, _type: type[Struct]) -> str:
         """Register a Struct with the local context
 
         Parameters
@@ -924,7 +924,7 @@ class NetworkContext():
 
         return name
 
-    def hoistConstantAndReference(self, constBuf: ConstantBuffer, pointerType: Type[Pointer]) -> str:
+    def hoistConstantAndReference(self, constBuf: ConstantBuffer, pointerType: type[Pointer]) -> str:
         """Helper function to hoist a new ConstantBuffer and a _ReferenceBuffer to it. Mostly used in tiling to create boilerplate for tiled variables.
 
         Parameters
@@ -949,9 +949,9 @@ class NetworkContext():
     def hoistReference(self,
                        name: str,
                        reference: VariableBuffer,
-                       shape: Tuple[int, ...] = (1,),
-                       offset: Union[int, str, VariableBuffer] = 0,
-                       override_type: Optional[Type[BaseType]] = None) -> _ReferenceBuffer:
+                       shape: tuple[int, ...] = (1,),
+                       offset: int | str | VariableBuffer = 0,
+                       override_type: type[BaseType] | None = None) -> _ReferenceBuffer:
         """Helper function to register a _ReferenceBuffer to a preexisting VariableBuffer
 
         Parameters
@@ -981,10 +981,7 @@ class NetworkContext():
         ref._instance = ref._type(name, ctxt = self)
         return ref
 
-    def hoistConstant(self,
-                      constant: gs.Constant,
-                      name: Optional[str] = None,
-                      _type: Optional[Type[Pointer]] = None) -> str:
+    def hoistConstant(self, constant: gs.Constant, name: str | None = None, _type: type[Pointer] | None = None) -> str:
         """Register a ConstantBuffer extracted directly from a graphsurgeon Constant.
 
         A constant tensor may be consumed by multiple nodes: ``constant.outputs``
@@ -1039,7 +1036,7 @@ class NetworkContext():
         else:
             self.globalObjects[_buffer.name] = _buffer
 
-    def annotateType(self, name: str, _type: Type[Pointer]):
+    def annotateType(self, name: str, _type: type[Pointer]):
         """Annotates a Deeploy-type pointer on the _type field of a VariableBuffer
 
         Parameters
@@ -1093,7 +1090,7 @@ class NodeParser():
     def parseNodeCtxt(self,
                       ctxt: NetworkContext,
                       node: gs.Node,
-                      channels_first: bool = True) -> Tuple[NetworkContext, bool]:
+                      channels_first: bool = True) -> tuple[NetworkContext, bool]:
         """Parses the node's input and output tensors, and adds them to its operatorRepresentation. May also be used to assert certain input- and output-level characteristics like correct dimensions.
 
         Parameters
@@ -1180,7 +1177,7 @@ class NodeParser():
         return ctxt
 
     @staticmethod
-    def _unpack_const(attr) -> Union[int, float]:
+    def _unpack_const(attr) -> int | float:
         """DON'T OVERRIDE - Helper function to get a Python scalar from an ONNX attribute.
         The attributes can be a Python or numpy scalar, a string, a numpy array or a Constant tensor.
         Arrays and tensors must hold exactly one value (numpy 2 no longer converts them implicitly).
@@ -1194,7 +1191,7 @@ class NodeParser():
               ctxt: NetworkContext,
               node: gs.Node,
               default_channels_first: bool = True,
-              ioParse: bool = True) -> Tuple[NetworkContext, bool]:
+              ioParse: bool = True) -> tuple[NetworkContext, bool]:
         """DONT OVERRIDE - Uses other NodeParser functions to implement a full parsing passing of the node
 
         Parameters
@@ -1240,7 +1237,7 @@ class NodeTypeChecker():
 
     """
 
-    def __init__(self, input_types: Sequence[Type[Pointer]], output_types: Sequence[Type[Pointer]]):
+    def __init__(self, input_types: Sequence[type[Pointer]], output_types: Sequence[type[Pointer]]):
         """Generate a type checking rule
 
         Parameters
@@ -1257,10 +1254,10 @@ class NodeTypeChecker():
         self.input_types = input_types
         self.output_types = output_types
 
-        self.typeDict: Dict[str, Type[Pointer]] = {
+        self.typeDict: dict[str, type[Pointer]] = {
         }  #: Dict[str, Type[Pointer]]: Stores the type assignment of the input and output tensors, mapping them to the names defined by the NodeParser
 
-    def checkOutputType(self, inputs: List[VariableBuffer], operatorRepresentation: OperatorRepresentation) -> bool:
+    def checkOutputType(self, inputs: list[VariableBuffer], operatorRepresentation: OperatorRepresentation) -> bool:
         """TypeCheck method to-be-implemented. Returns whether the type checking rule is met or not
 
         Parameters
@@ -1388,7 +1385,7 @@ class NodeTypeChecker():
                 self.typeDict[key + '_type'] = ctxt.lookup(value)._type
 
     def typeCheck(self, ctxt: NetworkContext, node: gs.Node,
-                  operatorRepresentation: OperatorRepresentation) -> Tuple[NetworkContext, bool]:
+                  operatorRepresentation: OperatorRepresentation) -> tuple[NetworkContext, bool]:
         """DONT OVERRIDE - Uses other NodeTypeChecker methods to implement full type inference on a single node
 
         Parameters
@@ -1431,7 +1428,7 @@ class ExecutionBlock():
 
     """
 
-    def __init__(self, operatorCodeSnippet: Optional[CodeSnippet] = None):
+    def __init__(self, operatorCodeSnippet: CodeSnippet | None = None):
         """Initialize a new ExecutionBlock object from a CodeSnippet
 
         Parameters
@@ -1479,7 +1476,7 @@ class ExecutionBlock():
 
         self.codeSnippets.append(CodeSnippet(template, operatorRepresentation))
 
-    def hoisting(self, ctxt: NetworkContext, **kwargs) -> Tuple[NetworkContext, List[str]]:
+    def hoisting(self, ctxt: NetworkContext, **kwargs) -> tuple[NetworkContext, list[str]]:
         """Helper function to run the underlying NodeTemplate's hooks to add TransientBuffers into the NetworkContext and call their alignToContext methods
 
         Parameters
@@ -1566,7 +1563,7 @@ class NodeBinding():
         self._executionBlock: ExecutionBlock = ExecutionBlock(
         )  #: ExecutionBlock: The executionBlock that will be built from the NodeTemplate
         self._nodeName: str
-        self.buffers: List[VariableBuffer] = []
+        self.buffers: list[VariableBuffer] = []
         self.codeTransformer: CodeTransformation = codeTransformer
 
     def __repr__(self):
@@ -1614,7 +1611,7 @@ class NodeBinding():
         return ctxt
 
     def typeCheck(self, ctxt: NetworkContext, node: gs.Node,
-                  operatorRepresentation: OperatorRepresentation) -> Tuple[NetworkContext, bool]:
+                  operatorRepresentation: OperatorRepresentation) -> tuple[NetworkContext, bool]:
         """Runs the binding-level typechecker on a node
 
         Parameters
@@ -1644,7 +1641,7 @@ class NodeBinding():
         return ctxt, False
 
     def bind(self, ctxt: NetworkContext, node: gs.Node,
-             operatorRepresentation: OperatorRepresentation) -> Tuple[NetworkContext, List[str], bool]:
+             operatorRepresentation: OperatorRepresentation) -> tuple[NetworkContext, list[str], bool]:
         """Initializes the executionBlock and hoist all necessary transient buffers of the underlying NodeTemplate
 
         Parameters
@@ -1684,7 +1681,7 @@ class NodeBinding():
         ctxt, self._executionBlock = self.codeTransformer.transform(ctxt, self.executionBlock, self.nodeName, verbose)
         return ctxt
 
-    def generate(self, ctxt: NetworkContext) -> List[str]:
+    def generate(self, ctxt: NetworkContext) -> list[str]:
         """Generates C Code from the encapsulated executionBlock
 
         Parameters
@@ -1707,7 +1704,7 @@ class NodeMapper():
     """Deeploy class to link a NodeParser and several NodeBindings
     """
 
-    def __init__(self, parser: NodeParser, bindings: List[NodeBinding]):
+    def __init__(self, parser: NodeParser, bindings: list[NodeBinding]):
         self.parser = parser  #: NodeParser: The NodeParser object which is used to determine whether an operator may be bound to one of the associated bindings
         self.bindings = bindings  #: List[NodeBinding]: All possible bindings that correspond to the linked parser
 
@@ -1725,7 +1722,7 @@ class NodeMapper():
                ctxt: NetworkContext,
                node: gs.Node,
                default_channels_first: bool = True,
-               ioParse: bool = True) -> Tuple[NetworkContext, bool]:
+               ioParse: bool = True) -> tuple[NetworkContext, bool]:
 
         newCtxt, ret = self.parser.parse(ctxt.copy(), node, default_channels_first, ioParse)
         if ret:
@@ -1739,7 +1736,7 @@ class NodeMapper():
     def _parseCtxt(self,
                    ctxt: NetworkContext,
                    node: gs.Node,
-                   default_channels_first: bool = True) -> Tuple[NetworkContext, bool]:
+                   default_channels_first: bool = True) -> tuple[NetworkContext, bool]:
 
         newCtxt, ret = self.parser.parseNodeCtxt(ctxt.copy(), node, default_channels_first)
         if ret:
@@ -1773,7 +1770,7 @@ class NodeMapper():
         """
         self.discardedBindings = set()
 
-    def typeCheck(self, ctxt: NetworkContext, node: gs.Graph) -> Tuple[NetworkContext, bool]:
+    def typeCheck(self, ctxt: NetworkContext, node: gs.Graph) -> tuple[NetworkContext, bool]:
         """Tries to elect a binder object whose typeChecker allows the node configuration
 
         Parameters
@@ -1810,7 +1807,7 @@ class NodeMapper():
 
     # Don't override this. This should annotate the output node with the correct data type
     # SCHEREMO: Currently simply binds the first viable binding
-    def bind(self, ctxt: NetworkContext, node: gs.Node) -> Tuple[NetworkContext, List[str], bool]:
+    def bind(self, ctxt: NetworkContext, node: gs.Node) -> tuple[NetworkContext, list[str], bool]:
         """Invokes the binder's bind method to setup the executionBlock and buffer hoisting
 
         Parameters
@@ -1836,7 +1833,7 @@ class NodeMapper():
 
         return newCtxt, transientBuffers, True
 
-    def generate(self, ctxt: NetworkContext) -> List[str]:
+    def generate(self, ctxt: NetworkContext) -> list[str]:
         """Generates the C Code of the binder elected by this mapper
 
         Parameters
@@ -1866,11 +1863,11 @@ class ONNXLayer():
     """Deeploy abstraction to represent one operator in an ONNX graph
     """
 
-    def __init__(self, maps: List[NodeMapper]):
+    def __init__(self, maps: list[NodeMapper]):
         self.maps = maps  #: List[NodeMapper]: All potential mappings of an ONNX Layer
 
         self.mapper: NodeMapper  #: NodeMapper: The currently elected NodeMapper to represent this layer
-        self.discardedMappers: Set[NodeMapper] = set(
+        self.discardedMappers: set[NodeMapper] = set(
         )  #: Set[NodeMapper]: Set of all NodeMappers which cannot be used to represent this layer
         self.node: gs.Node = None  #: gs.Node: The represented operator
 
@@ -1888,7 +1885,7 @@ class ONNXLayer():
     # Override this for broadcasting support
     # Returns a tuple of new, broadcasted inputShapes and outputShapes
     def computeShapes(self, inputShapes: Shape, outputShapes: Shape, operatorRepresentation: OperatorRepresentation,
-                      channels_first: bool) -> Tuple[Shape, Shape]:
+                      channels_first: bool) -> tuple[Shape, Shape]:
         """Takes input and output shapes from the graph-representation and broadcasts them to a predefined layout
 
         Parameters
@@ -2002,7 +1999,7 @@ class ONNXLayer():
             mapper.resetDiscardedBindings()
         self.discardedMappers = set()
 
-    def parse(self, ctxt: NetworkContext, default_channels_first: bool) -> Tuple[NetworkContext, bool]:
+    def parse(self, ctxt: NetworkContext, default_channels_first: bool) -> tuple[NetworkContext, bool]:
         """Iterate through all possible mappers and elect the first one that work
 
         Parameters
@@ -2060,13 +2057,13 @@ class ONNXLayer():
         log.debug(f" All {len(self.maps)} mappers exhausted for '{self.node.name}'")
         return ctxt, False
 
-    def _broadcastToNpType(self, ty: Type[BaseType]):
+    def _broadcastToNpType(self, ty: type[BaseType]):
 
-        def _broadcastInteger(immediateType: Type[IntegerImmediate]):
+        def _broadcastInteger(immediateType: type[IntegerImmediate]):
             prefix = "int" if immediateType.signed else "uint"
             return np.dtype(getattr(np, prefix + str(immediateType.typeWidth)))
 
-        def _broadcastFloat(immediateType: Type[FloatImmediate]):
+        def _broadcastFloat(immediateType: type[FloatImmediate]):
             return np.dtype(getattr(np, "float" + str(immediateType.typeWidth)))
 
         immediateType = ty.referencedType if issubclass(ty, Pointer) and hasattr(ty, "referencedType") else ty
@@ -2077,7 +2074,7 @@ class ONNXLayer():
 
         return None
 
-    def typeCheck(self, ctxt: NetworkContext) -> Tuple[NetworkContext, bool]:
+    def typeCheck(self, ctxt: NetworkContext) -> tuple[NetworkContext, bool]:
         """Invokes the mapper's typeCheck method
 
         Parameters
@@ -2104,7 +2101,7 @@ class ONNXLayer():
 
         return ctxt, ret
 
-    def bind(self, ctxt: NetworkContext) -> Tuple[NetworkContext, bool]:
+    def bind(self, ctxt: NetworkContext) -> tuple[NetworkContext, bool]:
         """Attempt to bind the mapper; discard mapper if binding does not work
 
         Parameters
@@ -2170,7 +2167,7 @@ class ONNXLayer():
         newCtxt = self.mapper.binder.codeTransform(ctxt, verbose)
         return newCtxt
 
-    def generate(self, ctxt: NetworkContext) -> Tuple[NetworkContext, List[str]]:
+    def generate(self, ctxt: NetworkContext) -> tuple[NetworkContext, list[str]]:
         """Invoke mapper's generate method
 
         Parameters
@@ -2199,7 +2196,7 @@ class TopologyOptimizationPass():
     def __init__(self):
         pass
 
-    def apply(self, graph: gs.Graph) -> Tuple[gs.Graph]:
+    def apply(self, graph: gs.Graph) -> tuple[gs.Graph]:
         """Applies a transformation to a graph
 
         Parameters
@@ -2221,11 +2218,11 @@ class TopologyOptimizer():
 
     """
 
-    def __init__(self, passes: List[TopologyOptimizationPass], name: str = "TopologyOptimizer"):
+    def __init__(self, passes: list[TopologyOptimizationPass], name: str = "TopologyOptimizer"):
         self.name = name
         self.passes = passes
 
-    def optimize(self, graph: gs.Graph) -> Tuple[gs.Graph]:
+    def optimize(self, graph: gs.Graph) -> tuple[gs.Graph]:
         """Applies passes sequentially
 
         Parameters
@@ -2252,7 +2249,7 @@ class NetworkOptimizationPass(TopologyOptimizationPass):
     """Pass to update the NetworkContext and Neural Network Graph in one go
     """
 
-    def apply(self, ctxt: NetworkContext, graph: gs.Graph) -> Tuple[NetworkContext, gs.Graph]:
+    def apply(self, ctxt: NetworkContext, graph: gs.Graph) -> tuple[NetworkContext, gs.Graph]:
         """The method to update context and graph
 
         Parameters
@@ -2275,7 +2272,7 @@ class NetworkOptimizer(TopologyOptimizer):
     """Wrapper class to run multiple NetworkOptimizationPasses sequentially
     """
 
-    def optimize(self, ctxt: NetworkContext, graph: gs.Graph) -> Tuple[NetworkContext, gs.Graph]:  # type: ignore
+    def optimize(self, ctxt: NetworkContext, graph: gs.Graph) -> tuple[NetworkContext, gs.Graph]:  # type: ignore
         """Apply passes sequentially
 
         Parameters
@@ -2308,7 +2305,7 @@ class CodeTransformationPass():
               ctxt: NetworkContext,
               executionBlock: ExecutionBlock,
               name: str,
-              verbose: CodeGenVerbosity = _NoVerbosity) -> Tuple[NetworkContext, ExecutionBlock]:
+              verbose: CodeGenVerbosity = _NoVerbosity) -> tuple[NetworkContext, ExecutionBlock]:
         """Apply the CodeTransformation to an ExecutionBlock
 
         Parameters
@@ -2336,14 +2333,14 @@ class CodeTransformation():
 
     """
 
-    def __init__(self, passes: List[CodeTransformationPass]):
+    def __init__(self, passes: list[CodeTransformationPass]):
         self.passes = passes
 
     def transform(self,
                   ctxt: NetworkContext,
                   executionBlock: ExecutionBlock,
                   name: str,
-                  verbose: CodeGenVerbosity = _NoVerbosity) -> Tuple[NetworkContext, ExecutionBlock]:
+                  verbose: CodeGenVerbosity = _NoVerbosity) -> tuple[NetworkContext, ExecutionBlock]:
         """Apply passes sequentially to a single ExecutionBlock
 
         Parameters
@@ -2375,9 +2372,9 @@ class DeploymentEngine():
 
     def __init__(self,
                  name: str,
-                 Mapping: Dict[str, Union[ONNXLayer, Callable[[gs.Node], Any]]],
+                 Mapping: dict[str, ONNXLayer | Callable[[gs.Node], Any]],
                  initCode: str = "",
-                 includeList: List[str] = [""]) -> None:
+                 includeList: list[str] = [""]) -> None:
         """Instantiate a new engine
 
         Parameters
@@ -2423,9 +2420,9 @@ class DeploymentPlatform():
 
     """
 
-    def __init__(self, engines: List[DeploymentEngine], variableBuffer: Type[VariableBuffer],
-                 constantBuffer: Type[ConstantBuffer], structBuffer: Type[StructBuffer],
-                 transientBuffer: Type[TransientBuffer]) -> None:
+    def __init__(self, engines: list[DeploymentEngine], variableBuffer: type[VariableBuffer],
+                 constantBuffer: type[ConstantBuffer], structBuffer: type[StructBuffer],
+                 transientBuffer: type[TransientBuffer]) -> None:
         """Initializes a new deployment platform
 
         Parameters
@@ -2472,7 +2469,7 @@ class NetworkContainer():
     def __init__(self,
                  graph: gs.Graph,
                  platform: DeploymentPlatform,
-                 inputTypes: Dict[str, Type[Pointer]],
+                 inputTypes: dict[str, type[Pointer]],
                  scheduler: Callable[[gs.Graph], Schedule] = lambda graph: list(graph.nodes),
                  name: str = 'DeeployNetwork',
                  deeployStateDir: str = "DeeployState"):
@@ -2551,7 +2548,7 @@ class NetworkContainer():
 
         return ctxt
 
-    def inputs(self) -> List[VariableBuffer]:
+    def inputs(self) -> list[VariableBuffer]:
         """Return a list of all VariableBuffers that are also global inputs of the network
 
         Returns
@@ -2570,7 +2567,7 @@ class NetworkContainer():
 
         return inputs
 
-    def outputs(self) -> List[VariableBuffer]:
+    def outputs(self) -> list[VariableBuffer]:
         """Return a list of all VariableBuffers that are also global outputs of the network
 
         Returns
@@ -2650,7 +2647,7 @@ class NetworkContainer():
                 self.layerBinding[layer.node.name] = layer
 
     def _parseNode(self, node: ONNXLayer, ctxt: NetworkContext,
-                   default_channels_first: bool) -> Tuple[NetworkContext, bool]:
+                   default_channels_first: bool) -> tuple[NetworkContext, bool]:
         newCtxt, parsePass = node.parse(ctxt.copy(), default_channels_first)
 
         if not parsePass:
@@ -2658,7 +2655,7 @@ class NetworkContainer():
 
         return newCtxt, True
 
-    def _typeCheckNode(self, node: ONNXLayer, ctxt: NetworkContext) -> Tuple[NetworkContext, bool]:
+    def _typeCheckNode(self, node: ONNXLayer, ctxt: NetworkContext) -> tuple[NetworkContext, bool]:
         newCtxt, LayerBindSuccess = node.typeCheck(ctxt)
 
         if not LayerBindSuccess:
@@ -3252,7 +3249,7 @@ class NetworkDeployer(NetworkContainer):
     def __init__(self,
                  graph: gs.Graph,
                  deploymentPlatform: DeploymentPlatform,
-                 inputTypes: Dict[str, Type[Pointer]],
+                 inputTypes: dict[str, type[Pointer]],
                  loweringOptimizer: TopologyOptimizer,
                  scheduler: Callable[[gs.Graph], Schedule] = lambda graph: list(graph.nodes),
                  name: str = 'DeeployNetwork',
@@ -3320,8 +3317,8 @@ class NetworkDeployer(NetworkContainer):
     def _duplicateConstantNode(self,
                                node: gs.Node,
                                name: str,
-                               inputs: Optional[List[gs.Tensor]] = None,
-                               outputs: Optional[List[gs.Tensor]] = None) -> gs.Node:
+                               inputs: list[gs.Tensor] | None = None,
+                               outputs: list[gs.Tensor] | None = None) -> gs.Node:
         assert node.op == "Constant", f"Expected a Constant node, received node of op {node.op}"
         assert "value" in node.attrs, f"Constant node doesn't have a \"value\" attribute"
         value = node.attrs["value"]
@@ -3426,12 +3423,12 @@ class NetworkDeployer(NetworkContainer):
     def _mangleNodeNames(self):
         """Mangle node names only if duplicates exist. Unique names are preserved."""
         # Count occurrences of each original name
-        counts: Dict[str, int] = {}
+        counts: dict[str, int] = {}
         for node in self.graph.nodes:
             counts[node.name] = counts.get(node.name, 0) + 1
 
         # For any name that appears more than once, append a counter suffix
-        seen: Dict[str, int] = {}
+        seen: dict[str, int] = {}
         for node in self.graph.nodes:
             orig = node.name
             if counts[orig] > 1:

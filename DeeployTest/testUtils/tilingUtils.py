@@ -2,8 +2,6 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from typing import List, Union
-
 from ortools.constraint_solver.pywrapcp import IntVar
 
 from Deeploy.DeeployTypes import NetworkContext, SubGraph, TransientBuffer
@@ -13,8 +11,8 @@ from Deeploy.TilingExtension.TilerModel import TilerModel
 
 class DBOnlyL3Tiler(Tiler):
 
-    def multiBufferStrategy(self, tilerModel: TilerModel, ctxt: NetworkContext, pattern: SubGraph, path: List[str],
-                            hop: str, tensorName: str) -> Union[int, IntVar]:
+    def multiBufferStrategy(self, tilerModel: TilerModel, ctxt: NetworkContext, pattern: SubGraph, path: list[str],
+                            hop: str, tensorName: str) -> int | IntVar:
         buffer = ctxt.lookup(tensorName)
 
         if isinstance(buffer, TransientBuffer):
@@ -28,8 +26,8 @@ class DBOnlyL3Tiler(Tiler):
 
 class DBTiler(Tiler):
 
-    def multiBufferStrategy(self, tilerModel: TilerModel, ctxt: NetworkContext, pattern: SubGraph, path: List[str],
-                            hop: str, tensorName: str) -> Union[int, IntVar]:
+    def multiBufferStrategy(self, tilerModel: TilerModel, ctxt: NetworkContext, pattern: SubGraph, path: list[str],
+                            hop: str, tensorName: str) -> int | IntVar:
         buffer = ctxt.lookup(tensorName)
 
         if isinstance(buffer, TransientBuffer):
@@ -40,6 +38,6 @@ class DBTiler(Tiler):
 
 class SBTiler(Tiler):
 
-    def multiBufferStrategy(self, tilerModel: TilerModel, ctxt: NetworkContext, pattern: SubGraph, path: List[str],
-                            hop: str, tensorName: str) -> Union[int, IntVar]:
+    def multiBufferStrategy(self, tilerModel: TilerModel, ctxt: NetworkContext, pattern: SubGraph, path: list[str],
+                            hop: str, tensorName: str) -> int | IntVar:
         return 1

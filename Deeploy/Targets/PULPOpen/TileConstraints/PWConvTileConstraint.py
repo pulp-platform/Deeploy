@@ -2,8 +2,6 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from typing import Dict, List, Tuple, Union
-
 from ortools.constraint_solver.pywrapcp import IntVar
 
 from Deeploy.AbstractDataTypes import PointerClass
@@ -26,7 +24,7 @@ class RQPWConv2DTileConstraint(TileConstraint):
     """
 
     @staticmethod
-    def addGeometricalConstraint(tilerModel: TilerModel, parseDict: Dict, ctxt: NetworkContext) -> TilerModel:
+    def addGeometricalConstraint(tilerModel: TilerModel, parseDict: dict, ctxt: NetworkContext) -> TilerModel:
         inputBufferName = parseDict['data_in']
         weightBufferName = parseDict['weight']
         mulBufferName = parseDict['mul']
@@ -63,7 +61,7 @@ class RQPWConv2DTileConstraint(TileConstraint):
         return tilerModel
 
     @staticmethod
-    def addPolicyConstraint(tilerModel: TilerModel, parseDict: Dict, ctxt: NetworkContext) -> TilerModel:
+    def addPolicyConstraint(tilerModel: TilerModel, parseDict: dict, ctxt: NetworkContext) -> TilerModel:
         inputBuffer = ctxt.lookup(name = parseDict['data_in'])
         weightBuffer = ctxt.lookup(name = parseDict['weight'])
 
@@ -86,8 +84,8 @@ class RQPWConv2DTileConstraint(TileConstraint):
         return tilerModel
 
     @staticmethod
-    def constructSymbolicNodeRep(tilerModel: TilerModel, parseDict: Dict,
-                                 ctxt: NetworkContext) -> Dict[str, Union[int, IntVar]]:
+    def constructSymbolicNodeRep(tilerModel: TilerModel, parseDict: dict,
+                                 ctxt: NetworkContext) -> dict[str, int | IntVar]:
         inputBuffer = ctxt.lookup(name = parseDict['data_in'])
 
         symbolicParseDict = parseDict.copy()
@@ -97,9 +95,9 @@ class RQPWConv2DTileConstraint(TileConstraint):
 
     @classmethod
     def serializeTilingSolution(
-            cls, tilingSolution: NodeMemoryConstraint, absoluteOutputCubes: List[AbsoluteHyperRectangle],
+            cls, tilingSolution: NodeMemoryConstraint, absoluteOutputCubes: list[AbsoluteHyperRectangle],
             targetMemLevel: str, ctxt: NetworkContext,
-            operatorRepresentation: OperatorRepresentation) -> Tuple[VariableReplacementScheme, TilingSchedule]:
+            operatorRepresentation: OperatorRepresentation) -> tuple[VariableReplacementScheme, TilingSchedule]:
         outputCubes = [cube.rectangle for cube in absoluteOutputCubes]
 
         addrNames = ['data_in', 'weight', 'mul', 'add', 'data_out']
@@ -108,7 +106,7 @@ class RQPWConv2DTileConstraint(TileConstraint):
 
         weightC = ctxt.lookup(operatorRepresentation['weight']).shape[3]
 
-        replacements: Dict[str, List[int]] = {
+        replacements: dict[str, list[int]] = {
             "dim_im_in_x": [],
             "dim_im_in_y": [],
             "dim_im_out_x": [],

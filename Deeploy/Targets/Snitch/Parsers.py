@@ -2,8 +2,6 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from typing import Tuple
-
 import numpy as np
 import onnx_graphsurgeon as gs
 
@@ -30,7 +28,7 @@ class SnitchGEMMParser(GEMMParser):
     def parseNodeCtxt(self,
                       ctxt: NetworkContext,
                       node: gs.Node,
-                      channels_first: bool = True) -> Tuple[NetworkContext, bool]:
+                      channels_first: bool = True) -> tuple[NetworkContext, bool]:
         newCtxt, ret = super().parseNodeCtxt(ctxt, node, channels_first)
 
         if not ret:
@@ -62,7 +60,7 @@ class SnitchRQGEMMParser(RQGEMMParser):
     def parseNodeCtxt(self,
                       ctxt: NetworkContext,
                       node: gs.Node,
-                      channels_first: bool = True) -> Tuple[NetworkContext, bool]:
+                      channels_first: bool = True) -> tuple[NetworkContext, bool]:
         newCtxt, ret = super().parseNodeCtxt(ctxt, node, channels_first)
 
         if not ret:
@@ -118,7 +116,7 @@ class _ScalarElementwiseMixin:
     def parseNodeCtxt(self,
                       ctxt: NetworkContext,
                       node: gs.Node,
-                      channels_first: bool = True) -> Tuple[NetworkContext, bool]:
+                      channels_first: bool = True) -> tuple[NetworkContext, bool]:
         ctxt, ret = super().parseNodeCtxt(ctxt, node, channels_first)
         if not ret:
             return ctxt, False

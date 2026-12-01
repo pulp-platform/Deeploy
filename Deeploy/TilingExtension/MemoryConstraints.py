@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import copy
 from collections import OrderedDict
-from typing import Dict, List, Literal, Optional, Tuple, Union
+from typing import Literal
 
 from ortools.constraint_solver.pywrapcp import IntVar
 
@@ -16,13 +16,13 @@ from Deeploy.DeeployTypes import NetworkContext
 class MemoryConstraint():
     __slots__ = ["memoryLevel", "size", "multiBufferCoefficient", "shape", "addrSpace"]
 
-    def __init__(self, memoryLevel: str, size: Union[IntVar, int]):
+    def __init__(self, memoryLevel: str, size: IntVar | int):
         self.memoryLevel: str = memoryLevel
-        self.size: Union[int, IntVar] = size
-        self.multiBufferCoefficient: Union[int, IntVar] = 1
+        self.size: int | IntVar = size
+        self.multiBufferCoefficient: int | IntVar = 1
 
-        self.shape: Optional[Tuple[int, ...]] = None
-        self.addrSpace: Optional[Tuple[int, int]] = None
+        self.shape: tuple[int, ...] | None = None
+        self.addrSpace: tuple[int, int] | None = None
 
     def __repr__(self) -> str:
         retStr = f"MemoryLevel: {self.memoryLevel}, Size: {self.size}, MultiBuffer: {self.multiBufferCoefficient}"
@@ -47,14 +47,14 @@ class MemoryConstraint():
 class TensorMemoryConstraint():
     __slots__ = ["tensorName", "memoryConstraints"]
 
-    def __init__(self, tensorName: str, constraints: Dict[str, MemoryConstraint], ctxt: NetworkContext):
+    def __init__(self, tensorName: str, constraints: dict[str, MemoryConstraint], ctxt: NetworkContext):
         # SCHEREMO: Asserts the tensor is registered in the context
         _ = ctxt.lookup(tensorName)
         self.tensorName: str = tensorName
         self.memoryConstraints: OrderedDict[str, MemoryConstraint] = copy.deepcopy(
             constraints)  # Lists are mutable, so copy for persistence
 
-    def _amendMemoryConstraints(self, memoryConstraints: Dict[str, MemoryConstraint]):
+    def _amendMemoryConstraints(self, memoryConstraints: dict[str, MemoryConstraint]):
 
         _cleanConstraints = []
         for key, new in memoryConstraints.items():
@@ -96,9 +96,9 @@ class NodeMemoryConstraint():
     __slots__ = ["inputTensorMemoryConstraints", "intermediateTensorMemoryConstraints", "outputTensorMemoryConstraints"]
 
     def __init__(self):
-        self.inputTensorMemoryConstraints: Dict[str, TensorMemoryConstraint] = {}
-        self.intermediateTensorMemoryConstraints: Dict[str, TensorMemoryConstraint] = {}
-        self.outputTensorMemoryConstraints: Dict[str, TensorMemoryConstraint] = {}
+        self.inputTensorMemoryConstraints: dict[str, TensorMemoryConstraint] = {}
+        self.intermediateTensorMemoryConstraints: dict[str, TensorMemoryConstraint] = {}
+        self.outputTensorMemoryConstraints: dict[str, TensorMemoryConstraint] = {}
 
     @property
     def tensorMemoryConstraints(self):
@@ -113,7 +113,7 @@ class NodeMemoryConstraint():
         if name in self.tensorMemoryConstraints.keys():
             self.tensorMemoryConstraints[name]._amendMemoryConstraints(tensorMemoryConstraint.memoryConstraints)
 
-    def getIO(self, tensorName: str) -> Optional[Literal["input", "intermediate", "output"]]:
+    def getIO(self, tensorName: str) -> Literal["input", "intermediate", "output"] | None:
         if tensorName in self.inputTensorMemoryConstraints.keys():
             return "input"
         elif tensorName in self.outputTensorMemoryConstraints.keys():
@@ -171,7 +171,7 @@ class PatternMemoryConstraints():
     __slots__ = ["nodeConstraints"]
 
     def __init__(self):
-        self.nodeConstraints: List[NodeMemoryConstraint] = []
+        self.nodeConstraints: list[NodeMemoryConstraint] = []
 
     def addConstraint(self, nodeConstraint: NodeMemoryConstraint):
         self.nodeConstraints.append(nodeConstraint)

@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from typing import List, Sequence, Type
+from collections.abc import Sequence
 
 from Deeploy.AbstractDataTypes import Pointer
 from Deeploy.CommonExtensions.TypeCheckers.SignPropTypeChecker import SignPropTypeChecker
@@ -11,15 +11,15 @@ from Deeploy.DeeployTypes import OperatorRepresentation, VariableBuffer
 
 class PULPDMASliceChecker(SignPropTypeChecker):
 
-    def __init__(self, input_types: Sequence[Type[Pointer]], output_types: Sequence[Type[Pointer]]):
+    def __init__(self, input_types: Sequence[type[Pointer]], output_types: Sequence[type[Pointer]]):
         super().__init__(input_types, output_types)
 
-    def _inferNumLevels(self, inputs: List[VariableBuffer],
-                        operatorRepresentation: OperatorRepresentation) -> List[int]:
+    def _inferNumLevels(self, inputs: list[VariableBuffer],
+                        operatorRepresentation: OperatorRepresentation) -> list[int]:
         return [inputs[0].nLevels]
 
-    def _inferSignedness(self, inputs: List[VariableBuffer],
-                         operatorRepresentation: OperatorRepresentation) -> List[bool]:
+    def _inferSignedness(self, inputs: list[VariableBuffer],
+                         operatorRepresentation: OperatorRepresentation) -> list[bool]:
         if inputs[0]._signed:
             return [True]
         else:
@@ -28,19 +28,19 @@ class PULPDMASliceChecker(SignPropTypeChecker):
 
 class PULPRQAddChecker(SignPropTypeChecker):
 
-    def __init__(self, input_types: Sequence[Type[Pointer]], output_types: Sequence[Type[Pointer]]):
+    def __init__(self, input_types: Sequence[type[Pointer]], output_types: Sequence[type[Pointer]]):
         super().__init__(input_types, output_types)
 
-    def _inferNumLevels(self, inputs: List[VariableBuffer],
-                        operatorRepresentation: OperatorRepresentation) -> List[int]:
+    def _inferNumLevels(self, inputs: list[VariableBuffer],
+                        operatorRepresentation: OperatorRepresentation) -> list[int]:
         return [operatorRepresentation['rqsOut_n_levels']]
 
-    def _inferSignedness(self, inputs: List[VariableBuffer],
-                         operatorRepresentation: OperatorRepresentation) -> List[bool]:
+    def _inferSignedness(self, inputs: list[VariableBuffer],
+                         operatorRepresentation: OperatorRepresentation) -> list[bool]:
         return [bool(operatorRepresentation["rqsOut_signed"])]
 
     # Override this. This should compute the signednes of each output node of the Layer
-    def checkOutputType(self, inputs: List[VariableBuffer], operatorRepresentation: OperatorRepresentation) -> bool:
+    def checkOutputType(self, inputs: list[VariableBuffer], operatorRepresentation: OperatorRepresentation) -> bool:
         outputTypeSigned = self.output_types[0].referencedType.typeMin < 0
         if operatorRepresentation['rqsOut_signed'] and outputTypeSigned:
             return True
@@ -51,18 +51,18 @@ class PULPRQAddChecker(SignPropTypeChecker):
 
 class PULPRequantShiftChecker(SignPropTypeChecker):
 
-    def __init__(self, input_types: Sequence[Type[Pointer]], output_types: Sequence[Type[Pointer]]):
+    def __init__(self, input_types: Sequence[type[Pointer]], output_types: Sequence[type[Pointer]]):
         super().__init__(input_types, output_types)
 
-    def _inferNumLevels(self, inputs: List[VariableBuffer],
-                        operatorRepresentation: OperatorRepresentation) -> List[int]:
+    def _inferNumLevels(self, inputs: list[VariableBuffer],
+                        operatorRepresentation: OperatorRepresentation) -> list[int]:
         return [operatorRepresentation['n_levels']]
 
-    def _inferSignedness(self, inputs: List[VariableBuffer],
-                         operatorRepresentation: OperatorRepresentation) -> List[bool]:
+    def _inferSignedness(self, inputs: list[VariableBuffer],
+                         operatorRepresentation: OperatorRepresentation) -> list[bool]:
         return [operatorRepresentation["signed"]]
 
-    def checkOutputType(self, inputs: List[VariableBuffer], operatorRepresentation: OperatorRepresentation) -> bool:
+    def checkOutputType(self, inputs: list[VariableBuffer], operatorRepresentation: OperatorRepresentation) -> bool:
         outputTypeSigned = self.output_types[0].referencedType.typeMin < 0
         if operatorRepresentation['signed'] and outputTypeSigned:
             return True
@@ -73,19 +73,19 @@ class PULPRequantShiftChecker(SignPropTypeChecker):
 
 class PULPConvChecker(SignPropTypeChecker):
 
-    def __init__(self, input_types: Sequence[Type[Pointer]], output_types: Sequence[Type[Pointer]]):
+    def __init__(self, input_types: Sequence[type[Pointer]], output_types: Sequence[type[Pointer]]):
         super().__init__(input_types, output_types)
 
-    def _inferNumLevels(self, inputs: List[VariableBuffer],
-                        operatorRepresentation: OperatorRepresentation) -> List[int]:
+    def _inferNumLevels(self, inputs: list[VariableBuffer],
+                        operatorRepresentation: OperatorRepresentation) -> list[int]:
         return [operatorRepresentation['n_levels']]
 
-    def _inferSignedness(self, inputs: List[VariableBuffer],
-                         operatorRepresentation: OperatorRepresentation) -> List[bool]:
+    def _inferSignedness(self, inputs: list[VariableBuffer],
+                         operatorRepresentation: OperatorRepresentation) -> list[bool]:
         return [bool(operatorRepresentation["signed"])]
 
     # Override this. This should compute the signednes of each output node of the Layer
-    def checkOutputType(self, inputs: List[VariableBuffer], operatorRepresentation: OperatorRepresentation) -> bool:
+    def checkOutputType(self, inputs: list[VariableBuffer], operatorRepresentation: OperatorRepresentation) -> bool:
         outputTypeSigned = self.output_types[0].referencedType.typeMin < 0
         if operatorRepresentation['signed'] and outputTypeSigned:
             return True
@@ -96,19 +96,19 @@ class PULPConvChecker(SignPropTypeChecker):
 
 class PULPLinearChecker(SignPropTypeChecker):
 
-    def __init__(self, input_types: Sequence[Type[Pointer]], output_types: Sequence[Type[Pointer]]):
+    def __init__(self, input_types: Sequence[type[Pointer]], output_types: Sequence[type[Pointer]]):
         super().__init__(input_types, output_types)
 
-    def _inferNumLevels(self, inputs: List[VariableBuffer],
-                        operatorRepresentation: OperatorRepresentation) -> List[int]:
+    def _inferNumLevels(self, inputs: list[VariableBuffer],
+                        operatorRepresentation: OperatorRepresentation) -> list[int]:
         return [operatorRepresentation['n_levels']]
 
-    def _inferSignedness(self, inputs: List[VariableBuffer],
-                         operatorRepresentation: OperatorRepresentation) -> List[bool]:
+    def _inferSignedness(self, inputs: list[VariableBuffer],
+                         operatorRepresentation: OperatorRepresentation) -> list[bool]:
         return [bool(operatorRepresentation["signed"])]
 
     # Override this. This should compute the signednes of each output node of the Layer
-    def checkOutputType(self, inputs: List[VariableBuffer], operatorRepresentation: OperatorRepresentation) -> bool:
+    def checkOutputType(self, inputs: list[VariableBuffer], operatorRepresentation: OperatorRepresentation) -> bool:
         outputTypeSigned = self.output_types[0].referencedType.typeMin < 0
         if operatorRepresentation['signed'] and outputTypeSigned:
             return True
@@ -119,20 +119,20 @@ class PULPLinearChecker(SignPropTypeChecker):
 
 class PULPMaxPoolChecker(SignPropTypeChecker):
 
-    def __init__(self, input_types: Sequence[Type[Pointer]], output_types: Sequence[Type[Pointer]]):
+    def __init__(self, input_types: Sequence[type[Pointer]], output_types: Sequence[type[Pointer]]):
         super().__init__(input_types, output_types)
 
-    def _inferNumLevels(self, inputs: List[VariableBuffer],
-                        operatorRepresentation: OperatorRepresentation) -> List[int]:
+    def _inferNumLevels(self, inputs: list[VariableBuffer],
+                        operatorRepresentation: OperatorRepresentation) -> list[int]:
         return [inputs[0].nLevels]
 
-    def _inferSignedness(self, inputs: List[VariableBuffer],
-                         operatorRepresentation: OperatorRepresentation) -> List[bool]:
+    def _inferSignedness(self, inputs: list[VariableBuffer],
+                         operatorRepresentation: OperatorRepresentation) -> list[bool]:
         if inputs[0]._signed:
             return [True]
         else:
             return [False]
 
     # Override this. This should compute the signednes of each output node of the Layer
-    def checkOutputType(self, inputs: List[VariableBuffer], operatorRepresentation: OperatorRepresentation) -> bool:
+    def checkOutputType(self, inputs: list[VariableBuffer], operatorRepresentation: OperatorRepresentation) -> bool:
         return True

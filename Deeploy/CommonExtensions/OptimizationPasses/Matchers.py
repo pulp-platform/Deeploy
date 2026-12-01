@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 import re
-from typing import Dict, Literal, NamedTuple, Optional
+from typing import Literal, NamedTuple
 
 import onnx_graphsurgeon as gs
 
@@ -36,7 +36,7 @@ class Match(NamedTuple):
     and optimizations to be applied to the matched regions.
     """
     anchor: gs.Node
-    nodes_map: Dict[str, gs.Node]
+    nodes_map: dict[str, gs.Node]
 
 
 class SubgraphMatcher:
@@ -135,7 +135,7 @@ class SubgraphMatcher:
         _ = pattern
 
     # Override this
-    def _nodes_map_from_anchor(self, anchor: gs.Node, pattern: gs.Graph) -> Optional[Dict[str, gs.Node]]:
+    def _nodes_map_from_anchor(self, anchor: gs.Node, pattern: gs.Graph) -> dict[str, gs.Node] | None:
         """
         Attempt to match a pattern starting from an anchor node.
 
@@ -163,7 +163,7 @@ class SubgraphMatcher:
         """
         _, _ = anchor, pattern
 
-    def _match_from_anchor(self, anchor: gs.Node, pattern: gs.Graph) -> Optional[Match]:
+    def _match_from_anchor(self, anchor: gs.Node, pattern: gs.Graph) -> Match | None:
         """
         Attempt to create a complete match starting from an anchor node.
 
@@ -315,7 +315,7 @@ class NonBranchingMatcher(SubgraphMatcher):
             assert len(node.outputs) == 1, "Graph needs to be purely sequential!"
 
     def _match_nodes_recursive(self, pn: gs.Node, gn: gs.Node, pattern_length: int,
-                               nodes_map: dict) -> Optional[Dict[str, gs.Node]]:
+                               nodes_map: dict) -> dict[str, gs.Node] | None:
         """
         Recursively match nodes in a sequential pattern.
 
@@ -391,7 +391,7 @@ class NonBranchingMatcher(SubgraphMatcher):
 
         return self._match_nodes_recursive(pn.o(), gn.o(), pattern_length - 1, nodes_map)
 
-    def _nodes_map_from_anchor(self, anchor: gs.Node, pattern: gs.Graph) -> Optional[Dict[str, gs.Node]]:
+    def _nodes_map_from_anchor(self, anchor: gs.Node, pattern: gs.Graph) -> dict[str, gs.Node] | None:
         """
         Create a complete node mapping starting from an anchor node.
 
@@ -496,7 +496,7 @@ class BranchingMatcher(SubgraphMatcher):
         assert len(pattern.outputs) == 1, "Found more than one output"
 
     def _match_nodes_recursive(self, pn: gs.Node, gn: gs.Node, nodes_map: dict,
-                               direction: Literal["Forward", "Reverse"]) -> Optional[Dict]:
+                               direction: Literal["Forward", "Reverse"]) -> dict | None:
         """
         Recursively match nodes in a branching pattern.
 
@@ -634,7 +634,7 @@ class BranchingMatcher(SubgraphMatcher):
 
         assert False, "This statement should never be reached!"
 
-    def _nodes_map_from_anchor(self, anchor: gs.Node, pattern: gs.Graph) -> Optional[Dict[str, gs.Node]]:
+    def _nodes_map_from_anchor(self, anchor: gs.Node, pattern: gs.Graph) -> dict[str, gs.Node] | None:
         """
         Create a complete node mapping starting from an anchor node.
 

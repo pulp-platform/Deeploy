@@ -3,7 +3,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
 import copy
-from typing import Dict, List, Tuple
 
 import numpy as np
 
@@ -43,7 +42,7 @@ class _CLCATemplate(NodeTemplate):
         self.subTemplates["MMA"] = (RQSMMTemplate, self.MMAGenerator)
 
     def MMAGenerator(self, ctxt: NetworkContext,
-                     operatorRepresentation: OperatorRepresentation) -> Tuple[NetworkContext, Dict]:
+                     operatorRepresentation: OperatorRepresentation) -> tuple[NetworkContext, dict]:
 
         ctxt, operatorRepresentation = copy.deepcopy(ctxt), copy.deepcopy(operatorRepresentation)
 
@@ -69,7 +68,7 @@ class _CLCATemplate(NodeTemplate):
         return ctxt, operatorRepresentation
 
     def transQGenerator(self, ctxt: NetworkContext,
-                        operatorRepresentation: OperatorRepresentation) -> Tuple[NetworkContext, Dict]:
+                        operatorRepresentation: OperatorRepresentation) -> tuple[NetworkContext, dict]:
         Q = ctxt.lookup("Q", _id = operatorRepresentation['id'])
         QT = ctxt.lookup("QT", _id = operatorRepresentation['id'])
 
@@ -90,7 +89,7 @@ class _CLCATemplate(NodeTemplate):
         return ctxt, operatorRepresentation
 
     def transOGenerator(self, ctxt: NetworkContext,
-                        operatorRepresentation: OperatorRepresentation) -> Tuple[NetworkContext, Dict]:
+                        operatorRepresentation: OperatorRepresentation) -> tuple[NetworkContext, dict]:
         O = ctxt.lookup("O", _id = operatorRepresentation['id'])
         OT = ctxt.lookup("OT", _id = operatorRepresentation['id'])
 
@@ -111,7 +110,7 @@ class _CLCATemplate(NodeTemplate):
         return ctxt, operatorRepresentation
 
     def rqsDeltaGenerator(self, ctxt: NetworkContext,
-                          operatorRepresentation: OperatorRepresentation) -> Tuple[NetworkContext, Dict]:
+                          operatorRepresentation: OperatorRepresentation) -> tuple[NetworkContext, dict]:
 
         K = ctxt.lookup("K", _id = operatorRepresentation['id'])
         RK = ctxt.lookup("RK", _id = operatorRepresentation['id'])
@@ -128,7 +127,7 @@ class _CLCATemplate(NodeTemplate):
         return ctxt, operatorRepresentation
 
     def rqsKGenerator(self, ctxt: NetworkContext,
-                      operatorRepresentation: OperatorRepresentation) -> Tuple[NetworkContext, Dict]:
+                      operatorRepresentation: OperatorRepresentation) -> tuple[NetworkContext, dict]:
 
         V = ctxt.lookup("V", _id = operatorRepresentation['id'])
         K = ctxt.lookup("K", _id = operatorRepresentation['id'])
@@ -145,7 +144,7 @@ class _CLCATemplate(NodeTemplate):
         return ctxt, operatorRepresentation
 
     def convOGenerator(self, ctxt: NetworkContext,
-                       operatorRepresentation: OperatorRepresentation) -> Tuple[NetworkContext, Dict]:
+                       operatorRepresentation: OperatorRepresentation) -> tuple[NetworkContext, dict]:
         convCtxt, convRep = self.convGenerator(ctxt, operatorRepresentation)
 
         OT = ctxt.lookup("OT", _id = operatorRepresentation['id'])
@@ -163,7 +162,7 @@ class _CLCATemplate(NodeTemplate):
         return convCtxt, convRep
 
     def convVGenerator(self, ctxt: NetworkContext,
-                       operatorRepresentation: OperatorRepresentation) -> Tuple[NetworkContext, Dict]:
+                       operatorRepresentation: OperatorRepresentation) -> tuple[NetworkContext, dict]:
         convCtxt, convRep = self.convGenerator(ctxt, operatorRepresentation)
 
         V = ctxt.lookup("V", _id = operatorRepresentation['id'])
@@ -182,7 +181,7 @@ class _CLCATemplate(NodeTemplate):
         return convCtxt, convRep
 
     def convQGenerator(self, ctxt: NetworkContext,
-                       operatorRepresentation: OperatorRepresentation) -> Tuple[NetworkContext, Dict]:
+                       operatorRepresentation: OperatorRepresentation) -> tuple[NetworkContext, dict]:
         convCtxt, convRep = self.convGenerator(ctxt, operatorRepresentation)
 
         Q = ctxt.lookup("Q", _id = operatorRepresentation['id'])
@@ -201,7 +200,7 @@ class _CLCATemplate(NodeTemplate):
         return convCtxt, convRep
 
     def convGenerator(self, ctxt: NetworkContext,
-                      operatorRepresentation: OperatorRepresentation) -> Tuple[NetworkContext, Dict]:
+                      operatorRepresentation: OperatorRepresentation) -> tuple[NetworkContext, dict]:
 
         convRep = copy.deepcopy(operatorRepresentation)
         convCtxt = copy.deepcopy(ctxt)
@@ -221,7 +220,7 @@ class _CLCATemplate(NodeTemplate):
         return convCtxt, convRep
 
     def reduceMeanGenerator(self, ctxt: NetworkContext,
-                            operatorRepresentation: OperatorRepresentation) -> Tuple[NetworkContext, Dict]:
+                            operatorRepresentation: OperatorRepresentation) -> tuple[NetworkContext, dict]:
         K = ctxt.lookup("K", _id = operatorRepresentation['id'])
         E = ctxt.lookup("E", _id = operatorRepresentation['id'])
 
@@ -245,7 +244,7 @@ class _CLCATemplate(NodeTemplate):
         return ctxt, operatorRepresentation
 
     def alignToContext(self, ctxt: NetworkContext,
-                       operatorRepresentation: OperatorRepresentation) -> Tuple[NetworkContext, Dict, List[str]]:
+                       operatorRepresentation: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
 
         Q = VariableBuffer("Q", [
             operatorRepresentation['heads'], operatorRepresentation['dim_head'], operatorRepresentation['q_shape'][-1]

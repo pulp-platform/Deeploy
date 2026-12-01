@@ -19,7 +19,7 @@ MLIR generation is split into two phases orchestrated by
 
 from __future__ import annotations
 
-from typing import Callable, Dict, Optional, Type
+from collections.abc import Callable
 
 import aie.ir as ir
 import onnx_graphsurgeon as gs
@@ -52,13 +52,13 @@ class XDNA2Deployer(SignPropDeployer):
     def __init__(self,
                  graph: gs.Graph,
                  deploymentPlatform: DeploymentPlatform,
-                 inputTypes: Dict[str, Type[Pointer]],
+                 inputTypes: dict[str, type[Pointer]],
                  loweringOptimizer: TopologyOptimizer,
                  scheduler: Callable = lambda x: x,
                  name: str = 'DeeployNetwork',
                  default_channels_first: bool = False,
                  deeployStateDir: str = "DeeployStateDir",
-                 inputOffsets: Optional[Dict[str, int]] = None):
+                 inputOffsets: dict[str, int] | None = None):
         super().__init__(
             graph,
             deploymentPlatform,

@@ -8,7 +8,7 @@ import os
 import re
 import shutil
 import subprocess
-from typing import Literal, Tuple
+from typing import Literal
 
 import coloredlogs
 
@@ -23,7 +23,7 @@ def escapeAnsi(line):
     return ansi_escape.sub('', line)
 
 
-def getPaths(path_test: str, gendir_name: str) -> Tuple[str, str]:
+def getPaths(path_test: str, gendir_name: str) -> tuple[str, str]:
 
     dir_test = os.path.normpath(path_test)
     dir_abs = os.path.abspath(dir_test)

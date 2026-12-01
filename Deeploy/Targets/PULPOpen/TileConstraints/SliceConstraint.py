@@ -2,8 +2,6 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from typing import Dict, List, Tuple, Union
-
 import numpy as np
 from ortools.constraint_solver.pywrapcp import IntVar
 
@@ -26,7 +24,7 @@ class SliceTileConstraint(TileConstraint):
         return np.asarray(value).astype(np.int64).reshape(-1)
 
     @classmethod
-    def normalizedParameters(cls, parseDict: Dict, ctxt: NetworkContext):
+    def normalizedParameters(cls, parseDict: dict, ctxt: NetworkContext):
         """Resolve constant names and normalize ONNX indices against the full input shape."""
         shape = parseDict['data_in_shape']
         axes, starts, ends, steps = [
@@ -52,7 +50,7 @@ class SliceTileConstraint(TileConstraint):
         return normalizedStarts, normalizedSteps
 
     @staticmethod
-    def addGeometricalConstraint(tilerModel: TilerModel, parseDict: Dict, ctxt: NetworkContext) -> TilerModel:
+    def addGeometricalConstraint(tilerModel: TilerModel, parseDict: dict, ctxt: NetworkContext) -> TilerModel:
 
         # ===== GET NECESSARY INFORMATION =====
         #   Get I/O buffer names
@@ -82,14 +80,14 @@ class SliceTileConstraint(TileConstraint):
         return tilerModel
 
     @staticmethod
-    def constructSymbolicNodeRep(tilerModel: TilerModel, parseDict: Dict,
-                                 ctxt: NetworkContext) -> Dict[str, Union[int, IntVar]]:
+    def constructSymbolicNodeRep(tilerModel: TilerModel, parseDict: dict,
+                                 ctxt: NetworkContext) -> dict[str, int | IntVar]:
         symbolicParseDict = parseDict.copy()
 
         return symbolicParseDict
 
     @staticmethod
-    def computeInputCubeFromOutputCube(outputCube: HyperRectangle, parseDict: Dict) -> HyperRectangle:
+    def computeInputCubeFromOutputCube(outputCube: HyperRectangle, parseDict: dict) -> HyperRectangle:
         """Return the input bounding box of ``outputCube`` in **full-tensor** coordinates.
 
         ``outputCube.offset`` must be expressed in full output coordinates. For every axis the selected
@@ -106,8 +104,8 @@ class SliceTileConstraint(TileConstraint):
         return HyperRectangle(tuple(offsets), tuple(dims))
 
     @staticmethod
-    def computeLocalInputCubeFromOutputCube(outputCube: HyperRectangle, parentOutputDims: Tuple[int, ...],
-                                            parseDict: Dict) -> HyperRectangle:
+    def computeLocalInputCubeFromOutputCube(outputCube: HyperRectangle, parentOutputDims: tuple[int, ...],
+                                            parseDict: dict) -> HyperRectangle:
         """Return the input bounding box of ``outputCube`` relative to its parent **input tile**.
 
         ``outputCube.offset`` is relative to a parent output tile of extent ``parentOutputDims``, and the
@@ -135,9 +133,9 @@ class SliceTileConstraint(TileConstraint):
 
     @classmethod
     def serializeTilingSolution(
-            cls, tilingSolution: NodeMemoryConstraint, absoluteOutputCubes: List[AbsoluteHyperRectangle],
+            cls, tilingSolution: NodeMemoryConstraint, absoluteOutputCubes: list[AbsoluteHyperRectangle],
             targetMemLevel: str, ctxt: NetworkContext,
-            operatorRepresentation: OperatorRepresentation) -> Tuple[VariableReplacementScheme, TilingSchedule]:
+            operatorRepresentation: OperatorRepresentation) -> tuple[VariableReplacementScheme, TilingSchedule]:
         """Serialize the output tiles of one parent tile.
 
         ``wrapTilingSolution`` calls this once per parent output tile, with that parent's children in

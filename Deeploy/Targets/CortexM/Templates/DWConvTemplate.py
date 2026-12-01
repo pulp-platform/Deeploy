@@ -2,8 +2,6 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from typing import Dict, List, Tuple
-
 from Deeploy.DeeployTypes import NetworkContext, NodeTemplate, OperatorRepresentation
 from Deeploy.Targets.CortexM.DataTypes import cmsis_nn_activation, cmsis_nn_context, cmsis_nn_dims, \
     cmsis_nn_dw_conv_params, cmsis_nn_per_channel_quant_params, cmsis_nn_tile
@@ -15,7 +13,7 @@ class _Conv2DDW_8_Template(NodeTemplate):
         super().__init__(templateStr)
 
     def alignToContext(self, ctxt: NetworkContext,
-                       operatorRepresentation: OperatorRepresentation) -> Tuple[NetworkContext, Dict, List[str]]:
+                       operatorRepresentation: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
 
         nodeList = []
 
@@ -120,7 +118,7 @@ class _Conv2DDW_8_Template(NodeTemplate):
         return ctxt, operatorRepresentation, nodeList
 
     def hoistTransientBuffers(self, ctxt: NetworkContext,
-                              operatorRepresentation: OperatorRepresentation) -> Tuple[NetworkContext, Dict, List[str]]:
+                              operatorRepresentation: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
         # SCHEREMO: Hoist transient buffer
         # https://review.trustedfirmware.org/plugins/gitiles/mirror/ARM-software/CMSIS_5/+/refs/heads/bias_for_conv/CMSIS/NN/Source/ConvolutionFunctions/arm_convolve_s8.c
 
@@ -153,7 +151,7 @@ class _Conv1DDW_16_Template(NodeTemplate):
         super().__init__(templateStr)
 
     def alignToContext(self, ctxt: NetworkContext,
-                       operatorRepresentation: OperatorRepresentation) -> Tuple[NetworkContext, Dict, List[str]]:
+                       operatorRepresentation: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
 
         nameList = []
         # Hoist the structs to the global ctxt
@@ -247,7 +245,7 @@ class _Conv1DDW_16_Template(NodeTemplate):
         return ctxt, operatorRepresentation, nameList
 
     def hoistTransientBuffers(self, ctxt: NetworkContext,
-                              operatorRepresentation: OperatorRepresentation) -> Tuple[NetworkContext, Dict, List[str]]:
+                              operatorRepresentation: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
         # SCHEREMO: Hoist transient buffer
         # https://review.trustedfirmware.org/plugins/gitiles/mirror/ARM-software/CMSIS_5/+/refs/heads/bias_for_conv/CMSIS/NN/Source/ConvolutionFunctions/arm_convolve_s8.c
 

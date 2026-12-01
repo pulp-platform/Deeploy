@@ -2,8 +2,6 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from typing import Tuple, Type
-
 import numpy as np
 import numpy.typing as npt
 
@@ -43,8 +41,8 @@ def isInteger(x: npt.NDArray) -> bool:
 
 
 def inferMinimalType(values: np.ndarray,
-                     default: Type[BaseType] = int8_t,
-                     original_dtype: np.dtype = None) -> Type[BaseType]:
+                     default: type[BaseType] = int8_t,
+                     original_dtype: np.dtype = None) -> type[BaseType]:
     # WIESEP: We cannot do type inference for empty arrays.
     if np.prod(values.shape) == 0:
         print(f"Warning: Empty input array for type inference for {values}!")
@@ -62,7 +60,7 @@ def inferMinimalType(values: np.ndarray,
         return minimalFloatType(values)
 
 
-def signPropTypeAndOffset(_type: Type[IntegerImmediate]) -> Tuple[Type[IntegerImmediate], int]:
+def signPropTypeAndOffset(_type: type[IntegerImmediate]) -> tuple[type[IntegerImmediate], int]:
     if _type.signed:
         return _type, 0
 
@@ -77,7 +75,7 @@ def signPropTypeAndOffset(_type: Type[IntegerImmediate]) -> Tuple[Type[IntegerIm
 
 def inferTypeAndOffset(values: np.ndarray,
                        signProp: bool = False,
-                       original_dtype: np.dtype = None) -> Tuple[Type[Pointer], int]:
+                       original_dtype: np.dtype = None) -> tuple[type[Pointer], int]:
     """Infers the data type of the provided input array.
 
     Parameters
@@ -107,7 +105,7 @@ def inferTypeAndOffset(values: np.ndarray,
     return PointerClass(_type), offset
 
 
-def baseTypeFromName(name: str) -> Type[BaseType]:
+def baseTypeFromName(name: str) -> type[BaseType]:
     if name == "int8_t":
         return int8_t
     elif name == "uint8_t":
@@ -126,7 +124,7 @@ def baseTypeFromName(name: str) -> Type[BaseType]:
         raise RuntimeError(f"Unrecognized name {name}")
 
 
-def dtypeFromDeeployType(_ty: Type[BaseType]) -> npt.DTypeLike:
+def dtypeFromDeeployType(_ty: type[BaseType]) -> npt.DTypeLike:
     if _ty == int8_t:
         return np.int8
     elif _ty == uint8_t:

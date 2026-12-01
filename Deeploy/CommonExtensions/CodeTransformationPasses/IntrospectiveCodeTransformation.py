@@ -3,7 +3,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
 import types
-from typing import Dict, List
 
 import mako.codegen as codegen
 from mako.lexer import Lexer
@@ -39,7 +38,7 @@ class IntrospectiveCodeTransformationMixIn():
     context or user input, such as in neural network frameworks or domain-specific languages.
     """
 
-    parseTreeDict: Dict[int, TemplateNode] = {}
+    parseTreeDict: dict[int, TemplateNode] = {}
 
     @staticmethod
     def _generateParseTree(template: Template) -> TemplateNode:
@@ -130,7 +129,7 @@ class IntrospectiveCodeTransformationMixIn():
         return parseTree
 
     @staticmethod
-    def indexVars(template: Template, varNames: List[str], index: str) -> None:
+    def indexVars(template: Template, varNames: list[str], index: str) -> None:
         """Index the specified variables in the given template.
 
         Modifies the template in place by indexing the specified variable names.
@@ -176,7 +175,7 @@ class IntrospectiveCodeTransformationMixIn():
         return parseTree
 
     @staticmethod
-    def dereferenceVars(template: Template, varNames: List[str]) -> None:
+    def dereferenceVars(template: Template, varNames: list[str]) -> None:
         """Dereference the specified variables in the given template.
 
         This function modifies the provided template in place by dereferencing
@@ -234,7 +233,7 @@ class IntrospectiveCodeTransformationMixIn():
         return ret
 
     @staticmethod
-    def _fixCtxtOrdering(ctxt: NetworkContext, nameList: List[str]) -> List[str]:
+    def _fixCtxtOrdering(ctxt: NetworkContext, nameList: list[str]) -> list[str]:
         """Fix the ordering of context names based on their appearance in the context.
 
         Parameters
@@ -323,7 +322,7 @@ class IntrospectiveCodeTransformationMixIn():
 
         if unrollStructs:
 
-            def _unrollStructReferences(val: Struct) -> List[str]:
+            def _unrollStructReferences(val: Struct) -> list[str]:
                 assert isinstance(val, Struct)
                 # Recursively unroll struct references
                 structReferences = []

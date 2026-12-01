@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from typing import Callable, Dict, Type
+from collections.abc import Callable
 
 import onnx_graphsurgeon as gs
 
@@ -18,18 +18,18 @@ class EngineColoringDeployer(NetworkDeployer):
     def __init__(self,
                  graph: gs.Graph,
                  deploymentPlatform: DeploymentPlatform,
-                 inputTypes: Dict[str, Type[Pointer]],
+                 inputTypes: dict[str, type[Pointer]],
                  loweringOptimizer: TopologyOptimizer,
                  scheduler: Callable[[gs.Graph], Schedule] = lambda graph: list(graph.nodes),
                  name: str = 'DeeployNetwork',
                  default_channels_first: bool = True,
                  deeployStateDir: str = "DeeployState",
-                 engineMapperCls: Type[EngineMapper] = EngineMapper):
+                 engineMapperCls: type[EngineMapper] = EngineMapper):
         super().__init__(graph, deploymentPlatform, inputTypes, loweringOptimizer, scheduler, name,
                          default_channels_first, deeployStateDir)
         self._initEngineColoringDeployer(engineMapperCls)
 
-    def _initEngineColoringDeployer(self, engineMapperCls: Type[EngineMapper]):
+    def _initEngineColoringDeployer(self, engineMapperCls: type[EngineMapper]):
         self.engineDict = {engine.name: engine for engine in self.Platform.engines}
         engineMapper = engineMapperCls(self.engineDict)
         engineColoringPass = EngineColoringPass(engineMapper)
@@ -60,6 +60,6 @@ class EngineColoringDeployer(NetworkDeployer):
 
 class EngineColoringDeployerWrapper(EngineColoringDeployer, NetworkDeployerWrapper):
 
-    def __init__(self, deployer: NetworkDeployer, engineMapperCls: Type[EngineMapper] = EngineMapper) -> None:
+    def __init__(self, deployer: NetworkDeployer, engineMapperCls: type[EngineMapper] = EngineMapper) -> None:
         NetworkDeployerWrapper.__init__(self, deployer)
         self._initEngineColoringDeployer(engineMapperCls)

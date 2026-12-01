@@ -3,7 +3,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
 import math
-from typing import Dict, List, Optional, Tuple, Type
 
 import numpy.typing as npt
 import onnx_graphsurgeon as gs
@@ -61,9 +60,9 @@ class MemcpyTileConstraint(TileConstraint):
 
     @classmethod
     def serializeTilingSolution(
-            cls, tilingSolution: NodeMemoryConstraint, absoluteOutputCubes: List[AbsoluteHyperRectangle],
+            cls, tilingSolution: NodeMemoryConstraint, absoluteOutputCubes: list[AbsoluteHyperRectangle],
             targetMemLevel: str, ctxt: NetworkContext,
-            operatorRepresentation: OperatorRepresentation) -> Tuple[VariableReplacementScheme, TilingSchedule]:
+            operatorRepresentation: OperatorRepresentation) -> tuple[VariableReplacementScheme, TilingSchedule]:
         inputLoadSchedule = [{"src": absCube.rectangle} for absCube in absoluteOutputCubes]
         outputLoadSchedule = [{"dest": absCube.rectangle} for absCube in absoluteOutputCubes]
         inputOffsets, outputOffsets = cls.extractBaseAddr(tilingSolution, targetMemLevel, operatorRepresentation,
@@ -75,7 +74,7 @@ class MemcpyTileConstraint(TileConstraint):
         buffer_src = ctxt.lookup(operatorRepresentation['src'])
         assert isinstance(buffer_src, VariableBuffer)
 
-        replacements: Dict[str, List[int]] = {"size": [size(abs, buffer_src) for abs in absoluteOutputCubes]}
+        replacements: dict[str, list[int]] = {"size": [size(abs, buffer_src) for abs in absoluteOutputCubes]}
         replacement_types = {key: PointerClass(minimalIntegerType(values)) for key, values in replacements.items()}
 
         return VariableReplacementScheme(replacements,
@@ -91,7 +90,7 @@ class MemcpyParser(NodeParser):
     def parseNodeCtxt(self,
                       ctxt: NetworkContext,
                       node: gs.Node,
-                      channels_first: bool = True) -> Tuple[NetworkContext, bool]:
+                      channels_first: bool = True) -> tuple[NetworkContext, bool]:
         assert len(node.inputs) == 1 and len(node.outputs) == 1
         src = ctxt.lookup(node.inputs[0].name)
         self.operatorRepresentation['src'] = src.name
@@ -104,7 +103,7 @@ class MemcpyLayer(ONNXLayer):
     pass
 
 
-def generate_graph(nodeCount: int, shape: Tuple[int, ...], dtype: npt.DTypeLike) -> gs.Graph:
+def generate_graph(nodeCount: int, shape: tuple[int, ...], dtype: npt.DTypeLike) -> gs.Graph:
     assert nodeCount > 0
 
     tensor_in = gs.Variable(name = "input_0", dtype = dtype, shape = shape)
@@ -118,9 +117,9 @@ def generate_graph(nodeCount: int, shape: Tuple[int, ...], dtype: npt.DTypeLike)
     return gs.Graph(nodes, [nodes[0].inputs[0]], [nodes[-1].outputs[0]], "dma_test_graph")
 
 
-def generate_tiling(ctxt: NetworkContext, memoryStart: str, memoryOrder: List[str], memoryHierarchy: MemoryHierarchy,
-                    inputShape: Tuple[int, ...], tileShape: Tuple[int, ...], graph: gs.Graph, _type: BaseType,
-                    doublebuffer: bool) -> Tuple[TilingSolution, MemoryMap]:
+def generate_tiling(ctxt: NetworkContext, memoryStart: str, memoryOrder: list[str], memoryHierarchy: MemoryHierarchy,
+                    inputShape: tuple[int, ...], tileShape: tuple[int, ...], graph: gs.Graph, _type: BaseType,
+                    doublebuffer: bool) -> tuple[TilingSolution, MemoryMap]:
     assert memoryStart in memoryOrder
     memoryStartIndex = memoryOrder.index(memoryStart)
 
@@ -167,8 +166,8 @@ def generate_tiling(ctxt: NetworkContext, memoryStart: str, memoryOrder: List[st
 
     tilingSolution = []
 
-    def generateMemoryConstraint(memory: str, shape: Tuple[int, ...], multiBufferCoefficient: int,
-                                 addrSpace: Optional[Tuple[int, int]]) -> MemoryConstraint:
+    def generateMemoryConstraint(memory: str, shape: tuple[int, ...], multiBufferCoefficient: int,
+                                 addrSpace: tuple[int, int] | None) -> MemoryConstraint:
         size = math.prod(shape)
         mc = MemoryConstraint(memory, size)
         mc.shape = shape
@@ -235,7 +234,7 @@ def generate_tiling(ctxt: NetworkContext, memoryStart: str, memoryOrder: List[st
 
     # Set memoryStart memory
 
-    def appendMemoryMapStart(tensorName: str, lifetime: Tuple[int, int], addrSpace: Tuple[int, int]) -> None:
+    def appendMemoryMapStart(tensorName: str, lifetime: tuple[int, int], addrSpace: tuple[int, int]) -> None:
         memoryMap[memoryStart][-1].append(MemoryBlock(tensorName, memoryStart, lifetime, addrSpace))
 
     addrSpacePing = (0, inputSizeInBytes)
@@ -250,7 +249,7 @@ def generate_tiling(ctxt: NetworkContext, memoryStart: str, memoryOrder: List[st
 
     ## Set the rest
 
-    def setMemoryMapRest(memory: str, inputAddrSpace: Tuple[int, int], outputAddrSpace: Tuple[int, int]) -> None:
+    def setMemoryMapRest(memory: str, inputAddrSpace: tuple[int, int], outputAddrSpace: tuple[int, int]) -> None:
         for i, node in enumerate(graph.nodes):
             # Empirically concluded from looking at produced memory maps
             if i + 1 == len(graph.nodes):
@@ -275,11 +274,11 @@ def generate_tiling(ctxt: NetworkContext, memoryStart: str, memoryOrder: List[st
     return tilingSolution, memoryMap
 
 
-def defaultScheduler(graph: gs.Graph) -> List[List[gs.Node]]:
+def defaultScheduler(graph: gs.Graph) -> list[list[gs.Node]]:
     return [[node] for node in graph.nodes]
 
 
-def setup_pulp_deployer(defaultMemory: str, targetMemory: str, graph: gs.Graph, inputTypes: Dict[str, Type[Pointer]],
+def setup_pulp_deployer(defaultMemory: str, targetMemory: str, graph: gs.Graph, inputTypes: dict[str, type[Pointer]],
                         doublebuffer: bool, deeployStateDir: str) -> NetworkDeployer:
     L3 = MemoryLevel(name = "L3", neighbourNames = ["L2"], size = 64000000)
     L2 = MemoryLevel(name = "L2", neighbourNames = ["L3", "L1"], size = 1024000)
@@ -319,7 +318,7 @@ def setup_pulp_deployer(defaultMemory: str, targetMemory: str, graph: gs.Graph, 
     return deployer
 
 
-def setup_snitch_deployer(defaultMemory: str, targetMemory: str, graph: gs.Graph, inputTypes: Dict[str, Type[Pointer]],
+def setup_snitch_deployer(defaultMemory: str, targetMemory: str, graph: gs.Graph, inputTypes: dict[str, type[Pointer]],
                           doublebuffer: bool, deeployStateDir: str) -> NetworkDeployer:
     L3 = MemoryLevel(name = "L3", neighbourNames = ["L2"], size = 64000000)
     L2 = MemoryLevel(name = "L2", neighbourNames = ["L3", "L1"], size = 1024000)
@@ -356,7 +355,7 @@ def setup_snitch_deployer(defaultMemory: str, targetMemory: str, graph: gs.Graph
 
 
 def prepare_deployer_with_custom_tiling(deployer: NetworkDeployer, defaultMemory: str, targetMemory: str,
-                                        tileShape: Tuple[int, ...], doublebuffer: bool) -> None:
+                                        tileShape: tuple[int, ...], doublebuffer: bool) -> None:
     # Decomposed deployer.prepare() to enter a custom tiling solution
     deployer.frontEnd()
     super(TilerDeployerWrapper, deployer).bind()

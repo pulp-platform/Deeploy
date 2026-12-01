@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from typing import Iterable, Tuple, Type, Union
+from collections.abc import Iterable
 
 import numpy.typing as npt
 
@@ -97,17 +97,17 @@ class float64_t(FloatImmediate):
     typeExponent = 11
 
 
-SignedIntegerDataTypes: Tuple[Type[IntegerImmediate], ...] = (int8_t, int16_t, int32_t, int64_t)
-UnsignedIntegerDataTypes: Tuple[Type[IntegerImmediate], ...] = (uint8_t, uint16_t, uint32_t, uint64_t)
-IntegerDataTypes: Tuple[Type[IntegerImmediate], ...] = tuple(
+SignedIntegerDataTypes: tuple[type[IntegerImmediate], ...] = (int8_t, int16_t, int32_t, int64_t)
+UnsignedIntegerDataTypes: tuple[type[IntegerImmediate], ...] = (uint8_t, uint16_t, uint32_t, uint64_t)
+IntegerDataTypes: tuple[type[IntegerImmediate], ...] = tuple(
     sorted((
         *SignedIntegerDataTypes,
         *UnsignedIntegerDataTypes,
     ), key = lambda _type: _type.typeWidth))
-FloatDataTypes: Tuple[Type[FloatImmediate], ...] = (bfloat16_t, float16_t, float32_t, float64_t)
+FloatDataTypes: tuple[type[FloatImmediate], ...] = (bfloat16_t, float16_t, float32_t, float64_t)
 
 
-def minimalIntegerType(value: Union[int, Iterable[int], npt.NDArray]) -> Type[IntegerImmediate]:
+def minimalIntegerType(value: int | Iterable[int] | npt.NDArray) -> type[IntegerImmediate]:
     """Returns the minimal integer type that can represent all values in the given list.
 
     Parameters
@@ -133,7 +133,7 @@ def minimalIntegerType(value: Union[int, Iterable[int], npt.NDArray]) -> Type[In
     raise RuntimeError(f"Couldn't find appropriate integer type for value: {value}")
 
 
-def minimalFloatType(value: Union[float, Iterable[float], npt.NDArray]) -> Type[FloatImmediate]:
+def minimalFloatType(value: float | Iterable[float] | npt.NDArray) -> type[FloatImmediate]:
     """Returns the minimal float type that can represent all values in the given list.
 
     Parameters

@@ -4,7 +4,7 @@
 
 from abc import ABC
 from dataclasses import dataclass
-from typing import List, Literal
+from typing import Literal
 
 from Deeploy.DeeployTypes import CodeSnippet, ExecutionBlock, NodeTemplate
 
@@ -24,8 +24,8 @@ class PrototypeTilingMixIn(ABC):
 
     @classmethod
     def generateSetupAndTeardownCode(cls, executionBlock: ExecutionBlock, metaInfo: TilingMetaInfo,
-                                     setupStatements: List[CodeSnippet],
-                                     teardownStatements: List[CodeSnippet]) -> ExecutionBlock:
+                                     setupStatements: list[CodeSnippet],
+                                     teardownStatements: list[CodeSnippet]) -> ExecutionBlock:
 
         for transaction in reversed(setupStatements):
             executionBlock.addLeft(transaction.template, transaction.operatorRepresentation)
@@ -37,9 +37,9 @@ class PrototypeTilingMixIn(ABC):
 
     @classmethod
     def generateLoopCode(cls, executionBlock: ExecutionBlock, metaInfo: TilingMetaInfo,
-                         openLoopStatements: List[CodeSnippet], ingressDMAStatements: List[CodeSnippet],
-                         egressDMAStatements: List[CodeSnippet],
-                         closeLoopStatements: List[CodeSnippet]) -> ExecutionBlock:
+                         openLoopStatements: list[CodeSnippet], ingressDMAStatements: list[CodeSnippet],
+                         egressDMAStatements: list[CodeSnippet],
+                         closeLoopStatements: list[CodeSnippet]) -> ExecutionBlock:
 
         for transaction in reversed(openLoopStatements + ingressDMAStatements):
             executionBlock.addLeft(transaction.template, transaction.operatorRepresentation)
@@ -51,10 +51,10 @@ class PrototypeTilingMixIn(ABC):
 
     @classmethod
     def generateAllTilingCode(cls, executionBlock: ExecutionBlock, metaInfo: TilingMetaInfo,
-                              ingressDMAStatements: List[CodeSnippet], egressDMAStatements: List[CodeSnippet],
-                              openLoopStatements: List[CodeSnippet], closeLoopStatements: List[CodeSnippet],
-                              setupStatements: List[CodeSnippet],
-                              teardownStatements: List[CodeSnippet]) -> ExecutionBlock:
+                              ingressDMAStatements: list[CodeSnippet], egressDMAStatements: list[CodeSnippet],
+                              openLoopStatements: list[CodeSnippet], closeLoopStatements: list[CodeSnippet],
+                              setupStatements: list[CodeSnippet],
+                              teardownStatements: list[CodeSnippet]) -> ExecutionBlock:
 
         executionBlock = cls.generateLoopCode(executionBlock, metaInfo, openLoopStatements, ingressDMAStatements,
                                               egressDMAStatements, closeLoopStatements)

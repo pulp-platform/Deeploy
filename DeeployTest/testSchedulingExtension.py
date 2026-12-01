@@ -4,7 +4,6 @@
 
 import os
 from collections import OrderedDict
-from typing import Dict, List
 
 import numpy as np
 import onnx
@@ -26,14 +25,14 @@ from Deeploy.TilingExtension.TilerExtension import TilerDeployerWrapper, TilingS
 # Mock of the Global Scheduler's inteface
 # Returns a list of list of nodes instead of simply a list
 # Inner list represent the patter over which we tile
-def _mockScheduler(graph: gs.Graph) -> List[List[gs.Node]]:
+def _mockScheduler(graph: gs.Graph) -> list[list[gs.Node]]:
 
     schedule = [[node] for node in graph.nodes]
 
     return schedule
 
 
-def _filterSchedule(schedule: List[List[gs.Node]], layerBinding: 'OrderedDict[str, ONNXLayer]') -> List[List[gs.Node]]:
+def _filterSchedule(schedule: list[list[gs.Node]], layerBinding: 'OrderedDict[str, ONNXLayer]') -> list[list[gs.Node]]:
 
     filteredSchedule = []
 
@@ -120,7 +119,7 @@ def validateTilingTopologySolution(schedule: Schedule, tilingSchedule: Schedule,
             assert l2Occupation <= memoryHierarchy.memoryLevels['L2'].size, "L2 usage is too high!"
 
 
-def _findBlocks(memoryMap: Dict[str, List[List[MemoryBlock]]], name: str) -> List[MemoryBlock]:
+def _findBlocks(memoryMap: dict[str, list[list[MemoryBlock]]], name: str) -> list[MemoryBlock]:
 
     res = []
 
@@ -133,7 +132,7 @@ def _findBlocks(memoryMap: Dict[str, List[List[MemoryBlock]]], name: str) -> Lis
     return res
 
 
-def validateStaticMemoryLayoutSolution(ctxt: NetworkContext, memoryMap: Dict[str, List[List[MemoryBlock]]]):
+def validateStaticMemoryLayoutSolution(ctxt: NetworkContext, memoryMap: dict[str, list[list[MemoryBlock]]]):
 
     # SCHEREMO: Assert that every VariableBuffer and ConstantBuffer is fully allocated somewhere
     # SCHEREMO: This doesn't need to hold for depth-first tiling!
@@ -162,7 +161,7 @@ def validateStaticMemoryLayoutSolution(ctxt: NetworkContext, memoryMap: Dict[str
 
 
 def validateDynamicMemoryLayoutSolution(ctxt: NetworkContext, tilingSchedule: TilingSolution,
-                                        memoryMap: Dict[str, List[List[MemoryBlock]]]):
+                                        memoryMap: dict[str, list[list[MemoryBlock]]]):
 
     # SCHEREMO: Assert that tilingSchedule is implemented
     for patternIdx, patternConstraints in enumerate(tilingSchedule):
@@ -255,8 +254,8 @@ def setupDeployer(memoryHierarchy: MemoryHierarchy, graph: gs.Graph) -> NetworkD
     return deployer
 
 
-def validateEffectiveLoad(outerMemoryMap: Dict[str, List[List[MemoryBlock]]],
-                          innerMemoryMap: Dict[str, List[List[MemoryBlock]]], memoryHierarchy: MemoryHierarchy):
+def validateEffectiveLoad(outerMemoryMap: dict[str, list[list[MemoryBlock]]],
+                          innerMemoryMap: dict[str, list[list[MemoryBlock]]], memoryHierarchy: MemoryHierarchy):
     staticLoadDict = {}
     maxAddr = 0
     for level, patterns in outerMemoryMap.items():
@@ -285,7 +284,7 @@ def validateEffectiveLoad(outerMemoryMap: Dict[str, List[List[MemoryBlock]]],
 
 
 def validateDynamicLifetimes(ctxt: NetworkContext, tilingSchedule: TilingSolution,
-                             outerMemoryMap: Dict[str, List[List[MemoryBlock]]]):
+                             outerMemoryMap: dict[str, list[list[MemoryBlock]]]):
 
     for patternIdx, pattern in enumerate(tilingSchedule):
         for nodeConstraint in pattern.nodeConstraints:

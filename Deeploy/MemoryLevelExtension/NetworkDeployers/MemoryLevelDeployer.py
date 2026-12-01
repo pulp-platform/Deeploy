@@ -2,8 +2,9 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
+from collections.abc import Callable
 from types import MappingProxyType
-from typing import Any, Callable, Dict, List, Tuple, Type, Union
+from typing import Any
 
 import onnx_graphsurgeon as gs
 
@@ -21,9 +22,9 @@ from Deeploy.MemoryLevelExtension.OptimizationPasses.MemoryLevelAnnotationPasses
 class MemoryPlatform(DeploymentPlatform):
 
     def __init__(self, memoryHierarchy: MemoryHierarchy, defaultTargetMemoryLevel: MemoryLevel,
-                 engines: List[DeploymentEngine], variableBuffer: Type[VariableBuffer],
-                 constantBuffer: Type[ConstantBuffer], structBuffer: Type[StructBuffer],
-                 transientBuffer: Type[TransientBuffer]) -> None:
+                 engines: list[DeploymentEngine], variableBuffer: type[VariableBuffer],
+                 constantBuffer: type[ConstantBuffer], structBuffer: type[StructBuffer],
+                 transientBuffer: type[TransientBuffer]) -> None:
         super().__init__(engines, variableBuffer, constantBuffer, structBuffer, transientBuffer)
         self.memoryHierarchy = memoryHierarchy
         self.defaultTargetMemoryLevel = defaultTargetMemoryLevel
@@ -63,9 +64,8 @@ class MemoryPlatformWrapper(DeploymentPlatformWrapper):
 
 class TargetMemoryLevelMapping:
 
-    def __init__(self, graph: gs.Graph, platform: Union[MemoryPlatform, MemoryPlatformWrapper],
-                 ctxt: NetworkContext) -> None:
-        mapping: Dict[Tuple[str, str], str] = {}
+    def __init__(self, graph: gs.Graph, platform: MemoryPlatform | MemoryPlatformWrapper, ctxt: NetworkContext) -> None:
+        mapping: dict[tuple[str, str], str] = {}
         for node in graph.nodes:
             for tensor in node.inputs + node.outputs:
                 mapping[node.name, tensor.name] = platform.getTargetMemoryLevel(node, tensor.name, ctxt)
@@ -109,14 +109,14 @@ class MemoryLevelAwareDeployer(NetworkDeployer, MemorySummaryMixin):
 
     def __init__(self,
                  graph: gs.Graph,
-                 deploymentPlatform: Union[MemoryPlatform, MemoryPlatformWrapper],
-                 inputTypes: Dict[str, Type[Pointer]],
+                 deploymentPlatform: MemoryPlatform | MemoryPlatformWrapper,
+                 inputTypes: dict[str, type[Pointer]],
                  loweringOptimizer: TopologyOptimizer,
                  scheduler: Callable[[gs.Graph], Schedule] = lambda graph: list(graph.nodes),
                  name: str = 'DeeployNetwork',
                  default_channels_first: bool = True,
                  deeployStateDir: str = "DeeployState",
-                 memoryLevelAnnotationPasses: List[NetworkOptimizationPass] = []):
+                 memoryLevelAnnotationPasses: list[NetworkOptimizationPass] = []):
         super().__init__(graph, deploymentPlatform, inputTypes, loweringOptimizer, scheduler, name,
                          default_channels_first, deeployStateDir)
         if len(memoryLevelAnnotationPasses) == 0:
@@ -152,15 +152,15 @@ class MemoryLevelAwareSignPropDeployer(SignPropDeployer, MemorySummaryMixin):
 
     def __init__(self,
                  graph: gs.Graph,
-                 deploymentPlatform: Union[MemoryPlatform, MemoryPlatformWrapper],
-                 inputTypes: Dict[str, Type[Pointer]],
+                 deploymentPlatform: MemoryPlatform | MemoryPlatformWrapper,
+                 inputTypes: dict[str, type[Pointer]],
                  loweringOptimizer: TopologyOptimizer,
                  scheduler: Callable = lambda x: x,
                  name: str = 'DeeployNetwork',
                  default_channels_first: bool = True,
                  deeployStateDir: str = "DeeployState",
-                 inputOffsets: Dict[str, int] = {},
-                 memoryLevelAnnotationPasses: List[NetworkOptimizationPass] = []):
+                 inputOffsets: dict[str, int] = {},
+                 memoryLevelAnnotationPasses: list[NetworkOptimizationPass] = []):
         super().__init__(graph, deploymentPlatform, inputTypes, loweringOptimizer, scheduler, name,
                          default_channels_first, deeployStateDir, inputOffsets)
         if len(memoryLevelAnnotationPasses) == 0:
@@ -194,7 +194,7 @@ class MemoryLevelAwareSignPropDeployer(SignPropDeployer, MemorySummaryMixin):
 
 class MemoryDeployerWrapper(NetworkDeployerWrapper, MemorySummaryMixin):
 
-    def __init__(self, deployer: NetworkDeployer, memoryLevelAnnotationPasses: List[NetworkOptimizationPass] = []):
+    def __init__(self, deployer: NetworkDeployer, memoryLevelAnnotationPasses: list[NetworkOptimizationPass] = []):
         super().__init__(deployer)
         assert isinstance(deployer.Platform, (MemoryPlatform, MemoryPlatformWrapper)), \
             f"Platform should be a MemoryPlatform or MemoryPlatformWrapper! Got {type(deployer.Platform).__name__}"

@@ -2,8 +2,6 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from typing import Dict, List, Tuple
-
 from Deeploy.DeeployTypes import NetworkContext, NodeTemplate, OperatorRepresentation, _Template
 
 # Two-stage header: <%text>${</%text> escapes produce ${dimLen_N} template variables
@@ -39,7 +37,7 @@ class SnitchTransposeTemplate(NodeTemplate):
         self.subTemplateGenerators = {}
 
     def alignToContext(self, ctxt: NetworkContext,
-                       operatorRepresentation: OperatorRepresentation) -> Tuple[NetworkContext, Dict, List[str]]:
+                       operatorRepresentation: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
         # Layout (index strings + parallelDim) is computed in TransposeParser.
         # Here we only emit the per-dim loops and the tiling header.
         perm = operatorRepresentation['perm']

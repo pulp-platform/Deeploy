@@ -3,12 +3,11 @@
 # SPDX-License-Identifier: Apache-2.0
 
 from pathlib import Path
-from typing import Optional, Tuple
 
 from Deeploy.Logging import DEFAULT_LOGGER as log
 
 
-def get_test_paths(test_dir: str, platform: str, base_dir: Optional[str] = None) -> Tuple[str, str, str]:
+def get_test_paths(test_dir: str, platform: str, base_dir: str | None = None) -> tuple[str, str, str]:
     """
     Resolve test paths for generation and build directories.
 

@@ -2,8 +2,6 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from typing import Dict, List, Tuple, Union
-
 from ortools.constraint_solver.pywrapcp import IntVar
 
 from Deeploy.DeeployTypes import NetworkContext, NodeTemplate, OperatorRepresentation
@@ -17,7 +15,7 @@ class _Conv2D_8_Template(NodeTemplate):
         super().__init__(templateStr)
 
     def alignToContext(self, ctxt: NetworkContext,
-                       operatorRepresentation: OperatorRepresentation) -> Tuple[NetworkContext, Dict, List[str]]:
+                       operatorRepresentation: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
 
         nameList = []
 
@@ -103,16 +101,15 @@ class _Conv2D_8_Template(NodeTemplate):
 
         return ctxt, operatorRepresentation, nameList
 
-    def computeTransientBuffersSize(
-            self, ctxt: NetworkContext,
-            operatorRepresentation: OperatorRepresentation) -> List[Tuple[str, Union[int, IntVar]]]:
+    def computeTransientBuffersSize(self, ctxt: NetworkContext,
+                                    operatorRepresentation: OperatorRepresentation) -> list[tuple[str, int | IntVar]]:
         size = 2 * operatorRepresentation['ch_im_in'] * operatorRepresentation['dim_kernel_x'] * operatorRepresentation[
             'dim_kernel_y'] * 2
         name = operatorRepresentation['nodeName'] + f"_buffer"
         return [(name, size)]
 
     def hoistTransientBuffers(self, ctxt: NetworkContext,
-                              operatorRepresentation: OperatorRepresentation) -> Tuple[NetworkContext, Dict, List[str]]:
+                              operatorRepresentation: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
         # SCHEREMO: Hoist transient buffer
         # https://review.trustedfirmware.org/plugins/gitiles/mirror/ARM-software/CMSIS_5/+/refs/heads/bias_for_conv/CMSIS/NN/Source/ConvolutionFunctions/arm_convolve_s8.c
 
@@ -134,7 +131,7 @@ class _Conv1D_16_Template(NodeTemplate):
         super().__init__(templateStr)
 
     def alignToContext(self, ctxt: NetworkContext,
-                       operatorRepresentation: OperatorRepresentation) -> Tuple[NetworkContext, Dict, List[str]]:
+                       operatorRepresentation: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
 
         data_out_name = operatorRepresentation['data_out']
         nameList = []
@@ -221,15 +218,14 @@ class _Conv1D_16_Template(NodeTemplate):
 
         return ctxt, operatorRepresentation, nameList
 
-    def computeTransientBuffersSize(
-            self, ctxt: NetworkContext,
-            operatorRepresentation: OperatorRepresentation) -> List[Tuple[str, Union[int, IntVar]]]:
+    def computeTransientBuffersSize(self, ctxt: NetworkContext,
+                                    operatorRepresentation: OperatorRepresentation) -> list[tuple[str, int | IntVar]]:
         size = 2 * operatorRepresentation['ch_im_in'] * operatorRepresentation['dim_kernel_y'] * 2
         name = operatorRepresentation['nodeName'] + f"_buffer"
         return [(name, size)]
 
     def hoistTransientBuffers(self, ctxt: NetworkContext,
-                              operatorRepresentation: OperatorRepresentation) -> Tuple[NetworkContext, Dict, List[str]]:
+                              operatorRepresentation: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
         # SCHEREMO: Hoist transient buffer
         # https://review.trustedfirmware.org/plugins/gitiles/mirror/ARM-software/CMSIS_5/+/refs/heads/bias_for_conv/CMSIS/NN/Source/ConvolutionFunctions/arm_convolve_s8.c
 

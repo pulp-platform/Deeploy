@@ -2,8 +2,6 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from typing import Dict, List, Tuple
-
 from Deeploy.DeeployTypes import NetworkContext, NodeTemplate, OperatorRepresentation
 
 from .CMSISUtils import bindFCParams
@@ -15,7 +13,7 @@ class _GEMM_8_Template(NodeTemplate):
         super().__init__(templateStr)
 
     def alignToContext(self, ctxt: NetworkContext,
-                       operatorRepresentation: OperatorRepresentation) -> Tuple[NetworkContext, Dict, List[str]]:
+                       operatorRepresentation: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
 
         # Hoist the structs to the global ctxt
         data_in = ctxt.lookup(operatorRepresentation['A'])
@@ -49,7 +47,7 @@ class _GEMM_16_Template(NodeTemplate):
         super().__init__(templateStr)
 
     def alignToContext(self, ctxt: NetworkContext,
-                       operatorRepresentation: OperatorRepresentation) -> Tuple[NetworkContext, Dict, List[str]]:
+                       operatorRepresentation: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
         # Hoist the structs to the global ctxt
         data_in = ctxt.lookup(operatorRepresentation['A'])
         weight = ctxt.lookup(operatorRepresentation['B'])

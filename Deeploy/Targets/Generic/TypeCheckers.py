@@ -2,8 +2,6 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from typing import List, Optional
-
 import numpy as np
 import onnx_graphsurgeon as gs
 
@@ -14,19 +12,19 @@ from Deeploy.DeeployTypes import ConstantBuffer, NetworkContext, OperatorReprese
 
 class DummyChecker(SignPropTypeChecker):
 
-    def _inferNumLevels(self, inputs: List[VariableBuffer],
-                        operatorRepresentation: OperatorRepresentation) -> List[int]:
+    def _inferNumLevels(self, inputs: list[VariableBuffer],
+                        operatorRepresentation: OperatorRepresentation) -> list[int]:
         return [2**(self.input_types[0].referencedType.typeWidth)]
 
 
 class PassThroughTypeChecker(SignPropTypeChecker):
 
-    def _inferNumLevels(self, inputs: List[VariableBuffer],
-                        operatorRepresentation: OperatorRepresentation) -> Optional[List[int]]:
+    def _inferNumLevels(self, inputs: list[VariableBuffer],
+                        operatorRepresentation: OperatorRepresentation) -> list[int] | None:
         return [inputs[0].nLevels]
 
-    def _inferSignedness(self, inputs: List[VariableBuffer],
-                         operatorRepresentation: OperatorRepresentation) -> Optional[List[bool]]:
+    def _inferSignedness(self, inputs: list[VariableBuffer],
+                         operatorRepresentation: OperatorRepresentation) -> list[bool] | None:
         return [bool(inputs[0]._signed)]
 
 
@@ -41,22 +39,22 @@ DebugPrintChecker = PassThroughTypeChecker
 
 class SignedOutputTypeChecker(SignPropTypeChecker):
 
-    def _inferSignedness(self, inputs: List[VariableBuffer],
-                         operatorRepresentation: OperatorRepresentation) -> List[bool]:
+    def _inferSignedness(self, inputs: list[VariableBuffer],
+                         operatorRepresentation: OperatorRepresentation) -> list[bool]:
         return [True]
 
 
 class ConcatChecker(SignPropTypeChecker):
 
-    def _inferNumLevels(self, inputs: List[VariableBuffer],
-                        operatorRepresentation: OperatorRepresentation) -> Optional[List[int]]:
+    def _inferNumLevels(self, inputs: list[VariableBuffer],
+                        operatorRepresentation: OperatorRepresentation) -> list[int] | None:
 
         maxNLevel = max(i.nLevels for i in inputs)
 
         return [maxNLevel]
 
-    def _inferSignedness(self, inputs: List[VariableBuffer],
-                         operatorRepresentation: OperatorRepresentation) -> Optional[List[bool]]:
+    def _inferSignedness(self, inputs: list[VariableBuffer],
+                         operatorRepresentation: OperatorRepresentation) -> list[bool] | None:
         assert (all([inp._signed for inp in inputs])
                 or all([[not inp._signed for inp in inputs]])), "Some inputs in concat operation have different signs!"
 
@@ -68,12 +66,12 @@ class ConcatChecker(SignPropTypeChecker):
 
 class AddChecker(SignPropTypeChecker):
 
-    def _inferNumLevels(self, inputs: List[VariableBuffer],
-                        operatorRepresentation: OperatorRepresentation) -> List[int]:
+    def _inferNumLevels(self, inputs: list[VariableBuffer],
+                        operatorRepresentation: OperatorRepresentation) -> list[int]:
         return [inputs[0].nLevels + inputs[1].nLevels]
 
-    def _inferSignedness(self, inputs: List[VariableBuffer],
-                         operatorRepresentation: OperatorRepresentation) -> List[bool]:
+    def _inferSignedness(self, inputs: list[VariableBuffer],
+                         operatorRepresentation: OperatorRepresentation) -> list[bool]:
         if inputs[0]._signed or isinstance(inputs[1], ConstantBuffer):
             return [True]
         else:
@@ -82,58 +80,58 @@ class AddChecker(SignPropTypeChecker):
 
 class MHSAChecker(SignPropTypeChecker):
 
-    def _inferNumLevels(self, inputs: List[VariableBuffer],
-                        operatorRepresentation: OperatorRepresentation) -> List[int]:
+    def _inferNumLevels(self, inputs: list[VariableBuffer],
+                        operatorRepresentation: OperatorRepresentation) -> list[int]:
         return [operatorRepresentation['n_levels']]
 
-    def _inferSignedness(self, inputs: List[VariableBuffer],
-                         operatorRepresentation: OperatorRepresentation) -> List[bool]:
+    def _inferSignedness(self, inputs: list[VariableBuffer],
+                         operatorRepresentation: OperatorRepresentation) -> list[bool]:
         return [True]
 
 
 class CLCAChecker(DummyChecker):
 
-    def _inferSignedness(self, inputs: List[VariableBuffer],
-                         operatorRepresentation: OperatorRepresentation) -> List[bool]:
+    def _inferSignedness(self, inputs: list[VariableBuffer],
+                         operatorRepresentation: OperatorRepresentation) -> list[bool]:
         return [True]
 
 
 class LinearAttentionChecker(DummyChecker):
 
-    def _inferSignedness(self, inputs: List[VariableBuffer],
-                         operatorRepresentation: OperatorRepresentation) -> List[bool]:
+    def _inferSignedness(self, inputs: list[VariableBuffer],
+                         operatorRepresentation: OperatorRepresentation) -> list[bool]:
         return [True]
 
 
 class GEMMChecker(SignPropTypeChecker):
 
-    def _inferNumLevels(self, inputs: List[VariableBuffer],
-                        operatorRepresentation: OperatorRepresentation) -> List[int]:
+    def _inferNumLevels(self, inputs: list[VariableBuffer],
+                        operatorRepresentation: OperatorRepresentation) -> list[int]:
         return [
             2**((self.input_types[0].referencedType.typeWidth) * 2) *
             inputs[0].shape[-1 - operatorRepresentation['transA']]
         ]
 
-    def _inferSignedness(self, inputs: List[VariableBuffer],
-                         operatorRepresentation: OperatorRepresentation) -> List[bool]:
+    def _inferSignedness(self, inputs: list[VariableBuffer],
+                         operatorRepresentation: OperatorRepresentation) -> list[bool]:
         return [True]
 
 
 class LayerNormChecker(DummyChecker):
 
-    def _inferSignedness(self, inputs: List[VariableBuffer],
-                         operatorRepresentation: OperatorRepresentation) -> List[bool]:
+    def _inferSignedness(self, inputs: list[VariableBuffer],
+                         operatorRepresentation: OperatorRepresentation) -> list[bool]:
         return [True]
 
 
 class MulChecker(SignPropTypeChecker):
 
-    def _inferNumLevels(self, inputs: List[VariableBuffer],
-                        operatorRepresentation: OperatorRepresentation) -> List[int]:
+    def _inferNumLevels(self, inputs: list[VariableBuffer],
+                        operatorRepresentation: OperatorRepresentation) -> list[int]:
         return [2**(self.input_types[1].typeWidth)]
 
-    def _inferSignedness(self, inputs: List[VariableBuffer],
-                         operatorRepresentation: OperatorRepresentation) -> List[bool]:
+    def _inferSignedness(self, inputs: list[VariableBuffer],
+                         operatorRepresentation: OperatorRepresentation) -> list[bool]:
         if inputs[0]._signed or isinstance(inputs[1], ConstantBuffer):
             return [True]
         else:
@@ -142,12 +140,12 @@ class MulChecker(SignPropTypeChecker):
 
 class DivChecker(SignPropTypeChecker):
 
-    def _inferNumLevels(self, inputs: List[VariableBuffer],
-                        operatorRepresentation: OperatorRepresentation) -> List[int]:
+    def _inferNumLevels(self, inputs: list[VariableBuffer],
+                        operatorRepresentation: OperatorRepresentation) -> list[int]:
         return [2**(self.output_types[0].referencedType.typeWidth)]
 
-    def _inferSignedness(self, inputs: List[VariableBuffer],
-                         operatorRepresentation: OperatorRepresentation) -> List[bool]:
+    def _inferSignedness(self, inputs: list[VariableBuffer],
+                         operatorRepresentation: OperatorRepresentation) -> list[bool]:
         if inputs[0]._signed or isinstance(inputs[1], ConstantBuffer):
             return [True]
         else:
@@ -156,12 +154,12 @@ class DivChecker(SignPropTypeChecker):
 
 class RQIntegerDivChecker(SignPropTypeChecker):
 
-    def _inferNumLevels(self, inputs: List[VariableBuffer],
-                        operatorRepresentation: OperatorRepresentation) -> List[int]:
+    def _inferNumLevels(self, inputs: list[VariableBuffer],
+                        operatorRepresentation: OperatorRepresentation) -> list[int]:
         return [2**(self.output_types[0].referencedType.typeWidth)]
 
-    def _inferSignedness(self, inputs: List[VariableBuffer],
-                         operatorRepresentation: OperatorRepresentation) -> List[bool]:
+    def _inferSignedness(self, inputs: list[VariableBuffer],
+                         operatorRepresentation: OperatorRepresentation) -> list[bool]:
         if inputs[0]._signed or isinstance(inputs[1], ConstantBuffer):
             return [True]
         else:
@@ -170,42 +168,42 @@ class RQIntegerDivChecker(SignPropTypeChecker):
 
 class MatMulChecker(SignPropTypeChecker):
 
-    def _inferNumLevels(self, inputs: List[VariableBuffer],
-                        operatorRepresentation: OperatorRepresentation) -> List[int]:
+    def _inferNumLevels(self, inputs: list[VariableBuffer],
+                        operatorRepresentation: OperatorRepresentation) -> list[int]:
         return [np.max(inputs[0].shape) * np.max(inputs[1].shape) * 2**(self.input_types[0].referencedType.typeWidth)]
 
-    def _inferSignedness(self, inputs: List[VariableBuffer],
-                         operatorRepresentation: OperatorRepresentation) -> List[bool]:
+    def _inferSignedness(self, inputs: list[VariableBuffer],
+                         operatorRepresentation: OperatorRepresentation) -> list[bool]:
         # WIESEP: Hack because previous kernel implementation assumed signed to always be true.
         return [True]
 
 
 class RQMatMulChecker(SignPropTypeChecker):
 
-    def _inferNumLevels(self, inputs: List[VariableBuffer],
-                        operatorRepresentation: OperatorRepresentation) -> List[int]:
+    def _inferNumLevels(self, inputs: list[VariableBuffer],
+                        operatorRepresentation: OperatorRepresentation) -> list[int]:
         return [operatorRepresentation['n_levels']]
 
-    def _inferSignedness(self, inputs: List[VariableBuffer],
-                         operatorRepresentation: OperatorRepresentation) -> List[bool]:
+    def _inferSignedness(self, inputs: list[VariableBuffer],
+                         operatorRepresentation: OperatorRepresentation) -> list[bool]:
         return [bool(operatorRepresentation["signed"])]
 
 
 class RQGEMMChecker(SignPropTypeChecker):
 
-    def _inferNumLevels(self, inputs: List[VariableBuffer],
-                        operatorRepresentation: OperatorRepresentation) -> List[int]:
+    def _inferNumLevels(self, inputs: list[VariableBuffer],
+                        operatorRepresentation: OperatorRepresentation) -> list[int]:
         return [operatorRepresentation['n_levels']]
 
-    def _inferSignedness(self, inputs: List[VariableBuffer],
-                         operatorRepresentation: OperatorRepresentation) -> List[bool]:
+    def _inferSignedness(self, inputs: list[VariableBuffer],
+                         operatorRepresentation: OperatorRepresentation) -> list[bool]:
         return [bool(operatorRepresentation["signed"])]
 
 
 class ReduceMeanChecker(DummyChecker):
 
-    def _inferSignedness(self, inputs: List[VariableBuffer],
-                         operatorRepresentation: OperatorRepresentation) -> List[bool]:
+    def _inferSignedness(self, inputs: list[VariableBuffer],
+                         operatorRepresentation: OperatorRepresentation) -> list[bool]:
         if inputs[0]._signed:
             return [True]
         else:
@@ -214,12 +212,12 @@ class ReduceMeanChecker(DummyChecker):
 
 class ReduceSumChecker(SignPropTypeChecker):
 
-    def _inferNumLevels(self, inputs: List[VariableBuffer],
-                        operatorRepresentation: OperatorRepresentation) -> List[int]:
+    def _inferNumLevels(self, inputs: list[VariableBuffer],
+                        operatorRepresentation: OperatorRepresentation) -> list[int]:
         return [operatorRepresentation['axisLength'] * 2**(self.input_types[0].referencedType.typeWidth)]
 
-    def _inferSignedness(self, inputs: List[VariableBuffer],
-                         operatorRepresentation: OperatorRepresentation) -> List[bool]:
+    def _inferSignedness(self, inputs: list[VariableBuffer],
+                         operatorRepresentation: OperatorRepresentation) -> list[bool]:
         if inputs[0]._signed:
             return [True]
         else:
@@ -228,12 +226,12 @@ class ReduceSumChecker(SignPropTypeChecker):
 
 class ReduceLogSumExpChecker(SignPropTypeChecker):
 
-    def _inferNumLevels(self, inputs: List[VariableBuffer],
-                        operatorRepresentation: OperatorRepresentation) -> List[int]:
+    def _inferNumLevels(self, inputs: list[VariableBuffer],
+                        operatorRepresentation: OperatorRepresentation) -> list[int]:
         return [2**(self.input_types[0].referencedType.typeWidth)]
 
-    def _inferSignedness(self, inputs: List[VariableBuffer],
-                         operatorRepresentation: OperatorRepresentation) -> List[bool]:
+    def _inferSignedness(self, inputs: list[VariableBuffer],
+                         operatorRepresentation: OperatorRepresentation) -> list[bool]:
         return [True]
 
 
@@ -242,26 +240,26 @@ class ReluChecker(SignPropTypeChecker):
     def _inferNumLevels(self, inputs, operatorRepresentation):
         return [2**(self.input_types[0].referencedType.typeWidth)]
 
-    def _inferSignedness(self, inputs: List[VariableBuffer],
-                         operatorRepresentation: OperatorRepresentation) -> List[bool]:
+    def _inferSignedness(self, inputs: list[VariableBuffer],
+                         operatorRepresentation: OperatorRepresentation) -> list[bool]:
         return [False]
 
 
 class SoftmaxChecker(DummyChecker):
 
-    def _inferSignedness(self, inputs: List[VariableBuffer],
-                         operatorRepresentation: OperatorRepresentation) -> List[bool]:
+    def _inferSignedness(self, inputs: list[VariableBuffer],
+                         operatorRepresentation: OperatorRepresentation) -> list[bool]:
         return [False]
 
 
 class iNoNormChecker(SignPropTypeChecker):
 
-    def _inferNumLevels(self, inputs: List[VariableBuffer],
-                        operatorRepresentation: OperatorRepresentation) -> List[int]:
+    def _inferNumLevels(self, inputs: list[VariableBuffer],
+                        operatorRepresentation: OperatorRepresentation) -> list[int]:
         return [2**(4 * self.input_types[0].referencedType.typeWidth)]
 
-    def _inferSignedness(self, inputs: List[VariableBuffer],
-                         operatorRepresentation: OperatorRepresentation) -> List[bool]:
+    def _inferSignedness(self, inputs: list[VariableBuffer],
+                         operatorRepresentation: OperatorRepresentation) -> list[bool]:
         if inputs[0]._signed:
             return [True]
         else:
@@ -270,8 +268,8 @@ class iNoNormChecker(SignPropTypeChecker):
 
 class GELUChecker(DummyChecker):
 
-    def _inferSignedness(self, inputs: List[VariableBuffer],
-                         operatorRepresentation: OperatorRepresentation) -> List[bool]:
+    def _inferSignedness(self, inputs: list[VariableBuffer],
+                         operatorRepresentation: OperatorRepresentation) -> list[bool]:
         if inputs[0]._signed:
             return [True]
         else:
@@ -280,15 +278,15 @@ class GELUChecker(DummyChecker):
 
 class HardswishChecker(SignPropTypeChecker):
 
-    def _inferNumLevels(self, inputs: List[VariableBuffer],
-                        operatorRepresentation: OperatorRepresentation) -> List[int]:
+    def _inferNumLevels(self, inputs: list[VariableBuffer],
+                        operatorRepresentation: OperatorRepresentation) -> list[int]:
         input_type = self.input_types[0].referencedType
         if issubclass(input_type, FloatImmediate):
             return [2**(input_type.typeWidth)]
         return [2**(4 * input_type.typeWidth)]
 
-    def _inferSignedness(self, inputs: List[VariableBuffer],
-                         operatorRepresentation: OperatorRepresentation) -> List[bool]:
+    def _inferSignedness(self, inputs: list[VariableBuffer],
+                         operatorRepresentation: OperatorRepresentation) -> list[bool]:
         if inputs[0]._signed:
             return [True]
         else:
@@ -297,8 +295,8 @@ class HardswishChecker(SignPropTypeChecker):
 
 class RQHardswishChecker(DummyChecker):
 
-    def _inferSignedness(self, inputs: List[VariableBuffer],
-                         operatorRepresentation: OperatorRepresentation) -> List[bool]:
+    def _inferSignedness(self, inputs: list[VariableBuffer],
+                         operatorRepresentation: OperatorRepresentation) -> list[bool]:
         if inputs[0]._signed:
             return [True]
         else:
@@ -307,16 +305,16 @@ class RQHardswishChecker(DummyChecker):
 
 class ConvChecker(SignPropTypeChecker):
 
-    def _inferNumLevels(self, inputs: List[VariableBuffer],
-                        operatorRepresentation: OperatorRepresentation) -> List[int]:
+    def _inferNumLevels(self, inputs: list[VariableBuffer],
+                        operatorRepresentation: OperatorRepresentation) -> list[int]:
         weight = inputs[1]
         return [
             np.prod(operatorRepresentation['kernel_shape']) * weight.nLevels * weight.shape[1] *
             2**(self.input_types[0].referencedType.typeWidth)
         ]
 
-    def _inferSignedness(self, inputs: List[VariableBuffer],
-                         operatorRepresentation: OperatorRepresentation) -> List[bool]:
+    def _inferSignedness(self, inputs: list[VariableBuffer],
+                         operatorRepresentation: OperatorRepresentation) -> list[bool]:
         if inputs[0]._signed:
             return [True]
         else:
@@ -325,27 +323,27 @@ class ConvChecker(SignPropTypeChecker):
 
 class RequantShiftChecker(SignPropTypeChecker):
 
-    def _inferNumLevels(self, inputs: List[VariableBuffer],
-                        operatorRepresentation: OperatorRepresentation) -> List[int]:
+    def _inferNumLevels(self, inputs: list[VariableBuffer],
+                        operatorRepresentation: OperatorRepresentation) -> list[int]:
         return [operatorRepresentation['n_levels']]
 
-    def _inferSignedness(self, inputs: List[VariableBuffer],
-                         operatorRepresentation: OperatorRepresentation) -> List[bool]:
+    def _inferSignedness(self, inputs: list[VariableBuffer],
+                         operatorRepresentation: OperatorRepresentation) -> list[bool]:
         return [operatorRepresentation["signed"]]
 
 
 class RQAddChecker(SignPropTypeChecker):
 
-    def _inferNumLevels(self, inputs: List[VariableBuffer],
-                        operatorRepresentation: OperatorRepresentation) -> List[int]:
+    def _inferNumLevels(self, inputs: list[VariableBuffer],
+                        operatorRepresentation: OperatorRepresentation) -> list[int]:
         return [operatorRepresentation['rqsOut_n_levels']]
 
-    def _inferSignedness(self, inputs: List[VariableBuffer],
-                         operatorRepresentation: OperatorRepresentation) -> List[bool]:
+    def _inferSignedness(self, inputs: list[VariableBuffer],
+                         operatorRepresentation: OperatorRepresentation) -> list[bool]:
         return [bool(operatorRepresentation["rqsOut_signed"])]
 
     # Override this. This should compute the signednes of each output node of the Layer
-    def checkOutputType(self, inputs: List[VariableBuffer], operatorRepresentation: OperatorRepresentation) -> bool:
+    def checkOutputType(self, inputs: list[VariableBuffer], operatorRepresentation: OperatorRepresentation) -> bool:
         outputTypeSigned = self.output_types[0].referencedType.typeMin < 0
         if operatorRepresentation['rqsOut_signed'] and outputTypeSigned:
             return True
@@ -356,69 +354,69 @@ class RQAddChecker(SignPropTypeChecker):
 
 class QuantChecker(SignPropTypeChecker):
 
-    def _inferNumLevels(self, inputs: List[VariableBuffer],
-                        operatorRepresentation: OperatorRepresentation) -> List[int]:
+    def _inferNumLevels(self, inputs: list[VariableBuffer],
+                        operatorRepresentation: OperatorRepresentation) -> list[int]:
         # Calculate number of levels based on bit_width
         bit_width = operatorRepresentation['bit_width']
         return [2**bit_width]
 
-    def _inferSignedness(self, inputs: List[VariableBuffer],
-                         operatorRepresentation: OperatorRepresentation) -> List[bool]:
+    def _inferSignedness(self, inputs: list[VariableBuffer],
+                         operatorRepresentation: OperatorRepresentation) -> list[bool]:
         # Return signedness from the operation attributes
         return [bool(operatorRepresentation['signed'])]
 
 
 class DequantChecker(SignPropTypeChecker):
 
-    def _inferNumLevels(self, inputs: List[VariableBuffer],
-                        operatorRepresentation: OperatorRepresentation) -> List[int]:
+    def _inferNumLevels(self, inputs: list[VariableBuffer],
+                        operatorRepresentation: OperatorRepresentation) -> list[int]:
         return [2**(self.output_types[0].referencedType.typeWidth)]
 
-    def _inferSignedness(self, inputs: List[VariableBuffer],
-                         operatorRepresentation: OperatorRepresentation) -> List[bool]:
+    def _inferSignedness(self, inputs: list[VariableBuffer],
+                         operatorRepresentation: OperatorRepresentation) -> list[bool]:
         return [True]
 
 
 class SoftmaxCrossEntropyLossChecker(SignPropTypeChecker):
 
-    def _inferNumLevels(self, inputs: List[VariableBuffer],
-                        operatorRepresentation: OperatorRepresentation) -> Optional[List[int]]:
+    def _inferNumLevels(self, inputs: list[VariableBuffer],
+                        operatorRepresentation: OperatorRepresentation) -> list[int] | None:
 
         return [2**(self.input_types[0].referencedType.typeWidth)]
 
-    def _inferSignedness(self, inputs: List[VariableBuffer],
-                         operatorRepresentation: OperatorRepresentation) -> Optional[List[bool]]:
+    def _inferSignedness(self, inputs: list[VariableBuffer],
+                         operatorRepresentation: OperatorRepresentation) -> list[bool] | None:
         return [False]
 
 
 class SGDChecker(SignPropTypeChecker):
 
-    def _inferNumLevels(self, inputs: List[VariableBuffer],
-                        operatorRepresentation: OperatorRepresentation) -> Optional[List[int]]:
+    def _inferNumLevels(self, inputs: list[VariableBuffer],
+                        operatorRepresentation: OperatorRepresentation) -> list[int] | None:
         return [2**(self.input_types[0].referencedType.typeWidth)]
 
-    def _inferSignedness(self, inputs: List[VariableBuffer],
-                         operatorRepresentation: OperatorRepresentation) -> Optional[List[bool]]:
+    def _inferSignedness(self, inputs: list[VariableBuffer],
+                         operatorRepresentation: OperatorRepresentation) -> list[bool] | None:
         return [True]
 
 
 class BatchNormChecker(DummyChecker):
 
-    def _inferSignedness(self, inputs: List[VariableBuffer],
-                         operatorRepresentation: OperatorRepresentation) -> List[bool]:
+    def _inferSignedness(self, inputs: list[VariableBuffer],
+                         operatorRepresentation: OperatorRepresentation) -> list[bool]:
         return [True]
 
 
 class RMSNormChecker(SignPropTypeChecker):
 
-    def _inferNumLevels(self, inputs: List[VariableBuffer],
-                        operatorRepresentation: OperatorRepresentation) -> List[int]:
+    def _inferNumLevels(self, inputs: list[VariableBuffer],
+                        operatorRepresentation: OperatorRepresentation) -> list[int]:
         # RMSNorm: square, mean, sqrt, reciprocal, multiply
         # Output precision similar to input
         return [2**(self.input_types[0].referencedType.typeWidth)]
 
-    def _inferSignedness(self, inputs: List[VariableBuffer],
-                         operatorRepresentation: OperatorRepresentation) -> List[bool]:
+    def _inferSignedness(self, inputs: list[VariableBuffer],
+                         operatorRepresentation: OperatorRepresentation) -> list[bool]:
         # RMSNorm output can be signed (depending on input signedness)
         if inputs[0]._signed:
             return [True]
@@ -428,8 +426,8 @@ class RMSNormChecker(SignPropTypeChecker):
 
 class SigmoidChecker(DummyChecker):
 
-    def _inferSignedness(self, inputs: List[VariableBuffer],
-                         operatorRepresentation: OperatorRepresentation) -> List[bool]:
+    def _inferSignedness(self, inputs: list[VariableBuffer],
+                         operatorRepresentation: OperatorRepresentation) -> list[bool]:
         return [bool(inputs[0]._signed)]
 
 
@@ -449,12 +447,12 @@ class SplitChecker(SignPropTypeChecker):
         finally:
             self.output_types = declaredOutputTypes
 
-    def _inferNumLevels(self, inputs: List[VariableBuffer],
-                        operatorRepresentation: OperatorRepresentation) -> Optional[List[int]]:
+    def _inferNumLevels(self, inputs: list[VariableBuffer],
+                        operatorRepresentation: OperatorRepresentation) -> list[int] | None:
         return [inputs[0].nLevels] * operatorRepresentation['num_outputs']
 
-    def _inferSignedness(self, inputs: List[VariableBuffer],
-                         operatorRepresentation: OperatorRepresentation) -> Optional[List[bool]]:
+    def _inferSignedness(self, inputs: list[VariableBuffer],
+                         operatorRepresentation: OperatorRepresentation) -> list[bool] | None:
         return [bool(inputs[0]._signed)] * operatorRepresentation['num_outputs']
 
 

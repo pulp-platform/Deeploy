@@ -2,8 +2,6 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from typing import Dict, List
-
 from Deeploy.CommonExtensions.DataTypes import uint32_t
 from Deeploy.DeeployTypes import NetworkContext, OperatorRepresentation, VariableBuffer
 from Deeploy.Targets.Neureka.Templates.ConvTemplate import Neureka2DDWConvTemplate
@@ -26,7 +24,7 @@ class NeurekaDWConv2DTileConstraint(NeurekaConvTileConstraint):
     _ConvTemplate = Neureka2DDWConvTemplate
 
     @staticmethod
-    def addGeometricalConstraint(tilerModel: TilerModel, parseDict: Dict, ctxt: NetworkContext) -> TilerModel:
+    def addGeometricalConstraint(tilerModel: TilerModel, parseDict: dict, ctxt: NetworkContext) -> TilerModel:
         inputBufferName = parseDict['data_in']
         weightBufferName = parseDict['weight']
         outputBufferName = parseDict['data_out']
@@ -77,7 +75,7 @@ class NeurekaDWConv2DTileConstraint(NeurekaConvTileConstraint):
         return tilerModel
 
     @staticmethod
-    def addPolicyConstraint(tilerModel: TilerModel, parseDict: Dict, ctxt: NetworkContext) -> TilerModel:
+    def addPolicyConstraint(tilerModel: TilerModel, parseDict: dict, ctxt: NetworkContext) -> TilerModel:
         inputHeightVar = tilerModel.getTensorDimVar(tensorName = parseDict['data_in'], dimIdx = 1)
         inputWidthVar = tilerModel.getTensorDimVar(tensorName = parseDict['data_in'], dimIdx = 2)
 
@@ -109,9 +107,9 @@ class NeurekaDWConv2DTileConstraint(NeurekaConvTileConstraint):
         return HyperRectangle(inCube.offset[:-1] + (COffset,), inCube.dims[:-1] + (CSize,))
 
     @classmethod
-    def _addWeightSchedule(cls, rep: PerTileReplacements, inputLoadSchedule: List[Dict[str, HyperRectangle]],
-                           inputBaseOffsets: Dict[str, List[int]], outputBaseOffsets: Dict[str, List[int]],
-                           absoluteOutputCubes: List[AbsoluteHyperRectangle], tilingSolution: NodeMemoryConstraint,
+    def _addWeightSchedule(cls, rep: PerTileReplacements, inputLoadSchedule: list[dict[str, HyperRectangle]],
+                           inputBaseOffsets: dict[str, list[int]], outputBaseOffsets: dict[str, list[int]],
+                           absoluteOutputCubes: list[AbsoluteHyperRectangle], tilingSolution: NodeMemoryConstraint,
                            targetMemLevel: str, ctxt: NetworkContext,
                            operatorRepresentation: OperatorRepresentation) -> None:
         weightBuffer = ctxt.lookup(operatorRepresentation['weight'])

@@ -2,8 +2,6 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from typing import Tuple
-
 import numpy as np
 import onnx_graphsurgeon as gs
 
@@ -19,7 +17,7 @@ class AnnotateNeurekaWeightMemoryLevel(SequentialPass):
         self.neurekaEngineName = neurekaEngineName
         super().__init__()
 
-    def apply(self, ctxt: NetworkContext, graph: gs.Graph) -> Tuple[NetworkContext, gs.Graph]:
+    def apply(self, ctxt: NetworkContext, graph: gs.Graph) -> tuple[NetworkContext, gs.Graph]:
 
         def _neurekaWeightBufferSize(buffer: ConstantBuffer) -> int:
             return int(np.prod(buffer.shape))  # Weights are encoded as bytes so no need to check for typeWidth

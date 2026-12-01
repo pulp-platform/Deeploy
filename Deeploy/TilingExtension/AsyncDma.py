@@ -4,7 +4,7 @@
 
 import math
 from abc import ABC, abstractmethod
-from typing import Dict, List, Literal, Set, Tuple, Type
+from typing import Literal
 
 from Deeploy.DeeployTypes import CodeSnippet, NetworkContext, NodeTemplate, OperatorRepresentation, VariableBuffer, \
     _ReferenceBuffer
@@ -41,7 +41,7 @@ class Future:
 
 class AsyncDmaWaitingStrategy(ABC):
 
-    def __init__(self, FutureCls: Type[Future]) -> None:
+    def __init__(self, FutureCls: type[Future]) -> None:
         self.FutureCls = FutureCls
 
     @abstractmethod
@@ -51,11 +51,11 @@ class AsyncDmaWaitingStrategy(ABC):
 
 class PerTensorWaitingStrategy(AsyncDmaWaitingStrategy):
 
-    def __init__(self, FutureCls: Type[Future]) -> None:
+    def __init__(self, FutureCls: type[Future]) -> None:
         super().__init__(FutureCls)
         # map (tensorName, direction) -> Future instance so the same Future
         # object is returned for repeated requests for the same tensor/direction
-        self._futures: Dict[Tuple[str, DmaDirection], Future] = {}
+        self._futures: dict[tuple[str, DmaDirection], Future] = {}
 
     def getFuture(self, tensorName: str, direction: DmaDirection) -> Future:
         key = (tensorName, direction)
@@ -69,7 +69,7 @@ class PerTensorWaitingStrategy(AsyncDmaWaitingStrategy):
 
 class DirectionWaitingStrategy(AsyncDmaWaitingStrategy):
 
-    def __init__(self, FutureCls: Type[Future], asyncGroupName: str) -> None:
+    def __init__(self, FutureCls: type[Future], asyncGroupName: str) -> None:
         super().__init__(FutureCls)
         self.asyncGroupName = asyncGroupName
         self.asyncGroupFutures = {
@@ -84,7 +84,7 @@ class DirectionWaitingStrategy(AsyncDmaWaitingStrategy):
 
 class BarrierWaitingStrategy(AsyncDmaWaitingStrategy):
 
-    def __init__(self, FutureCls: Type[Future], barrierName: str) -> None:
+    def __init__(self, FutureCls: type[Future], barrierName: str) -> None:
         super().__init__(FutureCls)
         self.barrier = FutureCls(barrierName)
 
@@ -97,17 +97,17 @@ class AsyncDma(ABC):
 
     _waitingStrategy: AsyncDmaWaitingStrategy
 
-    def __init__(self, transferTemplates: Dict[int, NodeTemplate]) -> None:
+    def __init__(self, transferTemplates: dict[int, NodeTemplate]) -> None:
         self._transferTemplates = transferTemplates
 
     def getFuture(self, tensorName: str, direction: DmaDirection) -> Future:
         return self._waitingStrategy.getFuture(tensorName, direction)
 
-    def supportedTransferRanks(self) -> Set[int]:
+    def supportedTransferRanks(self) -> set[int]:
         return set(self._transferTemplates.keys())
 
     def checkTransfer(self, ctxt: NetworkContext, externalBuffer: VariableBuffer, localBuffer: VariableBuffer,
-                      shape: Tuple[int, ...], strideExt: Tuple[int, ...], strideLoc: Tuple[int, ...],
+                      shape: tuple[int, ...], strideExt: tuple[int, ...], strideLoc: tuple[int, ...],
                       direction: DmaDirection) -> None:
         transferRank = len(shape)
         assert transferRank == len(strideLoc) and transferRank == len(
@@ -116,14 +116,14 @@ class AsyncDma(ABC):
         ), f"Unsupported transfer rank {transferRank}. Supported ranks are {self.supportedTransferRanks()}"
 
     @abstractmethod
-    def transferOpRepr(self, externalBuffer: VariableBuffer, localBuffer: VariableBuffer, shape: Tuple[int, ...],
-                       strideExt: Tuple[int, ...], strideLoc: Tuple[int, ...], direction: DmaDirection,
+    def transferOpRepr(self, externalBuffer: VariableBuffer, localBuffer: VariableBuffer, shape: tuple[int, ...],
+                       strideExt: tuple[int, ...], strideLoc: tuple[int, ...], direction: DmaDirection,
                        future: Future) -> OperatorRepresentation:
         return {"loc": localBuffer.name, "ext": externalBuffer.name, "future": future.name}
 
     def transfer(self, ctxt: NetworkContext, externalBuffer: VariableBuffer, localBuffer: VariableBuffer,
-                 shape: Tuple[int, ...], strideExt: Tuple[int, ...], strideLoc: Tuple[int, ...],
-                 direction: DmaDirection, future: Future) -> List[CodeSnippet]:
+                 shape: tuple[int, ...], strideExt: tuple[int, ...], strideLoc: tuple[int, ...],
+                 direction: DmaDirection, future: Future) -> list[CodeSnippet]:
         self.checkTransfer(ctxt, externalBuffer, localBuffer, shape, strideExt, strideLoc, direction)
         opRepr = self.transferOpRepr(externalBuffer, localBuffer, shape, strideExt, strideLoc, direction, future)
         template = self._transferTemplates[len(shape)]
@@ -146,20 +146,20 @@ class BlockingDmaFromAsyncDmaAdapter(AsyncDma):
         self.dma = dma
 
     @property
-    def _transferTemplates(self) -> Dict[int, NodeTemplate]:
+    def _transferTemplates(self) -> dict[int, NodeTemplate]:
         return self.dma._transferTemplates
 
     def getFuture(self, tensorName: str, direction: DmaDirection) -> Future:
         return self.dma.getFuture(tensorName, direction)
 
-    def transferOpRepr(self, externalBuffer: VariableBuffer, localBuffer: VariableBuffer, shape: Tuple[int, ...],
-                       strideExt: Tuple[int, ...], strideLoc: Tuple[int, ...], direction: DmaDirection,
+    def transferOpRepr(self, externalBuffer: VariableBuffer, localBuffer: VariableBuffer, shape: tuple[int, ...],
+                       strideExt: tuple[int, ...], strideLoc: tuple[int, ...], direction: DmaDirection,
                        future: Future) -> OperatorRepresentation:
         return self.dma.transferOpRepr(externalBuffer, localBuffer, shape, strideExt, strideLoc, direction, future)
 
     def transfer(self, ctxt: NetworkContext, externalBuffer: VariableBuffer, localBuffer: VariableBuffer,
-                 shape: Tuple[int, ...], strideExt: Tuple[int, ...], strideLoc: Tuple[int, ...],
-                 direction: DmaDirection, future: Future) -> List[CodeSnippet]:
+                 shape: tuple[int, ...], strideExt: tuple[int, ...], strideLoc: tuple[int, ...],
+                 direction: DmaDirection, future: Future) -> list[CodeSnippet]:
         callStack = []
         dma_code = self.dma.transfer(ctxt, externalBuffer, localBuffer, shape, strideExt, strideLoc, direction, future)
         callStack.append(future.alloc())
@@ -221,12 +221,12 @@ class AnydimAsyncDmaTransferAdapter:
                  ctxt: NetworkContext,
                  externalBuffer: VariableBuffer,
                  localBuffer: VariableBuffer,
-                 shape: Tuple[int, ...],
-                 strideExt: Tuple[int, ...],
-                 strideLoc: Tuple[int, ...],
+                 shape: tuple[int, ...],
+                 strideExt: tuple[int, ...],
+                 strideLoc: tuple[int, ...],
                  direction: DmaDirection,
                  future: Future,
-                 strideExtPad: int = 0) -> List[CodeSnippet]:
+                 strideExtPad: int = 0) -> list[CodeSnippet]:
         transferRank = len(shape)
         kernelRank = self.nearestSupportedTransferRank(transferRank)
 

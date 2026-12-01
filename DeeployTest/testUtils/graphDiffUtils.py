@@ -4,7 +4,8 @@
 
 from __future__ import annotations
 
-from typing import Callable, Generator, Generic, List, Optional, Sequence, TypeVar
+from collections.abc import Callable, Generator, Sequence
+from typing import Generic, TypeVar
 
 import numpy as np
 import onnx_graphsurgeon as gs
@@ -16,13 +17,13 @@ class DiffTreeNode(Generic[T]):
 
     _MESSAGE_INDENTATION_INCREMENT = 2
 
-    def __init__(self, _object: T, other: T, name: str, children: List[DiffTreeNode]):
+    def __init__(self, _object: T, other: T, name: str, children: list[DiffTreeNode]):
         self._object = _object
         self.other = other
         self.name = name
         self.children = children
 
-    def messages(self, indentation: int = 0) -> List[str]:
+    def messages(self, indentation: int = 0) -> list[str]:
         msg = " " * indentation + self.name
         if len(self.children) == 0:
             msg += f": {self._object} vs {self.other}"
@@ -38,7 +39,7 @@ class DiffTreeNode(Generic[T]):
 
 class DiffTree():
 
-    def __init__(self, root: Optional[DiffTreeNode]):
+    def __init__(self, root: DiffTreeNode | None):
         self.root = root
 
     @property
@@ -49,7 +50,7 @@ class DiffTree():
 
     def __iter__(self):
 
-        def dfs(node: Optional[DiffTreeNode[T]]) -> Generator[DiffTreeNode[T], None, None]:
+        def dfs(node: DiffTreeNode[T] | None) -> Generator[DiffTreeNode[T], None, None]:
             if node is None:
                 return
             yield node
@@ -60,7 +61,7 @@ class DiffTree():
 
 
 def createParentDiffNode(_object: T, other: T, name: str,
-                         children: Sequence[Optional[DiffTreeNode]]) -> Optional[DiffTreeNode[T]]:
+                         children: Sequence[DiffTreeNode | None]) -> DiffTreeNode[T] | None:
     """Return a node if children list has nodes, otherwise None"""
     filteredChildren = [child for child in children if child is not None]
     if len(filteredChildren) > 0:
@@ -71,27 +72,27 @@ def createParentDiffNode(_object: T, other: T, name: str,
 def _attrDiff(instance: T,
               other: T,
               attr: str,
-              eqFun: Callable[[T, T], bool] = lambda x, y: x == y) -> Optional[DiffTreeNode]:
+              eqFun: Callable[[T, T], bool] = lambda x, y: x == y) -> DiffTreeNode | None:
     if not eqFun(getattr(instance, attr), getattr(other, attr)):
         return DiffTreeNode(getattr(instance, attr), getattr(other, attr), attr, [])
     return None
 
 
-def _variableDiff(variable: gs.Variable, other: gs.Variable) -> Optional[DiffTreeNode]:
+def _variableDiff(variable: gs.Variable, other: gs.Variable) -> DiffTreeNode | None:
     diffs = []
     for attr in ["dtype", "shape"]:
         diffs.append(_attrDiff(variable, other, attr))
     return createParentDiffNode(variable, other, variable.name, diffs)
 
 
-def _constantDiff(constant: gs.Constant, other: gs.Constant) -> Optional[DiffTreeNode]:
+def _constantDiff(constant: gs.Constant, other: gs.Constant) -> DiffTreeNode | None:
     diffs = []
     diffs.append(_attrDiff(constant, other, "data_location"))
     diffs.append(_attrDiff(constant, other, "values", np.array_equal))
     return createParentDiffNode(constant, other, constant.name, diffs)
 
 
-def tensorDiff(tensor: gs.Tensor, other: gs.Tensor) -> Optional[DiffTreeNode]:
+def tensorDiff(tensor: gs.Tensor, other: gs.Tensor) -> DiffTreeNode | None:
     if isinstance(tensor, gs.Variable) and isinstance(other, gs.Variable):
         return _variableDiff(tensor, other)
 
@@ -104,7 +105,7 @@ def tensorDiff(tensor: gs.Tensor, other: gs.Tensor) -> Optional[DiffTreeNode]:
 
 
 def listDiff(_list: Sequence[T], other: Sequence[T], name: str,
-             diffFun: Callable[[T, T], Optional[DiffTreeNode]]) -> Optional[DiffTreeNode]:
+             diffFun: Callable[[T, T], DiffTreeNode | None]) -> DiffTreeNode | None:
     if len(_list) != len(other):
         diffs = [DiffTreeNode(len(_list), len(other), "length", [])]
     else:
@@ -112,7 +113,7 @@ def listDiff(_list: Sequence[T], other: Sequence[T], name: str,
     return createParentDiffNode(_list, other, name, diffs)
 
 
-def nodeDiff(node: gs.Node, other: gs.Node) -> Optional[DiffTreeNode]:
+def nodeDiff(node: gs.Node, other: gs.Node) -> DiffTreeNode | None:
     diffs = []
     attrs = set(list(node.attrs.keys()) + list(other.attrs.keys()))
     for attr in attrs:

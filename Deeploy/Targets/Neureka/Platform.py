@@ -2,8 +2,6 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from typing import Optional
-
 import onnx_graphsurgeon as gs
 
 from Deeploy.CommonExtensions.OptimizationPasses.TopologyOptimizationPasses.LoweringOptimizationPasses import \
@@ -49,7 +47,7 @@ class MemoryNeurekaPlatform(MemoryPULPPlatform):
     def __init__(self,
                  memoryHierarchy: MemoryHierarchy,
                  defaultTargetMemoryLevel: MemoryLevel,
-                 weightMemoryLevel: Optional[MemoryLevel] = None,
+                 weightMemoryLevel: MemoryLevel | None = None,
                  engines = [NeurekaEngine("Neureka"), PULPClusterEngine("PULPCluster")],
                  variableBuffer = PULPVariableBuffer,
                  constantBuffer = NeurekaConstantBuffer,
@@ -71,7 +69,7 @@ class MemoryNeurekaPlatformWrapper(MemoryPULPPlatformWrapper):
                  platform: NeurekaPlatform,
                  memoryHierarchy: MemoryHierarchy,
                  defaultTargetMemoryLevel: MemoryLevel,
-                 weightMemoryLevel: Optional[MemoryLevel] = None):
+                 weightMemoryLevel: MemoryLevel | None = None):
         assert isinstance(platform, NeurekaPlatform), \
         f"Given platform is not an instance of NeurekaPlatform. Platform type: {type(platform).__name__}"
         super().__init__(platform, memoryHierarchy, defaultTargetMemoryLevel)

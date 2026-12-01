@@ -2,8 +2,6 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from typing import Dict, List, Tuple
-
 from Deeploy.AbstractDataTypes import VoidType
 from Deeploy.DeeployTypes import CodeSnippet, ExecutionBlock, NetworkContext, OperatorRepresentation, VariableBuffer, \
     _ReferenceBuffer
@@ -24,12 +22,12 @@ class SingleBufferingTilingCodeGeneration(TilingCodeGeneration):
 
     def _generateTransferScheduleCalls(
             self, ctxt: NetworkContext, operatorRepresentation: OperatorRepresentation,
-            transferSchedule: List[Dict[str, HyperRectangle]], tensorMemoryConstraintDict: Dict[str,
+            transferSchedule: list[dict[str, HyperRectangle]], tensorMemoryConstraintDict: dict[str,
                                                                                                 TensorMemoryConstraint],
-            tileIdxVar: str, direction: DmaDirection) -> Tuple[NetworkContext, List[CodeSnippet], Dict[Future, None]]:
-        callStack: List[CodeSnippet] = []
-        futures: Dict[Future, None] = {}
-        transferredRectangles: Dict[str, List[HyperRectangle]] = {}
+            tileIdxVar: str, direction: DmaDirection) -> tuple[NetworkContext, list[CodeSnippet], set[Future]]:
+        callStack: list[CodeSnippet] = []
+        futures: dict[Future, None] = {}
+        transferredRectangles: dict[str, list[HyperRectangle]] = {}
 
         for tensorName, rectangles in dictOfArrays(transferSchedule).items():
             localBuffer = ctxt.lookup(operatorRepresentation[tensorName])
@@ -87,7 +85,7 @@ class SingleBufferingTilingCodeGeneration(TilingCodeGeneration):
     def _tilingLoop(self, ctxt: NetworkContext, executionBlock: ExecutionBlock,
                     nodeMemoryConstraint: NodeMemoryConstraint, tilingSchedule: TilingSchedule,
                     variableReplacement: VariableReplacementScheme,
-                    operatorRepresentation: OperatorRepresentation) -> Tuple[NetworkContext, ExecutionBlock, bool]:
+                    operatorRepresentation: OperatorRepresentation) -> tuple[NetworkContext, ExecutionBlock, bool]:
 
         # Single Buffering Tiling Loop Strategy
         # ===================================
@@ -149,8 +147,8 @@ class ProfilingSingleBufferingTilingMixIn(PrototypeTilingMixIn, ProfilingPrototy
 
     @classmethod
     def generateSetupAndTeardownCode(cls, executionBlock: ExecutionBlock, metaInfo: TilingMetaInfo,
-                                     setupStatements: List[CodeSnippet],
-                                     teardownStatements: List[CodeSnippet]) -> ExecutionBlock:
+                                     setupStatements: list[CodeSnippet],
+                                     teardownStatements: list[CodeSnippet]) -> ExecutionBlock:
 
         executionBlock = super().generateSetupAndTeardownCode(executionBlock, metaInfo, setupStatements,
                                                               teardownStatements)
@@ -163,9 +161,9 @@ class ProfilingSingleBufferingTilingMixIn(PrototypeTilingMixIn, ProfilingPrototy
 
     @classmethod
     def generateLoopCode(cls, executionBlock: ExecutionBlock, metaInfo: TilingMetaInfo,
-                         openLoopStatements: List[CodeSnippet], ingressDMAStatements: List[CodeSnippet],
-                         egressDMAStatements: List[CodeSnippet],
-                         closeLoopStatements: List[CodeSnippet]) -> ExecutionBlock:
+                         openLoopStatements: list[CodeSnippet], ingressDMAStatements: list[CodeSnippet],
+                         egressDMAStatements: list[CodeSnippet],
+                         closeLoopStatements: list[CodeSnippet]) -> ExecutionBlock:
 
         nodeName = metaInfo.nodeName
         tileIdxVar = metaInfo.tileIdxVar

@@ -4,7 +4,6 @@
 
 import copy
 import itertools
-from typing import List, Tuple
 
 from Deeploy.AbstractDataTypes import Struct
 from Deeploy.CommonExtensions.CodeTransformationPasses.Closure import ClosureExecutionBlock
@@ -100,7 +99,7 @@ class TilingVariableReplacement(CodeTransformationPass, IntrospectiveCodeTransfo
               ctxt: NetworkContext,
               executionBlock: ExecutionBlock,
               name: str,
-              verbose: CodeGenVerbosity = _NoVerbosity) -> Tuple[NetworkContext, ExecutionBlock]:
+              verbose: CodeGenVerbosity = _NoVerbosity) -> tuple[NetworkContext, ExecutionBlock]:
         self._initPrefix(name)
 
         if isinstance(executionBlock, ClosureExecutionBlock):
@@ -186,7 +185,7 @@ class TilingVariableReplacementUpdate(CodeTransformationPass, IntrospectiveCodeT
         self.targetMemLevel = targetMemLevel
 
     def _generateVariableUpdates(self, variableReplacement: VariableReplacementScheme, ctxt: NetworkContext,
-                                 operatorRepresentation: OperatorRepresentation) -> List[CodeSnippet]:
+                                 operatorRepresentation: OperatorRepresentation) -> list[CodeSnippet]:
         updates = []
         for key in variableReplacement.perTileReplacements.keys():
             ref = ctxt.lookup(operatorRepresentation[key])
@@ -203,7 +202,7 @@ class TilingVariableReplacementUpdate(CodeTransformationPass, IntrospectiveCodeT
               ctxt: NetworkContext,
               executionBlock: ExecutionBlock,
               name: str,
-              verbose: CodeGenVerbosity = _NoVerbosity) -> Tuple[NetworkContext, ExecutionBlock]:
+              verbose: CodeGenVerbosity = _NoVerbosity) -> tuple[NetworkContext, ExecutionBlock]:
         if isinstance(executionBlock, ClosureExecutionBlock):
             baseExecutionBlock = executionBlock.baseBlock
         else:
