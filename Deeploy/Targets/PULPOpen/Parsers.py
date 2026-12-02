@@ -311,11 +311,11 @@ class PULPDWConv1DParser(RQSConv1DParser):
                 self.operatorRepresentation['stride_y'] = int(self.operatorRepresentation['strides'][0])
 
                 if 'n_levels' in node.attrs:
-                    self.operatorRepresentation['n_levels'] = int(node.attrs['n_levels'].values)
+                    self.operatorRepresentation['n_levels'] = int(node.attrs['n_levels'].values.item())
                 else:
-                    self.operatorRepresentation['n_levels'] = int(node.attrs['n_levels_out'].values)
+                    self.operatorRepresentation['n_levels'] = int(node.attrs['n_levels_out'].values.item())
 
-                self.operatorRepresentation['signed'] = int(node.attrs['signed'].values)
+                self.operatorRepresentation['signed'] = int(node.attrs['signed'].values.item())
                 self.operatorRepresentation['log2D'] = int(math.log2(node.attrs['div'].values))
             return ret
 
@@ -384,10 +384,10 @@ class PULPDWConv2DParser(RQSConv2DParser):
                 self.operatorRepresentation['stride_y'] = int(self.operatorRepresentation['strides'][1])
 
                 if 'n_levels' in node.attrs:
-                    self.operatorRepresentation['n_levels'] = int(node.attrs['n_levels'].values)
+                    self.operatorRepresentation['n_levels'] = int(node.attrs['n_levels'].values.item())
                 else:
-                    self.operatorRepresentation['n_levels'] = int(node.attrs['n_levels_out'].values)
-                self.operatorRepresentation['signed'] = int(node.attrs['signed'].values)
+                    self.operatorRepresentation['n_levels'] = int(node.attrs['n_levels_out'].values.item())
+                self.operatorRepresentation['signed'] = int(node.attrs['signed'].values.item())
                 self.operatorRepresentation['log2D'] = int(math.log2(node.attrs['div'].values))
 
             return ret
@@ -502,7 +502,7 @@ class PULPGEMMParser(GEMMParser, RQSParserInterface):
         ])
 
         if ret:
-            self.operatorRepresentation['shift'] = int(node.attrs['shift'].values)
+            self.operatorRepresentation['shift'] = int(node.attrs['shift'].values.item())
 
         return ret
 

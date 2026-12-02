@@ -309,7 +309,7 @@ class CMSISGEMMParser(CMSISLinearParser, RQSParserInterface):
         ])
 
         if ret:
-            self.operatorRepresentation['shift'] = int(node.attrs['shift'].values)
+            self.operatorRepresentation['shift'] = int(node.attrs['shift'].values.item())
 
         return ret
 
@@ -351,24 +351,30 @@ class CMSISMHSAParser(MHSAParser):
 
             if ret:
                 self.operatorRepresentation['signed'] = 1
-                self.operatorRepresentation['preattn_requant_shift'] = int(node.attrs['preattn_requant_shift'].values)
+                self.operatorRepresentation['preattn_requant_shift'] = int(
+                    node.attrs['preattn_requant_shift'].values.item())
                 self.operatorRepresentation['preattn_requant_div'] = int(
-                    math.log2(int(node.attrs['preattn_requant_div'].values)))
-                self.operatorRepresentation['postattn_requant_shift'] = int(node.attrs['postattn_requant_shift'].values)
+                    math.log2(int(node.attrs['preattn_requant_div'].values.item())))
+                self.operatorRepresentation['postattn_requant_shift'] = int(
+                    node.attrs['postattn_requant_shift'].values.item())
                 self.operatorRepresentation['postattn_requant_div'] = int(
-                    math.log2(int(node.attrs['postattn_requant_div'].values)))
-                self.operatorRepresentation['wo_requant_shift'] = int(node.attrs['wo_requant_shift'].values)
-                self.operatorRepresentation['wo_requant_div'] = int(math.log2(int(node.attrs['wo_requant_div'].values)))
-                self.operatorRepresentation['wq_requant_shift'] = int(node.attrs['wq_requant_shift'].values)
-                self.operatorRepresentation['wq_requant_div'] = int(math.log2(int(node.attrs['wq_requant_div'].values)))
-                self.operatorRepresentation['wk_requant_shift'] = int(node.attrs['wk_requant_shift'].values)
-                self.operatorRepresentation['wk_requant_div'] = int(math.log2(int(node.attrs['wk_requant_div'].values)))
-                self.operatorRepresentation['wv_requant_shift'] = int(node.attrs['wv_requant_shift'].values)
-                self.operatorRepresentation['wv_requant_div'] = int(math.log2(int(node.attrs['wv_requant_div'].values)))
-                self.operatorRepresentation['isoftmaxA'] = int(node.attrs['isoftmaxA'].values)
-                self.operatorRepresentation['isoftmaxB'] = int(node.attrs['isoftmaxB'].values)
-                self.operatorRepresentation['isoftmaxC'] = int(node.attrs['isoftmaxC'].values)
-                self.operatorRepresentation['isoftmaxlog2'] = int(node.attrs['isoftmaxlog2'].values)
+                    math.log2(int(node.attrs['postattn_requant_div'].values.item())))
+                self.operatorRepresentation['wo_requant_shift'] = int(node.attrs['wo_requant_shift'].values.item())
+                self.operatorRepresentation['wo_requant_div'] = int(
+                    math.log2(int(node.attrs['wo_requant_div'].values.item())))
+                self.operatorRepresentation['wq_requant_shift'] = int(node.attrs['wq_requant_shift'].values.item())
+                self.operatorRepresentation['wq_requant_div'] = int(
+                    math.log2(int(node.attrs['wq_requant_div'].values.item())))
+                self.operatorRepresentation['wk_requant_shift'] = int(node.attrs['wk_requant_shift'].values.item())
+                self.operatorRepresentation['wk_requant_div'] = int(
+                    math.log2(int(node.attrs['wk_requant_div'].values.item())))
+                self.operatorRepresentation['wv_requant_shift'] = int(node.attrs['wv_requant_shift'].values.item())
+                self.operatorRepresentation['wv_requant_div'] = int(
+                    math.log2(int(node.attrs['wv_requant_div'].values.item())))
+                self.operatorRepresentation['isoftmaxA'] = int(node.attrs['isoftmaxA'].values.item())
+                self.operatorRepresentation['isoftmaxB'] = int(node.attrs['isoftmaxB'].values.item())
+                self.operatorRepresentation['isoftmaxC'] = int(node.attrs['isoftmaxC'].values.item())
+                self.operatorRepresentation['isoftmaxlog2'] = int(node.attrs['isoftmaxlog2'].values.item())
 
             return ret
 

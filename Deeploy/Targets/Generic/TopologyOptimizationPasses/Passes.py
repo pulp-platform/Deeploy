@@ -82,7 +82,8 @@ def _merge_integerdiv_rq_fun(graph: gs.Graph, match: Match, name: str):
     rqs = matched_nodes[1]
     totalShift = np.round(np.log2(rqs.attrs['div'].values))
 
-    rqs.inputs[-1].values = np.round(rqs.inputs[-1].values / rqs.inputs[-2].values + 1e-3)  # normalize add
+    normalized_add = (rqs.inputs[-1].values / rqs.inputs[-2].values).astype(np.float64)
+    rqs.inputs[-1].values = np.round(normalized_add + 1e-3)  # normalize add
 
     shiftNode = gs.Constant(f'{integerdiv.name}_shift', np.array(totalShift))
     _inputs = list(integerdiv.inputs) + list(rqs.inputs[1:]) + [shiftNode]
@@ -131,7 +132,8 @@ def _merge_ihardswish_rq_fun(graph: gs.Graph, match: Match, name: str):
     if not isinstance(rqs.inputs[2], gs.Constant):
         return
 
-    rqs.inputs[-1].values = np.round(rqs.inputs[-1].values / rqs.inputs[-2].values + 1e-3)  # normalize add
+    normalized_add = (rqs.inputs[-1].values / rqs.inputs[-2].values).astype(np.float64)
+    rqs.inputs[-1].values = np.round(normalized_add + 1e-3)  # normalize add
 
     requantArgs = {"mul": rqs.inputs[1].values.item(), "add": rqs.inputs[2].values.item(), "shift": totalShift}
 
@@ -171,7 +173,8 @@ def _merge_igelu_rq_fun(graph: gs.Graph, match: Match, name: str):
     rqs = matched_nodes[1]
     totalShift = np.round(np.log2(rqs.attrs['div'].values))
 
-    rqs.inputs[-1].values = np.round(rqs.inputs[-1].values / rqs.inputs[-2].values + 1e-3)  # normalize add
+    normalized_add = (rqs.inputs[-1].values / rqs.inputs[-2].values).astype(np.float64)
+    rqs.inputs[-1].values = np.round(normalized_add + 1e-3)  # normalize add
 
     shiftNode = gs.Constant(f'{igelu.name}_shift', np.array(totalShift))
     _inputs = list(igelu.inputs) + list(rqs.inputs[1:]) + [shiftNode]
