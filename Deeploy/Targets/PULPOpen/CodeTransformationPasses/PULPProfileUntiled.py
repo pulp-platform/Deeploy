@@ -3,21 +3,21 @@
 # SPDX-License-Identifier: Apache-2.0
 
 from Deeploy.CommonExtensions.CodeTransformationPasses.CycleMeasurement import ProfilingCodeGeneration
-from Deeploy.DeeployTypes import CodeGenVerbosity, CodeTransformationPass, ExecutionBlock, NetworkContext, _NoVerbosity
+from Deeploy.DeeployTypes import CodeGenVerbosity, CodeTransformationPass, ExecutionBlock, NetworkContext, _no_verbosity
 
 
 class PULPProfileUntiled(CodeTransformationPass):
 
     def __init__(self):
-        self.profileUntiled = ProfilingCodeGeneration()
+        self.profile_untiled = ProfilingCodeGeneration()
 
     def apply(self,
               ctxt: NetworkContext,
-              executionBlock: ExecutionBlock,
+              execution_block: ExecutionBlock,
               name: str,
-              verbose: CodeGenVerbosity = _NoVerbosity) -> tuple[NetworkContext, ExecutionBlock]:
+              verbose: CodeGenVerbosity = _no_verbosity) -> tuple[NetworkContext, ExecutionBlock]:
 
-        if verbose.untiledProfiling:
-            ctxt, executionBlock = self.profileUntiled.apply(ctxt, executionBlock, name)
+        if verbose.untiled_profiling:
+            ctxt, execution_block = self.profile_untiled.apply(ctxt, execution_block, name)
 
-        return ctxt, executionBlock
+        return ctxt, execution_block

@@ -10,16 +10,16 @@ from Deeploy.DeeployTypes import NetworkContext, ONNXLayer
 class BindingOptimizationPass():
 
     def apply(self, ctxt: NetworkContext, graph: gs.Graph,
-              layerBinding: dict[str, ONNXLayer]) -> tuple[NetworkContext, dict[str, ONNXLayer]]:
-        return ctxt, layerBinding
+              layer_binding: dict[str, ONNXLayer]) -> tuple[NetworkContext, dict[str, ONNXLayer]]:
+        return ctxt, layer_binding
 
 
 class BindingOptimizer():
 
     def optimize(self, ctxt: NetworkContext, graph: gs.Graph,
-                 layerBinding: dict[str, ONNXLayer]) -> tuple[NetworkContext, dict[str, ONNXLayer]]:
-        newLayerBinding = layerBinding.copy()
+                 layer_binding: dict[str, ONNXLayer]) -> tuple[NetworkContext, dict[str, ONNXLayer]]:
+        new_layer_binding = layer_binding.copy()
         for _pass in self.passes:
-            ctxt, newLayerBinding = _pass.apply(ctxt, graph, newLayerBinding)
-            assert newLayerBinding.keys() == layerBinding.keys(), "BindingOptimizationPass removed bindings!"
-        return ctxt, layerBinding
+            ctxt, new_layer_binding = _pass.apply(ctxt, graph, new_layer_binding)
+            assert new_layer_binding.keys() == layer_binding.keys(), "BindingOptimizationPass removed bindings!"
+        return ctxt, layer_binding

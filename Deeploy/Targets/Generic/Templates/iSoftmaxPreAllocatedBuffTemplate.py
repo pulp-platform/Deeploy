@@ -9,29 +9,29 @@ from Deeploy.DeeployTypes import NetworkContext, NodeTemplate, OperatorRepresent
 
 class iSoftmaxPreAllocatedBuffTemplate(NodeTemplate):
 
-    def computeTransientBuffersSize(self, ctxt: NetworkContext,
-                                    operatorRepresentation: OperatorRepresentation) -> list[tuple[str, int | IntVar]]:
+    def compute_transient_buffers_size(self, ctxt: NetworkContext,
+                                       op_repr: OperatorRepresentation) -> list[tuple[str, int | IntVar]]:
 
-        lastDimBuffer_dim = 8 * 4 * operatorRepresentation['lastDimLength']
-        lastDimBuffer_name = operatorRepresentation['nodeName'] + "_lastDimBuffer"
-        return [(lastDimBuffer_name, lastDimBuffer_dim)]
+        last_dim_buffer_dim = 8 * 4 * op_repr['lastDimLength']
+        last_dim_buffer_name = op_repr['nodeName'] + "_lastDimBuffer"
+        return [(last_dim_buffer_name, last_dim_buffer_dim)]
 
-    def hoistTransientBuffers(self, ctxt: NetworkContext,
-                              operatorRepresentation: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
-        lastDimBuffer_name, lastDimBuffer_dim = self.computeTransientBuffersSize(ctxt, operatorRepresentation)[0]
-        ctxt.hoistTransientBuffer(lastDimBuffer_name, lastDimBuffer_dim)
+    def hoist_transient_buffers(self, ctxt: NetworkContext,
+                                op_repr: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
+        last_dim_buffer_name, last_dim_buffer_dim = self.compute_transient_buffers_size(ctxt, op_repr)[0]
+        ctxt.hoist_transient_buffer(last_dim_buffer_name, last_dim_buffer_dim)
 
-        operatorRepresentation['lastDimBuffer'] = lastDimBuffer_name
-        operatorRepresentation['lastDimBufferSize'] = lastDimBuffer_dim
-        return ctxt, operatorRepresentation, [lastDimBuffer_name]
+        op_repr['lastDimBuffer'] = last_dim_buffer_name
+        op_repr['lastDimBufferSize'] = last_dim_buffer_dim
+        return ctxt, op_repr, [last_dim_buffer_name]
 
-    def alignToContext(self, ctxt: NetworkContext,
-                       operatorRepresentation: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
+    def align_to_context(self, ctxt: NetworkContext,
+                         op_repr: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
 
-        signedI = ctxt.lookup(operatorRepresentation['data_in'])._type.referencedType.typeMin < 0
-        signedO = ctxt.lookup(operatorRepresentation['data_out'])._type.referencedType.typeMin < 0
+        signed_i = ctxt.lookup(op_repr['data_in'])._type.referenced_type.type_min < 0
+        signed_o = ctxt.lookup(op_repr['data_out'])._type.referenced_type.type_min < 0
 
-        operatorRepresentation['input_signed'] = signedI
-        operatorRepresentation['output_signed'] = signedO
+        op_repr['input_signed'] = signed_i
+        op_repr['output_signed'] = signed_o
 
-        return ctxt, operatorRepresentation, []
+        return ctxt, op_repr, []

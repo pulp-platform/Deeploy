@@ -19,10 +19,10 @@ def graph_coloring(graph: gs.Graph, colors: list[str], frequency: int | list[int
         if node.op == 'Constant':
             continue
         node.attrs[color_attr] = colors[i_color]
-        for inputTensor in node.inputs:
-            if not inputTensor.inputs:
+        for input_tensor in node.inputs:
+            if not input_tensor.inputs:
                 continue
-            input = inputTensor.inputs[0]
+            input = input_tensor.inputs[0]
             if isinstance(input, gs.Node) and input.op == 'Constant':
                 input.attrs[color_attr] = colors[i_color]
         color_count += 1

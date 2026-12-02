@@ -90,7 +90,7 @@ class DeeployRunnerArgumentParser(argparse.ArgumentParser):
                           help = 'Skip simulation (build only)\n')
         self.add_argument('--profileUntiled',
                           '--profile-untiled',
-                          dest = 'profileUntiled',
+                          dest = 'profile_untiled',
                           action = 'store_true',
                           default = False,
                           help = 'Enable untiled profiling (Siracusa only)\n')
@@ -163,7 +163,7 @@ class DeeployRunnerArgumentParser(argparse.ArgumentParser):
                               help = 'Memory allocation strategy: TetrisRandom, TetrisCo-Opt, MiniMalloc\n')
             self.add_argument('--searchStrategy',
                               metavar = '<strategy>',
-                              dest = 'searchStrategy',
+                              dest = 'search_strategy',
                               type = str,
                               default = "random-max",
                               help = 'CP solver search strategy: random-max, max, min\n')
@@ -248,14 +248,14 @@ def create_config_from_args(args: argparse.Namespace,
             gen_args_list.append("--profileTiling")
         if hasattr(args, 'memAllocStrategy') and args.memAllocStrategy:
             gen_args_list.append(f"--memAllocStrategy={args.memAllocStrategy}")
-        if hasattr(args, 'searchStrategy') and args.searchStrategy:
-            gen_args_list.append(f"--searchStrategy={args.searchStrategy}")
+        if hasattr(args, 'search_strategy') and args.search_strategy:
+            gen_args_list.append(f"--searchStrategy={args.search_strategy}")
         if hasattr(args, 'plotMemAlloc') and args.plotMemAlloc:
             gen_args_list.append("--plotMemAlloc")
         if hasattr(args, 'neureka_wmem') and args.neureka_wmem:
             gen_args_list.append("--neureka-wmem")
 
-    if not tiling and getattr(args, 'profileUntiled', False):
+    if not tiling and getattr(args, 'profile_untiled', False):
         gen_args_list.append("--profileUntiled")
 
     if getattr(args, 'profileMicrobenchmark', False):
@@ -283,55 +283,55 @@ def create_config_from_args(args: argparse.Namespace,
 
 def print_colored_result(result, test_name: str):
 
-    GREEN = '\033[92m'
-    RED = '\033[91m'
-    RESET = '\033[0m'
+    green = '\033[92m'
+    red = '\033[91m'
+    reset = '\033[0m'
 
     if result.success and result.error_count == 0:
-        print(f"\n{GREEN}✓ Test {test_name} PASSED - No errors found{RESET}")
+        print(f"\n{green}✓ Test {test_name} PASSED - No errors found{reset}")
         if result.runtime_cycles is not None:
-            print(f"{GREEN}  Runtime: {result.runtime_cycles} cycles{RESET}")
+            print(f"{green}  Runtime: {result.runtime_cycles} cycles{reset}")
     else:
-        print(f"\n{RED}✗ Test {test_name} FAILED - {result.error_count} errors out of {result.total_count}{RESET}")
+        print(f"\n{red}✗ Test {test_name} FAILED - {result.error_count} errors out of {result.total_count}{reset}")
         if result.runtime_cycles is not None:
-            print(f"{RED}  Runtime: {result.runtime_cycles} cycles{RESET}")
+            print(f"{red}  Runtime: {result.runtime_cycles} cycles{reset}")
 
 
 def print_configuration(config: DeeployTestConfig):
 
-    CYAN = '\033[96m'
-    BOLD = '\033[1m'
-    RESET = '\033[0m'
+    cyan = '\033[96m'
+    bold = '\033[1m'
+    reset = '\033[0m'
 
-    print(f"\n{BOLD}{CYAN}═══════════════════════════════════════════════════════════════{RESET}")
-    print(f"{BOLD}{CYAN}                    Deeploy Test Configuration                 {RESET}")
-    print(f"{BOLD}{CYAN}═══════════════════════════════════════════════════════════════{RESET}\n")
+    print(f"\n{bold}{cyan}═══════════════════════════════════════════════════════════════{reset}")
+    print(f"{bold}{cyan}                    Deeploy Test Configuration                 {reset}")
+    print(f"{bold}{cyan}═══════════════════════════════════════════════════════════════{reset}\n")
 
-    print(f"{BOLD}Test Configuration:{RESET}")
+    print(f"{bold}Test Configuration:{reset}")
     print(f"  Test Name           : {config.test_name}")
     print(f"  Test Directory      : {config.test_dir}")
     print(f"  Generation Directory: {config.gen_dir}")
     print(f"  Build Directory     : {config.build_dir}")
 
-    print(f"\n{BOLD}Platform Configuration:{RESET}")
+    print(f"\n{bold}Platform Configuration:{reset}")
     print(f"  Platform            : {config.platform}")
     print(f"  Simulator           : {config.simulator}")
     print(f"  Tiling Enabled      : {'Yes' if config.tiling else 'No'}")
 
-    print(f"\n{BOLD}Build Configuration:{RESET}")
+    print(f"\n{bold}Build Configuration:{reset}")
     print(f"  Toolchain           : {config.toolchain}")
     if config.toolchain_install_dir:
         print(f"  Toolchain Directory : {config.toolchain_install_dir}")
     if config.cmake_args:
         print(f"  CMake Arguments     : {' '.join(config.cmake_args)}")
 
-    print(f"\n{BOLD}Runtime Configuration:{RESET}")
+    print(f"\n{bold}Runtime Configuration:{reset}")
     print(f"  Verbosity Level     : {config.verbose}")
     print(f"  Debug Mode          : {'Enabled' if config.debug else 'Disabled'}")
     if config.gen_args:
         print(f"  Generation Arguments: {' '.join(config.gen_args)}")
 
-    print(f"\n{BOLD}{CYAN}═══════════════════════════════════════════════════════════════{RESET}\n")
+    print(f"\n{bold}{cyan}═══════════════════════════════════════════════════════════════{reset}\n")
 
 
 def main(default_platform: str | None = None,
@@ -387,12 +387,12 @@ def main(default_platform: str | None = None,
     if default_platform and args.platform:
         normalized_specified = platform_map.get(args.platform.lower(), args.platform)
         if normalized_specified != default_platform:
-            RED = '\033[91m'
-            BOLD = '\033[1m'
-            RESET = '\033[0m'
-            print(f"\n{RED}{BOLD}ERROR: Platform mismatch!{RESET}", file = sys.stderr)
-            print(f"{RED}This runner is designed for the '{default_platform}' platform.{RESET}", file = sys.stderr)
-            print(f"{RED}You specified platform: '{args.platform}' (normalized to '{normalized_specified}'){RESET}\n",
+            red = '\033[91m'
+            bold = '\033[1m'
+            reset = '\033[0m'
+            print(f"\n{red}{bold}ERROR: Platform mismatch!{reset}", file = sys.stderr)
+            print(f"{red}This runner is designed for the '{default_platform}' platform.{reset}", file = sys.stderr)
+            print(f"{red}You specified platform: '{args.platform}' (normalized to '{normalized_specified}'){reset}\n",
                   file = sys.stderr)
             print(f"Please use one of the following options:", file = sys.stderr)
             print(f"  1. Remove the '-p {args.platform}' argument to use the default platform", file = sys.stderr)
@@ -450,9 +450,9 @@ def main(default_platform: str | None = None,
         return 0 if result.success else 1
 
     except Exception as e:
-        RED = '\033[91m'
-        RESET = '\033[0m'
-        print(f"\n{RED}✗ Test {config.test_name} FAILED with exception: {e}{RESET}")
+        red = '\033[91m'
+        reset = '\033[0m'
+        print(f"\n{red}✗ Test {config.test_name} FAILED with exception: {e}{reset}")
         return 1
 
 

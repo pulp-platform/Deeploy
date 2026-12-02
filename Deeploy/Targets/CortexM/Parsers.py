@@ -17,40 +17,40 @@ class CMSISMaxPool2DParser(MaxPool2DParser):
     def __init__(self):
         super().__init__()
 
-    def parseNode(self, node: gs.Node) -> bool:
+    def parse_node(self, node: gs.Node) -> bool:
 
-        wellFormed = super().parseNode(node)
-        if wellFormed:
+        well_formed = super().parse_node(node)
+        if well_formed:
             ret = all([
-                self.operatorRepresentation['pads'][0] == 0,
-                self.operatorRepresentation['pads'][1] == 0,
+                self.op_repr['pads'][0] == 0,
+                self.op_repr['pads'][1] == 0,
             ])
 
             return ret
 
-    def parseNodeCtxt(self,
-                      ctxt: NetworkContext,
-                      node: gs.Node,
-                      channels_first: bool = True) -> tuple[NetworkContext, bool]:
+    def parse_node_ctxt(self,
+                        ctxt: NetworkContext,
+                        node: gs.Node,
+                        channels_first: bool = True) -> tuple[NetworkContext, bool]:
 
-        return super().parseNodeCtxt(ctxt, node, channels_first)
+        return super().parse_node_ctxt(ctxt, node, channels_first)
 
 
 class CMSISDWConv2DParser(RQSConv2DParser):
 
-    def __init__(self, noBiasHoisting = True):
-        super().__init__(noBiasHoisting)
+    def __init__(self, no_bias_hoisting = True):
+        super().__init__(no_bias_hoisting)
 
-    def parseNode(self, node: gs.Node) -> (bool):
+    def parse_node(self, node: gs.Node) -> (bool):
 
-        wellFormed = super().parseNode(node)
-        if wellFormed:
+        well_formed = super().parse_node(node)
+        if well_formed:
             ret = all([
                 # Make sure padding is square
-                self.operatorRepresentation['pads'][0] == self.operatorRepresentation['pads'][2],
-                self.operatorRepresentation['pads'][1] == self.operatorRepresentation['pads'][3],
-                self.operatorRepresentation['pads'][0] == self.operatorRepresentation['pads'][1],
-                self.operatorRepresentation['pads'][0] == 0,
+                self.op_repr['pads'][0] == self.op_repr['pads'][2],
+                self.op_repr['pads'][1] == self.op_repr['pads'][3],
+                self.op_repr['pads'][0] == self.op_repr['pads'][1],
+                self.op_repr['pads'][0] == 0,
                 # Don't support dilations
                 #all([coeff == 1 for coeff in self.operatorRepresentation['dilations']]),
                 len(node.inputs) == 5,
@@ -58,56 +58,55 @@ class CMSISDWConv2DParser(RQSConv2DParser):
 
             return ret
 
-    def parseNodeCtxt(self,
-                      ctxt: NetworkContext,
-                      node: gs.Node,
-                      channels_first: bool = True) -> tuple[NetworkContext, bool]:
+    def parse_node_ctxt(self,
+                        ctxt: NetworkContext,
+                        node: gs.Node,
+                        channels_first: bool = True) -> tuple[NetworkContext, bool]:
 
         ctxt = ctxt.copy()
-        newCtxt, ret = super().parseNodeCtxt(ctxt, node, channels_first)
+        new_ctxt, ret = super().parse_node_ctxt(ctxt, node, channels_first)
 
         if ret:
 
-            if not self.operatorRepresentation['group'] == newCtxt.lookup(
-                    self.operatorRepresentation['weight']).shape[0]:
+            if not self.op_repr['group'] == new_ctxt.lookup(self.op_repr['weight']).shape[0]:
                 return ctxt, False
 
             inputs = ['data_in', 'weight', 'mul', 'add', 'shift']
-            for idx, inputNode in enumerate(node.inputs):
-                self.operatorRepresentation[inputs[idx]] = newCtxt.lookup(inputNode.name).name
+            for idx, input_node in enumerate(node.inputs):
+                self.op_repr[inputs[idx]] = new_ctxt.lookup(input_node.name).name
 
-            data_in = newCtxt.lookup(self.operatorRepresentation['data_in'])
-            data_out = newCtxt.lookup(self.operatorRepresentation['data_out'])
-            weight = newCtxt.lookup(self.operatorRepresentation['weight'])
+            data_in = new_ctxt.lookup(self.op_repr['data_in'])
+            data_out = new_ctxt.lookup(self.op_repr['data_out'])
+            weight = new_ctxt.lookup(self.op_repr['weight'])
 
-            if not newCtxt.is_global(self.operatorRepresentation['weight']):
+            if not new_ctxt.is_global(self.op_repr['weight']):
                 return ctxt, False
 
             # SCHEREMO: Transpose weights to be num filters last
-            newCtxt.globalObjects[self.operatorRepresentation['weight']].values = np.transpose(
+            new_ctxt.global_objects[self.op_repr['weight']].values = np.transpose(
                 weight.values,
                 list(range(len(weight.shape)))[1:] + [0])
 
-            return newCtxt, True
+            return new_ctxt, True
 
         return ctxt, False
 
 
 class CMSISConv2DParser(RQSConv2DParser):
 
-    def __init__(self, noBiasHoisting = True):
-        super().__init__(noBiasHoisting)
+    def __init__(self, no_bias_hoisting = True):
+        super().__init__(no_bias_hoisting)
 
-    def parseNode(self, node: gs.Node) -> (bool):
+    def parse_node(self, node: gs.Node) -> (bool):
 
-        wellFormed = super().parseNode(node)
-        if wellFormed:
+        well_formed = super().parse_node(node)
+        if well_formed:
             ret = all([
                 # Make sure padding is square
-                self.operatorRepresentation['group'] == 1,
-                self.operatorRepresentation['pads'][0] == self.operatorRepresentation['pads'][2],
-                self.operatorRepresentation['pads'][1] == self.operatorRepresentation['pads'][3],
-                self.operatorRepresentation['pads'][0] == self.operatorRepresentation['pads'][1],
+                self.op_repr['group'] == 1,
+                self.op_repr['pads'][0] == self.op_repr['pads'][2],
+                self.op_repr['pads'][1] == self.op_repr['pads'][3],
+                self.op_repr['pads'][0] == self.op_repr['pads'][1],
                 #self.operatorRepresentation['pads'][0] == 0,
                 # Don't support dilations
                 #all([coeff == 1 for coeff in self.operatorRepresentation['dilations']]),
@@ -116,36 +115,36 @@ class CMSISConv2DParser(RQSConv2DParser):
 
             return ret
 
-    def parseNodeCtxt(self,
-                      ctxt: NetworkContext,
-                      node: gs.Node,
-                      channels_first: bool = True) -> tuple[NetworkContext, bool]:
+    def parse_node_ctxt(self,
+                        ctxt: NetworkContext,
+                        node: gs.Node,
+                        channels_first: bool = True) -> tuple[NetworkContext, bool]:
 
         ctxt = ctxt.copy()
-        newCtxt, ret = super().parseNodeCtxt(ctxt, node, channels_first)
+        new_ctxt, ret = super().parse_node_ctxt(ctxt, node, channels_first)
 
         if ret:
             inputs = ['data_in', 'weight', 'mul', 'add', 'shift']
-            for idx, inputNode in enumerate(node.inputs):
-                self.operatorRepresentation[inputs[idx]] = ctxt.lookup(inputNode.name).name
+            for idx, input_node in enumerate(node.inputs):
+                self.op_repr[inputs[idx]] = ctxt.lookup(input_node.name).name
 
-            return newCtxt, True
+            return new_ctxt, True
 
         return ctxt, False
 
 
 class CMSISDWConv1DParser(RQSConv1DParser):
 
-    def __init__(self, noBiasHoisting = True):
-        super().__init__(noBiasHoisting)
+    def __init__(self, no_bias_hoisting = True):
+        super().__init__(no_bias_hoisting)
 
-    def parseNode(self, node: gs.Node) -> (bool):
+    def parse_node(self, node: gs.Node) -> (bool):
 
-        wellFormed = super().parseNode(node)
-        if wellFormed:
+        well_formed = super().parse_node(node)
+        if well_formed:
             ret = all([
                 # Make sure padding is square
-                self.operatorRepresentation['pads'][0] == self.operatorRepresentation['pads'][1],
+                self.op_repr['pads'][0] == self.op_repr['pads'][1],
                 #self.operatorRepresentation['pads'][0] == 0,
                 # Don't support dilations
                 #all([coeff == 1 for coeff in self.operatorRepresentation['dilations']]),
@@ -154,42 +153,41 @@ class CMSISDWConv1DParser(RQSConv1DParser):
 
             return ret
 
-    def parseNodeCtxt(self,
-                      ctxt: NetworkContext,
-                      node: gs.Node,
-                      channels_first: bool = True) -> tuple[NetworkContext, bool]:
+    def parse_node_ctxt(self,
+                        ctxt: NetworkContext,
+                        node: gs.Node,
+                        channels_first: bool = True) -> tuple[NetworkContext, bool]:
 
         ctxt = ctxt.copy()
-        newCtxt, ret = super().parseNodeCtxt(ctxt, node, channels_first)
+        new_ctxt, ret = super().parse_node_ctxt(ctxt, node, channels_first)
 
         if ret:
 
             inputs = ['data_in', 'weight', 'mul', 'add', 'shift']
-            for idx, inputNode in enumerate(node.inputs):
-                self.operatorRepresentation[inputs[idx]] = newCtxt.lookup(inputNode.name).name
+            for idx, input_node in enumerate(node.inputs):
+                self.op_repr[inputs[idx]] = new_ctxt.lookup(input_node.name).name
 
-            if not self.operatorRepresentation['group'] == newCtxt.lookup(
-                    self.operatorRepresentation['weight']).shape[-1]:
+            if not self.op_repr['group'] == new_ctxt.lookup(self.op_repr['weight']).shape[-1]:
                 return ctxt, False
 
-            return newCtxt, True
+            return new_ctxt, True
 
         return ctxt, False
 
 
 class CMSISConv1DParser(RQSConv1DParser):
 
-    def __init__(self, noBiasHoisting = True):
-        super().__init__(noBiasHoisting)
+    def __init__(self, no_bias_hoisting = True):
+        super().__init__(no_bias_hoisting)
 
-    def parseNode(self, node: gs.Node) -> (bool):
+    def parse_node(self, node: gs.Node) -> (bool):
 
-        wellFormed = super().parseNode(node)
-        if wellFormed:
+        well_formed = super().parse_node(node)
+        if well_formed:
             ret = all([
                 # Make sure padding is square
-                self.operatorRepresentation['group'] == 1,
-                self.operatorRepresentation['pads'][0] == self.operatorRepresentation['pads'][1],
+                self.op_repr['group'] == 1,
+                self.op_repr['pads'][0] == self.op_repr['pads'][1],
                 #self.operatorRepresentation['pads'][0] == 0,
                 # Don't support dilations
                 #all([coeff == 1 for coeff in self.operatorRepresentation['dilations']]),
@@ -198,94 +196,94 @@ class CMSISConv1DParser(RQSConv1DParser):
 
             return ret
 
-    def parseNodeCtxt(self,
-                      ctxt: NetworkContext,
-                      node: gs.Node,
-                      channels_first: bool = True) -> tuple[NetworkContext, bool]:
+    def parse_node_ctxt(self,
+                        ctxt: NetworkContext,
+                        node: gs.Node,
+                        channels_first: bool = True) -> tuple[NetworkContext, bool]:
 
         ctxt = ctxt.copy()
-        newCtxt, ret = super().parseNodeCtxt(ctxt, node, channels_first)
+        new_ctxt, ret = super().parse_node_ctxt(ctxt, node, channels_first)
 
         if ret:
             inputs = ['data_in', 'weight', 'mul', 'add', 'shift']
-            for idx, inputNode in enumerate(node.inputs):
-                self.operatorRepresentation[inputs[idx]] = ctxt.lookup(inputNode.name).name
+            for idx, input_node in enumerate(node.inputs):
+                self.op_repr[inputs[idx]] = ctxt.lookup(input_node.name).name
 
-            return newCtxt, True
+            return new_ctxt, True
 
         return ctxt, False
 
 
 class CMSISLinearParser(GEMMParser):
 
-    def __init__(self, noBiasHoisting = True):
-        super().__init__(noBiasHoisting)
+    def __init__(self, no_bias_hoisting = True):
+        super().__init__(no_bias_hoisting)
 
-    def parseNode(self, node: gs.Node) -> (bool):
+    def parse_node(self, node: gs.Node) -> (bool):
 
-        wellFormed = super().parseNode(node)
-        return wellFormed
+        well_formed = super().parse_node(node)
+        return well_formed
 
-    def parseNodeCtxt(self,
-                      ctxt: NetworkContext,
-                      node: gs.Node,
-                      channels_first: bool = True) -> tuple[NetworkContext, bool]:
+    def parse_node_ctxt(self,
+                        ctxt: NetworkContext,
+                        node: gs.Node,
+                        channels_first: bool = True) -> tuple[NetworkContext, bool]:
 
         ctxt = ctxt.copy()
-        newCtxt, ret = super().parseNodeCtxt(ctxt, node, channels_first)
+        new_ctxt, ret = super().parse_node_ctxt(ctxt, node, channels_first)
         if ret:
             # Try to transpose A offline if possible, else fail
-            if self.operatorRepresentation['transA'] == 1:
-                nameA = self.operatorRepresentation['A']
-                if newCtxt.is_global(nameA) and isinstance(newCtxt.lookup(nameA), ConstantBuffer):
-                    A = newCtxt.lookup(nameA)
-                    npA = np.asarray(A.values).reshape(A.shape)
-                    newA = np.transpose(npA, list(range(len(A.shape) - 2)) + [len(A.shape) - 1, len(A.shape) - 2])
-                    newCtxt.globalObjects[nameA].shape = newA.shape
-                    newCtxt.globalObjects[nameA].values = newA
-                    self.operatorRepresentation['transA'] = 0
+            if self.op_repr['transA'] == 1:
+                name_a = self.op_repr['A']
+                if new_ctxt.is_global(name_a) and isinstance(new_ctxt.lookup(name_a), ConstantBuffer):
+                    a = new_ctxt.lookup(name_a)
+                    np_a = np.asarray(a.values).reshape(a.shape)
+                    new_a = np.transpose(np_a, list(range(len(a.shape) - 2)) + [len(a.shape) - 1, len(a.shape) - 2])
+                    new_ctxt.global_objects[name_a].shape = new_a.shape
+                    new_ctxt.global_objects[name_a].values = new_a
+                    self.op_repr['transA'] = 0
                 else:
-                    return newCtxt, False
+                    return new_ctxt, False
 
             # Try to transpose B offline if possible, else fail
             # SCHEREMO: Magic trick - CMSIS works a bit weirdly with matmuls...
-            if self.operatorRepresentation['transB'] == 0:
-                nameB = self.operatorRepresentation['B']
-                if newCtxt.is_global(nameB) and isinstance(newCtxt.lookup(nameB), ConstantBuffer):
-                    B = newCtxt.lookup(nameB)
-                    npB = np.asarray(B.values).reshape(B.shape)
-                    newB = np.transpose(npB, list(range(len(B.shape) - 2)) + [len(B.shape) - 1, len(B.shape) - 2])
-                    newCtxt.globalObjects[nameB].values = newB
-                    newCtxt.globalObjects[nameB].shape = newB.shape
-                    self.operatorRepresentation['transB'] = 1
+            if self.op_repr['transB'] == 0:
+                name_b = self.op_repr['B']
+                if new_ctxt.is_global(name_b) and isinstance(new_ctxt.lookup(name_b), ConstantBuffer):
+                    b = new_ctxt.lookup(name_b)
+                    np_b = np.asarray(b.values).reshape(b.shape)
+                    new_b = np.transpose(np_b, list(range(len(b.shape) - 2)) + [len(b.shape) - 1, len(b.shape) - 2])
+                    new_ctxt.global_objects[name_b].values = new_b
+                    new_ctxt.global_objects[name_b].shape = new_b.shape
+                    self.op_repr['transB'] = 1
                 else:
-                    return newCtxt, False
+                    return new_ctxt, False
 
             # Try to scale A offline if possible, else fail
-            if self.operatorRepresentation['alpha'] != 1.0:
-                nameA = self.operatorRepresentation['A']
-                if newCtxt.is_global(nameA) and isinstance(newCtxt.lookup(nameA), ConstantBuffer):
-                    A = newCtxt.lookup(nameA)
-                    npA = np.asarray(A.values).reshape(A.shape)
-                    newA = npA * self.operatorRepresentation['beta']
-                    newCtxt.globalObjects[nameA].values = newA
-                    self.operatorRepresentation['alpha'] = 1.0
+            if self.op_repr['alpha'] != 1.0:
+                name_a = self.op_repr['A']
+                if new_ctxt.is_global(name_a) and isinstance(new_ctxt.lookup(name_a), ConstantBuffer):
+                    a = new_ctxt.lookup(name_a)
+                    np_a = np.asarray(a.values).reshape(a.shape)
+                    new_a = np_a * self.op_repr['beta']
+                    new_ctxt.global_objects[name_a].values = new_a
+                    self.op_repr['alpha'] = 1.0
                 else:
-                    return newCtxt, False
+                    return new_ctxt, False
 
             # Try to scale B offline if possible, else fail
-            if self.operatorRepresentation['beta'] != 1.0:
-                nameB = self.operatorRepresentation['B']
-                if newCtxt.is_global(nameB) and isinstance(newCtxt.lookup(nameB), ConstantBuffer):
-                    B = newCtxt.lookup(nameB)
-                    npB = np.asarray(B.values).reshape(B.shape)
-                    newB = npB * self.operatorRepresentation['beta']
-                    newCtxt.globalObjects[nameB].values = newB
-                    self.operatorRepresentation['beta'] = 1.0
+            if self.op_repr['beta'] != 1.0:
+                name_b = self.op_repr['B']
+                if new_ctxt.is_global(name_b) and isinstance(new_ctxt.lookup(name_b), ConstantBuffer):
+                    b = new_ctxt.lookup(name_b)
+                    np_b = np.asarray(b.values).reshape(b.shape)
+                    new_b = np_b * self.op_repr['beta']
+                    new_ctxt.global_objects[name_b].values = new_b
+                    self.op_repr['beta'] = 1.0
                 else:
-                    return newCtxt, False
+                    return new_ctxt, False
 
-            return newCtxt, True
+            return new_ctxt, True
 
         return ctxt, False
 
@@ -293,12 +291,12 @@ class CMSISLinearParser(GEMMParser):
 class CMSISGEMMParser(CMSISLinearParser, RQSParserInterface):
 
     def __init__(self):
-        super().__init__(noBiasHoisting = True)
+        super().__init__(no_bias_hoisting = True)
 
-    def parseNode(self, node: gs.Node) -> (bool):
+    def parse_node(self, node: gs.Node) -> (bool):
 
-        ret_linear = CMSISLinearParser.parseNode(self, node)
-        ret_rqs = RQSParserInterface.parseNode(self, node)
+        ret_linear = CMSISLinearParser.parse_node(self, node)
+        ret_rqs = RQSParserInterface.parse_node(self, node)
 
         ret = all([
             ret_linear == True,
@@ -308,24 +306,24 @@ class CMSISGEMMParser(CMSISLinearParser, RQSParserInterface):
         ])
 
         if ret:
-            self.operatorRepresentation['shift'] = int(node.attrs['shift'].values.item())
+            self.op_repr['shift'] = int(node.attrs['shift'].values.item())
 
         return ret
 
-    def parseNodeCtxt(self,
-                      ctxt: NetworkContext,
-                      node: gs.Node,
-                      channels_first: bool = True) -> tuple[NetworkContext, bool]:
+    def parse_node_ctxt(self,
+                        ctxt: NetworkContext,
+                        node: gs.Node,
+                        channels_first: bool = True) -> tuple[NetworkContext, bool]:
 
         ctxt = ctxt.copy()
-        newCtxt, ret = super().parseNodeCtxt(ctxt, node, channels_first)
+        new_ctxt, ret = super().parse_node_ctxt(ctxt, node, channels_first)
 
         if ret:
             inputs = ['A', 'B', 'C', 'mul', 'add']
-            for idx, inputNode in enumerate(node.inputs):
-                self.operatorRepresentation[inputs[idx]] = newCtxt.lookup(inputNode.name).name
+            for idx, input_node in enumerate(node.inputs):
+                self.op_repr[inputs[idx]] = new_ctxt.lookup(input_node.name).name
 
-            return newCtxt, True
+            return new_ctxt, True
 
         else:
             return ctxt, False
@@ -336,11 +334,11 @@ class CMSISMHSAParser(MHSAParser):
     def __init__(self):
         super().__init__()
 
-    def parseNode(self, node: gs.Node) -> (bool):
+    def parse_node(self, node: gs.Node) -> (bool):
 
-        wellFormed = super().parseNode(node)
+        well_formed = super().parse_node(node)
 
-        if wellFormed:
+        if well_formed:
             ret = all([
                 'isoftmaxA' in node.attrs,
                 'isoftmaxB' in node.attrs,
@@ -349,46 +347,40 @@ class CMSISMHSAParser(MHSAParser):
             ])
 
             if ret:
-                self.operatorRepresentation['signed'] = 1
-                self.operatorRepresentation['preattn_requant_shift'] = int(
-                    node.attrs['preattn_requant_shift'].values.item())
-                self.operatorRepresentation['preattn_requant_div'] = int(
+                self.op_repr['signed'] = 1
+                self.op_repr['preattn_requant_shift'] = int(node.attrs['preattn_requant_shift'].values.item())
+                self.op_repr['preattn_requant_div'] = int(
                     math.log2(int(node.attrs['preattn_requant_div'].values.item())))
-                self.operatorRepresentation['postattn_requant_shift'] = int(
-                    node.attrs['postattn_requant_shift'].values.item())
-                self.operatorRepresentation['postattn_requant_div'] = int(
+                self.op_repr['postattn_requant_shift'] = int(node.attrs['postattn_requant_shift'].values.item())
+                self.op_repr['postattn_requant_div'] = int(
                     math.log2(int(node.attrs['postattn_requant_div'].values.item())))
-                self.operatorRepresentation['wo_requant_shift'] = int(node.attrs['wo_requant_shift'].values.item())
-                self.operatorRepresentation['wo_requant_div'] = int(
-                    math.log2(int(node.attrs['wo_requant_div'].values.item())))
-                self.operatorRepresentation['wq_requant_shift'] = int(node.attrs['wq_requant_shift'].values.item())
-                self.operatorRepresentation['wq_requant_div'] = int(
-                    math.log2(int(node.attrs['wq_requant_div'].values.item())))
-                self.operatorRepresentation['wk_requant_shift'] = int(node.attrs['wk_requant_shift'].values.item())
-                self.operatorRepresentation['wk_requant_div'] = int(
-                    math.log2(int(node.attrs['wk_requant_div'].values.item())))
-                self.operatorRepresentation['wv_requant_shift'] = int(node.attrs['wv_requant_shift'].values.item())
-                self.operatorRepresentation['wv_requant_div'] = int(
-                    math.log2(int(node.attrs['wv_requant_div'].values.item())))
-                self.operatorRepresentation['isoftmaxA'] = int(node.attrs['isoftmaxA'].values.item())
-                self.operatorRepresentation['isoftmaxB'] = int(node.attrs['isoftmaxB'].values.item())
-                self.operatorRepresentation['isoftmaxC'] = int(node.attrs['isoftmaxC'].values.item())
-                self.operatorRepresentation['isoftmaxlog2'] = int(node.attrs['isoftmaxlog2'].values.item())
+                self.op_repr['wo_requant_shift'] = int(node.attrs['wo_requant_shift'].values.item())
+                self.op_repr['wo_requant_div'] = int(math.log2(int(node.attrs['wo_requant_div'].values.item())))
+                self.op_repr['wq_requant_shift'] = int(node.attrs['wq_requant_shift'].values.item())
+                self.op_repr['wq_requant_div'] = int(math.log2(int(node.attrs['wq_requant_div'].values.item())))
+                self.op_repr['wk_requant_shift'] = int(node.attrs['wk_requant_shift'].values.item())
+                self.op_repr['wk_requant_div'] = int(math.log2(int(node.attrs['wk_requant_div'].values.item())))
+                self.op_repr['wv_requant_shift'] = int(node.attrs['wv_requant_shift'].values.item())
+                self.op_repr['wv_requant_div'] = int(math.log2(int(node.attrs['wv_requant_div'].values.item())))
+                self.op_repr['isoftmaxA'] = int(node.attrs['isoftmaxA'].values.item())
+                self.op_repr['isoftmaxB'] = int(node.attrs['isoftmaxB'].values.item())
+                self.op_repr['isoftmaxC'] = int(node.attrs['isoftmaxC'].values.item())
+                self.op_repr['isoftmaxlog2'] = int(node.attrs['isoftmaxlog2'].values.item())
 
             return ret
 
         return False
 
-    def parseNodeCtxt(self,
-                      ctxt: NetworkContext,
-                      node: gs.Node,
-                      channels_first: bool = True) -> tuple[NetworkContext, bool]:
+    def parse_node_ctxt(self,
+                        ctxt: NetworkContext,
+                        node: gs.Node,
+                        channels_first: bool = True) -> tuple[NetworkContext, bool]:
 
         ctxt = ctxt.copy()
-        newCtxt, ret = super().parseNodeCtxt(ctxt, node, channels_first)
+        new_ctxt, ret = super().parse_node_ctxt(ctxt, node, channels_first)
 
         if ret:
-            return newCtxt, ret
+            return new_ctxt, ret
         else:
             return ctxt, False
 
@@ -398,22 +390,22 @@ class CMSISLinearAttentionParser(LinearAttentionParser):
     def __init__(self):
         super().__init__()
 
-    def parseNode(self, node: gs.Node) -> (bool):
+    def parse_node(self, node: gs.Node) -> (bool):
 
-        wellFormed = super().parseNode(node)
-        self.operatorRepresentation['signed'] = 1
-        return wellFormed
+        well_formed = super().parse_node(node)
+        self.op_repr['signed'] = 1
+        return well_formed
 
-    def parseNodeCtxt(self,
-                      ctxt: NetworkContext,
-                      node: gs.Node,
-                      channels_first: bool = True) -> tuple[NetworkContext, bool]:
+    def parse_node_ctxt(self,
+                        ctxt: NetworkContext,
+                        node: gs.Node,
+                        channels_first: bool = True) -> tuple[NetworkContext, bool]:
 
         ctxt = ctxt.copy()
-        newCtxt, ret = super().parseNodeCtxt(ctxt, node, channels_first)
+        new_ctxt, ret = super().parse_node_ctxt(ctxt, node, channels_first)
 
         if ret:
-            return newCtxt, ret
+            return new_ctxt, ret
         else:
             return ctxt, False
 
@@ -423,79 +415,79 @@ class CMSISCLCAParser(CLCAParser):
     def __init__(self):
         super().__init__()
 
-    def parseNode(self, node: gs.Node) -> (bool):
+    def parse_node(self, node: gs.Node) -> (bool):
 
-        wellFormed = super().parseNode(node)
-        return wellFormed
+        well_formed = super().parse_node(node)
+        return well_formed
 
-    def parseNodeCtxt(self,
-                      ctxt: NetworkContext,
-                      node: gs.Node,
-                      channels_first: bool = True) -> tuple[NetworkContext, bool]:
+    def parse_node_ctxt(self,
+                        ctxt: NetworkContext,
+                        node: gs.Node,
+                        channels_first: bool = True) -> tuple[NetworkContext, bool]:
 
         ctxt = ctxt.copy()
-        newCtxt, ret = super().parseNodeCtxt(ctxt, node, channels_first)
+        new_ctxt, ret = super().parse_node_ctxt(ctxt, node, channels_first)
         if ret:
             # Div to shift:
-            newCtxt.globalObjects[self.operatorRepresentation['wq_requant_div']].values = np.log2(
-                newCtxt.globalObjects[self.operatorRepresentation['wq_requant_div']].values).astype('int')
-            newCtxt.globalObjects[self.operatorRepresentation['wk_requant_div']].values = np.log2(
-                newCtxt.globalObjects[self.operatorRepresentation['wk_requant_div']].values).astype('int')
-            newCtxt.globalObjects[self.operatorRepresentation['wv_requant_div']].values = np.log2(
-                newCtxt.globalObjects[self.operatorRepresentation['wv_requant_div']].values).astype('int')
-            newCtxt.globalObjects[self.operatorRepresentation['wo_requant_div']].values = np.log2(
-                newCtxt.globalObjects[self.operatorRepresentation['wo_requant_div']].values).astype('int')
-            newCtxt.globalObjects[self.operatorRepresentation['kdiv_requant_div']].values = np.log2(
-                newCtxt.globalObjects[self.operatorRepresentation['kdiv_requant_div']].values).astype('int')
-            newCtxt.globalObjects[self.operatorRepresentation['preattn_requant_div']].values = np.log2(
-                newCtxt.globalObjects[self.operatorRepresentation['preattn_requant_div']].values).astype('int')
-            newCtxt.globalObjects[self.operatorRepresentation['postattn_requant_div']].values = np.log2(
-                newCtxt.globalObjects[self.operatorRepresentation['postattn_requant_div']].values).astype('int')
+            new_ctxt.global_objects[self.op_repr['wq_requant_div']].values = np.log2(
+                new_ctxt.global_objects[self.op_repr['wq_requant_div']].values).astype('int')
+            new_ctxt.global_objects[self.op_repr['wk_requant_div']].values = np.log2(
+                new_ctxt.global_objects[self.op_repr['wk_requant_div']].values).astype('int')
+            new_ctxt.global_objects[self.op_repr['wv_requant_div']].values = np.log2(
+                new_ctxt.global_objects[self.op_repr['wv_requant_div']].values).astype('int')
+            new_ctxt.global_objects[self.op_repr['wo_requant_div']].values = np.log2(
+                new_ctxt.global_objects[self.op_repr['wo_requant_div']].values).astype('int')
+            new_ctxt.global_objects[self.op_repr['kdiv_requant_div']].values = np.log2(
+                new_ctxt.global_objects[self.op_repr['kdiv_requant_div']].values).astype('int')
+            new_ctxt.global_objects[self.op_repr['preattn_requant_div']].values = np.log2(
+                new_ctxt.global_objects[self.op_repr['preattn_requant_div']].values).astype('int')
+            new_ctxt.global_objects[self.op_repr['postattn_requant_div']].values = np.log2(
+                new_ctxt.global_objects[self.op_repr['postattn_requant_div']].values).astype('int')
 
             # Fold additions:
-            newCtxt.globalObjects[self.operatorRepresentation['wo_bias']].values = newCtxt.globalObjects[
-                self.operatorRepresentation['wo_bias']].values + (
-                    newCtxt.globalObjects[self.operatorRepresentation['wo_requant_add']].values /
-                    newCtxt.globalObjects[self.operatorRepresentation['wo_requant_mul']].values).astype('int')
-            newCtxt.globalObjects[self.operatorRepresentation['wo_requant_add']]._deploy = False
-            newCtxt.globalObjects[self.operatorRepresentation['wq_bias']].values = newCtxt.globalObjects[
-                self.operatorRepresentation['wq_bias']].values + (
-                    newCtxt.globalObjects[self.operatorRepresentation['wq_requant_add']].values /
-                    newCtxt.globalObjects[self.operatorRepresentation['wq_requant_mul']].values).astype('int')
-            newCtxt.globalObjects[self.operatorRepresentation['wq_requant_add']]._deploy = False
-            newCtxt.globalObjects[self.operatorRepresentation['wk_bias']].values = newCtxt.globalObjects[
-                self.operatorRepresentation['wk_bias']].values + (
-                    newCtxt.globalObjects[self.operatorRepresentation['wv_requant_add']].values /
-                    newCtxt.globalObjects[self.operatorRepresentation['wv_requant_mul']].values).astype('int')
-            newCtxt.globalObjects[self.operatorRepresentation['wv_requant_add']]._deploy = False
+            new_ctxt.global_objects[
+                self.op_repr['wo_bias']].values = new_ctxt.global_objects[self.op_repr['wo_bias']].values + (
+                    new_ctxt.global_objects[self.op_repr['wo_requant_add']].values /
+                    new_ctxt.global_objects[self.op_repr['wo_requant_mul']].values).astype('int')
+            new_ctxt.global_objects[self.op_repr['wo_requant_add']]._deploy = False
+            new_ctxt.global_objects[
+                self.op_repr['wq_bias']].values = new_ctxt.global_objects[self.op_repr['wq_bias']].values + (
+                    new_ctxt.global_objects[self.op_repr['wq_requant_add']].values /
+                    new_ctxt.global_objects[self.op_repr['wq_requant_mul']].values).astype('int')
+            new_ctxt.global_objects[self.op_repr['wq_requant_add']]._deploy = False
+            new_ctxt.global_objects[
+                self.op_repr['wk_bias']].values = new_ctxt.global_objects[self.op_repr['wk_bias']].values + (
+                    new_ctxt.global_objects[self.op_repr['wv_requant_add']].values /
+                    new_ctxt.global_objects[self.op_repr['wv_requant_mul']].values).astype('int')
+            new_ctxt.global_objects[self.op_repr['wv_requant_add']]._deploy = False
 
             # Rescale requant adds:
-            newCtxt.globalObjects[self.operatorRepresentation['postattn_requant_add']].values = (
-                newCtxt.globalObjects[self.operatorRepresentation['postattn_requant_add']].values /
-                newCtxt.globalObjects[self.operatorRepresentation['postattn_requant_mul']].values).astype('int')
-            newCtxt.globalObjects[self.operatorRepresentation['preattn_requant_add']].values = (
-                newCtxt.globalObjects[self.operatorRepresentation['preattn_requant_add']].values /
-                newCtxt.globalObjects[self.operatorRepresentation['preattn_requant_mul']].values).astype('int')
-            newCtxt.globalObjects[self.operatorRepresentation['kdiv_requant_add']].values = (
-                newCtxt.globalObjects[self.operatorRepresentation['kdiv_requant_add']].values /
-                newCtxt.globalObjects[self.operatorRepresentation['kdiv_requant_mul']].values).astype('int')
-            newCtxt.globalObjects[self.operatorRepresentation['wk_requant_add']].values = (
-                newCtxt.globalObjects[self.operatorRepresentation['wk_requant_add']].values /
-                newCtxt.globalObjects[self.operatorRepresentation['wk_requant_mul']].values).astype('int')
-            newCtxt.globalObjects[self.operatorRepresentation['wo_requant_add']].values = (
-                newCtxt.globalObjects[self.operatorRepresentation['wo_requant_add']].values /
-                newCtxt.globalObjects[self.operatorRepresentation['wo_requant_mul']].values).astype('int')
-            newCtxt.globalObjects[self.operatorRepresentation['wq_requant_add']].values = (
-                newCtxt.globalObjects[self.operatorRepresentation['wq_requant_add']].values /
-                newCtxt.globalObjects[self.operatorRepresentation['wq_requant_mul']].values).astype('int')
-            newCtxt.globalObjects[self.operatorRepresentation['wv_requant_add']].values = (
-                newCtxt.globalObjects[self.operatorRepresentation['wv_requant_add']].values /
-                newCtxt.globalObjects[self.operatorRepresentation['wv_requant_mul']].values).astype('int')
+            new_ctxt.global_objects[self.op_repr['postattn_requant_add']].values = (
+                new_ctxt.global_objects[self.op_repr['postattn_requant_add']].values /
+                new_ctxt.global_objects[self.op_repr['postattn_requant_mul']].values).astype('int')
+            new_ctxt.global_objects[self.op_repr['preattn_requant_add']].values = (
+                new_ctxt.global_objects[self.op_repr['preattn_requant_add']].values /
+                new_ctxt.global_objects[self.op_repr['preattn_requant_mul']].values).astype('int')
+            new_ctxt.global_objects[self.op_repr['kdiv_requant_add']].values = (
+                new_ctxt.global_objects[self.op_repr['kdiv_requant_add']].values /
+                new_ctxt.global_objects[self.op_repr['kdiv_requant_mul']].values).astype('int')
+            new_ctxt.global_objects[self.op_repr['wk_requant_add']].values = (
+                new_ctxt.global_objects[self.op_repr['wk_requant_add']].values /
+                new_ctxt.global_objects[self.op_repr['wk_requant_mul']].values).astype('int')
+            new_ctxt.global_objects[self.op_repr['wo_requant_add']].values = (
+                new_ctxt.global_objects[self.op_repr['wo_requant_add']].values /
+                new_ctxt.global_objects[self.op_repr['wo_requant_mul']].values).astype('int')
+            new_ctxt.global_objects[self.op_repr['wq_requant_add']].values = (
+                new_ctxt.global_objects[self.op_repr['wq_requant_add']].values /
+                new_ctxt.global_objects[self.op_repr['wq_requant_mul']].values).astype('int')
+            new_ctxt.global_objects[self.op_repr['wv_requant_add']].values = (
+                new_ctxt.global_objects[self.op_repr['wv_requant_add']].values /
+                new_ctxt.global_objects[self.op_repr['wv_requant_mul']].values).astype('int')
 
             # Delta into mul
-            newCtxt.globalObjects[self.operatorRepresentation['kdiv_requant_mul']].values = newCtxt.globalObjects[
-                self.operatorRepresentation['kdiv_requant_mul']].values * self.operatorRepresentation['Delta']
+            new_ctxt.global_objects[self.op_repr['kdiv_requant_mul']].values = new_ctxt.global_objects[
+                self.op_repr['kdiv_requant_mul']].values * self.op_repr['Delta']
 
-            return newCtxt, ret
+            return new_ctxt, ret
         else:
             return ctxt, False

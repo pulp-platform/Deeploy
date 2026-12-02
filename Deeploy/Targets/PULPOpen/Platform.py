@@ -11,7 +11,7 @@ from Deeploy.DeeployTypes import ConstantBuffer, DeploymentEngine, DeploymentPla
     NodeTemplate, StructBuffer, TopologyOptimizer, TransientBuffer, VariableBuffer
 from Deeploy.MemoryLevelExtension.MemoryLevels import MemoryHierarchy, MemoryLevel
 from Deeploy.MemoryLevelExtension.NetworkDeployers.MemoryLevelDeployer import MemoryPlatform, MemoryPlatformWrapper
-from Deeploy.Targets.Generic.Bindings import BasicGEMMBindings, BasicRQIntegerDivBinding
+from Deeploy.Targets.Generic.Bindings import basic_gemm_bindings, basic_rq_integer_div_binding
 from Deeploy.Targets.Generic.Layers import AddLayer, BatchNormalizationLayer, ConcatLayer, ConvLayer, \
     ConvTransposeLayer, GatherLayer, GELUGradLayer, GELULayer, GEMMLayer, LayerNormGradLayer, LayerNormLayer, \
     MatMulLayer, MaxPoolLayer, MulLayer, PadLayer, QuantLayer, ReduceLogSumExpLayer, ReduceMeanLayer, ReduceSumLayer, \
@@ -29,216 +29,221 @@ from Deeploy.Targets.Generic.Templates import AllocateTemplate as BasicAllocateT
 from Deeploy.Targets.Generic.TopologyOptimizationPasses.Passes import DequantPatternPass, IntegerDivRequantMergePass, \
     MergeConstAddAndRequantPass, MergeTrueIntegerDivRequantShiftPass, QuantPatternPass, RQSSplitPass, \
     SkipEmptyConcatPass, SkipUnityRequantPass, iGELURequantMergePass, iHardswishRequantMergePass
-from Deeploy.Targets.PULPOpen.Bindings import BasicDequantBindings, BasicQuantBindings, PULPDMASliceBindings, \
-    PULPDWConv1DBinding
+from Deeploy.Targets.PULPOpen.Bindings import basic_dequant_bindings, basic_quant_bindings, pulp_dma_slice_bindings, \
+    pulp_dw_conv1d_binding
 from Deeploy.Targets.PULPOpen.Layers import PULPRQSConvLayer, PULPRQSGEMMLayer
 from Deeploy.Targets.PULPOpen.Parsers import PULPConv1DParser, PULPConv2DParser, PULPConvTranspose2DParser, \
     PULPDWConv1DParser, PULPDWConv2DParser, PULPFPConv2DParser, PULPFPDWConv2DParser, PULPGEMMParser, \
     PULPMatrixVecParser, PULPPWConv2DParser, PULPReduceMeanParser, PULPStemConv2DParser, PULPTallGEMMParser
 from Deeploy.Targets.PULPOpen.Templates import AllocateTemplate, FreeTemplate
-from Deeploy.Targets.PULPOpen.Tiler import PULPAddTilingReadyBindings, PULPBatchNormTilingReadyBindings, \
-    PULPConcatTilingReadyBindings, PULPConv2DTilingReadyBindings, PULPConvTranspose2DTilingReadyBindings, \
-    PULPDWConv2DTilingReadyBindings, PULPFlattenTilingReadyBindings, PULPFPGELUGradTilingReadyBindings, \
-    PULPFPGELUTilingReadyBindings, PULPFPGEMMTilingReadyBindings, PULPGatherTilingReadyBindings, \
-    PULPiHardswishTilingReadyBindings, PULPiRMSNormTilingReadyBindings, PULPiRQSGELUTilingReadyBindings, \
-    PULPLayernormGradTilingReadyBindings, PULPLayernormTilingReadyBindings, PULPMatMulTilingReadyBindings, \
-    PULPMaxPool1DTilingReadyBindings, PULPMaxPool2DTilingReadyBindings, PULPMulTilingReadyBindings, \
-    PULPPad1DTilingReadyBindings, PULPPad2DTilingReadyBindings, PULPReduceLogSumExpTilingReadyBindings, \
-    PULPReduceMeanTilingReadyBindings, PULPReduceSumTilingReadyBindings, PULPReluTilingReadyBindings, \
-    PULPRQAddTilingReadyBindings, PULPRQSConv1DTilingReadyBindings, PULPRQSConv2DTilingReadyBindings, \
-    PULPRQSDWConv2DTilingReadyBindings, PULPRQSGEMMTilingReadyBindings, PULPRQSiHardswishTilingReadyBindings, \
-    PULPRQSMatrixVecTilingReadyBindings, PULPRQSPWConv2DTilingReadyBindings, PULPRQSStemConv2DTilingReadyBindings, \
-    PULPRQSTallGEMMTilingReadyBindings, PULPRQSTilingReadyBindings, PULPSGDTilingReadyBindings, \
-    PULPSliceTilingReadyBindings, PULPSoftmaxCrossEntropyGradTilingReadyBindings, \
-    PULPSoftmaxCrossEntropyTilingReadyBindings, PULPSoftmaxGradTilingReadyBindings, PULPSoftmaxTilingReadyBindings, \
-    PULPTransposeTilingReadyBindings, PULPUniformRQSTilingReadyBindings
+from Deeploy.Targets.PULPOpen.Tiler import pulp_add_tiling_ready_bindings, pulp_batch_norm_tiling_ready_bindings, \
+    pulp_concat_tiling_ready_bindings, pulp_conv2d_tiling_ready_bindings, pulp_conv_transpose2d_tiling_ready_bindings, \
+    pulp_dw_conv2d_tiling_ready_bindings, pulp_flatten_tiling_ready_bindings, pulp_fp_gelu_grad_tiling_ready_bindings, \
+    pulp_fp_gelu_tiling_ready_bindings, pulp_fp_gemm_tiling_ready_bindings, pulp_gather_tiling_ready_bindings, \
+    pulp_i_hardswish_tiling_ready_bindings, pulp_i_rms_norm_tiling_ready_bindings, \
+    pulp_i_rqs_gelu_tiling_ready_bindings, pulp_layernorm_grad_tiling_ready_bindings, \
+    pulp_layernorm_tiling_ready_bindings, pulp_mat_mul_tiling_ready_bindings, pulp_max_pool1d_tiling_ready_bindings, \
+    pulp_max_pool2d_tiling_ready_bindings, pulp_mul_tiling_ready_bindings, pulp_pad1d_tiling_ready_bindings, \
+    pulp_pad2d_tiling_ready_bindings, pulp_reduce_log_sum_exp_tiling_ready_bindings, \
+    pulp_reduce_mean_tiling_ready_bindings, pulp_reduce_sum_tiling_ready_bindings, pulp_relu_tiling_ready_bindings, \
+    pulp_rq_add_tiling_ready_bindings, pulp_rqs_conv1d_tiling_ready_bindings, pulp_rqs_conv2d_tiling_ready_bindings, \
+    pulp_rqs_dw_conv2d_tiling_ready_bindings, pulp_rqs_gemm_tiling_ready_bindings, \
+    pulp_rqs_i_hardswish_tiling_ready_bindings, pulp_rqs_matrix_vec_tiling_ready_bindings, \
+    pulp_rqs_pw_conv2d_tiling_ready_bindings, pulp_rqs_stem_conv2d_tiling_ready_bindings, \
+    pulp_rqs_tall_gemm_tiling_ready_bindings, pulp_rqs_tiling_ready_bindings, pulp_sgd_tiling_ready_bindings, \
+    pulp_slice_tiling_ready_bindings, pulp_softmax_cross_entropy_grad_tiling_ready_bindings, \
+    pulp_softmax_cross_entropy_tiling_ready_bindings, pulp_softmax_grad_tiling_ready_bindings, \
+    pulp_softmax_tiling_ready_bindings, pulp_transpose_tiling_ready_bindings, pulp_uniform_rqs_tiling_ready_bindings
 from Deeploy.Targets.PULPOpen.TopologyOptimizationPasses.Passes import PULPAddRequantMergePass, \
     PULPConvRequantMergePass, PULPGEMMRequantMergePass, PULPMatMulRequantMergePass
 
-RQAddMapper = NodeMapper(RQAddParser(), PULPRQAddTilingReadyBindings)
-AddMapper = NodeMapper(AddParser(), PULPAddTilingReadyBindings)
-FlattenMapper = NodeMapper(FlattenParser(), PULPFlattenTilingReadyBindings)
-GELUMapper = NodeMapper(GELUParser(), PULPFPGELUTilingReadyBindings)
-GELUGradMapper = NodeMapper(GELUGradParser(), PULPFPGELUGradTilingReadyBindings)
-GatherMapper = NodeMapper(GatherParser(), PULPGatherTilingReadyBindings)
-MulMapper = NodeMapper(MulParser(), PULPMulTilingReadyBindings)
-Pad1DMapper = NodeMapper(Pad1DParser(), PULPPad1DTilingReadyBindings)
-Pad2DMapper = NodeMapper(Pad2DParser(), PULPPad2DTilingReadyBindings)
-ReshapeMapper = NodeMapper(ReshapeParser(), PULPFlattenTilingReadyBindings)
-TransposeMapper = NodeMapper(TransposeParser(), PULPTransposeTilingReadyBindings)
-UnsqueezeMapper = NodeMapper(UnsqueezeParser(), PULPFlattenTilingReadyBindings)
+rq_add_mapper = NodeMapper(RQAddParser(), pulp_rq_add_tiling_ready_bindings)
+add_mapper = NodeMapper(AddParser(), pulp_add_tiling_ready_bindings)
+flatten_mapper = NodeMapper(FlattenParser(), pulp_flatten_tiling_ready_bindings)
+gelu_mapper = NodeMapper(GELUParser(), pulp_fp_gelu_tiling_ready_bindings)
+gelu_grad_mapper = NodeMapper(GELUGradParser(), pulp_fp_gelu_grad_tiling_ready_bindings)
+gather_mapper = NodeMapper(GatherParser(), pulp_gather_tiling_ready_bindings)
+mul_mapper = NodeMapper(MulParser(), pulp_mul_tiling_ready_bindings)
+pad1d_mapper = NodeMapper(Pad1DParser(), pulp_pad1d_tiling_ready_bindings)
+pad2d_mapper = NodeMapper(Pad2DParser(), pulp_pad2d_tiling_ready_bindings)
+reshape_mapper = NodeMapper(ReshapeParser(), pulp_flatten_tiling_ready_bindings)
+transpose_mapper = NodeMapper(TransposeParser(), pulp_transpose_tiling_ready_bindings)
+unsqueeze_mapper = NodeMapper(UnsqueezeParser(), pulp_flatten_tiling_ready_bindings)
 
-RequantShiftMapper = NodeMapper(RequantShiftParser(), PULPRQSTilingReadyBindings)
-UniformRequantShiftMapper = NodeMapper(UniformRequantShiftParser(), PULPUniformRQSTilingReadyBindings)
+requant_shift_mapper = NodeMapper(RequantShiftParser(), pulp_rqs_tiling_ready_bindings)
+uniform_requant_shift_mapper = NodeMapper(UniformRequantShiftParser(), pulp_uniform_rqs_tiling_ready_bindings)
 
-ReduceMeanMapper = NodeMapper(PULPReduceMeanParser(), PULPReduceMeanTilingReadyBindings)
-ReduceLogSumExpMapper = NodeMapper(ReduceLogSumExpParser(), PULPReduceLogSumExpTilingReadyBindings)
-ReduceSumMapper = NodeMapper(ReduceSumParser(), PULPReduceSumTilingReadyBindings)
-MatMulMapper = NodeMapper(MatMulParser(), PULPMatMulTilingReadyBindings)
-RQIntegerDivMapper = NodeMapper(RQIntegerDivParser(), [BasicRQIntegerDivBinding])
-RQGELU_int8_Mapper = NodeMapper(RQSiGELUParser(), PULPiRQSGELUTilingReadyBindings)
+reduce_mean_mapper = NodeMapper(PULPReduceMeanParser(), pulp_reduce_mean_tiling_ready_bindings)
+reduce_log_sum_exp_mapper = NodeMapper(ReduceLogSumExpParser(), pulp_reduce_log_sum_exp_tiling_ready_bindings)
+reduce_sum_mapper = NodeMapper(ReduceSumParser(), pulp_reduce_sum_tiling_ready_bindings)
+mat_mul_mapper = NodeMapper(MatMulParser(), pulp_mat_mul_tiling_ready_bindings)
+rq_integer_div_mapper = NodeMapper(RQIntegerDivParser(), [basic_rq_integer_div_binding])
+rq_gelu_int8_mapper = NodeMapper(RQSiGELUParser(), pulp_i_rqs_gelu_tiling_ready_bindings)
 
-Conv1DMapper = NodeMapper(PULPConv1DParser(), PULPRQSConv1DTilingReadyBindings)
-DWConv1DMapper = NodeMapper(PULPDWConv1DParser(), [PULPDWConv1DBinding])
-FPConv2DMapper = NodeMapper(PULPFPConv2DParser(), PULPConv2DTilingReadyBindings)
-Conv2DMapper = NodeMapper(PULPConv2DParser(), PULPRQSConv2DTilingReadyBindings)
-PWConv2DMapper = NodeMapper(PULPPWConv2DParser(), PULPRQSPWConv2DTilingReadyBindings)
-StemConv2DMapper = NodeMapper(PULPStemConv2DParser(), PULPRQSStemConv2DTilingReadyBindings)
-FPDWConv2DMapper = NodeMapper(PULPFPDWConv2DParser(), PULPDWConv2DTilingReadyBindings)
-DWConv2DMapper = NodeMapper(PULPDWConv2DParser(), PULPRQSDWConv2DTilingReadyBindings)
-ConvTranspose2DMapper = NodeMapper(PULPConvTranspose2DParser(), PULPConvTranspose2DTilingReadyBindings)
-GEMMMapper = NodeMapper(PULPGEMMParser(), PULPRQSGEMMTilingReadyBindings)
-FloatGEMMMapper = NodeMapper(GEMMParser(), PULPFPGEMMTilingReadyBindings)
-MatrixVecMapper = NodeMapper(PULPMatrixVecParser(), PULPRQSMatrixVecTilingReadyBindings)
-TallGEMMMapper = NodeMapper(PULPTallGEMMParser(), PULPRQSTallGEMMTilingReadyBindings)
-MaxPool1DMapper = NodeMapper(MaxPool1DParser(), PULPMaxPool1DTilingReadyBindings)
-MaxPool2DMapper = NodeMapper(MaxPool2DParser(), PULPMaxPool2DTilingReadyBindings)
-LayerNormMapper = NodeMapper(LayerNormParser(), PULPLayernormTilingReadyBindings)
-LayerNormGradMapper = NodeMapper(LayerNormGradParser(), PULPLayernormGradTilingReadyBindings)
-ReluMapper = NodeMapper(ReluParser(), PULPReluTilingReadyBindings)
-SoftmaxMapper = NodeMapper(SoftmaxParser(), PULPSoftmaxTilingReadyBindings)
-SoftmaxGradMapper = NodeMapper(SoftmaxGradParser(), PULPSoftmaxGradTilingReadyBindings)
-Softmax_int8_Mapper = NodeMapper(iSoftmaxParser(), PULPSoftmaxTilingReadyBindings)
+conv1d_mapper = NodeMapper(PULPConv1DParser(), pulp_rqs_conv1d_tiling_ready_bindings)
+dw_conv1d_mapper = NodeMapper(PULPDWConv1DParser(), [pulp_dw_conv1d_binding])
+fp_conv2d_mapper = NodeMapper(PULPFPConv2DParser(), pulp_conv2d_tiling_ready_bindings)
+conv2d_mapper = NodeMapper(PULPConv2DParser(), pulp_rqs_conv2d_tiling_ready_bindings)
+pw_conv2d_mapper = NodeMapper(PULPPWConv2DParser(), pulp_rqs_pw_conv2d_tiling_ready_bindings)
+stem_conv2d_mapper = NodeMapper(PULPStemConv2DParser(), pulp_rqs_stem_conv2d_tiling_ready_bindings)
+fp_dw_conv2d_mapper = NodeMapper(PULPFPDWConv2DParser(), pulp_dw_conv2d_tiling_ready_bindings)
+dw_conv2d_mapper = NodeMapper(PULPDWConv2DParser(), pulp_rqs_dw_conv2d_tiling_ready_bindings)
+conv_transpose2d_mapper = NodeMapper(PULPConvTranspose2DParser(), pulp_conv_transpose2d_tiling_ready_bindings)
+gemm_mapper = NodeMapper(PULPGEMMParser(), pulp_rqs_gemm_tiling_ready_bindings)
+float_gemm_mapper = NodeMapper(GEMMParser(), pulp_fp_gemm_tiling_ready_bindings)
+matrix_vec_mapper = NodeMapper(PULPMatrixVecParser(), pulp_rqs_matrix_vec_tiling_ready_bindings)
+tall_gemm_mapper = NodeMapper(PULPTallGEMMParser(), pulp_rqs_tall_gemm_tiling_ready_bindings)
+max_pool1d_mapper = NodeMapper(MaxPool1DParser(), pulp_max_pool1d_tiling_ready_bindings)
+max_pool2d_mapper = NodeMapper(MaxPool2DParser(), pulp_max_pool2d_tiling_ready_bindings)
+layer_norm_mapper = NodeMapper(LayerNormParser(), pulp_layernorm_tiling_ready_bindings)
+layer_norm_grad_mapper = NodeMapper(LayerNormGradParser(), pulp_layernorm_grad_tiling_ready_bindings)
+relu_mapper = NodeMapper(ReluParser(), pulp_relu_tiling_ready_bindings)
+softmax_mapper = NodeMapper(SoftmaxParser(), pulp_softmax_tiling_ready_bindings)
+softmax_grad_mapper = NodeMapper(SoftmaxGradParser(), pulp_softmax_grad_tiling_ready_bindings)
+softmax_int8_mapper = NodeMapper(iSoftmaxParser(), pulp_softmax_tiling_ready_bindings)
 
-ConcatMapper = NodeMapper(ConcatParser(), PULPConcatTilingReadyBindings)
+concat_mapper = NodeMapper(ConcatParser(), pulp_concat_tiling_ready_bindings)
 
-DMASliceMapper = NodeMapper(SliceParser(), PULPDMASliceBindings)
+dma_slice_mapper = NodeMapper(SliceParser(), pulp_dma_slice_bindings)
 
-SliceMapper = NodeMapper(SliceParser(), PULPSliceTilingReadyBindings)
+slice_mapper = NodeMapper(SliceParser(), pulp_slice_tiling_ready_bindings)
 
-iRMSNormMapper = NodeMapper(iRMSNormParser(), PULPiRMSNormTilingReadyBindings)
+i_rms_norm_mapper = NodeMapper(iRMSNormParser(), pulp_i_rms_norm_tiling_ready_bindings)
 
-iHardswishMapper = NodeMapper(iHardswishParser(), PULPiHardswishTilingReadyBindings)
-RQSiHardswishMapper = NodeMapper(RQSiHardswishParser(), PULPRQSiHardswishTilingReadyBindings)
-SoftmaxCrossEntropyLossMapper = NodeMapper(SoftmaxCrossEntropyLossParser(), PULPSoftmaxCrossEntropyTilingReadyBindings)
-SoftmaxCrossEntropyLossGradMapper = NodeMapper(SoftmaxCrossEntropyLossGradParser(),
-                                               PULPSoftmaxCrossEntropyGradTilingReadyBindings)
-SGDMapper = NodeMapper(SGDParser(), PULPSGDTilingReadyBindings)
-QuantMapper = NodeMapper(QuantParser(), BasicQuantBindings)
-DequantMapper = NodeMapper(DequantParser(), BasicDequantBindings)
-GEMMDequantMapper = NodeMapper(PULPGEMMParser(), BasicGEMMBindings)
+i_hardswish_mapper = NodeMapper(iHardswishParser(), pulp_i_hardswish_tiling_ready_bindings)
+rqs_i_hardswish_mapper = NodeMapper(RQSiHardswishParser(), pulp_rqs_i_hardswish_tiling_ready_bindings)
+softmax_cross_entropy_loss_mapper = NodeMapper(SoftmaxCrossEntropyLossParser(),
+                                               pulp_softmax_cross_entropy_tiling_ready_bindings)
+softmax_cross_entropy_loss_grad_mapper = NodeMapper(SoftmaxCrossEntropyLossGradParser(),
+                                                    pulp_softmax_cross_entropy_grad_tiling_ready_bindings)
+sgd_mapper = NodeMapper(SGDParser(), pulp_sgd_tiling_ready_bindings)
+quant_mapper = NodeMapper(QuantParser(), basic_quant_bindings)
+dequant_mapper = NodeMapper(DequantParser(), basic_dequant_bindings)
+gemm_dequant_mapper = NodeMapper(PULPGEMMParser(), basic_gemm_bindings)
 # the stem and pointwise gates are narrower, so both are tried before the dense one
-RQSConvMappers = [StemConv2DMapper, PWConv2DMapper, Conv2DMapper, DWConv2DMapper, Conv1DMapper, DWConv1DMapper]
+rqs_conv_mappers = [
+    stem_conv2d_mapper, pw_conv2d_mapper, conv2d_mapper, dw_conv2d_mapper, conv1d_mapper, dw_conv1d_mapper
+]
 
-BatchNormalizationMapper = NodeMapper(BatchNormParser(), PULPBatchNormTilingReadyBindings)
+batch_normalization_mapper = NodeMapper(BatchNormParser(), pulp_batch_norm_tiling_ready_bindings)
 
-PULPMapping = {
-    'Conv': ConvLayer([FPConv2DMapper, FPDWConv2DMapper]),
-    'ConvTranspose': ConvTransposeLayer([ConvTranspose2DMapper]),
-    'RequantizedConv': PULPRQSConvLayer(RQSConvMappers),
-    'RequantizedGemm': PULPRQSGEMMLayer([MatrixVecMapper, TallGEMMMapper, GEMMMapper]),
-    'Gemm': GEMMLayer([FloatGEMMMapper, GEMMDequantMapper]),
-    'Gelu': GELULayer([GELUMapper]),
-    'GeluGrad': GELUGradLayer([GELUGradMapper]),
-    'LayerNormalization': LayerNormLayer([LayerNormMapper]),
-    'LayerNormalizationGrad': LayerNormGradLayer([LayerNormGradMapper]),
-    'MaxPool': MaxPoolLayer([MaxPool1DMapper, MaxPool2DMapper]),
-    'RequantizediGELU': RQSiGELULayer([RQGELU_int8_Mapper]),
-    'RQIntegerDiv': RQIntegerDivLayer([RQIntegerDivMapper]),
-    'MatMul': MatMulLayer([MatMulMapper]),
-    'IntegerMean': ReduceMeanLayer([ReduceMeanMapper]),
-    'iSoftmax': SoftmaxLayer([Softmax_int8_Mapper]),
-    'Softmax': SoftmaxLayer([SoftmaxMapper]),
-    'ReduceMean': ReduceMeanLayer([ReduceMeanMapper]),
-    'ReduceLogSumExp': ReduceLogSumExpLayer([ReduceLogSumExpMapper]),
-    'ReduceSum': ReduceSumLayer([ReduceSumMapper]),
-    'RequantShift': RequantShiftLayer([UniformRequantShiftMapper, RequantShiftMapper]),
-    'Add': AddLayer([AddMapper]),
-    'Flatten': ReshapeLayer([FlattenMapper]),
-    'Gather': GatherLayer([GatherMapper]),
-    'Mul': MulLayer([MulMapper]),
-    'Pad': PadLayer([Pad1DMapper, Pad2DMapper]),
-    'Relu': ReluLayer([ReluMapper]),
-    'Reshape': ReshapeLayer([ReshapeMapper]),
-    'Squeeze': ReshapeLayer([UnsqueezeMapper]),
-    'Transpose': TransposeLayer([TransposeMapper]),
-    'Unsqueeze': ReshapeLayer([UnsqueezeMapper]),
-    'Slice': SliceLayer([SliceMapper, DMASliceMapper]),
-    'RequantizedAdd': AddLayer([RQAddMapper]),
-    'Concat': ConcatLayer([ConcatMapper]),
-    'iRMSNorm': iRMSNormLayer([iRMSNormMapper]),
-    'iHardswish': iHardswishLayer([iHardswishMapper]),
-    'RequantizediHardswish': RQSiHardswishLayer([RQSiHardswishMapper]),
-    'Quant': QuantLayer([QuantMapper]),
-    'Dequant': QuantLayer([DequantMapper]),
-    'BatchNormalization': BatchNormalizationLayer([BatchNormalizationMapper]),
-    'SoftmaxGrad': SoftmaxGradLayer([SoftmaxGradMapper]),
-    'SoftmaxCrossEntropyLoss': SoftmaxCrossEntropyLossLayer([SoftmaxCrossEntropyLossMapper]),
-    'SoftmaxCrossEntropyLossGrad': SoftmaxCrossEntropyLossGradLayer([SoftmaxCrossEntropyLossGradMapper]),
-    'SGD': SGDLayer([SGDMapper])
+pulp_mapping = {
+    'Conv': ConvLayer([fp_conv2d_mapper, fp_dw_conv2d_mapper]),
+    'ConvTranspose': ConvTransposeLayer([conv_transpose2d_mapper]),
+    'RequantizedConv': PULPRQSConvLayer(rqs_conv_mappers),
+    'RequantizedGemm': PULPRQSGEMMLayer([matrix_vec_mapper, tall_gemm_mapper, gemm_mapper]),
+    'Gemm': GEMMLayer([float_gemm_mapper, gemm_dequant_mapper]),
+    'Gelu': GELULayer([gelu_mapper]),
+    'GeluGrad': GELUGradLayer([gelu_grad_mapper]),
+    'LayerNormalization': LayerNormLayer([layer_norm_mapper]),
+    'LayerNormalizationGrad': LayerNormGradLayer([layer_norm_grad_mapper]),
+    'MaxPool': MaxPoolLayer([max_pool1d_mapper, max_pool2d_mapper]),
+    'RequantizediGELU': RQSiGELULayer([rq_gelu_int8_mapper]),
+    'RQIntegerDiv': RQIntegerDivLayer([rq_integer_div_mapper]),
+    'MatMul': MatMulLayer([mat_mul_mapper]),
+    'IntegerMean': ReduceMeanLayer([reduce_mean_mapper]),
+    'iSoftmax': SoftmaxLayer([softmax_int8_mapper]),
+    'Softmax': SoftmaxLayer([softmax_mapper]),
+    'ReduceMean': ReduceMeanLayer([reduce_mean_mapper]),
+    'ReduceLogSumExp': ReduceLogSumExpLayer([reduce_log_sum_exp_mapper]),
+    'ReduceSum': ReduceSumLayer([reduce_sum_mapper]),
+    'RequantShift': RequantShiftLayer([uniform_requant_shift_mapper, requant_shift_mapper]),
+    'Add': AddLayer([add_mapper]),
+    'Flatten': ReshapeLayer([flatten_mapper]),
+    'Gather': GatherLayer([gather_mapper]),
+    'Mul': MulLayer([mul_mapper]),
+    'Pad': PadLayer([pad1d_mapper, pad2d_mapper]),
+    'Relu': ReluLayer([relu_mapper]),
+    'Reshape': ReshapeLayer([reshape_mapper]),
+    'Squeeze': ReshapeLayer([unsqueeze_mapper]),
+    'Transpose': TransposeLayer([transpose_mapper]),
+    'Unsqueeze': ReshapeLayer([unsqueeze_mapper]),
+    'Slice': SliceLayer([slice_mapper, dma_slice_mapper]),
+    'RequantizedAdd': AddLayer([rq_add_mapper]),
+    'Concat': ConcatLayer([concat_mapper]),
+    'iRMSNorm': iRMSNormLayer([i_rms_norm_mapper]),
+    'iHardswish': iHardswishLayer([i_hardswish_mapper]),
+    'RequantizediHardswish': RQSiHardswishLayer([rqs_i_hardswish_mapper]),
+    'Quant': QuantLayer([quant_mapper]),
+    'Dequant': QuantLayer([dequant_mapper]),
+    'BatchNormalization': BatchNormalizationLayer([batch_normalization_mapper]),
+    'SoftmaxGrad': SoftmaxGradLayer([softmax_grad_mapper]),
+    'SoftmaxCrossEntropyLoss': SoftmaxCrossEntropyLossLayer([softmax_cross_entropy_loss_mapper]),
+    'SoftmaxCrossEntropyLossGrad': SoftmaxCrossEntropyLossGradLayer([softmax_cross_entropy_loss_grad_mapper]),
+    'SGD': SGDLayer([sgd_mapper])
 }
 
 
 class PULPVariableBuffer(VariableBuffer):
 
-    initTemplate = AllocateTemplate.pulpL2InitTemplate
+    init_template = AllocateTemplate.pulp_l2_init_template
     # allocTemplate = AllocateTemplate.pulpL2AllocateTemplate
     # deallocTemplate = FreeTemplate.pulpL2LocalTemplate
 
-    allocTemplate = AllocateTemplate.pulpGenericAllocate
-    deallocTemplate = FreeTemplate.pulpGenericFree
+    alloc_template = AllocateTemplate.pulp_generic_allocate
+    dealloc_template = FreeTemplate.pulp_generic_free
 
-    def _bufferRepresentation(self):
+    def _buffer_representation(self):
 
         if hasattr(self, "_memoryLevel"):
-            memoryLevel = self._memoryLevel
+            memory_level = self._memoryLevel
         else:
-            memoryLevel = None
+            memory_level = None
 
         return {
             "type": self._instance,
             "name": self.name,
             "size": int(np.prod(self.shape)),
-            "_memoryLevel": memoryLevel
+            "_memoryLevel": memory_level
         }
 
 
 class PULPTransientBuffer(TransientBuffer):
 
-    initTemplate = AllocateTemplate.pulpL2InitTemplate
-    allocTemplate = AllocateTemplate.pulpGenericAllocate
-    deallocTemplate = FreeTemplate.pulpGenericFree
+    init_template = AllocateTemplate.pulp_l2_init_template
+    alloc_template = AllocateTemplate.pulp_generic_allocate
+    dealloc_template = FreeTemplate.pulp_generic_free
 
     # allocTemplate = AllocateTemplate.pulpL2AllocateTemplate
     # deallocTemplate = FreeTemplate.pulpL2GlobalTemplate
 
-    def _bufferRepresentation(self):
+    def _buffer_representation(self):
 
         if hasattr(self, "_memoryLevel"):
-            memoryLevel = self._memoryLevel
+            memory_level = self._memoryLevel
         else:
-            memoryLevel = None
+            memory_level = None
 
-        return {"type": self._type, "name": self.name, "size": self.size, "_memoryLevel": memoryLevel}
+        return {"type": self._type, "name": self.name, "size": self.size, "_memoryLevel": memory_level}
 
 
 class PULPConstantBuffer(ConstantBuffer):
 
-    initTemplate = AllocateTemplate.pulpGenericGlobalInitTemplate
-    allocTemplate = AllocateTemplate.pulpL2GlobalAllocateTemplate
-    deallocTemplate = FreeTemplate.pulpL2GlobalTemplate
+    init_template = AllocateTemplate.pulp_generic_global_init_template
+    alloc_template = AllocateTemplate.pulp_l2_global_allocate_template
+    dealloc_template = FreeTemplate.pulp_l2_global_template
 
-    def _bufferRepresentation(self):
-        operatorRepresentation = super()._bufferRepresentation()
+    def _buffer_representation(self):
+        op_repr = super()._buffer_representation()
 
         if hasattr(self, "_memoryLevel"):
-            memoryLevel = self._memoryLevel
+            memory_level = self._memoryLevel
         else:
-            memoryLevel = None
+            memory_level = None
 
-        operatorRepresentation["_memoryLevel"] = memoryLevel
+        op_repr["_memoryLevel"] = memory_level
 
-        return operatorRepresentation
+        return op_repr
 
 
 class PULPStructBuffer(StructBuffer):
 
-    initTemplate = BasicAllocateTemplate.referenceStructInitTemplate
-    allocTemplate = BasicAllocateTemplate.referenceStructAllocateTemplate
-    deallocTemplate = NodeTemplate("")
+    init_template = BasicAllocateTemplate.reference_struct_init_template
+    alloc_template = BasicAllocateTemplate.reference_struct_allocate_template
+    dealloc_template = NodeTemplate("")
 
 
-PULPOptimizer = TopologyOptimizer([
+pulp_optimizer = TopologyOptimizer([
     QuantPatternPass(),
     DequantPatternPass(),
     SkipEmptyConcatPass(),
@@ -258,10 +263,10 @@ PULPOptimizer = TopologyOptimizer([
     RemoveEmptyConvBiasPass(),
     RemoveOnlySingletonReduceMeanPass(),
 ],
-                                  name = "PULPOptimizer")
+                                   name = "PULPOptimizer")
 
 # SCHEREMO: stdint is included before pulp_nn_kernels.h because it is supposed to be included in there, but isn't...
-_includeList = [
+_include_list = [
     "pmsis.h", "stdint.h", "pulp_nn_kernels.h", "DeeployPULPMath.h", "mchan_siracusa.h", "dory_mem.h", "bsp/ram.h",
     "perf_utils.h"
 ]
@@ -271,11 +276,11 @@ class PULPClusterEngine(DeploymentEngine):
 
     def __init__(self,
                  name: str,
-                 Mapping = PULPMapping,
-                 initCode = "",
-                 includeList = _includeList,
+                 mapping = pulp_mapping,
+                 init_code = "",
+                 include_list = _include_list,
                  n_cores: int = 8) -> None:
-        super().__init__(name, Mapping, initCode, includeList)
+        super().__init__(name, mapping, init_code, include_list)
         self.n_cores = n_cores
 
 
@@ -283,44 +288,45 @@ class PULPPlatform(DeploymentPlatform):
 
     def __init__(self,
                  engines = [PULPClusterEngine("PULPCluster")],
-                 variableBuffer = PULPVariableBuffer,
-                 constantBuffer = PULPConstantBuffer,
-                 structBuffer = PULPStructBuffer,
-                 transientBuffer = PULPTransientBuffer) -> None:
-        super().__init__(engines, variableBuffer, constantBuffer, structBuffer, transientBuffer)
+                 variable_buffer = PULPVariableBuffer,
+                 constant_buffer = PULPConstantBuffer,
+                 struct_buffer = PULPStructBuffer,
+                 transient_buffer = PULPTransientBuffer) -> None:
+        super().__init__(engines, variable_buffer, constant_buffer, struct_buffer, transient_buffer)
 
 
 class MemoryPULPPlatform(MemoryPlatform):
 
-    untiledOps = ["add"]
+    untiled_ops = ["add"]
 
     def __init__(self,
-                 memoryHierarchy: MemoryHierarchy,
-                 defaultTargetMemoryLevel: MemoryLevel,
+                 memory_hierarchy: MemoryHierarchy,
+                 default_target_memory_level: MemoryLevel,
                  engines = [PULPClusterEngine("PULPCluster")],
-                 variableBuffer = PULPVariableBuffer,
-                 constantBuffer = PULPConstantBuffer,
-                 structBuffer = PULPStructBuffer,
-                 transientBuffer = PULPTransientBuffer) -> None:
-        super().__init__(memoryHierarchy, defaultTargetMemoryLevel, engines, variableBuffer, constantBuffer,
-                         structBuffer, transientBuffer)
+                 variable_buffer = PULPVariableBuffer,
+                 constant_buffer = PULPConstantBuffer,
+                 struct_buffer = PULPStructBuffer,
+                 transient_buffer = PULPTransientBuffer) -> None:
+        super().__init__(memory_hierarchy, default_target_memory_level, engines, variable_buffer, constant_buffer,
+                         struct_buffer, transient_buffer)
 
-    def getTargetMemoryLevel(self, node: gs.Node, tensorName: str, ctxt: NetworkContext) -> str:
-        if node.op in self.untiledOps:
-            return ctxt.lookup(tensorName)._memoryLevel
-        return super().getTargetMemoryLevel(node, tensorName, ctxt)
+    def get_target_memory_level(self, node: gs.Node, tensor_name: str, ctxt: NetworkContext) -> str:
+        if node.op in self.untiled_ops:
+            return ctxt.lookup(tensor_name)._memoryLevel
+        return super().get_target_memory_level(node, tensor_name, ctxt)
 
 
 class MemoryPULPPlatformWrapper(MemoryPlatformWrapper):
 
-    untiledOps = ["add"]
+    untiled_ops = ["add"]
 
-    def __init__(self, platform: PULPPlatform, memoryHierarchy: MemoryHierarchy, defaultTargetMemoryLevel: MemoryLevel):
+    def __init__(self, platform: PULPPlatform, memory_hierarchy: MemoryHierarchy,
+                 default_target_memory_level: MemoryLevel):
         assert isinstance(platform, PULPPlatform), \
         f"Given platform is not an instance of PULPPlatform. Platform type: {type(platform).__name__}"
-        super().__init__(platform, memoryHierarchy, defaultTargetMemoryLevel)
+        super().__init__(platform, memory_hierarchy, default_target_memory_level)
 
-    def getTargetMemoryLevel(self, node: gs.Node, tensorName: str, ctxt: NetworkContext) -> str:
-        if node.op in self.untiledOps:
-            return ctxt.lookup(tensorName)._memoryLevel
-        return super().getTargetMemoryLevel(node, tensorName, ctxt)
+    def get_target_memory_level(self, node: gs.Node, tensor_name: str, ctxt: NetworkContext) -> str:
+        if node.op in self.untiled_ops:
+            return ctxt.lookup(tensor_name)._memoryLevel
+        return super().get_target_memory_level(node, tensor_name, ctxt)

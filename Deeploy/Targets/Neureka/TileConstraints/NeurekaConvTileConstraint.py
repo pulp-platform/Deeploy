@@ -2,12 +2,13 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from Deeploy.AbstractDataTypes import Pointer, PointerClass
+from Deeploy.AbstractDataTypes import Pointer, pointer_class
 from Deeploy.CommonExtensions.DataTypes import uint8_t, uint16_t, uint32_t
 from Deeploy.DeeployTypes import NetworkContext, OperatorRepresentation, VariableBuffer
-from Deeploy.Targets.Neureka.Templates.ConvTemplate import NeurekaConvTemplate, getInputAddrOffset, \
-    ioStridesFromDimensions
-from Deeploy.Targets.Neureka.TileConstraints.RequantHelpers import requantAddGeometricalConstraint, requantLoadSchedule
+from Deeploy.Targets.Neureka.Templates.ConvTemplate import NeurekaConvTemplate, get_input_addr_offset, \
+    io_strides_from_dimensions
+from Deeploy.Targets.Neureka.TileConstraints.RequantHelpers import requant_add_geometrical_constraint, \
+    requant_load_schedule
 from Deeploy.Targets.PULPOpen.TileConstraints.ConvTileConstraint import Conv2DTileConstraint
 from Deeploy.TilingExtension.MemoryConstraints import NodeMemoryConstraint
 from Deeploy.TilingExtension.TileConstraint import TileConstraint
@@ -36,8 +37,8 @@ class PerTileReplacements:
         self._values[name].append(value)
 
     def scheme(self) -> VariableReplacementScheme:
-        replacementTypes: dict[str, type[Pointer]] = {name: PointerClass(dtype) for name, dtype in self._types.items()}
-        return VariableReplacementScheme(self._values, replacementTypes)
+        replacement_types: dict[str, type[Pointer]] = {name: pointer_class(dtype) for name, dtype in self._types.items()}
+        return VariableReplacementScheme(self._values, replacement_types)
 
 
 class NeurekaConvTileConstraint(TileConstraint):
@@ -52,54 +53,53 @@ class NeurekaConvTileConstraint(TileConstraint):
     """
 
     # Set by each concrete variant to its Neureka2D*ConvTemplate subclass.
-    _ConvTemplate: type[NeurekaConvTemplate]
+    _conv_template: type[NeurekaConvTemplate]
 
     @classmethod
-    def _adjustInputCube(cls, inCube: HyperRectangle, outputCube: HyperRectangle) -> HyperRectangle:
+    def _adjust_input_cube(cls, in_cube: HyperRectangle, output_cube: HyperRectangle) -> HyperRectangle:
         """Adjust the input cube derived from an output tile. Identity by default."""
-        return inCube
+        return in_cube
 
     @classmethod
-    def _addWeightSchedule(cls, rep: PerTileReplacements, inputLoadSchedule: list[dict[str, HyperRectangle]],
-                           inputBaseOffsets: dict[str, list[int]], outputBaseOffsets: dict[str, list[int]],
-                           absoluteOutputCubes: list[AbsoluteHyperRectangle], tilingSolution: NodeMemoryConstraint,
-                           targetMemLevel: str, ctxt: NetworkContext,
-                           operatorRepresentation: OperatorRepresentation) -> None:
+    def _add_weight_schedule(cls, rep: PerTileReplacements, input_load_schedule: list[dict[str, HyperRectangle]],
+                             input_base_offsets: dict[str, list[int]], output_base_offsets: dict[str, list[int]],
+                             absolute_output_cubes: list[AbsoluteHyperRectangle], tiling_solution: NodeMemoryConstraint,
+                             target_mem_level: str, ctxt: NetworkContext, op_repr: OperatorRepresentation) -> None:
         """Emit the per-tile weight addressing (offset and/or load schedule). Variant-specific."""
         raise NotImplementedError(f"{cls.__name__} must implement _addWeightSchedule")
 
     @classmethod
-    def serializeTilingSolution(
-            cls, tilingSolution: NodeMemoryConstraint, absoluteOutputCubes: list[AbsoluteHyperRectangle],
-            targetMemLevel: str, ctxt: NetworkContext,
-            operatorRepresentation: OperatorRepresentation) -> tuple[VariableReplacementScheme, TilingSchedule]:
-        outputCubes = [cube.rectangle for cube in absoluteOutputCubes]
+    def serialize_tiling_solution(cls, tiling_solution: NodeMemoryConstraint,
+                                  absolute_output_cubes: list[AbsoluteHyperRectangle], target_mem_level: str,
+                                  ctxt: NetworkContext,
+                                  op_repr: OperatorRepresentation) -> tuple[VariableReplacementScheme, TilingSchedule]:
+        output_cubes = [cube.rectangle for cube in absolute_output_cubes]
 
-        inputBaseOffsets, outputBaseOffsets = cls.extractBaseAddr(tilingSolution, targetMemLevel,
-                                                                  operatorRepresentation, ['data_in', 'data_out'])
+        input_base_offsets, output_base_offsets = cls.extract_base_addr(tiling_solution, target_mem_level, op_repr,
+                                                                        ['data_in', 'data_out'])
 
-        outputBuffer = ctxt.lookup(operatorRepresentation['data_out'])
-        assert isinstance(outputBuffer, VariableBuffer)
+        output_buffer = ctxt.lookup(op_repr['data_out'])
+        assert isinstance(output_buffer, VariableBuffer)
 
-        weightH: int = operatorRepresentation['dim_kernel_y']
-        weightW: int = operatorRepresentation['dim_kernel_x']
-        weightC: int = operatorRepresentation['ch_im_in']
-        pads: tuple[int, int, int, int] = operatorRepresentation['pads']
-        strides: tuple[int, int] = operatorRepresentation['strides']
+        weight_h: int = op_repr['dim_kernel_y']
+        weight_w: int = op_repr['dim_kernel_x']
+        weight_c: int = op_repr['ch_im_in']
+        pads: tuple[int, int, int, int] = op_repr['pads']
+        strides: tuple[int, int] = op_repr['strides']
 
-        input_bits: int = operatorRepresentation["input_bits"]
-        output_bits: int = operatorRepresentation["output_bits"]
+        input_bits: int = op_repr["input_bits"]
+        output_bits: int = op_repr["output_bits"]
 
         rep = PerTileReplacements()
-        inputCubes = []
+        input_cubes = []
 
-        for cube in outputCubes:
-            (_, _, _, COffset) = cube.offset
-            (_, HSize, WSize, CSize) = cube.dims
+        for cube in output_cubes:
+            (_, _, _, c_offset) = cube.offset
+            (_, h_size, w_size, c_size) = cube.dims
 
-            inCube, pads_tuple = Conv2DTileConstraint.computeInputCube((weightH, weightW), pads, strides, weightC, cube,
-                                                                       outputBuffer.shape)
-            inCube = cls._adjustInputCube(inCube, cube)
+            in_cube, pads_tuple = Conv2DTileConstraint.compute_input_cube((weight_h, weight_w), pads, strides, weight_c,
+                                                                          cube, output_buffer.shape)
+            in_cube = cls._adjust_input_cube(in_cube, cube)
 
             pad_left, pad_right, pad_top, pad_bottom = pads_tuple
             rep.append('padding_y_top', uint8_t, pad_top)
@@ -107,33 +107,34 @@ class NeurekaConvTileConstraint(TileConstraint):
             rep.append('padding_x_left', uint8_t, pad_left)
             rep.append('padding_x_right', uint8_t, pad_right)
 
-            _, _, inWSize, inCSize = inCube.dims
-            dim_im_in_x_stride, dim_im_in_y_stride = ioStridesFromDimensions(inWSize, inCSize, input_bits)
+            _, _, in_w_size, in_c_size = in_cube.dims
+            dim_im_in_x_stride, dim_im_in_y_stride = io_strides_from_dimensions(in_w_size, in_c_size, input_bits)
             rep.append('dim_im_in_x_stride', uint32_t, dim_im_in_x_stride)
             rep.append('dim_im_in_y_stride', uint32_t, dim_im_in_y_stride)
-            dim_im_out_x_stride, dim_im_out_y_stride = ioStridesFromDimensions(WSize, CSize, output_bits)
+            dim_im_out_x_stride, dim_im_out_y_stride = io_strides_from_dimensions(w_size, c_size, output_bits)
             rep.append('dim_im_out_x_stride', uint32_t, dim_im_out_x_stride)
             rep.append('dim_im_out_y_stride', uint32_t, dim_im_out_y_stride)
 
-            rep.append('input_addr_offset', uint32_t, getInputAddrOffset(inWSize, dim_im_in_y_stride, pad_top,
-                                                                         pad_left))
+            rep.append('input_addr_offset', uint32_t,
+                       get_input_addr_offset(in_w_size, dim_im_in_y_stride, pad_top, pad_left))
 
-            counters = cls._ConvTemplate.getCounters(inCSize, HSize, WSize, CSize, pad_bottom, pad_right,
-                                                     operatorRepresentation)
+            counters = cls._conv_template.get_counters(in_c_size, h_size, w_size, c_size, pad_bottom, pad_right,
+                                                       op_repr)
             for name, value in zip(_COUNTER_NAMES, counters):
                 rep.append(name, uint16_t, value)
 
-            inputCubes.append(inCube)
+            input_cubes.append(in_cube)
 
-        inputLoadSchedule = [{"data_in": cube} for cube in inputCubes]
-        outputLoadSchedule = [{"data_out": cube} for cube in outputCubes]
+        input_load_schedule = [{"data_in": cube} for cube in input_cubes]
+        output_load_schedule = [{"data_out": cube} for cube in output_cubes]
 
-        cls._addWeightSchedule(rep, inputLoadSchedule, inputBaseOffsets, outputBaseOffsets, absoluteOutputCubes,
-                               tilingSolution, targetMemLevel, ctxt, operatorRepresentation)
+        cls._add_weight_schedule(rep, input_load_schedule, input_base_offsets, output_base_offsets,
+                                 absolute_output_cubes, tiling_solution, target_mem_level, ctxt, op_repr)
 
-        tilingSchedule = TilingSchedule(inputBaseOffsets, outputBaseOffsets, inputLoadSchedule, outputLoadSchedule)
+        tiling_schedule = TilingSchedule(input_base_offsets, output_base_offsets, input_load_schedule,
+                                         output_load_schedule)
 
-        return rep.scheme(), tilingSchedule
+        return rep.scheme(), tiling_schedule
 
 
 class NeurekaRQSConvTileConstraint(NeurekaConvTileConstraint):
@@ -149,30 +150,30 @@ class NeurekaRQSConvTileConstraint(NeurekaConvTileConstraint):
     """
 
     @classmethod
-    def addGeometricalConstraint(cls, tilerModel, parseDict: dict, ctxt: NetworkContext):
-        tilerModel = super().addGeometricalConstraint(tilerModel, parseDict, ctxt)
-        return requantAddGeometricalConstraint(tilerModel, parseDict, ctxt)
+    def add_geometrical_constraint(cls, tiler_model, parse_dict: dict, ctxt: NetworkContext):
+        tiler_model = super().add_geometrical_constraint(tiler_model, parse_dict, ctxt)
+        return requant_add_geometrical_constraint(tiler_model, parse_dict, ctxt)
 
     @classmethod
-    def serializeTilingSolution(
-            cls, tilingSolution: NodeMemoryConstraint, absoluteOutputCubes: list[AbsoluteHyperRectangle],
-            targetMemLevel: str, ctxt: NetworkContext,
-            operatorRepresentation: OperatorRepresentation) -> tuple[VariableReplacementScheme, TilingSchedule]:
+    def serialize_tiling_solution(cls, tiling_solution: NodeMemoryConstraint,
+                                  absolute_output_cubes: list[AbsoluteHyperRectangle], target_mem_level: str,
+                                  ctxt: NetworkContext,
+                                  op_repr: OperatorRepresentation) -> tuple[VariableReplacementScheme, TilingSchedule]:
 
-        variableReplacementSchedule, tilingSchedule = super().serializeTilingSolution(
-            tilingSolution, absoluteOutputCubes, targetMemLevel, ctxt, operatorRepresentation)
+        variable_replacement_schedule, tiling_schedule = super().serialize_tiling_solution(
+            tiling_solution, absolute_output_cubes, target_mem_level, ctxt, op_repr)
 
-        inputRequantBaseOffsets, _ = cls.extractBaseAddr(tilingSolution, targetMemLevel, operatorRepresentation,
-                                                         ['mul', 'add'])
-        newInputBaseOffsets = {**tilingSchedule.inputBaseOffsets, **inputRequantBaseOffsets}
+        input_requant_base_offsets, _ = cls.extract_base_addr(tiling_solution, target_mem_level, op_repr,
+                                                              ['mul', 'add'])
+        new_input_base_offsets = {**tiling_schedule.input_base_offsets, **input_requant_base_offsets}
 
-        requantSchedule = requantLoadSchedule(absoluteOutputCubes, ctxt, operatorRepresentation)
-        newInputLoadSchedule = [{
+        requant_schedule = requant_load_schedule(absolute_output_cubes, ctxt, op_repr)
+        new_input_load_schedule = [{
             **load,
-            **rqLoad
-        } for load, rqLoad in zip(tilingSchedule.inputLoadSchedule, requantSchedule)]
+            **rq_load
+        } for load, rq_load in zip(tiling_schedule.input_load_schedule, requant_schedule)]
 
-        newTilingSchedule = TilingSchedule(newInputBaseOffsets, tilingSchedule.outputBaseOffsets, newInputLoadSchedule,
-                                           tilingSchedule.outputLoadSchedule)
+        new_tiling_schedule = TilingSchedule(new_input_base_offsets, tiling_schedule.output_base_offsets,
+                                             new_input_load_schedule, tiling_schedule.output_load_schedule)
 
-        return variableReplacementSchedule, newTilingSchedule
+        return variable_replacement_schedule, new_tiling_schedule

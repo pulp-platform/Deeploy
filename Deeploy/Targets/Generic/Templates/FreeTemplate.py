@@ -4,10 +4,10 @@
 
 from Deeploy.DeeployTypes import NodeTemplate
 
-referenceLocalTemplate = NodeTemplate("""
+reference_local_template = NodeTemplate("""
 SINGLE_CORE deeploy_free(${name});
 """)
 
-referenceGlobalTemplate = NodeTemplate("""
+reference_global_template = NodeTemplate("""
 SINGLE_CORE deeploy_free(${name});
 """)

@@ -4,6 +4,6 @@
 
 from Deeploy.DeeployTypes import NodeTemplate
 
-referenceTemplate = NodeTemplate("""
+reference_template = NodeTemplate("""
 SINGLE_CORE ${data_out} = ${data_in};
 """)

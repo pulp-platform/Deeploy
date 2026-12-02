@@ -11,55 +11,52 @@ from Deeploy.Logging import DEFAULT_LOGGER as log
 
 class SignPropTypeChecker(NodeTypeChecker):
 
-    def _inferNumLevels(self, inputs: list[VariableBuffer],
-                        operatorRepresentation: OperatorRepresentation) -> list[int] | None:
+    def _infer_num_levels(self, inputs: list[VariableBuffer], op_repr: OperatorRepresentation) -> list[int] | None:
         return None
 
-    def _inferSignedness(self, inputs: list[VariableBuffer],
-                         operatorRepresentation: OperatorRepresentation) -> list[int] | None:
+    def _infer_signedness(self, inputs: list[VariableBuffer], op_repr: OperatorRepresentation) -> list[int] | None:
         return None
 
-    def typeInferGlobalCtxt(self, ctxt: NetworkContext, node: gs.Node) -> NetworkContext:
-        ctxt = super().typeInferGlobalCtxt(ctxt, node)
+    def type_infer_global_ctxt(self, ctxt: NetworkContext, node: gs.Node) -> NetworkContext:
+        ctxt = super().type_infer_global_ctxt(ctxt, node)
 
-        for inputNode, _type in zip(node.inputs, self.input_types):
-            if isinstance(ctxt.lookup(inputNode.name), ConstantBuffer):
-                reference = ctxt.lookup(inputNode.name)
+        for input_node, _type in zip(node.inputs, self.input_types):
+            if isinstance(ctxt.lookup(input_node.name), ConstantBuffer):
+                reference = ctxt.lookup(input_node.name)
 
                 # Absent optional input: zero-sized placeholder, nothing to infer
                 if reference.values.size == 0:
                     continue
 
-                if not _type.referencedType.checkPromotion(reference.values):
+                if not _type.referenced_type.check_promotion(reference.values):
                     raise Exception(f"Can't cast {reference} to {_type}!")
 
-                reference.nLevels = reference.values.max() - reference.values.min()
-                reference._signed = _type.referencedType.typeMin < 0
+                reference.n_levels = reference.values.max() - reference.values.min()
+                reference._signed = _type.referenced_type.type_min < 0
 
         return ctxt
 
-    def typeInferOutput(self, ctxt: NetworkContext, node: gs.Node,
-                        operatorRepresentation: OperatorRepresentation) -> NetworkContext:
-        ctxt = super().typeInferOutput(ctxt, node, operatorRepresentation)
+    def type_infer_output(self, ctxt: NetworkContext, node: gs.Node, op_repr: OperatorRepresentation) -> NetworkContext:
+        ctxt = super().type_infer_output(ctxt, node, op_repr)
 
-        inputs = [ctxt.lookup(inputNode.name) for inputNode in node.inputs]
-        outputs = [ctxt.lookup(outputNode.name) for outputNode in node.outputs]
+        inputs = [ctxt.lookup(input_node.name) for input_node in node.inputs]
+        outputs = [ctxt.lookup(output_node.name) for output_node in node.outputs]
 
-        signProp = all([hasattr(_input, "_signed") and hasattr(_input, "nLevels") for _input in inputs])
+        sign_prop = all([hasattr(_input, "_signed") and hasattr(_input, "n_levels") for _input in inputs])
 
-        if signProp:
-            nLevels = self._inferNumLevels(inputs, operatorRepresentation)
-            signedness = self._inferSignedness(inputs, operatorRepresentation)
+        if sign_prop:
+            n_levels = self._infer_num_levels(inputs, op_repr)
+            signedness = self._infer_signedness(inputs, op_repr)
 
-            if nLevels is None or signedness is None:
+            if n_levels is None or signedness is None:
                 return ctxt
-            for obj, nLevel, sign in zip(outputs, nLevels, signedness):
-                obj.nLevels = nLevel
+            for obj, n_level, sign in zip(outputs, n_levels, signedness):
+                obj.n_levels = n_level
                 obj._signed = sign
 
-                if issubclass(obj._type.referencedType, IntegerImmediate) and not obj._type.fitsNumLevels(nLevel):
+                if issubclass(obj._type.referenced_type, IntegerImmediate) and not obj._type.fits_num_levels(n_level):
                     log.warning(
-                        f"{obj.name} has {nLevel} levels, but {obj._type.referencedType.typeName} only supports {obj._type.referencedType.nLevels} levels."
+                        f"{obj.name} has {n_level} levels, but {obj._type.referenced_type.type_name} only supports {obj._type.referenced_type.n_levels} levels."
                     )
 
         return ctxt

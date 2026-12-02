@@ -7,19 +7,19 @@
 # Like Template-T-Obj mapping, propagate cst, graph edition, etc
 
 
-def getSubplotHtml(figJson: str, memoryLevelName: str) -> str:
+def get_subplot_html(fig_json: str, memory_level_name: str) -> str:
     return f"""
         <div class="resizable-container">
-            <div class="plot" id="plot-{memoryLevelName}"></div>
+            <div class="plot" id="plot-{memory_level_name}"></div>
         </div>
         <script>
             (function() {{
-                var fig = {figJson};
-                Plotly.newPlot("plot-{memoryLevelName}", fig.data, fig.layout);
+                var fig = {fig_json};
+                Plotly.newPlot("plot-{memory_level_name}", fig.data, fig.layout);
 
-                var container = document.getElementById("plot-{memoryLevelName}").parentNode;
+                var container = document.getElementById("plot-{memory_level_name}").parentNode;
                 const resizeObserver = new ResizeObserver(() => {{
-                    Plotly.relayout("plot-{memoryLevelName}", {{
+                    Plotly.relayout("plot-{memory_level_name}", {{
                         width: container.clientWidth,
                         height: container.clientHeight
                     }});
@@ -30,7 +30,7 @@ def getSubplotHtml(figJson: str, memoryLevelName: str) -> str:
     """
 
 
-def getHtmlMemoryAllocationVisualisation(subplot_html_template: str) -> str:
+def get_html_memory_allocation_visualisation(subplot_html_template: str) -> str:
     return f"""
             <!DOCTYPE html>
             <html lang="en">

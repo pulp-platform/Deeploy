@@ -4,7 +4,7 @@
 
 
 from Deeploy.DeeployTypes import CodeGenVerbosity, CodeTransformationPass, ExecutionBlock, NetworkContext, \
-    NodeTemplate, _NoVerbosity
+    NodeTemplate, _no_verbosity
 from Deeploy.TilingExtension.AsyncDma import AsyncDma
 from Deeploy.TilingExtension.CodeTransformationPasses.DoubleBufferingTilingCodeGeneration import \
     DoubleBufferingTilingCodeGeneration, ProfilingDoubleBufferingTilingMixIn
@@ -21,14 +21,14 @@ class SnitchClusterTilingDB(DoubleBufferingTilingCodeGeneration):
 
 
 class ProfilingSnitchClusterTilingSB(SingleBufferingTilingCodeGeneration, ProfilingSingleBufferingTilingMixIn):
-    _printCycleDifference = NodeTemplate(r"""
+    _print_cycle_difference = NodeTemplate(r"""
     printf("%s%u][Core %d] %s%u%s", ${prefixStr}, ${profileIdxVar}, snrt_global_core_idx(), "${flavorStr}", \
     ${measurementsEnd}[${profileIdxVar}] - ${measurementsStart}[${profileIdxVar}], ${suffixStr});
     """)
 
 
 class ProfilingSnitchClusterTilingDB(DoubleBufferingTilingCodeGeneration, ProfilingDoubleBufferingTilingMixIn):
-    _printCycleDifference = NodeTemplate(r"""
+    _print_cycle_difference = NodeTemplate(r"""
     printf("%s%u][Core %d] %s%u%s", ${prefixStr}, ${profileIdxVar}, snrt_global_core_idx(), "${flavorStr}", \
     ${measurementsEnd}[${profileIdxVar}] - ${measurementsStart}[${profileIdxVar}], ${suffixStr});
     """)
@@ -36,22 +36,22 @@ class ProfilingSnitchClusterTilingDB(DoubleBufferingTilingCodeGeneration, Profil
 
 class SnitchClusterTiling(CodeTransformationPass):
 
-    def __init__(self, externalMemory: str, localMemory: str, dma: AsyncDma):
-        self.SB = SnitchClusterTilingSB(externalMemory, localMemory, dma)
-        self.profilingSB = ProfilingSnitchClusterTilingSB(externalMemory, localMemory, dma)
+    def __init__(self, external_memory: str, local_memory: str, dma: AsyncDma):
+        self.sb = SnitchClusterTilingSB(external_memory, local_memory, dma)
+        self.profiling_sb = ProfilingSnitchClusterTilingSB(external_memory, local_memory, dma)
 
-        self.DB = SnitchClusterTilingDB(externalMemory, localMemory, dma)
-        self.profilingDB = ProfilingSnitchClusterTilingDB(externalMemory, localMemory, dma)
+        self.db = SnitchClusterTilingDB(external_memory, local_memory, dma)
+        self.profiling_db = ProfilingSnitchClusterTilingDB(external_memory, local_memory, dma)
 
     def apply(self,
               ctxt: NetworkContext,
-              executionBlock: ExecutionBlock,
+              execution_block: ExecutionBlock,
               name: str,
-              verbose: CodeGenVerbosity = _NoVerbosity) -> tuple[NetworkContext, ExecutionBlock]:
-        if verbose.tilingProfiling:
-            ctxt, executionBlock = self.profilingSB.apply(ctxt, executionBlock, name)
-            ctxt, executionBlock = self.profilingDB.apply(ctxt, executionBlock, name)
+              verbose: CodeGenVerbosity = _no_verbosity) -> tuple[NetworkContext, ExecutionBlock]:
+        if verbose.tiling_profiling:
+            ctxt, execution_block = self.profiling_sb.apply(ctxt, execution_block, name)
+            ctxt, execution_block = self.profiling_db.apply(ctxt, execution_block, name)
         else:
-            ctxt, executionBlock = self.SB.apply(ctxt, executionBlock, name)
-            ctxt, executionBlock = self.DB.apply(ctxt, executionBlock, name)
-        return ctxt, executionBlock
+            ctxt, execution_block = self.sb.apply(ctxt, execution_block, name)
+            ctxt, execution_block = self.db.apply(ctxt, execution_block, name)
+        return ctxt, execution_block

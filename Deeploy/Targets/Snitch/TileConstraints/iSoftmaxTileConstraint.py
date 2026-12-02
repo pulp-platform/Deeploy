@@ -5,7 +5,7 @@
 import numpy as np
 from ortools.constraint_solver.pywrapcp import IntVar
 
-from Deeploy.AbstractDataTypes import PointerClass
+from Deeploy.AbstractDataTypes import pointer_class
 from Deeploy.CommonExtensions.DataTypes import uint32_t
 from Deeploy.DeeployTypes import NetworkContext, OperatorRepresentation
 from Deeploy.TilingExtension.MemoryConstraints import NodeMemoryConstraint
@@ -17,80 +17,81 @@ from Deeploy.TilingExtension.TilingCodegen import AbsoluteHyperRectangle, Tiling
 class iSoftmaxTileConstraint(TileConstraint):
 
     @staticmethod
-    def addGeometricalConstraint(tilerModel: TilerModel, parseDict: dict, ctxt: NetworkContext) -> TilerModel:
-        inputBufferName = parseDict['data_in']
-        outputBufferName = parseDict['data_out']
+    def add_geometrical_constraint(tiler_model: TilerModel, parse_dict: dict, ctxt: NetworkContext) -> TilerModel:
+        input_buffer_name = parse_dict['data_in']
+        output_buffer_name = parse_dict['data_out']
 
-        shapeLen = len(ctxt.lookup(inputBufferName).shape)
+        shape_len = len(ctxt.lookup(input_buffer_name).shape)
 
         # Add I/O dimensions to the model as variables
-        for bufferName in [inputBufferName, outputBufferName]:
-            tilerModel.addTensorDimToModel(ctxt, bufferName)
+        for buffer_name in [input_buffer_name, output_buffer_name]:
+            tiler_model.add_tensor_dim_to_model(ctxt, buffer_name)
 
-        for idx in range(shapeLen):
-            outputDim = tilerModel.getTensorDimVar(tensorName = outputBufferName, dimIdx = idx)
-            inputDim = tilerModel.getTensorDimVar(tensorName = inputBufferName, dimIdx = idx)
-            tilerModel.addConstraint(outputDim == inputDim)
+        for idx in range(shape_len):
+            output_dim = tiler_model.get_tensor_dim_var(tensor_name = output_buffer_name, dim_idx = idx)
+            input_dim = tiler_model.get_tensor_dim_var(tensor_name = input_buffer_name, dim_idx = idx)
+            tiler_model.add_constraint(output_dim == input_dim)
 
-        return tilerModel
-
-    @staticmethod
-    def addPolicyConstraint(tilerModel: TilerModel, parseDict: dict, ctxt: NetworkContext) -> TilerModel:
-        inputBufferName = parseDict['data_in']
-        inputBuffer = ctxt.lookup(inputBufferName)
-
-        lastDimLength = inputBuffer.shape[-1]
-        lastDimIdx = len(inputBuffer.shape) - 1
-        lastDimVar = tilerModel.getTensorDimVar(tensorName = inputBufferName, dimIdx = lastDimIdx)
-
-        tilerModel.addConstraint(lastDimVar == lastDimLength)
-
-        return tilerModel
+        return tiler_model
 
     @staticmethod
-    def constructSymbolicNodeRep(tilerModel: TilerModel, parseDict: dict,
-                                 ctxt: NetworkContext) -> dict[str, int | IntVar]:
+    def add_policy_constraint(tiler_model: TilerModel, parse_dict: dict, ctxt: NetworkContext) -> TilerModel:
+        input_buffer_name = parse_dict['data_in']
+        input_buffer = ctxt.lookup(input_buffer_name)
 
-        inputBufferName = parseDict['data_in']
-        inputBuffer = ctxt.lookup(inputBufferName)
+        last_dim_length = input_buffer.shape[-1]
+        last_dim_idx = len(input_buffer.shape) - 1
+        last_dim_var = tiler_model.get_tensor_dim_var(tensor_name = input_buffer_name, dim_idx = last_dim_idx)
 
-        lastDimIdx = len(inputBuffer.shape) - 1
+        tiler_model.add_constraint(last_dim_var == last_dim_length)
 
-        symbolicParseDict = parseDict.copy()
-        symbolicParseDict['lastDimLength'] = tilerModel.getTensorDimVar(inputBuffer.name, lastDimIdx)
+        return tiler_model
 
-        return symbolicParseDict
+    @staticmethod
+    def construct_symbolic_node_rep(tiler_model: TilerModel, parse_dict: dict,
+                                    ctxt: NetworkContext) -> dict[str, int | IntVar]:
+
+        input_buffer_name = parse_dict['data_in']
+        input_buffer = ctxt.lookup(input_buffer_name)
+
+        last_dim_idx = len(input_buffer.shape) - 1
+
+        symbolic_parse_dict = parse_dict.copy()
+        symbolic_parse_dict['lastDimLength'] = tiler_model.get_tensor_dim_var(input_buffer.name, last_dim_idx)
+
+        return symbolic_parse_dict
 
     @classmethod
-    def serializeTilingSolution(
-            cls, tilingSolution: NodeMemoryConstraint, absoluteOutputCubes: list[AbsoluteHyperRectangle],
-            targetMemLevel: str, ctxt: NetworkContext,
-            operatorRepresentation: OperatorRepresentation) -> tuple[VariableReplacementScheme, TilingSchedule]:
-        outputCubes = [cube.rectangle for cube in absoluteOutputCubes]
+    def serialize_tiling_solution(cls, tiling_solution: NodeMemoryConstraint,
+                                  absolute_output_cubes: list[AbsoluteHyperRectangle], target_mem_level: str,
+                                  ctxt: NetworkContext,
+                                  op_repr: OperatorRepresentation) -> tuple[VariableReplacementScheme, TilingSchedule]:
+        output_cubes = [cube.rectangle for cube in absolute_output_cubes]
 
-        addrNames = ['data_in', 'data_out']
-        inputBaseOffsets, outputBaseOffsets = cls.extractBaseAddr(tilingSolution, targetMemLevel,
-                                                                  operatorRepresentation, addrNames)
+        addr_names = ['data_in', 'data_out']
+        input_base_offsets, output_base_offsets = cls.extract_base_addr(tiling_solution, target_mem_level, op_repr,
+                                                                        addr_names)
 
         replacements = {"lastDimLength": [], "size": []}
 
-        replacementTypes = {"lastDimLength": PointerClass(uint32_t), "size": PointerClass(uint32_t)}
+        replacement_types = {"lastDimLength": pointer_class(uint32_t), "size": pointer_class(uint32_t)}
 
-        for cube in outputCubes:
-            lastDimLength = cube.dims[-1]
+        for cube in output_cubes:
+            last_dim_length = cube.dims[-1]
             size = np.prod(cube.dims)
 
-            replacements['lastDimLength'].append(lastDimLength)
+            replacements['lastDimLength'].append(last_dim_length)
             replacements['size'].append(size)
 
-        inputLoadSchedule = []
-        outputLoadSchedule = []
+        input_load_schedule = []
+        output_load_schedule = []
 
-        for out in outputCubes:
-            inputLoadSchedule.append({"data_in": out})
-            outputLoadSchedule.append({"data_out": out})
+        for out in output_cubes:
+            input_load_schedule.append({"data_in": out})
+            output_load_schedule.append({"data_out": out})
 
-        tilingSchedule = TilingSchedule(inputBaseOffsets, outputBaseOffsets, inputLoadSchedule, outputLoadSchedule)
-        variableReplacementSchedule = VariableReplacementScheme(replacements, replacementTypes)
+        tiling_schedule = TilingSchedule(input_base_offsets, output_base_offsets, input_load_schedule,
+                                         output_load_schedule)
+        variable_replacement_schedule = VariableReplacementScheme(replacements, replacement_types)
 
-        return variableReplacementSchedule, tilingSchedule
+        return variable_replacement_schedule, tiling_schedule

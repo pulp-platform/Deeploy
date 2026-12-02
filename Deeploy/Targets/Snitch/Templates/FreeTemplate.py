@@ -4,12 +4,12 @@
 
 from Deeploy.DeeployTypes import NodeTemplate
 
-snitchL2LocalTemplate = NodeTemplate("")
-snitchL2GlobalTemplate = NodeTemplate("")
-snitchL1FreeTemplate = NodeTemplate("")
-snitchL1GlobalFreeTemplate = NodeTemplate("")
+snitch_l2_local_template = NodeTemplate("")
+snitch_l2_global_template = NodeTemplate("")
+snitch_l1_free_template = NodeTemplate("")
+snitch_l1_global_free_template = NodeTemplate("")
 
-snitchGenericFree = NodeTemplate("""
+snitch_generic_free = NodeTemplate("""
 % if _memoryLevel == "L1":
 //COMPILER BLOCK - L2 FREE not yet implemented \n
 % elif _memoryLevel == "L2" or _memoryLevel is None:

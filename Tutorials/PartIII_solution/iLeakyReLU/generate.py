@@ -31,7 +31,7 @@ from onnx import TensorProto, helper
 SHAPE = (1, 16, 64, 64)  # NCHW; 65 536 elements -> big enough that
 # double-buffering's DMA/kernel overlap dominates
 # per-tile bookkeeping, so DB visibly beats SB.
-MUL = 1
+mul = 1
 SHIFT = 3
 SEED = 0xC0FFEE
 
@@ -55,7 +55,7 @@ def build_onnx():
         inputs = ['data_in'],
         outputs = ['data_out'],
         name = 'iLeakyReLU_0',
-        mul = MUL,
+        mul = mul,
         shift = SHIFT,
     )
 
@@ -75,7 +75,7 @@ def build_onnx():
 def main():
     rng = np.random.default_rng(SEED)
     x = rng.integers(low = -128, high = 128, size = SHAPE, dtype = np.int8)
-    y = golden(x, MUL, SHIFT)
+    y = golden(x, mul, SHIFT)
 
     model = build_onnx()
     onnx.save(model, 'network.onnx')
@@ -86,7 +86,7 @@ def main():
     np.savez('inputs.npz', data_in = x)
     np.savez('outputs.npz', data_out = y)
 
-    print(f"Wrote network.onnx (shape={SHAPE}, mul={MUL}, shift={SHIFT})")
+    print(f"Wrote network.onnx (shape={SHAPE}, mul={mul}, shift={SHIFT})")
     print(f"Wrote inputs.npz  : keys=['data_in']  shape={x.shape}  int8, range=[{x.min()}, {x.max()}]")
     print(f"Wrote outputs.npz : keys=['data_out'] shape={y.shape}  int8, range=[{y.min()}, {y.max()}]")
 

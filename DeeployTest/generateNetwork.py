@@ -8,22 +8,22 @@ import sys
 import numpy as np
 import onnx
 import onnx_graphsurgeon as gs
-from testUtils.codeGenerate import generateTestNetwork
-from testUtils.graphDebug import generateDebugConfig
-from testUtils.platformMapping import mapDeployer, mapPlatform
+from testUtils.codeGenerate import generate_test_network
+from testUtils.graphDebug import generate_debug_config
+from testUtils.platformMapping import map_deployer, map_platform
 from testUtils.testRunner import TestGeneratorArgumentParser
-from testUtils.typeMapping import inferTypeAndOffset, parseDataType
+from testUtils.typeMapping import infer_type_and_offset, parse_data_type
 
-from Deeploy.AbstractDataTypes import PointerClass
-from Deeploy.CommonExtensions.DataTypes import IntegerDataTypes
+from Deeploy.AbstractDataTypes import pointer_class
+from Deeploy.CommonExtensions.DataTypes import integer_data_types
 from Deeploy.CommonExtensions.OptimizationPasses.TopologyOptimizationPasses.DebugPasses import EmulateCMSISRequantPass
-from Deeploy.DeeployTypes import _NoVerbosity
+from Deeploy.DeeployTypes import _no_verbosity
 from Deeploy.Logging import DEFAULT_LOGGER as log
 from Deeploy.Targets.CortexM.Platform import CMSISPlatform
 from Deeploy.Targets.PULPOpen.Platform import PULPClusterEngine, PULPPlatform
 
 
-def generateNetwork(args):
+def generate_network(args):
     log.debug("Arguments: %s", args)
 
     onnx_graph = onnx.load_model(f'{args.dir}/network.onnx')
@@ -46,7 +46,7 @@ def generateNetwork(args):
             raise ValueError(f"Invalid --input-type-map entry '{kv}'. Expected NAME=TYPE.") from exc
         name, tstr = name.strip(), tstr.strip()
         try:
-            manual_types[name] = parseDataType(tstr)
+            manual_types[name] = parse_data_type(tstr)
         except ValueError as exc:
             raise ValueError(f"Invalid --input-type-map entry '{kv}': {exc}") from exc
     for kv in args.input_offset_map:
@@ -70,7 +70,7 @@ def generateNetwork(args):
     ), f"Unknown input names in overrides: {manual_keys - set(inputs.files)} (Valid names are: {set(inputs.files)})"
 
     if args.debug:
-        test_inputs, test_outputs, graph = generateDebugConfig(inputs, outputs, activations, graph)
+        test_inputs, test_outputs, graph = generate_debug_config(inputs, outputs, activations, graph)
 
     else:
         # Load as float64 for uniform handling, but preserve original dtypes for type inference
@@ -83,16 +83,16 @@ def generateNetwork(args):
             test_inputs = [test_inputs[0]]
             test_outputs = [test_outputs[-2]]
 
-    platform, signProp = mapPlatform(args.platform)
+    platform, sign_prop = map_platform(args.platform)
 
     clusters = [engine for engine in platform.engines if isinstance(engine, PULPClusterEngine)]
     for cluster in clusters:
         cluster.n_cores = args.cores
 
-    inputTypes = {}
-    inputOffsets = {}
+    input_types = {}
+    input_offsets = {}
 
-    log.debug(f"Platform: {platform} (sign: {signProp})")
+    log.debug(f"Platform: {platform} (sign: {sign_prop})")
 
     log.debug("Platform Engines:")
     for engine in platform.engines:
@@ -108,58 +108,64 @@ def generateNetwork(args):
 
             # Check if the provided values fit into the dereferenced type
             vals = values.astype(np.int64) - offset
-            if not _type.checkPromotion(vals):
-                lo, hi = _type.typeMin, _type.typeMax
-                raise RuntimeError(f"Provided type '{_type.typeName}' with offset {offset} "
+            if not _type.check_promotion(vals):
+                lo, hi = _type.type_min, _type.type_max
+                raise RuntimeError(f"Provided type '{_type.type_name}' with offset {offset} "
                                    f"does not match input values in range [{vals.min()}, {vals.max()}] "
                                    f"(expected range [{lo}, {hi}])")
 
             # Suggest a smaller fitting type if possible
-            fitting_types = [t for t in sorted(IntegerDataTypes, key = lambda x: x.typeWidth) if t.checkPromotion(vals)]
+            fitting_types = [
+                t for t in sorted(integer_data_types, key = lambda x: x.type_width) if t.check_promotion(vals)
+            ]
             if fitting_types and fitting_types[0] is not _type:
                 log.warning(f"Data spans [{int(vals.min())}, {int(vals.max())}], "
-                            f"which would fit in '{fitting_types[0].typeName}', "
-                            f"but user forced '{_type.typeName}'.")
+                            f"which would fit in '{fitting_types[0].type_name}', "
+                            f"but user forced '{_type.type_name}'.")
 
-            _type = PointerClass(_type)
+            _type = pointer_class(_type)
         else:
             original_dtype = test_input_original_dtypes[index] if index < len(test_input_original_dtypes) else None
-            _type, offset = inferTypeAndOffset(values, signProp, original_dtype = original_dtype)
+            _type, offset = infer_type_and_offset(values, sign_prop, original_dtype = original_dtype)
 
-        inputTypes[f"input_{index}"] = _type
-        inputOffsets[f"input_{index}"] = offset
+        input_types[f"input_{index}"] = _type
+        input_offsets[f"input_{index}"] = offset
 
-    _DEEPLOYSTATEDIR = os.path.join(args.dumpdir, "deeployStates")
+    _deeploy_state_dir = os.path.join(args.dumpdir, "deeployStates")
 
-    deployer = mapDeployer(platform, graph, inputTypes, deeployStateDir = _DEEPLOYSTATEDIR, inputOffsets = inputOffsets)
+    deployer = map_deployer(platform,
+                            graph,
+                            input_types,
+                            deeploy_state_dir = _deeploy_state_dir,
+                            input_offsets = input_offsets)
 
     log.debug(f"Deployer: {deployer}")
 
     if not isinstance(
             platform, CMSISPlatform
     ) and not "CNN_Linear1" in args.dir and not "GEMM/Regular_RQPerRow" in args.dir and not "MatMul/Regular_RQ" in args.dir:
-        deployer.loweringOptimizer.passes.insert(0, EmulateCMSISRequantPass())
+        deployer.lowering_optimizer.passes.insert(0, EmulateCMSISRequantPass())
 
-    verbosityCfg = _NoVerbosity
+    verbosity_cfg = _no_verbosity
     if isinstance(platform, PULPPlatform):
-        verbosityCfg.untiledProfiling = args.profileUntiled
-        verbosityCfg.microbenchmarkProfiling = args.profileMicrobenchmark
+        verbosity_cfg.untiled_profiling = args.profile_untiled
+        verbosity_cfg.microbenchmark_profiling = args.profileMicrobenchmark
 
     # Parse graph and infer output levels and signedness
-    _ = deployer.prepare(verbosityCfg)
+    _ = deployer.prepare(verbosity_cfg)
 
     # Offset the input and output values if signprop
-    if signProp:
-        test_inputs = [value - inputOffsets[f"input_{i}"] for i, value in enumerate(test_inputs)]
+    if sign_prop:
+        test_inputs = [value - input_offsets[f"input_{i}"] for i, value in enumerate(test_inputs)]
 
         for i, values in enumerate(test_outputs):
             buffer = deployer.ctxt.lookup(f"output_{i}")
-            if buffer._type.referencedType.typeName == "float32_t":
+            if buffer._type.referenced_type.type_name == "float32_t":
                 continue
             if not buffer._signed:
-                values -= buffer.nLevels // 2
+                values -= buffer.n_levels // 2
 
-    generateTestNetwork(deployer, test_inputs, test_outputs, args.dumpdir, verbosityCfg)
+    generate_test_network(deployer, test_inputs, test_outputs, args.dumpdir, verbosity_cfg)
 
 
 if __name__ == '__main__':
@@ -172,7 +178,7 @@ if __name__ == '__main__':
                         help = 'Enable debugging mode\n')
     parser.add_argument('--profileUntiled',
                         action = 'store_true',
-                        dest = 'profileUntiled',
+                        dest = 'profile_untiled',
                         default = False,
                         help = 'Profile Untiled for L2\n')
     parser.add_argument('--profileMicrobenchmark',
@@ -207,7 +213,7 @@ if __name__ == '__main__':
     args = parser.parse_args()
 
     try:
-        generateNetwork(args)
+        generate_network(args)
     except Exception as e:
         if args.shouldFail:
             print("\033[92mNetwork generation ended, failed as expected!\033[0m")

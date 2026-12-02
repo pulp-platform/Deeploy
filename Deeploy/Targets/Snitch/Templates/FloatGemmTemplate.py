@@ -4,7 +4,7 @@
 
 from Deeploy.DeeployTypes import NodeTemplate
 
-referenceTemplate = NodeTemplate("""
+reference_template = NodeTemplate("""
 uint32_t compute_num = snrt_cluster_compute_core_num();
 
 % if transB:

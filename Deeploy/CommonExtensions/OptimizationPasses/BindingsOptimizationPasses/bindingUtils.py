@@ -13,40 +13,40 @@ from Deeploy.CommonExtensions.CodeTransformationPasses.MemoryAllocation import M
 from Deeploy.DeeployTypes import CodeTransformation, NetworkContext, NodeTemplate, ONNXLayer
 from Deeploy.TilingExtension.UntiledTileConstraint import UntiledTileConstraint
 
-_bypassNodeTemplate = NodeTemplate("""
+_bypass_node_template = NodeTemplate("""
 // BYPASSED (Name: ${nodeName}, Op: ${nodeOp})
 SINGLE_CORE ${data_out} = ${data_in};
 """)
 
 
-def bypassNode(ctxt: NetworkContext, layerBinding: dict[str, ONNXLayer],
-               node: gs.Node) -> tuple[NetworkContext, dict[str, ONNXLayer]]:
+def bypass_node(ctxt: NetworkContext, layer_binding: dict[str, ONNXLayer],
+                node: gs.Node) -> tuple[NetworkContext, dict[str, ONNXLayer]]:
 
     assert len(node.inputs) == 1 and len(node.outputs) == 1, "Can only bypass nodes with single input and output!"
 
     # bypassedOutput = ctxt.lookup(node.outputs[0].name)
     # bypassedOutput._deploy = False
 
-    for binding in layerBinding[node.name].mapper.bindings:
-        binding.template = copy.deepcopy(_bypassNodeTemplate)
+    for binding in layer_binding[node.name].mapper.bindings:
+        binding.template = copy.deepcopy(_bypass_node_template)
         binding.template.tileConstraint = UntiledTileConstraint()
 
         passes = []
-        for transformationPass in binding.codeTransformer.passes:
-            if isinstance(transformationPass, MemoryManagementGeneration):
-                passes.append(MemoryPassthroughGeneration(transformationPass.regex))
+        for transformation_pass in binding.code_transformer.passes:
+            if isinstance(transformation_pass, MemoryManagementGeneration):
+                passes.append(MemoryPassthroughGeneration(transformation_pass.regex))
 
-        binding.codeTransformer = CodeTransformation(passes)
+        binding.code_transformer = CodeTransformation(passes)
 
-    return ctxt, layerBinding
+    return ctxt, layer_binding
 
 
-def editAttribute(layerBinding: dict[str, ONNXLayer], node: gs.Node, attrName: str, attrValue: list[Any] | Any):
-    nodeName = node.name
-    operatorRepresentation = layerBinding[nodeName].mapper.parser.operatorRepresentation
-    operatorRepresentation[attrName] = attrValue
+def edit_attribute(layer_binding: dict[str, ONNXLayer], node: gs.Node, attr_name: str, attr_value: list[Any] | Any):
+    node_name = node.name
+    op_repr = layer_binding[node_name].mapper.parser.op_repr
+    op_repr[attr_name] = attr_value
 
-    if isinstance(attrValue, list):
-        node.attrs[attrName] = np.array(attrValue)
+    if isinstance(attr_value, list):
+        node.attrs[attr_name] = np.array(attr_value)
     else:
-        node.attrs[attrName] = np.array([attrValue])
+        node.attrs[attr_name] = np.array([attr_value])

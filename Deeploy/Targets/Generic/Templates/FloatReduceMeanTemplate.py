@@ -7,27 +7,27 @@ from Deeploy.DeeployTypes import NetworkContext, NodeTemplate, OperatorRepresent
 
 class _FloatReduceMeanTemplate(NodeTemplate):
 
-    def __init__(self, templateStr):
-        super().__init__(templateStr)
+    def __init__(self, template_str):
+        super().__init__(template_str)
 
-    def alignToContext(self, ctxt: NetworkContext,
-                       operatorRepresentation: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
+    def align_to_context(self, ctxt: NetworkContext,
+                         op_repr: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
 
-        data_in = ctxt.lookup(operatorRepresentation['data_in'])
-        data_out = ctxt.lookup(operatorRepresentation['data_out'])
+        data_in = ctxt.lookup(op_repr['data_in'])
+        data_out = ctxt.lookup(op_repr['data_out'])
 
-        operatorRepresentation['input_offset'] = 0
-        if hasattr(data_in, "_signed") and hasattr(data_in, "nLevels"):
-            operatorRepresentation['input_offset'] = (data_in._signed == 0) * int(data_in.nLevels / 2)
+        op_repr['input_offset'] = 0
+        if hasattr(data_in, "_signed") and hasattr(data_in, "n_levels"):
+            op_repr['input_offset'] = (data_in._signed == 0) * int(data_in.n_levels / 2)
 
-        operatorRepresentation['output_offset'] = 0
-        if hasattr(data_out, "_signed") and hasattr(data_out, "nLevels"):
-            operatorRepresentation['output_offset'] = -(data_out._signed == 0) * int(data_out.nLevels / 2)
+        op_repr['output_offset'] = 0
+        if hasattr(data_out, "_signed") and hasattr(data_out, "n_levels"):
+            op_repr['output_offset'] = -(data_out._signed == 0) * int(data_out.n_levels / 2)
 
-        return ctxt, operatorRepresentation, []
+        return ctxt, op_repr, []
 
 
-referenceTemplate = _FloatReduceMeanTemplate("""
+reference_template = _FloatReduceMeanTemplate("""
 ## =============== Compute required variables ===============
 <%
 ## Compute the total number of elements being reduced in one axis
@@ -59,8 +59,8 @@ for j in range(len(data_in_shape)):
 // ReduceMean (Name: ${nodeName}, Op: ${nodeOp})
 BEGIN_SINGLE_CORE
 
-${data_out_type.referencedType.typeName} ${data_out}_accumulator = 0;
-${data_out_type.typeName} dummy_${data_out} = ${data_out};
+${data_out_type.referenced_type.type_name} ${data_out}_accumulator = 0;
+${data_out_type.type_name} dummy_${data_out} = ${data_out};
 
 ## Iterate through non-reduced dimensions
 % for i in list(restDims):
@@ -73,16 +73,16 @@ ${data_out}_accumulator = ${input_offset}*${reduceLength};
 % for i in list(axes):
 for(uint32_t i_${i} = 0; i_${i}<${data_in_shape[i]}; i_${i}++) {
 % endfor
-${data_out}_accumulator += ((${data_in_type.referencedType.typeName} (*)${shapeStr})${data_in})${accessStr};
+${data_out}_accumulator += ((${data_in_type.referenced_type.type_name} (*)${shapeStr})${data_in})${accessStr};
 % for i in range(len(axes)):
 }
 % endfor
 
 ## Write back the mean value
 % if keepdims:
-*dummy_${data_out}++ = (${data_out_type.referencedType.typeName}) (${data_out}_accumulator / ${reduceLength} + ${output_offset});
+*dummy_${data_out}++ = (${data_out_type.referenced_type.type_name}) (${data_out}_accumulator / ${reduceLength} + ${output_offset});
 % else:
-*dummy_${data_out}++ = (${data_out_type.referencedType.typeName}) (${data_out}_accumulator / ${reduceLength});
+*dummy_${data_out}++ = (${data_out_type.referenced_type.type_name}) (${data_out}_accumulator / ${reduceLength});
 % endif
 % for i in range(len(restDims)):
 }

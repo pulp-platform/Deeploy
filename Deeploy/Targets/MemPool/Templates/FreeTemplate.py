@@ -4,7 +4,7 @@
 
 from Deeploy.DeeployTypes import NodeTemplate
 
-MemPoolLocalTemplate = NodeTemplate("""
+mempool_local_template = NodeTemplate("""
 if (core_id ==0) {
     ## #if DEEPLOY_TRACE_MALLOC
     ## deeploy_log("[Deeploy] Free ${name} @ %p\\r\\n", ${name});
@@ -19,7 +19,7 @@ if (core_id ==0) {
 }
 """)
 
-MemPoolGlobalTemplate = NodeTemplate("""
+mempool_global_template = NodeTemplate("""
 if (core_id ==0) {
     ## #if DEEPLOY_TRACE_MALLOC
     ## deeploy_log("[Deeploy] Free ${name} @ %p\\r\\n", ${name});

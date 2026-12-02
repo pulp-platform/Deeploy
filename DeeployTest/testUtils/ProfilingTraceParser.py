@@ -11,39 +11,39 @@ BufferingMode = Literal["SB", "DB"]
 
 @dataclass
 class LayerProfiling:
-    bufferingMode: BufferingMode
+    buffering_mode: BufferingMode
     ops: int
-    kernelCycles: list[int]
-    inputDmaCycles: list[int]
-    outputDmaCycles: list[int]
+    kernel_cycles: list[int]
+    input_dma_cycles: list[int]
+    output_dma_cycles: list[int]
 
 
 class ProfilingTraceParser:
 
-    lineRegex = re.compile(
+    line_regex = re.compile(
         r"\[(\w+)\]\[(SB|DB)\]\[(\d+) ops\]\[Tile \d+\] (Input DMA|Output DMA|Kernel) took (\d+) cycles\n")
 
     def parse(self, trace: str) -> dict[str, LayerProfiling]:
-        layerProfilings: dict[str, LayerProfiling] = {}
-        for match in ProfilingTraceParser.lineRegex.finditer(trace):
-            layerName, bufferingMode, ops, measurementName, cycles = match.groups()
+        layer_profilings: dict[str, LayerProfiling] = {}
+        for match in ProfilingTraceParser.line_regex.finditer(trace):
+            layer_name, buffering_mode, ops, measurement_name, cycles = match.groups()
 
-            if layerName not in layerProfilings:
-                assert bufferingMode in get_args(BufferingMode), f"Unsupported bufferingMode {bufferingMode}"
-                layerProfilings[layerName] = LayerProfiling(
-                    bufferingMode = bufferingMode,  # type: ignore
+            if layer_name not in layer_profilings:
+                assert buffering_mode in get_args(BufferingMode), f"Unsupported bufferingMode {buffering_mode}"
+                layer_profilings[layer_name] = LayerProfiling(
+                    buffering_mode = buffering_mode,  # type: ignore
                     ops = int(ops),
-                    kernelCycles = [],
-                    inputDmaCycles = [],
-                    outputDmaCycles = [])
+                    kernel_cycles = [],
+                    input_dma_cycles = [],
+                    output_dma_cycles = [])
 
-            if measurementName == "Kernel":
-                layerProfilings[layerName].kernelCycles.append(int(cycles))
-            elif measurementName == "Input DMA":
-                layerProfilings[layerName].inputDmaCycles.append(int(cycles))
-            elif measurementName == "Output DMA":
-                layerProfilings[layerName].outputDmaCycles.append(int(cycles))
+            if measurement_name == "Kernel":
+                layer_profilings[layer_name].kernel_cycles.append(int(cycles))
+            elif measurement_name == "Input DMA":
+                layer_profilings[layer_name].input_dma_cycles.append(int(cycles))
+            elif measurement_name == "Output DMA":
+                layer_profilings[layer_name].output_dma_cycles.append(int(cycles))
             else:
-                raise RuntimeError(f"Unsupported measurement name: {measurementName}")
+                raise RuntimeError(f"Unsupported measurement name: {measurement_name}")
 
-        return layerProfilings
+        return layer_profilings

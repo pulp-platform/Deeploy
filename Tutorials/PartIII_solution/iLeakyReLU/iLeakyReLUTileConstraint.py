@@ -28,13 +28,13 @@ class iLeakyReLUTileConstraint(UnaryTileConstraint):
     """
 
     @staticmethod
-    def addGeometricalConstraint(tilerModel: TilerModel, parseDict: Dict, ctxt: NetworkContext) -> TilerModel:
-        tilerModel = UnaryTileConstraint.addGeometricalConstraint(tilerModel, parseDict, ctxt)
+    def add_geometrical_constraint(tiler_model: TilerModel, parse_dict: Dict, ctxt: NetworkContext) -> TilerModel:
+        tiler_model = UnaryTileConstraint.add_geometrical_constraint(tiler_model, parse_dict, ctxt)
 
-        inputBufferName = parseDict['data_in']
-        inputShape = ctxt.lookup(inputBufferName).shape
-        lastDim = len(inputShape) - 1
-        lastDimVar = tilerModel.getTensorDimVar(tensorName = inputBufferName, dimIdx = lastDim)
+        input_buffer_name = parse_dict['data_in']
+        input_shape = ctxt.lookup(input_buffer_name).shape
+        last_dim = len(input_shape) - 1
+        last_dim_var = tiler_model.get_tensor_dim_var(tensor_name = input_buffer_name, dim_idx = last_dim)
 
         # Force the tiled inner dimension to be a multiple of 16.
         #
@@ -43,9 +43,9 @@ class iLeakyReLUTileConstraint(UnaryTileConstraint):
         # tile to be at least `modulo` elements
         # Both read parseDict[varName] as the original axis size, so
         # inject it here.
-        if inputShape[lastDim] >= 16:
-            dimKey = f'dim_{lastDim}'
-            parseDict[dimKey] = int(inputShape[lastDim])
-            tilerModel.addTileSizeDivisibleConstraint(parseDict, dimKey, lastDimVar, 16)
+        if input_shape[last_dim] >= 16:
+            dim_key = f'dim_{last_dim}'
+            parse_dict[dim_key] = int(input_shape[last_dim])
+            tiler_model.add_tile_size_divisible_constraint(parse_dict, dim_key, last_dim_var, 16)
 
-        return tilerModel
+        return tiler_model

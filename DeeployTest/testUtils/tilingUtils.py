@@ -11,9 +11,9 @@ from Deeploy.TilingExtension.TilerModel import TilerModel
 
 class DBOnlyL3Tiler(Tiler):
 
-    def multiBufferStrategy(self, tilerModel: TilerModel, ctxt: NetworkContext, pattern: SubGraph, path: list[str],
-                            hop: str, tensorName: str) -> int | IntVar:
-        buffer = ctxt.lookup(tensorName)
+    def multi_buffer_strategy(self, tiler_model: TilerModel, ctxt: NetworkContext, pattern: SubGraph, path: list[str],
+                              hop: str, tensor_name: str) -> int | IntVar:
+        buffer = ctxt.lookup(tensor_name)
 
         if isinstance(buffer, TransientBuffer):
             return 1
@@ -26,9 +26,9 @@ class DBOnlyL3Tiler(Tiler):
 
 class DBTiler(Tiler):
 
-    def multiBufferStrategy(self, tilerModel: TilerModel, ctxt: NetworkContext, pattern: SubGraph, path: list[str],
-                            hop: str, tensorName: str) -> int | IntVar:
-        buffer = ctxt.lookup(tensorName)
+    def multi_buffer_strategy(self, tiler_model: TilerModel, ctxt: NetworkContext, pattern: SubGraph, path: list[str],
+                              hop: str, tensor_name: str) -> int | IntVar:
+        buffer = ctxt.lookup(tensor_name)
 
         if isinstance(buffer, TransientBuffer):
             return 1
@@ -38,6 +38,6 @@ class DBTiler(Tiler):
 
 class SBTiler(Tiler):
 
-    def multiBufferStrategy(self, tilerModel: TilerModel, ctxt: NetworkContext, pattern: SubGraph, path: list[str],
-                            hop: str, tensorName: str) -> int | IntVar:
+    def multi_buffer_strategy(self, tiler_model: TilerModel, ctxt: NetworkContext, pattern: SubGraph, path: list[str],
+                              hop: str, tensor_name: str) -> int | IntVar:
         return 1

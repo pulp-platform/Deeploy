@@ -4,16 +4,16 @@
 
 from Deeploy.DeeployTypes import NodeTemplate
 
-referenceTemplate = NodeTemplate("""
+reference_template = NodeTemplate("""
 // GEMM (Name: ${nodeName}, Op: ${nodeOp})
 BEGIN_SINGLE_CORE
-    ${A_type.typeName} ref_${data_out}_${A} = ${A};
-    ${B_type.typeName} ref_${data_out}_${B} = ${B};
-    ${C_type.typeName} ref_${data_out}_${C} = ${C};
-    ${data_out_type.typeName} ref_${data_out}_${data_out} = ${data_out};
+    ${A_type.type_name} ref_${data_out}_${A} = ${A};
+    ${B_type.type_name} ref_${data_out}_${B} = ${B};
+    ${C_type.type_name} ref_${data_out}_${C} = ${C};
+    ${data_out_type.type_name} ref_${data_out}_${data_out} = ${data_out};
 
     for(uint32_t i=0; i<${batch}; i++){
-        Gemm_fp${A_type.referencedType.typeWidth}_fp${B_type.referencedType.typeWidth}_fp${C_type.referencedType.typeWidth}_fp${data_out_type.referencedType.typeWidth}(
+        Gemm_fp${A_type.referenced_type.type_width}_fp${B_type.referenced_type.type_width}_fp${C_type.referenced_type.type_width}_fp${data_out_type.referenced_type.type_width}(
             ref_${data_out}_${A},
             ref_${data_out}_${B},
             ref_${data_out}_${C},

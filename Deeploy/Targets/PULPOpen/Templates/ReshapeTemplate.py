@@ -7,11 +7,11 @@ from Deeploy.Targets.Generic.Templates.ReshapeTemplate import _ReshapeTemplate a
 
 class _ReshapeTemplate(_GenericReshapeTemplate):
 
-    def __init__(self, templateStr):
-        super().__init__(templateStr)
+    def __init__(self, template_str):
+        super().__init__(template_str)
 
 
-referenceTemplate = _ReshapeTemplate("""
+reference_template = _ReshapeTemplate("""
 // Reshape (Name: ${nodeName}, Op: ${nodeOp})
 ${data_out} = ${data_in};
 """)

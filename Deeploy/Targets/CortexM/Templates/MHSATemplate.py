@@ -6,113 +6,113 @@ import numpy as np
 
 from Deeploy.DeeployTypes import NetworkContext, NodeTemplate, OperatorRepresentation
 
-from .CMSISUtils import bindFCParams
+from .CMSISUtils import bind_fc_params
 
 
 class _MHSATemplate(NodeTemplate):
 
-    def __init__(self, templateStr):
-        super().__init__(templateStr)
+    def __init__(self, template_str):
+        super().__init__(template_str)
 
-    def alignToContext(self, ctxt: NetworkContext,
-                       operatorRepresentation: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
-        s = ctxt.lookup(operatorRepresentation['q']).shape[1]
+    def align_to_context(self, ctxt: NetworkContext,
+                         op_repr: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
+        s = ctxt.lookup(op_repr['q']).shape[1]
 
-        data_in = ctxt.lookup(operatorRepresentation['q'])
-        bias = ctxt.lookup(operatorRepresentation['wq_bias'])
-        weight = ctxt.lookup(operatorRepresentation['wq_weight'])
+        data_in = ctxt.lookup(op_repr['q'])
+        bias = ctxt.lookup(op_repr['wq_bias'])
+        weight = ctxt.lookup(op_repr['wq_weight'])
 
         # Q FC layer:
-        ctxt, operatorRepresentation = bindFCParams(ctxt,
-                                                    operatorRepresentation['data_out'] + "_wq",
-                                                    operatorRepresentation['wq_requant_mul'],
-                                                    operatorRepresentation['wq_requant_shift'],
-                                                    data_in,
-                                                    weight,
-                                                    operatorRepresentation,
-                                                    "wq_",
-                                                    bias = (np.prod(bias.shape) > 1))
+        ctxt, op_repr = bind_fc_params(ctxt,
+                                       op_repr['data_out'] + "_wq",
+                                       op_repr['wq_requant_mul'],
+                                       op_repr['wq_requant_shift'],
+                                       data_in,
+                                       weight,
+                                       op_repr,
+                                       "wq_",
+                                       bias = (np.prod(bias.shape) > 1))
 
-        data_in = ctxt.lookup(operatorRepresentation['k'])
-        bias = ctxt.lookup(operatorRepresentation['wk_bias'])
-        weight = ctxt.lookup(operatorRepresentation['wk_weight'])
+        data_in = ctxt.lookup(op_repr['k'])
+        bias = ctxt.lookup(op_repr['wk_bias'])
+        weight = ctxt.lookup(op_repr['wk_weight'])
 
-        ctxt, operatorRepresentation = bindFCParams(ctxt,
-                                                    operatorRepresentation['data_out'] + "_wk",
-                                                    operatorRepresentation['wk_requant_mul'],
-                                                    operatorRepresentation['wk_requant_shift'],
-                                                    data_in,
-                                                    weight,
-                                                    operatorRepresentation,
-                                                    "wk_",
-                                                    bias = (np.prod(bias.shape) > 1))
+        ctxt, op_repr = bind_fc_params(ctxt,
+                                       op_repr['data_out'] + "_wk",
+                                       op_repr['wk_requant_mul'],
+                                       op_repr['wk_requant_shift'],
+                                       data_in,
+                                       weight,
+                                       op_repr,
+                                       "wk_",
+                                       bias = (np.prod(bias.shape) > 1))
 
-        data_in = ctxt.lookup(operatorRepresentation['v'])
-        bias = ctxt.lookup(operatorRepresentation['wv_bias'])
-        weight = ctxt.lookup(operatorRepresentation['wv_weight'])
+        data_in = ctxt.lookup(op_repr['v'])
+        bias = ctxt.lookup(op_repr['wv_bias'])
+        weight = ctxt.lookup(op_repr['wv_weight'])
 
-        ctxt, operatorRepresentation = bindFCParams(ctxt,
-                                                    operatorRepresentation['data_out'] + "_wv",
-                                                    operatorRepresentation['wv_requant_mul'],
-                                                    operatorRepresentation['wv_requant_shift'],
-                                                    data_in,
-                                                    weight,
-                                                    operatorRepresentation,
-                                                    "wv_",
-                                                    bias = (np.prod(bias.shape) > 1))
+        ctxt, op_repr = bind_fc_params(ctxt,
+                                       op_repr['data_out'] + "_wv",
+                                       op_repr['wv_requant_mul'],
+                                       op_repr['wv_requant_shift'],
+                                       data_in,
+                                       weight,
+                                       op_repr,
+                                       "wv_",
+                                       bias = (np.prod(bias.shape) > 1))
 
-        new_shape = (1, data_in.shape[1], operatorRepresentation['heads'] * operatorRepresentation['dim_head'])
-        data_in = ctxt.VariableBuffer(name = 'data_in', shape = new_shape, nLevels = operatorRepresentation['n_levels'])
+        new_shape = (1, data_in.shape[1], op_repr['heads'] * op_repr['dim_head'])
+        data_in = ctxt.variable_buffer_cls(name = 'data_in', shape = new_shape, n_levels = op_repr['n_levels'])
         data_in._signed = True
-        bias = ctxt.lookup(operatorRepresentation['wo_bias'])
-        weight = ctxt.lookup(operatorRepresentation['wo_weight'])
+        bias = ctxt.lookup(op_repr['wo_bias'])
+        weight = ctxt.lookup(op_repr['wo_weight'])
 
-        ctxt, operatorRepresentation = bindFCParams(ctxt,
-                                                    operatorRepresentation['data_out'] + "_wo",
-                                                    operatorRepresentation['wo_requant_mul'],
-                                                    operatorRepresentation['wo_requant_shift'],
-                                                    data_in,
-                                                    weight,
-                                                    operatorRepresentation,
-                                                    "wo_",
-                                                    bias = (np.prod(bias.shape) > 1))
+        ctxt, op_repr = bind_fc_params(ctxt,
+                                       op_repr['data_out'] + "_wo",
+                                       op_repr['wo_requant_mul'],
+                                       op_repr['wo_requant_shift'],
+                                       data_in,
+                                       weight,
+                                       op_repr,
+                                       "wo_",
+                                       bias = (np.prod(bias.shape) > 1))
         #*operatorRepresentation['heads']
-        new_shape = (s, operatorRepresentation['dim_head'])
-        data_in = ctxt.VariableBuffer(name = 'data_in', shape = new_shape, nLevels = operatorRepresentation['n_levels'])
+        new_shape = (s, op_repr['dim_head'])
+        data_in = ctxt.variable_buffer_cls(name = 'data_in', shape = new_shape, n_levels = op_repr['n_levels'])
         data_in._signed = True
         # K
-        weight = np.ones((s, operatorRepresentation['dim_head']))
+        weight = np.ones((s, op_repr['dim_head']))
 
-        ctxt, operatorRepresentation = bindFCParams(ctxt,
-                                                    operatorRepresentation['data_out'] + "_preattn",
-                                                    operatorRepresentation['preattn_requant_mul'],
-                                                    operatorRepresentation['preattn_requant_shift'],
-                                                    data_in,
-                                                    weight,
-                                                    operatorRepresentation,
-                                                    "preattn_",
-                                                    bias = False)
+        ctxt, op_repr = bind_fc_params(ctxt,
+                                       op_repr['data_out'] + "_preattn",
+                                       op_repr['preattn_requant_mul'],
+                                       op_repr['preattn_requant_shift'],
+                                       data_in,
+                                       weight,
+                                       op_repr,
+                                       "preattn_",
+                                       bias = False)
         #*operatorRepresentation['heads']
         new_shape = (s, s)
-        data_in = ctxt.VariableBuffer(name = 'data_in', shape = new_shape, nLevels = operatorRepresentation['n_levels'])
+        data_in = ctxt.variable_buffer_cls(name = 'data_in', shape = new_shape, n_levels = op_repr['n_levels'])
         data_in._signed = False
         # K
-        weight = np.ones((operatorRepresentation['dim_head'], s))
+        weight = np.ones((op_repr['dim_head'], s))
 
-        ctxt, operatorRepresentation = bindFCParams(ctxt,
-                                                    operatorRepresentation['data_out'] + "_postattn",
-                                                    operatorRepresentation['postattn_requant_mul'],
-                                                    operatorRepresentation['postattn_requant_shift'],
-                                                    data_in,
-                                                    weight,
-                                                    operatorRepresentation,
-                                                    "postattn_",
-                                                    bias = False)
+        ctxt, op_repr = bind_fc_params(ctxt,
+                                       op_repr['data_out'] + "_postattn",
+                                       op_repr['postattn_requant_mul'],
+                                       op_repr['postattn_requant_shift'],
+                                       data_in,
+                                       weight,
+                                       op_repr,
+                                       "postattn_",
+                                       bias = False)
 
-        return ctxt, operatorRepresentation, []
+        return ctxt, op_repr, []
 
 
-referenceTemplate = _MHSATemplate("""
+reference_template = _MHSATemplate("""
 do{
 <%
     sequenceLength = q_shape[1]

@@ -20,7 +20,7 @@ import plotly.io as pio
 from ortools.constraint_solver.pywrapcp import IntVar, SolutionCollector
 
 import Deeploy.CommonExtensions.DataTypes as BasicDataTypes
-from Deeploy.AbstractDataTypes import PointerClass
+from Deeploy.AbstractDataTypes import pointer_class
 from Deeploy.CommonExtensions.NetworkDeployers.NetworkDeployerWrapper import NetworkDeployerWrapper
 from Deeploy.DeeployTypes import ConstantBuffer, NetworkContext, NodeBinding, NodeTemplate, ONNXLayer, Schedule, \
     SubGraph, TransientBuffer
@@ -31,7 +31,7 @@ from Deeploy.MemoryLevelExtension.NetworkDeployers.MemoryLevelDeployer import Me
     MemoryLevelAwareDeployer, MemoryPlatform, MemoryPlatformWrapper, TargetMemoryLevelMapping
 from Deeploy.TilingExtension.GenericFlow import GenericFlowState
 from Deeploy.TilingExtension.MemoryConstraintFlows import GraphMemoryConstraintFlow, TensorMemLevelTuple, \
-    convertFlowState2NodeMemoryConstraint
+    convert_flow_state2_node_memory_constraint
 from Deeploy.TilingExtension.MemoryConstraints import MemoryConstraint, NodeMemoryConstraint, \
     PatternMemoryConstraints, TensorMemoryConstraint
 from Deeploy.TilingExtension.MemoryScheduler import MemoryBlock, MemoryScheduler
@@ -41,7 +41,7 @@ from Deeploy.TilingExtension.TilerModel import TilerModel
 TilingSolution = list[PatternMemoryConstraints]
 MemoryMap = dict[str, list[list[MemoryBlock]]]
 
-_deallocTemplate = NodeTemplate("")
+_dealloc_template = NodeTemplate("")
 
 
 class Tiler():
@@ -91,14 +91,14 @@ class Tiler():
     >>> solution = tiler.computeTilingSchedule(context)
     """
 
-    arenaName = "MEMORYARENA"
-    memorySchedulerClass: type[MemoryScheduler] = MemoryScheduler
+    arena_name = "MEMORYARENA"
+    memory_scheduler_class: type[MemoryScheduler] = MemoryScheduler
 
     _MINIMALLOC_INPUT_FILENAME = "input_minimalloc"
     _MINIMALLOC_OUTPUT_FILENAME = "output_minimalloc"
 
     # Initialize with the list of TemplateTCFbinding
-    def __init__(self, memoryHierarchy: MemoryHierarchy, testName: str | None = None, workDir: str | None = None):
+    def __init__(self, memory_hierarchy: MemoryHierarchy, test_name: str | None = None, work_dir: str | None = None):
         """Initialize the Tiler with a memory hierarchy.
 
         Parameters
@@ -111,29 +111,29 @@ class Tiler():
             Optional working directory for temporary files. Defaults to None.
         """
 
-        self.memoryHierarchy = memoryHierarchy
-        self.tilerModel: TilerModel | None = None
-        self.innerMemoryScheduler = self.memorySchedulerClass("_inner", tileScheduler = True)
-        self.outerMemoryScheduler = self.memorySchedulerClass("_outer", tileScheduler = False)
-        self.symbolicMemoryConstraints: list[PatternMemoryConstraints] | None = None
+        self.memory_hierarchy = memory_hierarchy
+        self.tiler_model: TilerModel | None = None
+        self.inner_memory_scheduler = self.memory_scheduler_class("_inner", tile_scheduler = True)
+        self.outer_memory_scheduler = self.memory_scheduler_class("_outer", tile_scheduler = False)
+        self.symbolic_memory_constraints: list[PatternMemoryConstraints] | None = None
 
-        self._worstCaseBufferSize: dict[str, int] = {}
+        self._worst_case_buffer_size: dict[str, int] = {}
 
-        self.visualizeMemoryAlloc: bool = False
-        self.memoryAllocStrategy: Literal["TetrisRandom", "TetrisCo-Opt", "MiniMalloc"] = "TetrisRandom"
-        self.searchStrategy: Literal["min", "max", "random-max"] = "random-max"
+        self.visualize_memory_alloc: bool = False
+        self.memory_alloc_strategy: Literal["TetrisRandom", "TetrisCo-Opt", "MiniMalloc"] = "TetrisRandom"
+        self.search_strategy: Literal["min", "max", "random-max"] = "random-max"
 
-        if workDir is not None:
-            os.makedirs(workDir, exist_ok = True)
-            minimalloc_base = os.path.join(workDir, self._MINIMALLOC_INPUT_FILENAME)
-            minimalloc_output_base = os.path.join(workDir, self._MINIMALLOC_OUTPUT_FILENAME)
+        if work_dir is not None:
+            os.makedirs(work_dir, exist_ok = True)
+            minimalloc_base = os.path.join(work_dir, self._MINIMALLOC_INPUT_FILENAME)
+            minimalloc_output_base = os.path.join(work_dir, self._MINIMALLOC_OUTPUT_FILENAME)
         else:
             minimalloc_base = self._MINIMALLOC_INPUT_FILENAME
             minimalloc_output_base = self._MINIMALLOC_OUTPUT_FILENAME
 
-        if testName is not None:
+        if test_name is not None:
             # VJUNG: Sanitize path
-            safe_test_name = testName.replace("/", "_").replace("\\", "_")
+            safe_test_name = test_name.replace("/", "_").replace("\\", "_")
             self._minimalloc_input = f"{minimalloc_base}_{safe_test_name}"
             self._minimalloc_output = f"{minimalloc_output_base}_{safe_test_name}"
         else:
@@ -141,7 +141,7 @@ class Tiler():
             self._minimalloc_output = minimalloc_output_base
 
     @property
-    def worstCaseBufferSize(self):
+    def worst_case_buffer_size(self):
         """Get the worst-case buffer sizes for each memory level.
 
         Returns
@@ -149,10 +149,10 @@ class Tiler():
         Dict[str, int]
             Dictionary mapping memory level names to their worst-case buffer sizes in bytes.
         """
-        return self._worstCaseBufferSize
+        return self._worst_case_buffer_size
 
-    def plotMemoryAlloc(self, memoryMap: dict[str, list[list[MemoryBlock]]], ctxt: NetworkContext, deeployStateDir: str,
-                        memoryHierarchy: MemoryHierarchy):
+    def plot_memory_alloc(self, memory_map: dict[str, list[list[MemoryBlock]]], ctxt: NetworkContext,
+                          deeploy_state_dir: str, memory_hierarchy: MemoryHierarchy):
         """Generate interactive visualization of memory allocation patterns.
 
         Creates an HTML file with Plotly visualizations showing memory allocation
@@ -176,41 +176,41 @@ class Tiler():
         lifetimes and address space usage.
         """
 
-        os.makedirs(os.path.abspath(deeployStateDir), exist_ok = True)
-        memoryAllocPlotPath = os.path.abspath(os.path.join(deeployStateDir, f"memory_alloc.html"))
+        os.makedirs(os.path.abspath(deeploy_state_dir), exist_ok = True)
+        memory_alloc_plot_path = os.path.abspath(os.path.join(deeploy_state_dir, f"memory_alloc.html"))
 
-        addTraceConfig = {"fill": "toself", "hoverinfo": "text", "mode": "lines", "line": dict(width = 2)}
+        add_trace_config = {"fill": "toself", "hoverinfo": "text", "mode": "lines", "line": dict(width = 2)}
 
-        def plotSingleMemoryLevel(memoryLevel: MemoryLevel):
+        def plot_single_memory_level(memory_level: MemoryLevel):
             """ Generates a single Plotly subplot for a memory level. """
             fig = go.Figure()
-            constantBuffersOffset = 0
+            constant_buffers_offset = 0
 
-            infiniteLifetimeBuffers = [
-                buffer for buffer in ctxt.globalObjects.values()
-                if not self.arenaName in buffer.name and isinstance(buffer, ConstantBuffer)
+            infinite_lifetime_buffers = [
+                buffer for buffer in ctxt.global_objects.values()
+                if not self.arena_name in buffer.name and isinstance(buffer, ConstantBuffer)
             ]
 
-            constantBuffersOffset = 0
-            for ioBuffer in infiniteLifetimeBuffers:
-                if not ioBuffer._memoryLevel == memoryLevel.name:
+            constant_buffers_offset = 0
+            for io_buffer in infinite_lifetime_buffers:
+                if not io_buffer._memoryLevel == memory_level.name:
                     continue
-                _ioSize = np.prod(ioBuffer.shape) * ioBuffer._type.referencedType.typeWidth // 8
-                _maxLifetime = len(memoryMap[memoryLevel.name])
+                _io_size = np.prod(io_buffer.shape) * io_buffer._type.referenced_type.type_width // 8
+                _max_lifetime = len(memory_map[memory_level.name])
                 fig.add_trace(
-                    go.Scatter(x = [-0.5, -0.5, _maxLifetime + 0.5, _maxLifetime + 0.5],
+                    go.Scatter(x = [-0.5, -0.5, _max_lifetime + 0.5, _max_lifetime + 0.5],
                                y = [
-                                   constantBuffersOffset, constantBuffersOffset + _ioSize,
-                                   constantBuffersOffset + _ioSize, constantBuffersOffset
+                                   constant_buffers_offset, constant_buffers_offset + _io_size,
+                                   constant_buffers_offset + _io_size, constant_buffers_offset
                                ],
-                               name = ioBuffer.name,
-                               text = ioBuffer.name,
-                               **addTraceConfig))
-                constantBuffersOffset += _ioSize
+                               name = io_buffer.name,
+                               text = io_buffer.name,
+                               **add_trace_config))
+                constant_buffers_offset += _io_size
 
-            for memoryMapStep in memoryMap[memoryLevel.name]:
-                for buffer in memoryMapStep:
-                    if not hasattr(buffer, "_addrSpace") or buffer._addrSpace is None:
+            for memory_map_step in memory_map[memory_level.name]:
+                for buffer in memory_map_step:
+                    if not hasattr(buffer, "_addr_space") or buffer._addr_space is None:
                         log.warning(
                             f"Buffer {buffer.name} has no address space assigned, skipping it in the memory allocation plot."
                         )
@@ -222,25 +222,25 @@ class Tiler():
                             buffer._lifetime[1] + 0.5
                         ],
                                    y = [
-                                       constantBuffersOffset + buffer._addrSpace[0],
-                                       constantBuffersOffset + buffer._addrSpace[1],
-                                       constantBuffersOffset + buffer._addrSpace[1],
-                                       constantBuffersOffset + buffer._addrSpace[0]
+                                       constant_buffers_offset + buffer._addr_space[0],
+                                       constant_buffers_offset + buffer._addr_space[1],
+                                       constant_buffers_offset + buffer._addr_space[1],
+                                       constant_buffers_offset + buffer._addr_space[0]
                                    ],
                                    name = buffer.name,
                                    text = buffer.name,
-                                   **addTraceConfig))
+                                   **add_trace_config))
 
             fig.update_xaxes(title_text = "Lifetime")
             fig.update_yaxes(title_text = "Address Space (Bytes)")
-            fig.update_layout(title = f"Memory Allocation - {memoryLevel.name}", showlegend = False)
+            fig.update_layout(title = f"Memory Allocation - {memory_level.name}", showlegend = False)
 
             fig.add_trace(
                 go.Scatter(
-                    x = [-0.5, len(memoryMap[memoryLevel.name]) - 1.5],
-                    y = [memoryLevel.size, memoryLevel.size],
-                    name = f"{memoryLevel.name} Memory Size",
-                    text = f"{memoryLevel.name} Memory Size",
+                    x = [-0.5, len(memory_map[memory_level.name]) - 1.5],
+                    y = [memory_level.size, memory_level.size],
+                    name = f"{memory_level.name} Memory Size",
+                    text = f"{memory_level.name} Memory Size",
                     line = dict(color = "red", width = 2, dash = "dash"),
                     fill = "toself",
                     hoverinfo = "text",
@@ -249,20 +249,20 @@ class Tiler():
 
             return fig
 
-        from Deeploy.TilingExtension.HtmlTemplates import getHtmlMemoryAllocationVisualisation, getSubplotHtml
+        from Deeploy.TilingExtension.HtmlTemplates import get_html_memory_allocation_visualisation, get_subplot_html
 
-        subplotHtml = ""
-        for memoryLevelName in memoryMap.keys():
-            figJson = pio.to_json(plotSingleMemoryLevel(memoryHierarchy.memoryLevels[memoryLevelName]))
-            subplotHtml += getSubplotHtml(figJson, memoryLevelName)
+        subplot_html = ""
+        for memory_level_name in memory_map.keys():
+            fig_json = pio.to_json(plot_single_memory_level(memory_hierarchy.memory_levels[memory_level_name]))
+            subplot_html += get_subplot_html(fig_json, memory_level_name)
 
-        outputHtml = getHtmlMemoryAllocationVisualisation(subplotHtml)
+        output_html = get_html_memory_allocation_visualisation(subplot_html)
 
-        with open(memoryAllocPlotPath, "w", encoding = "utf-8") as f:
-            f.write(outputHtml)
+        with open(memory_alloc_plot_path, "w", encoding = "utf-8") as f:
+            f.write(output_html)
 
-    def _convertCtxtToStaticSchedule(self, ctxt: NetworkContext,
-                                     memoryMap: dict[str, list[list[MemoryBlock]]]) -> NetworkContext:
+    def _convert_ctxt_to_static_schedule(self, ctxt: NetworkContext,
+                                         memory_map: dict[str, list[list[MemoryBlock]]]) -> NetworkContext:
         """Convert network context to use static memory allocation.
 
         Transforms the network context to use statically allocated memory arenas
@@ -287,86 +287,86 @@ class Tiler():
         individual buffer allocation templates to use offsets within these arenas.
         """
 
-        maxAddr: dict[str, int] = {}
+        max_addr: dict[str, int] = {}
 
-        for memoryLevel, patternList in memoryMap.items():
-            currentMax = 0
-            for nodeList in patternList:
-                blockNames = [block.name for block in nodeList]
-                for node in nodeList:
+        for memory_level, pattern_list in memory_map.items():
+            current_max = 0
+            for node_list in pattern_list:
+                block_names = [block.name for block in node_list]
+                for node in node_list:
 
                     _buffer = ctxt.lookup(node.name)
                     # SCHEREMO: If alias buffers have zero cost, they don't contribute to the currentMax and their addrSpace is None
                     if _buffer.alias_of and (any(ctxt.is_global(a) for a in _buffer.alias_of)
-                                             or any(a in blockNames for a in _buffer.alias_of)):
+                                             or any(a in block_names for a in _buffer.alias_of)):
                         continue
 
-                    currentMax = max(currentMax, node._addrSpace[1])
+                    current_max = max(current_max, node._addr_space[1])
 
-            maxAddr[memoryLevel] = currentMax
-            self._worstCaseBufferSize[memoryLevel] = currentMax
+            max_addr[memory_level] = current_max
+            self._worst_case_buffer_size[memory_level] = current_max
 
-        for level, addrSpace in maxAddr.items():
-            if addrSpace == 0:
+        for level, addr_space in max_addr.items():
+            if addr_space == 0:
                 continue
 
-            arenaName = f"{self.arenaName}_{level}"
+            arena_name = f"{self.arena_name}_{level}"
 
-            scratchBuffer = ctxt.VariableBuffer(arenaName, [addrSpace])
-            scratchBuffer._type = PointerClass(BasicDataTypes.int8_t)
-            ctxt.add(scratchBuffer, "global")
-            scratchBuffer._instance = scratchBuffer._type(arenaName, ctxt)
-            scratchBuffer._memoryLevel = level
+            scratch_buffer = ctxt.variable_buffer_cls(arena_name, [addr_space])
+            scratch_buffer._type = pointer_class(BasicDataTypes.int8_t)
+            ctxt.add(scratch_buffer, "global")
+            scratch_buffer._instance = scratch_buffer._type(arena_name, ctxt)
+            scratch_buffer._memoryLevel = level
 
             # JUNGVI: Memory Arena buffers should be allocated first since other variable global buffers may belong to a memory arena
-            ctxt.globalObjects.move_to_end(scratchBuffer.name, last = False)
+            ctxt.global_objects.move_to_end(scratch_buffer.name, last = False)
 
         # SCHEREMO: Adapt homelevel tensors to their respective arena
-        for memoryLevel, patternList in memoryMap.items():
-            if not ctxt.is_global(f"{self.arenaName}_{memoryLevel}"):
+        for memory_level, pattern_list in memory_map.items():
+            if not ctxt.is_global(f"{self.arena_name}_{memory_level}"):
                 continue
-            staticBuf = ctxt.lookup(f"{self.arenaName}_{memoryLevel}")
-            for nodeList in patternList:
-                blockNames = [block.name for block in nodeList]
-                for node in nodeList:
-                    tensorName = node.name
-                    _buffer = ctxt.lookup(tensorName)
+            static_buf = ctxt.lookup(f"{self.arena_name}_{memory_level}")
+            for node_list in pattern_list:
+                block_names = [block.name for block in node_list]
+                for node in node_list:
+                    tensor_name = node.name
+                    _buffer = ctxt.lookup(tensor_name)
 
-                    if _buffer._memoryLevel != memoryLevel:
+                    if _buffer._memoryLevel != memory_level:
                         continue
 
-                    if _buffer.alias_of and ctxt.is_global(ctxt.dealiasBuffer(tensorName)):
+                    if _buffer.alias_of and ctxt.is_global(ctxt.dealias_buffer(tensor_name)):
                         continue
 
-                    inPatternParents = [a for a in _buffer.alias_of if a in blockNames]
-                    if inPatternParents:
-                        roots = {ctxt.dealiasBuffer(p) for p in inPatternParents}
-                        assert len(roots) == 1, (f"Buffer {tensorName} has in-pattern alias parents with conflicting "
+                    in_pattern_parents = [a for a in _buffer.alias_of if a in block_names]
+                    if in_pattern_parents:
+                        roots = {ctxt.dealias_buffer(p) for p in in_pattern_parents}
+                        assert len(roots) == 1, (f"Buffer {tensor_name} has in-pattern alias parents with conflicting "
                                                  f"storage roots {sorted(roots)}")
-                        parentName = sorted(inPatternParents)[0]
-                        aliasNodes = [node for node in nodeList if node.name == parentName]
+                        parent_name = sorted(in_pattern_parents)[0]
+                        alias_nodes = [node for node in node_list if node.name == parent_name]
 
-                        assert len(aliasNodes) == 1, f"alias {parentName} references more than one node!"
+                        assert len(alias_nodes) == 1, f"alias {parent_name} references more than one node!"
 
-                        aliasNode = aliasNodes[0]
+                        alias_node = alias_nodes[0]
 
-                        _buffer.allocTemplate = NodeTemplate(
+                        _buffer.alloc_template = NodeTemplate(
                             " \
-                        ${name} = (${type.typeName}) " +
-                            f"((char*){str(staticBuf._instance)} + {aliasNode.addrSpace[0]});")
-                        _buffer.deallocTemplate = _deallocTemplate
+                        ${name} = (${type.type_name}) " +
+                            f"((char*){str(static_buf._instance)} + {alias_node.addr_space[0]});")
+                        _buffer.dealloc_template = _dealloc_template
 
                         continue
 
-                    offset = node.addrSpace[0]
+                    offset = node.addr_space[0]
 
-                    _buffer.allocTemplate = NodeTemplate(" \
-                    ${name} = (${type.typeName}) " + f"((char*){str(staticBuf._instance)} + {offset});")
-                    _buffer.deallocTemplate = _deallocTemplate
+                    _buffer.alloc_template = NodeTemplate(" \
+                    ${name} = (${type.type_name}) " + f"((char*){str(static_buf._instance)} + {offset});")
+                    _buffer.dealloc_template = _dealloc_template
 
         return ctxt
 
-    def minimalloc(self, memoryMap, ctxt, nodeMemoryConstraint, capacity: int, memoryLevel: str):
+    def minimalloc(self, memory_map, ctxt, node_memory_constraint, capacity: int, memory_level: str):
         """Perform memory allocation using the MiniMalloc external tool.
 
         Interfaces with the external MiniMalloc memory allocator to compute
@@ -406,60 +406,60 @@ class Tiler():
         with open(f"{self._minimalloc_input}.csv", mode = "w", newline = "") as file:
             writer = csv.writer(file, lineterminator = "\n")
             writer.writerow(["id", "lower", "upper", "size"])
-            for memoryBlock in memoryMap:
+            for memory_block in memory_map:
 
-                _buffer = ctxt.lookup(memoryBlock.name)
-                if nodeMemoryConstraint is None:
-                    _bufferSize = _buffer.size if isinstance(
+                _buffer = ctxt.lookup(memory_block.name)
+                if node_memory_constraint is None:
+                    _buffer_size = _buffer.size if isinstance(
                         _buffer,
-                        TransientBuffer) else np.prod(_buffer.shape) * (_buffer._type.referencedType.typeWidth / 8)
+                        TransientBuffer) else np.prod(_buffer.shape) * (_buffer._type.referenced_type.type_width / 8)
                 else:
                     if isinstance(_buffer, TransientBuffer):
-                        _bufferSize = nodeMemoryConstraint.tensorMemoryConstraints[
-                            memoryBlock.name].memoryConstraints[memoryLevel].size
+                        _buffer_size = node_memory_constraint.tensor_memory_constraints[
+                            memory_block.name].memory_constraints[memory_level].size
                     else:
-                        _bufferSize = nodeMemoryConstraint.tensorMemoryConstraints[
-                            memoryBlock.name].memoryConstraints[memoryLevel].size * (
-                                _buffer._type.referencedType.typeWidth /
-                                8) * nodeMemoryConstraint.tensorMemoryConstraints[
-                                    memoryBlock.name].memoryConstraints[memoryLevel].multiBufferCoefficient
+                        _buffer_size = node_memory_constraint.tensor_memory_constraints[
+                            memory_block.name].memory_constraints[memory_level].size * (
+                                _buffer._type.referenced_type.type_width /
+                                8) * node_memory_constraint.tensor_memory_constraints[
+                                    memory_block.name].memory_constraints[memory_level].multi_buffer_coefficient
 
                 writer.writerow([
-                    memoryBlock.name,
-                    str(memoryBlock.lifetime[0]),
-                    str(memoryBlock.lifetime[1] + 1),
-                    str(int(_bufferSize))
+                    memory_block.name,
+                    str(memory_block.lifetime[0]),
+                    str(memory_block.lifetime[1] + 1),
+                    str(int(_buffer_size))
                 ])
 
         try:
-            minimallocInstallDir = os.environ["MINIMALLOC_INSTALL_DIR"]
+            minimalloc_install_dir = os.environ["MINIMALLOC_INSTALL_DIR"]
         except KeyError:
             raise KeyError("MINIMALLOC_INSTALL_DIR symbol not found!")
 
-        minimallocOutput = subprocess.run([
-            f"{minimallocInstallDir}/minimalloc", f"--capacity={capacity}", f"--input={self._minimalloc_input}.csv",
+        minimalloc_output = subprocess.run([
+            f"{minimalloc_install_dir}/minimalloc", f"--capacity={capacity}", f"--input={self._minimalloc_input}.csv",
             f"--output={self._minimalloc_output}.csv"
         ],
-                                          capture_output = True,
-                                          text = True)
+                                           capture_output = True,
+                                           text = True)
 
-        if minimallocOutput.returncode != 0:
+        if minimalloc_output.returncode != 0:
             log.error(
-                f"Memory allocator failed with return code {minimallocOutput.returncode} at memory level {memoryLevel} with capacity of {capacity} bytes!"
+                f"Memory allocator failed with return code {minimalloc_output.returncode} at memory level {memory_level} with capacity of {capacity} bytes!"
             )
-            raise subprocess.CalledProcessError(minimallocOutput.returncode, " ".join(minimallocOutput.args))
+            raise subprocess.CalledProcessError(minimalloc_output.returncode, " ".join(minimalloc_output.args))
 
         with open(f"{self._minimalloc_output}.csv", mode = "r", newline = "") as file:
             reader = csv.reader(file)
             header = next(reader)
             for row in reader:
-                for memoryBlock in memoryMap:
-                    if memoryBlock.name == row[0]:
-                        memoryBlock._addrSpace = (int(row[-1]), int(row[-1]) + int(row[-2]))
+                for memory_block in memory_map:
+                    if memory_block.name == row[0]:
+                        memory_block._addr_space = (int(row[-1]), int(row[-1]) + int(row[-2]))
 
-        return memoryMap
+        return memory_map
 
-    def computeTilingSchedule(self, ctxt: NetworkContext) -> TilingSolution:
+    def compute_tiling_schedule(self, ctxt: NetworkContext) -> TilingSolution:
         """Compute the optimal tiling schedule for the network.
 
         Solves the constraint optimization problem to find the best tiling
@@ -485,17 +485,17 @@ class Tiler():
         This method requires that setupModel() has been called previously to
         initialize the constraint model and symbolic memory constraints.
         """
-        assert self.tilerModel is not None and self.symbolicMemoryConstraints is not None, "Set up the model before trying to compute a schedule!"
-        collector = self.tilerModel.trySolveModel()
-        tilingSolution = self._getTilingSolution(self.tilerModel, ctxt, collector, self.symbolicMemoryConstraints)
-        if not self.memoryAllocStrategy == "MiniMalloc":
-            assert self.tilerModel is not None
+        assert self.tiler_model is not None and self.symbolic_memory_constraints is not None, "Set up the model before trying to compute a schedule!"
+        collector = self.tiler_model.try_solve_model()
+        tiling_solution = self._get_tiling_solution(self.tiler_model, ctxt, collector, self.symbolic_memory_constraints)
+        if not self.memory_alloc_strategy == "MiniMalloc":
+            assert self.tiler_model is not None
             log.debug(" - Extract Memory Allocation")
-            self.innerMemoryScheduler.annotateSolution(ctxt, self.tilerModel)
-            self.outerMemoryScheduler.annotateSolution(ctxt, self.tilerModel)
-        return tilingSolution
+            self.inner_memory_scheduler.annotate_solution(ctxt, self.tiler_model)
+            self.outer_memory_scheduler.annotate_solution(ctxt, self.tiler_model)
+        return tiling_solution
 
-    def computeMemoryMap(self, ctxt: NetworkContext, tilingSolution: TilingSolution) -> MemoryMap:
+    def compute_memory_map(self, ctxt: NetworkContext, tiling_solution: TilingSolution) -> MemoryMap:
         """Compute memory allocation map from the tiling solution.
 
         Generates a concrete memory allocation map that assigns specific
@@ -519,31 +519,34 @@ class Tiler():
         The memory allocation strategy (TetrisRandom, TetrisCo-Opt, or MiniMalloc)
         determines how the actual memory addresses are assigned.
         """
-        memoryMap = {}
+        memory_map = {}
 
-        for key in self.innerMemoryScheduler.memoryMap.keys():
-            memoryMap[key] = [*self.innerMemoryScheduler.memoryMap[key], *self.outerMemoryScheduler.memoryMap[key]]
+        for key in self.inner_memory_scheduler.memory_map.keys():
+            memory_map[key] = [
+                *self.inner_memory_scheduler.memory_map[key], *self.outer_memory_scheduler.memory_map[key]
+            ]
 
-        if self.memoryAllocStrategy == "MiniMalloc":
+        if self.memory_alloc_strategy == "MiniMalloc":
             log.debug(" - Solve Memory Allocation with MiniMalloc")
-            for memoryLevel in memoryMap.keys():
-                constantTensorOffset = self.outerMemoryScheduler.getConstantTensorOffset(ctxt, memoryLevel)
-                if memoryLevel == self.memoryHierarchy._defaultMemoryLevel.name:
-                    memoryMap[memoryLevel][-1] = self.minimalloc(
-                        memoryMap[memoryLevel][-1], ctxt, None,
-                        self.memoryHierarchy.memoryLevels[memoryLevel].size - constantTensorOffset, memoryLevel)
+            for memory_level in memory_map.keys():
+                constant_tensor_offset = self.outer_memory_scheduler.get_constant_tensor_offset(ctxt, memory_level)
+                if memory_level == self.memory_hierarchy._default_memory_level.name:
+                    memory_map[memory_level][-1] = self.minimalloc(
+                        memory_map[memory_level][-1], ctxt, None,
+                        self.memory_hierarchy.memory_levels[memory_level].size - constant_tensor_offset, memory_level)
                 else:
-                    for idx, memMap in enumerate(memoryMap[memoryLevel]):
-                        if len(memoryMap[memoryLevel][idx]) != 0:
-                            memoryMap[memoryLevel][idx] = self.minimalloc(
-                                memMap, ctxt, tilingSolution[idx].nodeConstraints[0],
-                                self.memoryHierarchy.memoryLevels[memoryLevel].size - constantTensorOffset, memoryLevel)
+                    for idx, mem_map in enumerate(memory_map[memory_level]):
+                        if len(memory_map[memory_level][idx]) != 0:
+                            memory_map[memory_level][idx] = self.minimalloc(
+                                mem_map, ctxt, tiling_solution[idx].node_constraints[0],
+                                self.memory_hierarchy.memory_levels[memory_level].size - constant_tensor_offset,
+                                memory_level)
             log.info(f" {SUCCESS_MARK} Memory allocation successful!")
 
-        return memoryMap
+        return memory_map
 
-    def annotateMemoryLevel(self, ctxt: NetworkContext, tilingSolution: TilingSolution,
-                            memoryMap: dict) -> NetworkContext:
+    def annotate_memory_level(self, ctxt: NetworkContext, tiling_solution: TilingSolution,
+                              memory_map: dict) -> NetworkContext:
         """Annotate memory constraints with actual address space allocations.
 
         Updates the memory constraints in the tiling solution with the actual
@@ -568,31 +571,33 @@ class Tiler():
         This method modifies the tiling solution in-place by adding address
         space information to memory constraints.
         """
-        for idx, pattern in enumerate(tilingSolution):
-            for nodeIdx, nodeConstraint in enumerate(pattern.nodeConstraints):
-                for tensorConstraint in nodeConstraint.tensorMemoryConstraints.values():
-                    for memoryConstraint in tensorConstraint.memoryConstraints.values():
-                        patternList = memoryMap[memoryConstraint.memoryLevel]
-                        blockPattern = patternList[idx]
+        for idx, pattern in enumerate(tiling_solution):
+            for node_idx, node_constraint in enumerate(pattern.node_constraints):
+                for tensor_constraint in node_constraint.tensor_memory_constraints.values():
+                    for memory_constraint in tensor_constraint.memory_constraints.values():
+                        pattern_list = memory_map[memory_constraint.memory_level]
+                        block_pattern = pattern_list[idx]
 
                         # SCHEREMO: Don't try to annotate home base of tensor
-                        if ctxt.lookup(tensorConstraint.tensorName
-                                      )._memoryLevel == memoryConstraint.memoryLevel and not isinstance(
-                                          ctxt.lookup(tensorConstraint.tensorName), TransientBuffer):
+                        if ctxt.lookup(tensor_constraint.tensor_name
+                                      )._memoryLevel == memory_constraint.memory_level and not isinstance(
+                                          ctxt.lookup(tensor_constraint.tensor_name), TransientBuffer):
                             continue
 
-                        _block = [memBlock for memBlock in blockPattern if memBlock.name == tensorConstraint.tensorName]
+                        _block = [
+                            mem_block for mem_block in block_pattern if mem_block.name == tensor_constraint.tensor_name
+                        ]
 
                         assert len(
                             _block
-                        ) == 1, f"Missing or superfluous memory block {tensorConstraint.tensorName} allocation found in {_block}!"
+                        ) == 1, f"Missing or superfluous memory block {tensor_constraint.tensor_name} allocation found in {_block}!"
 
                         block = _block[0]
-                        memoryConstraint.addrSpace = block.addrSpace
+                        memory_constraint.addr_space = block.addr_space
         return ctxt
 
-    def setupModel(self, ctxt: NetworkContext, schedule: Schedule, layerBinding: OrderedDict[str, ONNXLayer],
-                   targetMemoryLevelMapping: TargetMemoryLevelMapping) -> NetworkContext:
+    def setup_model(self, ctxt: NetworkContext, schedule: Schedule, layer_binding: OrderedDict[str, ONNXLayer],
+                    target_memory_level_mapping: TargetMemoryLevelMapping) -> NetworkContext:
         """Set up the constraint optimization model for tiling.
 
         Initializes the tiler model with geometric constraints, memory constraints,
@@ -620,28 +625,28 @@ class Tiler():
         the constraint model and symbolic memory constraints.
         """
 
-        wrapSchedule: list[SubGraph] = []
+        wrap_schedule: list[SubGraph] = []
         for entry in schedule:
             if isinstance(entry, gs.Node):
-                wrapSchedule.append([entry])
+                wrap_schedule.append([entry])
             else:
-                wrapSchedule.append(entry)
+                wrap_schedule.append(entry)
 
-        tilerModel = TilerModel(searchStrategy = self.searchStrategy)
-        tilerModel = self._setupGeometricConstraints(tilerModel, ctxt, wrapSchedule, layerBinding)
-        tilerModel = self._setupTensorDimensionProducts(tilerModel, ctxt, wrapSchedule)
-        tilerModel = self._setupHeuristics(tilerModel, ctxt, wrapSchedule)
-        tilerModel, allSymbolicMemoryConstraints = self._setupMemoryConstraints(tilerModel, ctxt, wrapSchedule,
-                                                                                layerBinding, targetMemoryLevelMapping)
+        tiler_model = TilerModel(search_strategy = self.search_strategy)
+        tiler_model = self._setup_geometric_constraints(tiler_model, ctxt, wrap_schedule, layer_binding)
+        tiler_model = self._setup_tensor_dimension_products(tiler_model, ctxt, wrap_schedule)
+        tiler_model = self._setup_heuristics(tiler_model, ctxt, wrap_schedule)
+        tiler_model, all_symbolic_memory_constraints = self._setup_memory_constraints(
+            tiler_model, ctxt, wrap_schedule, layer_binding, target_memory_level_mapping)
 
-        self.tilerModel = tilerModel
-        self.symbolicMemoryConstraints = allSymbolicMemoryConstraints
+        self.tiler_model = tiler_model
+        self.symbolic_memory_constraints = all_symbolic_memory_constraints
 
         return ctxt
 
     # SCHEREMO: Return a integer factor or IntVar variable for the multi Buffer coefficient given the tiling path, hop and tensorName.
-    def multiBufferStrategy(self, tilerModel: TilerModel, ctxt: NetworkContext, pattern: SubGraph, path: list[str],
-                            hop: str, tensorName: str) -> int | IntVar:
+    def multi_buffer_strategy(self, tiler_model: TilerModel, ctxt: NetworkContext, pattern: SubGraph, path: list[str],
+                              hop: str, tensor_name: str) -> int | IntVar:
         """Determine multi-buffering coefficient for a tensor in the tiling strategy.
 
         Computes the buffering factor (e.g., double buffering = 2) for a given tensor
@@ -674,16 +679,16 @@ class Tiler():
         by maintaining multiple copies of buffers at different memory levels.
         """
 
-        varBuffer = ctxt.lookup(tensorName)
+        var_buffer = ctxt.lookup(tensor_name)
 
-        generalCoeff = 2
+        general_coeff = 2
 
-        if isinstance(varBuffer, TransientBuffer):
+        if isinstance(var_buffer, TransientBuffer):
             coefficient = 1
-        elif isinstance(varBuffer, ConstantBuffer):
-            coefficient = generalCoeff
+        elif isinstance(var_buffer, ConstantBuffer):
+            coefficient = general_coeff
         else:
-            coefficient = generalCoeff
+            coefficient = general_coeff
 
         # if tensorName == pattern[-1].outputs[0].name:
         #     maxVal = (np.prod(varBuffer.shape) // (coefficient)).item()
@@ -701,8 +706,8 @@ class Tiler():
 
     # This version implements "static n-ple buffering"
 
-    def propagateIOBufferStrategy(self, tileConstraintPattern: PatternMemoryConstraints, pattern: SubGraph,
-                                  ctxt: NetworkContext) -> PatternMemoryConstraints:
+    def propagate_io_buffer_strategy(self, tile_constraint_pattern: PatternMemoryConstraints, pattern: SubGraph,
+                                     ctxt: NetworkContext) -> PatternMemoryConstraints:
         """Propagate I/O buffer strategy across the tiling pattern.
 
         Implements static n-tuple buffering strategy by propagating border tensor
@@ -728,17 +733,18 @@ class Tiler():
         maintain consistent memory allocation across all computation steps.
         """
 
-        borderTensorStep = NodeMemoryConstraint()
-        for patternStep in tileConstraintPattern.nodeConstraints:
-            borderTensorStep += patternStep
+        border_tensor_step = NodeMemoryConstraint()
+        for pattern_step in tile_constraint_pattern.node_constraints:
+            border_tensor_step += pattern_step
 
-        for idx in range(len(tileConstraintPattern.nodeConstraints)):
-            tileConstraintPattern.nodeConstraints[idx] += borderTensorStep
+        for idx in range(len(tile_constraint_pattern.node_constraints)):
+            tile_constraint_pattern.node_constraints[idx] += border_tensor_step
 
-        return tileConstraintPattern
+        return tile_constraint_pattern
 
-    def _resolveTensorMemoryConstraint(self, tilerModel: TilerModel, ctxt: NetworkContext, collector: SolutionCollector,
-                                       tensorConstraint: TensorMemoryConstraint) -> TensorMemoryConstraint:
+    def _resolve_tensor_memory_constraint(self, tiler_model: TilerModel, ctxt: NetworkContext,
+                                          collector: SolutionCollector,
+                                          tensor_constraint: TensorMemoryConstraint) -> TensorMemoryConstraint:
         """Resolve symbolic tensor memory constraints to concrete values.
 
         Converts symbolic variables in tensor memory constraints to their
@@ -770,40 +776,41 @@ class Tiler():
         This method extracts the actual buffer sizes and shapes from the
         solved constraint model and creates concrete memory constraints.
         """
-        assert self.tilerModel is not None, "Can't resolve tensor memory constraints, tilerModel is None!"
+        assert self.tiler_model is not None, "Can't resolve tensor memory constraints, tilerModel is None!"
 
-        tensorName = tensorConstraint.tensorName
-        solvedTensorConstraint = TensorMemoryConstraint(tensorName, {}, ctxt)
+        tensor_name = tensor_constraint.tensor_name
+        solved_tensor_constraint = TensorMemoryConstraint(tensor_name, {}, ctxt)
 
-        for memoryLevel, memoryConstraint in tensorConstraint.memoryConstraints.items():
-            size = self.tilerModel._resolveVariable(memoryConstraint.size)
+        for memory_level, memory_constraint in tensor_constraint.memory_constraints.items():
+            size = self.tiler_model._resolve_variable(memory_constraint.size)
 
-            newMemoryConstraint: MemoryConstraint = MemoryConstraint(memoryLevel, size)
-            multiBufferCoefficient = self.tilerModel._resolveVariable(memoryConstraint.multiBufferCoefficient)
-            newMemoryConstraint.multiBufferCoefficient = multiBufferCoefficient
+            new_memory_constraint: MemoryConstraint = MemoryConstraint(memory_level, size)
+            multi_buffer_coefficient = self.tiler_model._resolve_variable(memory_constraint.multi_buffer_coefficient)
+            new_memory_constraint.multi_buffer_coefficient = multi_buffer_coefficient
 
-            if not isinstance(ctxt.lookup(tensorName), TransientBuffer):
+            if not isinstance(ctxt.lookup(tensor_name), TransientBuffer):
 
-                tensorShapeLen = 1 if isinstance(ctxt.lookup(tensorName).shape, int) else len(
-                    ctxt.lookup(tensorName).shape)
-                newShape: list[int] = []
+                tensor_shape_len = 1 if isinstance(ctxt.lookup(tensor_name).shape, int) else len(
+                    ctxt.lookup(tensor_name).shape)
+                new_shape: list[int] = []
 
-                if isinstance(memoryConstraint.size, int):
-                    newShape = ctxt.lookup(tensorName).shape
+                if isinstance(memory_constraint.size, int):
+                    new_shape = ctxt.lookup(tensor_name).shape
                 else:
-                    _, copyIdx = tilerModel.getNameCopyIdx(memoryConstraint.size.Name())
-                    for i in range(tensorShapeLen):
-                        newShape.append(
-                            self.tilerModel._resolveVariable(tilerModel.getTensorDimVar(tensorName, i, copyIdx)))
+                    _, copy_idx = tiler_model.get_name_copy_idx(memory_constraint.size.Name())
+                    for i in range(tensor_shape_len):
+                        new_shape.append(
+                            self.tiler_model._resolve_variable(tiler_model.get_tensor_dim_var(tensor_name, i,
+                                                                                              copy_idx)))
 
-                newMemoryConstraint.shape = (newShape,) if isinstance(newShape, int) else tuple(newShape)
+                new_memory_constraint.shape = (new_shape,) if isinstance(new_shape, int) else tuple(new_shape)
 
-            solvedTensorConstraint.addMemoryConstraint(newMemoryConstraint)
+            solved_tensor_constraint.add_memory_constraint(new_memory_constraint)
 
-        return solvedTensorConstraint
+        return solved_tensor_constraint
 
-    def _getTilingSolution(self, tilerModel: TilerModel, ctxt: NetworkContext, collector: SolutionCollector,
-                           allConstraints: list[PatternMemoryConstraints]) -> list[PatternMemoryConstraints]:
+    def _get_tiling_solution(self, tiler_model: TilerModel, ctxt: NetworkContext, collector: SolutionCollector,
+                             all_constraints: list[PatternMemoryConstraints]) -> list[PatternMemoryConstraints]:
         """Extract tiling solution from the solved constraint model.
 
         Processes all pattern memory constraints and resolves symbolic variables
@@ -831,35 +838,35 @@ class Tiler():
         are processed. Global single-level buffers are skipped.
         """
 
-        retList = []
+        ret_list = []
 
-        def _checkResolve(ctxt, tensorName, tensorConstraint):
+        def _check_resolve(ctxt, tensor_name, tensor_constraint):
 
-            if ctxt.is_global(tensorName) and len(tensorConstraint.memoryConstraints.values()) <= 1:
+            if ctxt.is_global(tensor_name) and len(tensor_constraint.memory_constraints.values()) <= 1:
                 return False
-            if len(tensorConstraint.memoryConstraints.values()) <= 1 and not isinstance(
-                    ctxt.lookup(tensorName), TransientBuffer):
+            if len(tensor_constraint.memory_constraints.values()) <= 1 and not isinstance(
+                    ctxt.lookup(tensor_name), TransientBuffer):
                 return False
             return True
 
-        for patternConstraints in allConstraints:
-            newMemoryConstraint = PatternMemoryConstraints()
-            for stepConstraints in patternConstraints.nodeConstraints:
-                newStepMemoryConstraint = NodeMemoryConstraint()
-                for tensorName, tensorConstraint in stepConstraints.tensorMemoryConstraints.items():
-                    if _checkResolve(ctxt, tensorName, tensorConstraint):
-                        solvedTensorConstraint = self._resolveTensorMemoryConstraint(
-                            tilerModel, ctxt, collector, tensorConstraint)
-                        ioDir = stepConstraints.getIO(tensorName)
-                        newStepMemoryConstraint.addTensorConstraint(solvedTensorConstraint, ioDir)
+        for pattern_constraints in all_constraints:
+            new_memory_constraint = PatternMemoryConstraints()
+            for step_constraints in pattern_constraints.node_constraints:
+                new_step_memory_constraint = NodeMemoryConstraint()
+                for tensor_name, tensor_constraint in step_constraints.tensor_memory_constraints.items():
+                    if _check_resolve(ctxt, tensor_name, tensor_constraint):
+                        solved_tensor_constraint = self._resolve_tensor_memory_constraint(
+                            tiler_model, ctxt, collector, tensor_constraint)
+                        io_dir = step_constraints.get_io(tensor_name)
+                        new_step_memory_constraint.add_tensor_constraint(solved_tensor_constraint, io_dir)
 
-                newMemoryConstraint.addConstraint(newStepMemoryConstraint)
-            retList.append(newMemoryConstraint)
+                new_memory_constraint.add_constraint(new_step_memory_constraint)
+            ret_list.append(new_memory_constraint)
 
-        return retList
+        return ret_list
 
-    def _setupTensorDimensionProducts(self, tilerModel: TilerModel, ctxt: NetworkContext,
-                                      schedule: list[SubGraph]) -> TilerModel:
+    def _setup_tensor_dimension_products(self, tiler_model: TilerModel, ctxt: NetworkContext,
+                                         schedule: list[SubGraph]) -> TilerModel:
         """Set up tensor dimension product variables in the tiler model.
 
         Adds variables representing the number of elements in each tensor
@@ -885,19 +892,19 @@ class Tiler():
         """
 
         for idx, pattern in enumerate(schedule):
-            subGraph = gs.Graph(nodes = pattern)
-            subgraphTensors: OrderedDict[str, gs.Tensor] = subGraph.tensors(check_duplicates = True)
+            sub_graph = gs.Graph(nodes = pattern)
+            subgraph_tensors: OrderedDict[str, gs.Tensor] = sub_graph.tensors(check_duplicates = True)
 
-            for _, tensor in subgraphTensors.items():
+            for _, tensor in subgraph_tensors.items():
                 if not ctxt.lookup(tensor.name)._deploy:
                     continue
 
-                tilerModel.addTensorNumOfEltToModel(ctxt, tensor.name, idx)
+                tiler_model.add_tensor_num_of_elt_to_model(ctxt, tensor.name, idx)
 
-        return tilerModel
+        return tiler_model
 
-    def _setupGeometricConstraints(self, tilerModel: TilerModel, ctxt: NetworkContext, schedule: list[SubGraph],
-                                   layerBinding: OrderedDict[str, ONNXLayer]) -> TilerModel:
+    def _setup_geometric_constraints(self, tiler_model: TilerModel, ctxt: NetworkContext, schedule: list[SubGraph],
+                                     layer_binding: OrderedDict[str, ONNXLayer]) -> TilerModel:
         """Set up geometric constraints for each layer in the schedule.
 
         Adds geometric and policy constraints from each layer's tile constraint
@@ -931,25 +938,27 @@ class Tiler():
         # This is done by setting the copyIdx in the tilerModel
 
         for idx, pattern in enumerate(schedule):
-            tilerModel.copyIdx = idx
+            tiler_model.copy_idx = idx
 
             for node in pattern:
 
-                if node.name not in layerBinding.keys():
+                if node.name not in layer_binding.keys():
                     continue
 
-                parseDict = layerBinding[node.name].mapper.parser.operatorRepresentation
-                template = layerBinding[node.name].mapper.binder.template
+                parse_dict = layer_binding[node.name].mapper.parser.op_repr
+                template = layer_binding[node.name].mapper.binder.template
 
-                tilerModel = template.tileConstraint.addGeometricalConstraint(tilerModel,
-                                                                              parseDict = parseDict,
-                                                                              ctxt = ctxt)
+                tiler_model = template.tileConstraint.add_geometrical_constraint(tiler_model,
+                                                                                 parse_dict = parse_dict,
+                                                                                 ctxt = ctxt)
 
-                tilerModel = template.tileConstraint.addPolicyConstraint(tilerModel, parseDict = parseDict, ctxt = ctxt)
+                tiler_model = template.tileConstraint.add_policy_constraint(tiler_model,
+                                                                            parse_dict = parse_dict,
+                                                                            ctxt = ctxt)
 
-        return tilerModel
+        return tiler_model
 
-    def _setupHeuristics(self, tilerModel: TilerModel, ctxt: NetworkContext, schedule: list[SubGraph]) -> TilerModel:
+    def _setup_heuristics(self, tiler_model: TilerModel, ctxt: NetworkContext, schedule: list[SubGraph]) -> TilerModel:
         """Set up optimization heuristics for the tiler model.
 
         Adds optimization objectives to maximize memory usage efficiency
@@ -977,42 +986,42 @@ class Tiler():
 
         for idx, pattern in enumerate(schedule):
 
-            patternTensorList = []
-            seenTensorNameList = []
+            pattern_tensor_list = []
+            seen_tensor_name_list = []
             for node in pattern:
-                for gsTensor in node.inputs + node.outputs:
-                    ctxtTensor = ctxt.lookup(gsTensor.name)
-                    if ctxtTensor.name not in seenTensorNameList:
-                        seenTensorNameList.append(ctxtTensor.name)
-                        patternTensorList.append(ctxtTensor)
+                for gs_tensor in node.inputs + node.outputs:
+                    ctxt_tensor = ctxt.lookup(gs_tensor.name)
+                    if ctxt_tensor.name not in seen_tensor_name_list:
+                        seen_tensor_name_list.append(ctxt_tensor.name)
+                        pattern_tensor_list.append(ctxt_tensor)
 
-            patternMemSizeExpr: IntVar = 0
-            for tensor in patternTensorList:
+            pattern_mem_size_expr: IntVar = 0
+            for tensor in pattern_tensor_list:
                 if not ctxt.lookup(tensor.name)._deploy:
                     continue
 
-                patternMemSizeExpr += tilerModel.getTensorNumberOfEltVar(
-                    tensorName = tensor.name, copyIdx = idx) * (tensor._type.referencedType.typeWidth // 8)
+                pattern_mem_size_expr += tiler_model.get_tensor_number_of_elt_var(
+                    tensor_name = tensor.name, copy_idx = idx) * (tensor._type.referenced_type.type_width // 8)
 
-            if isinstance(patternMemSizeExpr, int):
-                _max = patternMemSizeExpr
+            if isinstance(pattern_mem_size_expr, int):
+                _max = pattern_mem_size_expr
             else:
-                _max = patternMemSizeExpr.Max()
+                _max = pattern_mem_size_expr.Max()
 
-            patternVariable = tilerModel.addVariable(name = "DEEPLOY_PATTERN_MEM",
-                                                     lowerBound = 1,
-                                                     upperBound = _max,
-                                                     copyIdx = idx)
-            tilerModel.addConstraint(patternVariable == patternMemSizeExpr)
+            pattern_variable = tiler_model.add_variable(name = "DEEPLOY_PATTERN_MEM",
+                                                        lower_bound = 1,
+                                                        upper_bound = _max,
+                                                        copy_idx = idx)
+            tiler_model.add_constraint(pattern_variable == pattern_mem_size_expr)
 
-            tilerModel.addObjective(patternVariable, 'maximize')
+            tiler_model.add_objective(pattern_variable, 'maximize')
 
-        return tilerModel
+        return tiler_model
 
-    def _setupMemoryConstraints(
-            self, tilerModel: TilerModel, ctxt: NetworkContext, schedule: list[SubGraph],
-            layerBinding: OrderedDict[str, ONNXLayer],
-            targetMemoryLevelMapping: TargetMemoryLevelMapping) -> tuple[TilerModel, list[PatternMemoryConstraints]]:
+    def _setup_memory_constraints(
+            self, tiler_model: TilerModel, ctxt: NetworkContext, schedule: list[SubGraph],
+            layer_binding: OrderedDict[str, ONNXLayer],
+            target_memory_level_mapping: TargetMemoryLevelMapping) -> tuple[TilerModel, list[PatternMemoryConstraints]]:
         """Set up memory constraints for the tiling optimization.
 
         Generates memory constraints for both inner and outer memory levels,
@@ -1042,45 +1051,47 @@ class Tiler():
         constraints, considering the chosen memory allocation strategy.
         """
 
-        allMemoryConstraints = self._generateAllMemoryConstraints(tilerModel, ctxt, schedule, layerBinding,
-                                                                  targetMemoryLevelMapping)
+        all_memory_constraints = self._generate_all_memory_constraints(tiler_model, ctxt, schedule, layer_binding,
+                                                                       target_memory_level_mapping)
 
-        outerMemoryConstraints = PatternMemoryConstraints()
-        for constraint in allMemoryConstraints:
-            for nodeConstraint in constraint.nodeConstraints:
-                outerMemoryConstraints.addConstraint(nodeConstraint)
+        outer_memory_constraints = PatternMemoryConstraints()
+        for constraint in all_memory_constraints:
+            for node_constraint in constraint.node_constraints:
+                outer_memory_constraints.add_constraint(node_constraint)
 
-        if self.memoryAllocStrategy == "MiniMalloc":
+        if self.memory_alloc_strategy == "MiniMalloc":
             # JUNGVI: This method adds the memory constraints in case of decoupled tiling and memory allocation.
-            self.outerMemoryScheduler.constraintTileBuffersWithOverlappingLifetime(tilerModel, ctxt,
-                                                                                   outerMemoryConstraints,
-                                                                                   self.memoryHierarchy)
+            self.outer_memory_scheduler.constraint_tile_buffers_with_overlapping_lifetime(
+                tiler_model, ctxt, outer_memory_constraints, self.memory_hierarchy)
 
-        for level in self.memoryHierarchy.memoryLevels.keys():
-            self.outerMemoryScheduler.scheduleMemoryConstraints(tilerModel, ctxt, [outerMemoryConstraints],
-                                                                self.memoryHierarchy, self.memoryAllocStrategy, level)
+        for level in self.memory_hierarchy.memory_levels.keys():
+            self.outer_memory_scheduler.schedule_memory_constraints(tiler_model, ctxt, [outer_memory_constraints],
+                                                                    self.memory_hierarchy, self.memory_alloc_strategy,
+                                                                    level)
 
         # Update inner memoryHierarchy with outer constraints
-        innerMemoryHierarchy = MemoryHierarchy([])
-        for level, memLevel in self.memoryHierarchy.memoryLevels.items():
-            newMemLevel = copy.copy(memLevel)
+        inner_memory_hierarchy = MemoryHierarchy([])
+        for level, mem_level in self.memory_hierarchy.memory_levels.items():
+            new_mem_level = copy.copy(mem_level)
 
-            if not self.memoryAllocStrategy == "MiniMalloc":
-                outerConstraint = tilerModel.getVariable(self.outerMemoryScheduler.getSymbolicCostName(0, level), 0)
-                newMemLevel.size = newMemLevel.size - outerConstraint
+            if not self.memory_alloc_strategy == "MiniMalloc":
+                outer_constraint = tiler_model.get_variable(
+                    self.outer_memory_scheduler.get_symbolic_cost_name(0, level), 0)
+                new_mem_level.size = new_mem_level.size - outer_constraint
 
-            innerMemoryHierarchy._add(newMemLevel)
+            inner_memory_hierarchy._add(new_mem_level)
 
-        for level in innerMemoryHierarchy.memoryLevels.keys():
-            self.innerMemoryScheduler.scheduleMemoryConstraints(tilerModel, ctxt, allMemoryConstraints,
-                                                                innerMemoryHierarchy, self.memoryAllocStrategy, level)
+        for level in inner_memory_hierarchy.memory_levels.keys():
+            self.inner_memory_scheduler.schedule_memory_constraints(tiler_model, ctxt, all_memory_constraints,
+                                                                    inner_memory_hierarchy, self.memory_alloc_strategy,
+                                                                    level)
 
-        return tilerModel, allMemoryConstraints
+        return tiler_model, all_memory_constraints
 
-    def _generateAllMemoryConstraints(
-            self, tilerModel: TilerModel, ctxt: NetworkContext, schedule: list[SubGraph],
-            layerBinding: OrderedDict[str, ONNXLayer],
-            targetMemoryLevelMapping: TargetMemoryLevelMapping) -> list[PatternMemoryConstraints]:
+    def _generate_all_memory_constraints(
+            self, tiler_model: TilerModel, ctxt: NetworkContext, schedule: list[SubGraph],
+            layer_binding: OrderedDict[str, ONNXLayer],
+            target_memory_level_mapping: TargetMemoryLevelMapping) -> list[PatternMemoryConstraints]:
         """Generate all memory constraints combining dynamic and constant tensors.
 
         Creates comprehensive memory constraints by combining dynamic tensor
@@ -1110,24 +1121,24 @@ class Tiler():
         constraint set including both variable and constant buffers.
         """
 
-        dynamicTensorConstraints, constantTensorConstraints = self._generateMemoryConstraints(
-            tilerModel, ctxt, schedule, layerBinding, targetMemoryLevelMapping)
+        dynamic_tensor_constraints, constant_tensor_constraints = self._generate_memory_constraints(
+            tiler_model, ctxt, schedule, layer_binding, target_memory_level_mapping)
 
-        allConstraints: list[PatternMemoryConstraints] = []
+        all_constraints: list[PatternMemoryConstraints] = []
         # Initialize structures
 
-        for pattern in dynamicTensorConstraints:
-            allPattern = PatternMemoryConstraints()
-            for step in pattern.nodeConstraints:
-                allStep = step + constantTensorConstraints
-                allPattern.addConstraint(allStep)
-            allConstraints.append(allPattern)
+        for pattern in dynamic_tensor_constraints:
+            all_pattern = PatternMemoryConstraints()
+            for step in pattern.node_constraints:
+                all_step = step + constant_tensor_constraints
+                all_pattern.add_constraint(all_step)
+            all_constraints.append(all_pattern)
 
-        return allConstraints
+        return all_constraints
 
-    def _generateMemoryConstraints(
-        self, tilerModel: TilerModel, ctxt: NetworkContext, schedule: list[SubGraph],
-        layerBinding: OrderedDict[str, ONNXLayer], targetMemoryLevelMapping: TargetMemoryLevelMapping
+    def _generate_memory_constraints(
+        self, tiler_model: TilerModel, ctxt: NetworkContext, schedule: list[SubGraph],
+        layer_binding: OrderedDict[str, ONNXLayer], target_memory_level_mapping: TargetMemoryLevelMapping
     ) -> tuple[list[PatternMemoryConstraints], NodeMemoryConstraint]:
         """Generate memory constraints for variable and constant buffers.
 
@@ -1165,65 +1176,66 @@ class Tiler():
 
         # SCHEREMO: Construct non-double-buffered constraints of local variable buffers
 
-        outerVariableConstraints, innerVariableConstraints = self._generateVariableBufferConstraints(
-            tilerModel, ctxt, schedule, layerBinding, targetMemoryLevelMapping)
+        outer_variable_constraints, inner_variable_constraints = self._generate_variable_buffer_constraints(
+            tiler_model, ctxt, schedule, layer_binding, target_memory_level_mapping)
 
         # SCHEREMO: Construct global buffer constraints
 
-        constantBufferConstraint = self._generateBufferConstraints(ctxt)
+        constant_buffer_constraint = self._generate_buffer_constraints(ctxt)
 
         # SCHEREMO: Construct first-level constraint set (all global buffers + tensors stored in higher level)
 
-        firstLevelConstraints: list[PatternMemoryConstraints] = copy.copy(outerVariableConstraints)
-        for patternConstraint in firstLevelConstraints:
-            for idx in range(len(patternConstraint.nodeConstraints)):
-                patternConstraint.nodeConstraints[idx] += constantBufferConstraint
+        first_level_constraints: list[PatternMemoryConstraints] = copy.copy(outer_variable_constraints)
+        for pattern_constraint in first_level_constraints:
+            for idx in range(len(pattern_constraint.node_constraints)):
+                pattern_constraint.node_constraints[idx] += constant_buffer_constraint
 
         # SCHEREMO: Construct constraint set for tiled tensors (including double buffering, excluding static global constraints)
-        tiledTensorConstraints: list[PatternMemoryConstraints] = self._generateTilePathConstraints(
-            tilerModel, ctxt, firstLevelConstraints, innerVariableConstraints, schedule)
+        tiled_tensor_constraints: list[PatternMemoryConstraints] = self._generate_tile_path_constraints(
+            tiler_model, ctxt, first_level_constraints, inner_variable_constraints, schedule)
 
         # SCHEREMO: Construct constraint set for tiled tensors + local-only tensors (dynamic tensor set)
-        dynamicTensorConstraints: list[PatternMemoryConstraints] = []
-        for tilingConstraints, innerConstraints in zip(tiledTensorConstraints, innerVariableConstraints):
+        dynamic_tensor_constraints: list[PatternMemoryConstraints] = []
+        for tiling_constraints, inner_constraints in zip(tiled_tensor_constraints, inner_variable_constraints):
 
-            dynamicTensorPattern = PatternMemoryConstraints()
-            for tilingPatternStep, innerPatternStep in zip(tilingConstraints.nodeConstraints,
-                                                           innerConstraints.nodeConstraints):
-                dynamicTensorPatternStep = copy.copy(tilingPatternStep)
+            dynamic_tensor_pattern = PatternMemoryConstraints()
+            for tiling_pattern_step, inner_pattern_step in zip(tiling_constraints.node_constraints,
+                                                               inner_constraints.node_constraints):
+                dynamic_tensor_pattern_step = copy.copy(tiling_pattern_step)
 
                 # Pick all constraints that are purely internal
-                for innerTensorName, innerTensor in innerPatternStep.tensorMemoryConstraints.items():
+                for inner_tensor_name, inner_tensor in inner_pattern_step.tensor_memory_constraints.items():
                     if not any([
-                            innerTensorName == dynamicTensorName
-                            for dynamicTensorName, tensor in dynamicTensorPatternStep.tensorMemoryConstraints.items()
+                            inner_tensor_name == dynamic_tensor_name for dynamic_tensor_name, tensor in
+                            dynamic_tensor_pattern_step.tensor_memory_constraints.items()
                     ]):
-                        ioDir = tilingPatternStep.getIO(innerTensorName)
-                        dynamicTensorPatternStep.addTensorConstraint(innerTensor, ioDir)
-                dynamicTensorPattern.addConstraint(dynamicTensorPatternStep)
-            dynamicTensorConstraints.append(dynamicTensorPattern)
+                        io_dir = tiling_pattern_step.get_io(inner_tensor_name)
+                        dynamic_tensor_pattern_step.add_tensor_constraint(inner_tensor, io_dir)
+                dynamic_tensor_pattern.add_constraint(dynamic_tensor_pattern_step)
+            dynamic_tensor_constraints.append(dynamic_tensor_pattern)
 
         # SCHEREMO: Construct unkilled tensor set
-        inplaceTensorConstraints: list[PatternMemoryConstraints] = []
-        for tilingConstraints, outerConstraints in zip(dynamicTensorConstraints, firstLevelConstraints):
-            dynamicTensorPattern = PatternMemoryConstraints()
-            for tilingPatternStep, outerPatternStep in zip(tilingConstraints.nodeConstraints,
-                                                           outerConstraints.nodeConstraints):
-                dynamicTensorPatternStep = copy.copy(tilingPatternStep)
+        inplace_tensor_constraints: list[PatternMemoryConstraints] = []
+        for tiling_constraints, outer_constraints in zip(dynamic_tensor_constraints, first_level_constraints):
+            dynamic_tensor_pattern = PatternMemoryConstraints()
+            for tiling_pattern_step, outer_pattern_step in zip(tiling_constraints.node_constraints,
+                                                               outer_constraints.node_constraints):
+                dynamic_tensor_pattern_step = copy.copy(tiling_pattern_step)
 
                 # Pick all constraints that are purely internal
-                for outerTensorName, outerTensor in outerPatternStep.tensorMemoryConstraints.items():
-                    if not any(
-                        [(outerTensorName == dynamicTensorName) or (ctxt.is_global(outerTensorName))
-                         for dynamicTensorName, tensor in dynamicTensorPatternStep.tensorMemoryConstraints.items()]):
-                        dynamicTensorPatternStep.addTensorConstraint(outerTensor, "intermediate")
-                dynamicTensorPattern.addConstraint(dynamicTensorPatternStep)
-            inplaceTensorConstraints.append(dynamicTensorPattern)
+                for outer_tensor_name, outer_tensor in outer_pattern_step.tensor_memory_constraints.items():
+                    if not any([(outer_tensor_name == dynamic_tensor_name) or (ctxt.is_global(outer_tensor_name))
+                                for dynamic_tensor_name, tensor in
+                                dynamic_tensor_pattern_step.tensor_memory_constraints.items()]):
+                        dynamic_tensor_pattern_step.add_tensor_constraint(outer_tensor, "intermediate")
+                dynamic_tensor_pattern.add_constraint(dynamic_tensor_pattern_step)
+            inplace_tensor_constraints.append(dynamic_tensor_pattern)
 
-        return inplaceTensorConstraints, constantBufferConstraint
+        return inplace_tensor_constraints, constant_buffer_constraint
 
-    def _generateTilePath(self, tilerModel: TilerModel, ctxt: NetworkContext,
-                          tensorMemoryConstraint: TensorMemoryConstraint, pattern: SubGraph) -> TensorMemoryConstraint:
+    def _generate_tile_path(self, tiler_model: TilerModel, ctxt: NetworkContext,
+                            tensor_memory_constraint: TensorMemoryConstraint,
+                            pattern: SubGraph) -> TensorMemoryConstraint:
         """Generate tiling path for a tensor across memory hierarchy levels.
 
         Creates memory constraints for a tensor that needs to move between
@@ -1257,38 +1269,38 @@ class Tiler():
         and applies multi-buffering strategy at each intermediate level.
         """
 
-        assert len(tensorMemoryConstraint.memoryConstraints.keys()
+        assert len(tensor_memory_constraint.memory_constraints.keys()
                   ) == 2, "Can't generate a tile path for more than one hierarchy level!"
 
-        tensorName = tensorMemoryConstraint.tensorName
+        tensor_name = tensor_memory_constraint.tensor_name
 
-        valList = list(tensorMemoryConstraint.memoryConstraints.values())
-        constraintA = valList[0]
-        constraintB = valList[1]
+        val_list = list(tensor_memory_constraint.memory_constraints.values())
+        constraint_a = val_list[0]
+        constraint_b = val_list[1]
 
         # SCHEREMO : Base is whichever constraint is constant
-        base = constraintA if isinstance(constraintA.size, int) else constraintB
-        end = constraintA if base == constraintB else constraintB
+        base = constraint_a if isinstance(constraint_a.size, int) else constraint_b
+        end = constraint_a if base == constraint_b else constraint_b
 
-        path = self.memoryHierarchy.bfs(base.memoryLevel, end.memoryLevel)
-        requiredHops = path[1:]
+        path = self.memory_hierarchy.bfs(base.memory_level, end.memory_level)
+        required_hops = path[1:]
 
-        returnTensorConstraint = TensorMemoryConstraint(tensorName, {}, ctxt)
-        returnTensorConstraint.addMemoryConstraint(base)
+        return_tensor_constraint = TensorMemoryConstraint(tensor_name, {}, ctxt)
+        return_tensor_constraint.add_memory_constraint(base)
 
-        for hop in requiredHops:
-            factor = self.multiBufferStrategy(tilerModel, ctxt, pattern, path, hop, tensorName)
+        for hop in required_hops:
+            factor = self.multi_buffer_strategy(tiler_model, ctxt, pattern, path, hop, tensor_name)
             assert factor >= 1 and isinstance(factor, int), "Invalid factor!"
 
-            memConstraint = MemoryConstraint(hop, end.size)
-            memConstraint.multiBufferCoefficient = factor
-            returnTensorConstraint.addMemoryConstraint(memConstraint)
+            mem_constraint = MemoryConstraint(hop, end.size)
+            mem_constraint.multi_buffer_coefficient = factor
+            return_tensor_constraint.add_memory_constraint(mem_constraint)
 
-        return returnTensorConstraint
+        return return_tensor_constraint
 
-    def _generateIntermediateTilingSteps(self, tilerModel: TilerModel, ctxt: NetworkContext,
-                                         sourceStep: NodeMemoryConstraint, destinationStep: NodeMemoryConstraint,
-                                         pattern: SubGraph) -> NodeMemoryConstraint:
+    def _generate_intermediate_tiling_steps(self, tiler_model: TilerModel, ctxt: NetworkContext,
+                                            source_step: NodeMemoryConstraint, destination_step: NodeMemoryConstraint,
+                                            pattern: SubGraph) -> NodeMemoryConstraint:
         """Generate intermediate tiling steps between source and destination constraints.
 
         Creates tiling constraints for tensors that need to move between different
@@ -1317,25 +1329,25 @@ class Tiler():
         Identifies tensors that require tiling (those with multiple memory
         constraints) and generates appropriate tiling paths for them.
         """
-        tileConstraintStep = NodeMemoryConstraint()
+        tile_constraint_step = NodeMemoryConstraint()
 
-        mergedStep = sourceStep + destinationStep
-        tileTensorConstraints = [
-            tensor for tensor in mergedStep.tensorMemoryConstraints.values()
-            if len(tensor.memoryConstraints.values()) > 1
+        merged_step = source_step + destination_step
+        tile_tensor_constraints = [
+            tensor for tensor in merged_step.tensor_memory_constraints.values()
+            if len(tensor.memory_constraints.values()) > 1
         ]
 
-        for tileTensor in tileTensorConstraints:
-            tiledTensor = self._generateTilePath(tilerModel, ctxt, tileTensor, pattern)
-            ioDir = mergedStep.getIO(tileTensor.tensorName)
-            tileConstraintStep.addTensorConstraint(tiledTensor, ioDir)
+        for tile_tensor in tile_tensor_constraints:
+            tiled_tensor = self._generate_tile_path(tiler_model, ctxt, tile_tensor, pattern)
+            io_dir = merged_step.get_io(tile_tensor.tensor_name)
+            tile_constraint_step.add_tensor_constraint(tiled_tensor, io_dir)
 
-        return tileConstraintStep
+        return tile_constraint_step
 
-    def _generateTilePathConstraints(self, tilerModel: TilerModel, ctxt: NetworkContext,
-                                     sourceConstraints: list[PatternMemoryConstraints],
-                                     destinationConstraints: list[PatternMemoryConstraints],
-                                     schedule: list[SubGraph]) -> list[PatternMemoryConstraints]:
+    def _generate_tile_path_constraints(self, tiler_model: TilerModel, ctxt: NetworkContext,
+                                        source_constraints: list[PatternMemoryConstraints],
+                                        destination_constraints: list[PatternMemoryConstraints],
+                                        schedule: list[SubGraph]) -> list[PatternMemoryConstraints]:
         """Generate tiling path constraints for all patterns in the schedule.
 
         Creates comprehensive tiling constraints by combining source and destination
@@ -1370,31 +1382,33 @@ class Tiler():
         represent tensors that are live throughout the pattern execution.
         """
 
-        tileConstraints = []
+        tile_constraints = []
 
-        for idx, (sourceConstraint, destinationConstraint) in enumerate(zip(sourceConstraints, destinationConstraints)):
+        for idx, (source_constraint,
+                  destination_constraint) in enumerate(zip(source_constraints, destination_constraints)):
 
-            tilerModel.copyIdx = idx
+            tiler_model.copy_idx = idx
 
-            assert (len(sourceConstraint.nodeConstraints) == 1
+            assert (len(source_constraint.node_constraints) == 1
                    ), "source pattern must be constant and single step, since it's live throughout the pattern!"
-            sourcePatternStep = sourceConstraint.nodeConstraints[0]
+            source_pattern_step = source_constraint.node_constraints[0]
 
-            tileConstraint = PatternMemoryConstraints()
+            tile_constraint = PatternMemoryConstraints()
 
-            for destinationConstraintStep in destinationConstraint.nodeConstraints:
-                tileConstraintStep = self._generateIntermediateTilingSteps(tilerModel, ctxt, sourcePatternStep,
-                                                                           destinationConstraintStep, schedule[idx])
-                tileConstraint.addConstraint(tileConstraintStep)
+            for destination_constraint_step in destination_constraint.node_constraints:
+                tile_constraint_step = self._generate_intermediate_tiling_steps(tiler_model, ctxt, source_pattern_step,
+                                                                                destination_constraint_step,
+                                                                                schedule[idx])
+                tile_constraint.add_constraint(tile_constraint_step)
 
-            propagatedTileConstraint = self.propagateIOBufferStrategy(tileConstraint, schedule[idx], ctxt)
-            assert len(propagatedTileConstraint.nodeConstraints) == len(tileConstraint.nodeConstraints)
+            propagated_tile_constraint = self.propagate_io_buffer_strategy(tile_constraint, schedule[idx], ctxt)
+            assert len(propagated_tile_constraint.node_constraints) == len(tile_constraint.node_constraints)
 
-            tileConstraints.append(propagatedTileConstraint)
+            tile_constraints.append(propagated_tile_constraint)
 
-        return tileConstraints
+        return tile_constraints
 
-    def _generateBufferConstraints(self, ctxt: NetworkContext) -> NodeMemoryConstraint:
+    def _generate_buffer_constraints(self, ctxt: NetworkContext) -> NodeMemoryConstraint:
         """Generate memory constraints for constant global buffers.
 
         Creates memory constraints for all constant buffers that are marked
@@ -1416,28 +1430,28 @@ class Tiler():
         Each buffer is treated as an input tensor in the constraints.
         """
 
-        constantGlobalConstraint: NodeMemoryConstraint = NodeMemoryConstraint()
-        constantGlobalBuffers = [
-            node for node in ctxt.globalObjects.values() if isinstance(node, ConstantBuffer) and node._deploy == True
+        constant_global_constraint: NodeMemoryConstraint = NodeMemoryConstraint()
+        constant_global_buffers = [
+            node for node in ctxt.global_objects.values() if isinstance(node, ConstantBuffer) and node._deploy == True
         ]
 
-        for constantBuffer in constantGlobalBuffers:
+        for constant_buffer in constant_global_buffers:
 
-            tensorName = constantBuffer.name
+            tensor_name = constant_buffer.name
 
-            memorySize = int(np.prod(ctxt.lookup(tensorName).shape))
+            memory_size = int(np.prod(ctxt.lookup(tensor_name).shape))
 
-            elementMemorySize = memorySize
-            memoryConstraint = MemoryConstraint(constantBuffer._memoryLevel, elementMemorySize)
-            tensorConstraint = TensorMemoryConstraint(constantBuffer.name,
-                                                      {memoryConstraint.memoryLevel: memoryConstraint}, ctxt)
-            constantGlobalConstraint.addTensorConstraint(tensorConstraint, "input")
+            element_memory_size = memory_size
+            memory_constraint = MemoryConstraint(constant_buffer._memoryLevel, element_memory_size)
+            tensor_constraint = TensorMemoryConstraint(constant_buffer.name,
+                                                       {memory_constraint.memory_level: memory_constraint}, ctxt)
+            constant_global_constraint.add_tensor_constraint(tensor_constraint, "input")
 
-        return constantGlobalConstraint
+        return constant_global_constraint
 
-    def _generateVariableBufferConstraints(
-        self, tilerModel: TilerModel, ctxt: NetworkContext, schedule: list[SubGraph],
-        layerBinding: OrderedDict[str, ONNXLayer], targetMemoryLevelMapping: TargetMemoryLevelMapping
+    def _generate_variable_buffer_constraints(
+        self, tiler_model: TilerModel, ctxt: NetworkContext, schedule: list[SubGraph],
+        layer_binding: OrderedDict[str, ONNXLayer], target_memory_level_mapping: TargetMemoryLevelMapping
     ) -> tuple[list[PatternMemoryConstraints], list[PatternMemoryConstraints]]:
         """Generate memory constraints for variable buffers using flow analysis.
 
@@ -1471,77 +1485,78 @@ class Tiler():
         Includes transient buffer constraints for each computation step.
         """
 
-        def deltaFlow(
-                patternFlow: list[GenericFlowState[TensorMemLevelTuple]]) -> GenericFlowState[TensorMemLevelTuple]:
+        def delta_flow(
+                pattern_flow: list[GenericFlowState[TensorMemLevelTuple]]) -> GenericFlowState[TensorMemLevelTuple]:
 
-            initialFlow = patternFlow[0]
-            endFlow = patternFlow[1]
+            initial_flow = pattern_flow[0]
+            end_flow = pattern_flow[1]
 
             # SCHEREMO: The genset and killset of the innerflow are correct; however, since we now pass the initialliveset of the pattern to the constraint flow. we need to remove bypassed tensors
-            mergedLiveSet = initialFlow.liveSet - endFlow.liveSet
-            mergedGenSet = initialFlow.genSet
-            mergedKillSet = initialFlow.killSet
+            merged_live_set = initial_flow.live_set - end_flow.live_set
+            merged_gen_set = initial_flow.gen_set
+            merged_kill_set = initial_flow.kill_set
 
-            mergedFlow = GenericFlowState[TensorMemLevelTuple](mergedLiveSet, mergedKillSet, mergedGenSet)
+            merged_flow = GenericFlowState[TensorMemLevelTuple](merged_live_set, merged_kill_set, merged_gen_set)
 
-            return mergedFlow
+            return merged_flow
 
-        initialLiveBuffers = {
+        initial_live_buffers = {
             value.name
-            for value in ctxt.globalObjects.values()
-            if (isinstance(value, ctxt.VariableBuffer) and value._users != [])
+            for value in ctxt.global_objects.values()
+            if (isinstance(value, ctxt.variable_buffer_cls) and value._users != [])
         }
 
-        producedBuffers = {layer.node.outputs[0].name for layer in layerBinding.values()}
-        inputBufferNames = initialLiveBuffers - producedBuffers
-        inputBuffers = [ctxt.lookup(name) for name in inputBufferNames]
+        produced_buffers = {layer.node.outputs[0].name for layer in layer_binding.values()}
+        input_buffer_names = initial_live_buffers - produced_buffers
+        input_buffers = [ctxt.lookup(name) for name in input_buffer_names]
 
-        initialLiveTensors = {TensorMemLevelTuple(buf.name, buf._memoryLevel) for buf in inputBuffers}
+        initial_live_tensors = {TensorMemLevelTuple(buf.name, buf._memoryLevel) for buf in input_buffers}
 
-        constraintFlow = GraphMemoryConstraintFlow(ctxt, targetMemoryLevelMapping)
-        graphFlowStates = constraintFlow.flow(schedule, initialLiveTensors)
+        constraint_flow = GraphMemoryConstraintFlow(ctxt, target_memory_level_mapping)
+        graph_flow_states = constraint_flow.flow(schedule, initial_live_tensors)
 
-        innerMemConstraints: list[PatternMemoryConstraints] = []
-        outerMemConstraints: list[PatternMemoryConstraints] = []
+        inner_mem_constraints: list[PatternMemoryConstraints] = []
+        outer_mem_constraints: list[PatternMemoryConstraints] = []
 
         for idx, pattern in enumerate(schedule):
 
-            tilerModel.copyIdx = idx
+            tiler_model.copy_idx = idx
 
-            innerPatternMemoryConstraints = PatternMemoryConstraints()
-            outerPatternMemoryConstraints = PatternMemoryConstraints()
+            inner_pattern_memory_constraints = PatternMemoryConstraints()
+            outer_pattern_memory_constraints = PatternMemoryConstraints()
 
-            outerFlowState = graphFlowStates[idx]
-            patternFlow = constraintFlow._patternFlowStates[idx]
+            outer_flow_state = graph_flow_states[idx]
+            pattern_flow = constraint_flow._pattern_flow_states[idx]
 
-            dynamicOuterBufferConstraints = convertFlowState2NodeMemoryConstraint(tilerModel,
-                                                                                  ctxt,
-                                                                                  outerFlowState,
-                                                                                  useMax = True)
+            dynamic_outer_buffer_constraints = convert_flow_state2_node_memory_constraint(tiler_model,
+                                                                                          ctxt,
+                                                                                          outer_flow_state,
+                                                                                          use_max = True)
 
-            outerPatternMemoryConstraints.addConstraint(dynamicOuterBufferConstraints)
-            outerMemConstraints.append(outerPatternMemoryConstraints)
+            outer_pattern_memory_constraints.add_constraint(dynamic_outer_buffer_constraints)
+            outer_mem_constraints.append(outer_pattern_memory_constraints)
 
-            mergedFlow = [deltaFlow(patternFlow)]
+            merged_flow = [delta_flow(pattern_flow)]
 
-            for step, innerFlowState in zip(pattern, mergedFlow):
-                transientBufferConstraints = self._generatePatternStepTransientBufferConstraints(
-                    tilerModel, ctxt, layerBinding, step, targetMemoryLevelMapping)
+            for step, inner_flow_state in zip(pattern, merged_flow):
+                transient_buffer_constraints = self._generate_pattern_step_transient_buffer_constraints(
+                    tiler_model, ctxt, layer_binding, step, target_memory_level_mapping)
 
-                dynamicInnerBufferConstraints = convertFlowState2NodeMemoryConstraint(tilerModel,
-                                                                                      ctxt,
-                                                                                      innerFlowState,
-                                                                                      useMax = False)
+                dynamic_inner_buffer_constraints = convert_flow_state2_node_memory_constraint(tiler_model,
+                                                                                              ctxt,
+                                                                                              inner_flow_state,
+                                                                                              use_max = False)
 
-                innerPatternMemoryConstraints.addConstraint(transientBufferConstraints + dynamicInnerBufferConstraints)
+                inner_pattern_memory_constraints.add_constraint(transient_buffer_constraints +
+                                                                dynamic_inner_buffer_constraints)
 
-            innerMemConstraints.append(innerPatternMemoryConstraints)
+            inner_mem_constraints.append(inner_pattern_memory_constraints)
 
-        return outerMemConstraints, innerMemConstraints
+        return outer_mem_constraints, inner_mem_constraints
 
-    def _generatePatternStepTransientBufferConstraints(
-            self, tilerModel: TilerModel, ctxt: NetworkContext, layerBinding: OrderedDict[str, ONNXLayer],
-            step: gs.Node, targetMemoryLevelMapping: TargetMemoryLevelMapping) -> NodeMemoryConstraint:
+    def _generate_pattern_step_transient_buffer_constraints(
+            self, tiler_model: TilerModel, ctxt: NetworkContext, layer_binding: OrderedDict[str, ONNXLayer],
+            step: gs.Node, target_memory_level_mapping: TargetMemoryLevelMapping) -> NodeMemoryConstraint:
         """Generate memory constraints for transient buffers in a pattern step.
 
         Computes memory requirements for temporary buffers needed during
@@ -1572,34 +1587,34 @@ class Tiler():
         computed using the layer template's transient buffer size calculation.
         """
 
-        patternStepTransientBufferSizes = NodeMemoryConstraint()
+        pattern_step_transient_buffer_sizes = NodeMemoryConstraint()
 
-        template = layerBinding[step.name].mapper.binder.template
+        template = layer_binding[step.name].mapper.binder.template
 
-        symbolicNodeRep = template.tileConstraint.constructSymbolicNodeRep(
-            tilerModel, parseDict = layerBinding[step.name].mapper.parser.operatorRepresentation, ctxt = ctxt)
+        symbolic_node_rep = template.tileConstraint.construct_symbolic_node_rep(
+            tiler_model, parse_dict = layer_binding[step.name].mapper.parser.op_repr, ctxt = ctxt)
 
-        transientBufferList: list[tuple[str,
-                                        int | IntVar]] = template.computeTransientBuffersSize(ctxt, symbolicNodeRep)
+        transient_buffer_list: list[tuple[str, int | IntVar]] = template.compute_transient_buffers_size(
+            ctxt, symbolic_node_rep)
 
-        for tensorName, memorySize in transientBufferList:
+        for tensor_name, memory_size in transient_buffer_list:
 
             # SCHEREMO: Assume transientbuffers end up in the same level as their user's main input
-            memoryLevelName = targetMemoryLevelMapping.lookup(step.name, step.inputs[0].name)
-            ctxt.lookup(tensorName)._memoryLevel = memoryLevelName
+            memory_level_name = target_memory_level_mapping.lookup(step.name, step.inputs[0].name)
+            ctxt.lookup(tensor_name)._memoryLevel = memory_level_name
 
-            transientSize = tilerModel.addTransientBufferSizeToModel(tensorName, memorySize)
+            transient_size = tiler_model.add_transient_buffer_size_to_model(tensor_name, memory_size)
 
             #memoryLevelName = self.memoryHierarchy.getDefaultMemoryLevel().name
 
-            transientMemoryConstraint = MemoryConstraint(memoryLevelName, transientSize)
-            transientBufferConstraint = TensorMemoryConstraint(tensorName, {memoryLevelName: transientMemoryConstraint},
-                                                               ctxt)
-            patternStepTransientBufferSizes.addTensorConstraint(transientBufferConstraint, "intermediate")
+            transient_memory_constraint = MemoryConstraint(memory_level_name, transient_size)
+            transient_buffer_constraint = TensorMemoryConstraint(tensor_name,
+                                                                 {memory_level_name: transient_memory_constraint}, ctxt)
+            pattern_step_transient_buffer_sizes.add_tensor_constraint(transient_buffer_constraint, "intermediate")
 
-        return patternStepTransientBufferSizes
+        return pattern_step_transient_buffer_sizes
 
-    def assertLayerWiseTiling(self, schedule: list[list[gs.Node]]) -> bool:
+    def assert_layer_wise_tiling(self, schedule: list[list[gs.Node]]) -> bool:
         """Assert that the schedule uses layer-wise tiling (one node per pattern).
 
         Verifies that each pattern in the schedule contains exactly one node,
@@ -1626,7 +1641,7 @@ class Tiler():
 
         return True
 
-    def assertUniformMemoryLevelAllocation(self, ctxt: NetworkContext, defaultMemoryLevel: str) -> bool:
+    def assert_uniform_memory_level_allocation(self, ctxt: NetworkContext, default_memory_level: str) -> bool:
         """Assert that all local buffers are allocated to the default memory level.
 
         Verifies that all local buffers in the network context are assigned
@@ -1649,12 +1664,12 @@ class Tiler():
         Uniform memory level allocation is required when using the MiniMalloc
         memory allocation strategy.
         """
-        for buffer in ctxt.localObjects.values():
-            if buffer._memoryLevel != defaultMemoryLevel:
+        for buffer in ctxt.local_objects.values():
+            if buffer._memoryLevel != default_memory_level:
                 return False
         return True
 
-    def testTilingSolutionCorrectness(self, tilingSolution: TilingSolution) -> None:
+    def test_tiling_solution_correctness(self, tiling_solution: TilingSolution) -> None:
         """Test the correctness of a computed tiling solution.
 
         Validates that buffer sizes in the tiling solution are properly
@@ -1677,19 +1692,19 @@ class Tiler():
         specified in MemoryScheduler.byteAlignment.
         """
         # LMACAN: Assert buffer sizes are word aligned as per comment in MemoryScheduler.py:MemoryScheduler._buildCostVector()
-        byteAlignment = MemoryScheduler.byteAlignment
-        for patternMemoryConstraint in tilingSolution:
-            for nodeMemoryConstraint in patternMemoryConstraint.nodeConstraints:
-                for tensorMemoryConstraint in nodeMemoryConstraint.tensorMemoryConstraints.values():
-                    for memoryConstraint in tensorMemoryConstraint.memoryConstraints.values():
-                        if memoryConstraint.addrSpace is not None:
-                            assert isinstance(memoryConstraint.multiBufferCoefficient, int)
-                            bufferSize = (memoryConstraint.addrSpace[1] -
-                                          memoryConstraint.addrSpace[0]) // memoryConstraint.multiBufferCoefficient
-                            assert bufferSize % byteAlignment == 0, f"Buffer in {memoryConstraint} is not {byteAlignment} byte aligned"
+        byte_alignment = MemoryScheduler.byte_alignment
+        for pattern_memory_constraint in tiling_solution:
+            for node_memory_constraint in pattern_memory_constraint.node_constraints:
+                for tensor_memory_constraint in node_memory_constraint.tensor_memory_constraints.values():
+                    for memory_constraint in tensor_memory_constraint.memory_constraints.values():
+                        if memory_constraint.addr_space is not None:
+                            assert isinstance(memory_constraint.multi_buffer_coefficient, int)
+                            buffer_size = (memory_constraint.addr_space[1] - memory_constraint.addr_space[0]
+                                          ) // memory_constraint.multi_buffer_coefficient
+                            assert buffer_size % byte_alignment == 0, f"Buffer in {memory_constraint} is not {byte_alignment} byte aligned"
 
-    def testMemoryMapCorrectness(self, memoryMap: dict[str, list[list[MemoryBlock]]], graph: gs.Graph,
-                                 schedule: Schedule) -> None:
+    def test_memory_map_correctness(self, memory_map: dict[str, list[list[MemoryBlock]]], graph: gs.Graph,
+                                    schedule: Schedule) -> None:
         """Test the correctness of a computed memory map.
 
         Validates that the memory map correctly represents buffer lifetimes
@@ -1717,28 +1732,30 @@ class Tiler():
         the memory map is consistent with the computation requirements.
         """
 
-        memoryBlockMap = {
-            memoryBlock.name: memoryBlock for levelMemoryMap in memoryMap.values() for memoryBlock in levelMemoryMap[-1]
+        memory_block_map = {
+            memory_block.name: memory_block for level_memory_map in memory_map.values()
+            for memory_block in level_memory_map[-1]
         }
 
         # JUNGVI: Assert output buffers are alive until the end
         for tensor in graph.outputs:
-            assert memoryBlockMap[tensor.name]._lifetime[-1] == len(
+            assert memory_block_map[tensor.name]._lifetime[-1] == len(
                 schedule), "Invalid memory map! Output buffer is not alive at the last step!"
 
         # JUNGVI: Assert input buffers are alive at the beginning
-        for inputBuffer in graph.inputs:
-            assert memoryBlockMap[
-                inputBuffer.name]._lifetime[0] == 0, "Invalid memory map! Input buffer is not alive at step 0!"
+        for input_buffer in graph.inputs:
+            assert memory_block_map[
+                input_buffer.name]._lifetime[0] == 0, "Invalid memory map! Input buffer is not alive at step 0!"
 
         # JUNGVI: Assert that at every computation step, the required buffers are alive somewhere in memory
-        for stepIdx, pattern in enumerate(schedule):
+        for step_idx, pattern in enumerate(schedule):
             node = pattern[0]
-            nodeIO = [node for node in node.inputs + node.outputs if not isinstance(node, gs.Constant)]
-            for tensor in nodeIO:
-                lifetime = memoryBlockMap[tensor.name]._lifetime
-                assert stepIdx in range(lifetime[0], lifetime[-1] +
-                                        1), f"Invalid memory map! Buffer {tensor.name} is not alive at step {stepIdx}!"
+            node_io = [node for node in node.inputs + node.outputs if not isinstance(node, gs.Constant)]
+            for tensor in node_io:
+                lifetime = memory_block_map[tensor.name]._lifetime
+                assert step_idx in range(
+                    lifetime[0],
+                    lifetime[-1] + 1), f"Invalid memory map! Buffer {tensor.name} is not alive at step {step_idx}!"
 
 
 class TilerDeployerWrapper(NetworkDeployerWrapper):
@@ -1772,9 +1789,9 @@ class TilerDeployerWrapper(NetworkDeployerWrapper):
 
     def __init__(self,
                  deployer: MemoryLevelAwareDeployer | MemoryDeployerWrapper,
-                 tilerCls: type[Tiler] = Tiler,
-                 testName: str | None = None,
-                 workDir: str | None = None):
+                 tiler_cls: type[Tiler] = Tiler,
+                 test_name: str | None = None,
+                 work_dir: str | None = None):
         """Initialize the tiler deployer wrapper.
 
         Parameters
@@ -1789,12 +1806,12 @@ class TilerDeployerWrapper(NetworkDeployerWrapper):
             Optional working directory for temporary files. Defaults to None.
         """
         super().__init__(deployer)
-        assert isinstance(self.Platform, (MemoryPlatform, MemoryPlatformWrapper)), \
-            f"Platform should be a MemoryPlatform or MemoryPlatformWrapper! Got {type(self.Platform).__name__}"
-        self.tiler = tilerCls(self.Platform.memoryHierarchy, testName = testName, workDir = workDir)
+        assert isinstance(self.platform, (MemoryPlatform, MemoryPlatformWrapper)), \
+            f"Platform should be a MemoryPlatform or MemoryPlatformWrapper! Got {type(self.platform).__name__}"
+        self.tiler = tiler_cls(self.platform.memory_hierarchy, test_name = test_name, work_dir = work_dir)
 
     @property
-    def worstCaseBufferSize(self):
+    def worst_case_buffer_size(self):
         """Get the worst-case buffer sizes including inputs and outputs.
 
         Computes the total worst-case memory requirements including
@@ -1811,9 +1828,9 @@ class TilerDeployerWrapper(NetworkDeployerWrapper):
         Extends the tiler's worst-case buffer size calculation by adding
         the memory requirements of input and output buffers.
         """
-        return self.tiler.worstCaseBufferSize
+        return self.tiler.worst_case_buffer_size
 
-    def tile(self, tilingSolution: TilingSolution | None = None, memoryMap: MemoryMap | None = None):
+    def tile(self, tiling_solution: TilingSolution | None = None, memory_map: MemoryMap | None = None):
         """Perform tiling and memory allocation for the network.
 
         Executes the complete tiling process including constraint setup,
@@ -1845,48 +1862,48 @@ class TilerDeployerWrapper(NetworkDeployerWrapper):
         The method performs validation of the computed solutions and
         updates the execution blocks with tiling information.
         """
-        assert (tilingSolution is None and memoryMap is None) or (tilingSolution is not None and memoryMap is not None), \
+        assert (tiling_solution is None and memory_map is None) or (tiling_solution is not None and memory_map is not None), \
             "You need to provide both the manual tilingSolution and the memoryMap to override tiling."
 
         schedule = self.scheduler(self.graph)
 
-        if tilingSolution is None and memoryMap is None:
+        if tiling_solution is None and memory_map is None:
             # JUNGVI: Currently using MiniMalloc is only supported for layer-wise execution and all tensors in the default memory level.
-            if self.tiler.memoryAllocStrategy == "MiniMalloc":
-                assert self.tiler.assertLayerWiseTiling(schedule), "Using MiniMalloc and DFT is not supported!"
-                assert self.tiler.assertUniformMemoryLevelAllocation(
-                    self.ctxt, self.Platform.memoryHierarchy._defaultMemoryLevel.name
+            if self.tiler.memory_alloc_strategy == "MiniMalloc":
+                assert self.tiler.assert_layer_wise_tiling(schedule), "Using MiniMalloc and DFT is not supported!"
+                assert self.tiler.assert_uniform_memory_level_allocation(
+                    self.ctxt, self.platform.memory_hierarchy._default_memory_level.name
                 ), "All tensors have to be in the default memory level when using MiniMalloc!"
 
             log.debug(" - Setup Constraint Model")
-            self.tiler.setupModel(ctxt = self.ctxt,
-                                  schedule = schedule,
-                                  layerBinding = self.layerBinding,
-                                  targetMemoryLevelMapping = self.getTargetMemoryLevelMapping())
-            tilingSolution = self.tiler.computeTilingSchedule(self.ctxt)
+            self.tiler.setup_model(ctxt = self.ctxt,
+                                   schedule = schedule,
+                                   layer_binding = self.layer_binding,
+                                   target_memory_level_mapping = self.get_target_memory_level_mapping())
+            tiling_solution = self.tiler.compute_tiling_schedule(self.ctxt)
 
-            memoryMap = self.tiler.computeMemoryMap(self.ctxt, tilingSolution)
+            memory_map = self.tiler.compute_memory_map(self.ctxt, tiling_solution)
 
-        assert tilingSolution is not None and memoryMap is not None
+        assert tiling_solution is not None and memory_map is not None
 
         log.debug(" - Test Tiling Solution Correctness")
-        self.tiler.testTilingSolutionCorrectness(tilingSolution)
+        self.tiler.test_tiling_solution_correctness(tiling_solution)
 
         log.debug(" - Annotate Memory Levels")
-        self.tiler.annotateMemoryLevel(self.ctxt, tilingSolution, memoryMap)
+        self.tiler.annotate_memory_level(self.ctxt, tiling_solution, memory_map)
 
-        self.ctxt = self.tiler._convertCtxtToStaticSchedule(self.ctxt, memoryMap)
+        self.ctxt = self.tiler._convert_ctxt_to_static_schedule(self.ctxt, memory_map)
 
-        if self.tiler.visualizeMemoryAlloc:
-            log.info(f" > Export Memory Allocation Visualization to {self.deeployStateDir}")
-            self.tiler.plotMemoryAlloc(memoryMap, self.ctxt, self.deeployStateDir, self.Platform.memoryHierarchy)
+        if self.tiler.visualize_memory_alloc:
+            log.info(f" > Export Memory Allocation Visualization to {self.deeploy_state_dir}")
+            self.tiler.plot_memory_alloc(memory_map, self.ctxt, self.deeploy_state_dir, self.platform.memory_hierarchy)
 
         log.debug(" - Test Memory Map Correctness")
-        self.tiler.testMemoryMapCorrectness(memoryMap, self.graph, schedule)
+        self.tiler.test_memory_map_correctness(memory_map, self.graph, schedule)
 
         # SCHEREMO: Annotate execution block with solution
-        for layer, pattern in zip(self.layerBinding.values(), tilingSolution):
-            layer.mapper.binder.executionBlock.patternMemoryConstraint = pattern
+        for layer, pattern in zip(self.layer_binding.values(), tiling_solution):
+            layer.mapper.binder.execution_block.pattern_memory_constraint = pattern
 
         # SCHEREMO: Code generation STUB
 
@@ -1913,23 +1930,23 @@ class TilerDeployerWrapper(NetworkDeployerWrapper):
         self.tile()
         return True
 
-    def _printMemorySummary(self):
+    def _print_memory_summary(self):
         log.info("")
         log.info("Memory Usage Report:")
         log.info(f"  {'Level':<14} {'Capacity (bytes)':>10} {'Total':>10} (    Static + Dynamic   ) (Usage )")
         log.info("  " + "-" * 78)
 
-        for level, dynamicSize in self.worstCaseBufferSize.items():
-            staticSize = self.tiler.outerMemoryScheduler.getConstantTensorOffset(self.ctxt, level)
-            capacity = self.tiler.memoryHierarchy.memoryLevels[level].size
-            total = staticSize + dynamicSize
+        for level, dynamic_size in self.worst_case_buffer_size.items():
+            static_size = self.tiler.outer_memory_scheduler.get_constant_tensor_offset(self.ctxt, level)
+            capacity = self.tiler.memory_hierarchy.memory_levels[level].size
+            total = static_size + dynamic_size
 
             log.info(f"  {level:<20} {capacity:10,} {total:10,d} "
-                     f"({staticSize:10,d} + {dynamicSize:10,d}) "
+                     f"({static_size:10,d} + {dynamic_size:10,d}) "
                      f"({total / capacity * 100:5.1f}%)")
 
 
-def TilingReadyNodeBindings(nodeBindings: list[NodeBinding], tileConstraint: TileConstraint) -> list[NodeBinding]:
+def tiling_ready_node_bindings(node_bindings: list[NodeBinding], tile_constraint: TileConstraint) -> list[NodeBinding]:
     """Apply tiling constraints to a list of node bindings.
 
     Creates deep copies of the provided node bindings and attaches the
@@ -1959,8 +1976,8 @@ def TilingReadyNodeBindings(nodeBindings: list[NodeBinding], tileConstraint: Til
     >>> constraint = MyTileConstraint()
     >>> tiling_bindings = TilingReadyNodeBindings(bindings, constraint)
     """
-    nodeBindingsCopy = copy.deepcopy(nodeBindings)  #.copy()
-    for binding in nodeBindingsCopy:
-        binding.template.tileConstraint = tileConstraint
+    node_bindings_copy = copy.deepcopy(node_bindings)  #.copy()
+    for binding in node_bindings_copy:
+        binding.template.tileConstraint = tile_constraint
 
-    return nodeBindingsCopy
+    return node_bindings_copy

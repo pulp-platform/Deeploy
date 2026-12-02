@@ -4,7 +4,7 @@
 
 from Deeploy.Targets.Generic.Templates.iSoftmaxPreAllocatedBuffTemplate import iSoftmaxPreAllocatedBuffTemplate
 
-referenceTemplate = iSoftmaxPreAllocatedBuffTemplate("""
+reference_template = iSoftmaxPreAllocatedBuffTemplate("""
 <%
 signatureString = ''
 if input_signed:

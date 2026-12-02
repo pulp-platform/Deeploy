@@ -20,8 +20,8 @@ def _rename_conv_to_test_conv(graph: gs.Graph, match: Match, name: str):
     matched_nodes = list(match.nodes_map.values())
     assert len(matched_nodes) == 1
     conv = matched_nodes[0]
-    testConv = gs.Node(op = test_op_name, name = name, attrs = {**conv.attrs})
-    graph.replaceInsertNode(conv.inputs, conv.outputs, testConv)
+    test_conv = gs.Node(op = test_op_name, name = name, attrs = {**conv.attrs})
+    graph.replace_insert_node(conv.inputs, conv.outputs, test_conv)
     return graph
 
 

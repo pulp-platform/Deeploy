@@ -4,9 +4,9 @@
 
 
 from Deeploy.DeeployTypes import CodeGenVerbosity, CodeTransformationPass, ExecutionBlock, NetworkContext, \
-    NodeTemplate, _NoVerbosity
+    NodeTemplate, _no_verbosity
 
-_synchTemplate = NodeTemplate("""
+_synch_template = NodeTemplate("""
         pi_cl_team_barrier();
         """)
 
@@ -15,8 +15,8 @@ class PULPSynchCoresPass(CodeTransformationPass):
 
     def apply(self,
               ctxt: NetworkContext,
-              executionBlock: ExecutionBlock,
+              execution_block: ExecutionBlock,
               name: str,
-              verbose: CodeGenVerbosity = _NoVerbosity) -> tuple[NetworkContext, ExecutionBlock]:
-        executionBlock.addRight(_synchTemplate, {})
-        return ctxt, executionBlock
+              verbose: CodeGenVerbosity = _no_verbosity) -> tuple[NetworkContext, ExecutionBlock]:
+        execution_block.add_right(_synch_template, {})
+        return ctxt, execution_block

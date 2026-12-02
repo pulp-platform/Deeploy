@@ -12,95 +12,95 @@ from .Matchers import Match, NonBranchingMatcher, SubgraphMatcher
 
 class _MemoReach():
 
-    def __init__(self, graph, inputTensors, outputTensors):
+    def __init__(self, graph, input_tensors, output_tensors):
         self.memo = {}
         self.graph = graph
-        self.inputTensors = inputTensors
-        self.outputTensors = outputTensors
+        self.input_tensors = input_tensors
+        self.output_tensors = output_tensors
 
-    def reachingSet(self):
-        reachingSet = []
-        for inTensor in self.inputTensors:
-            for user in inTensor.outputs:
-                reachingSet += self._reachingSet(user)
+    def reaching_set(self):
+        reaching_set = []
+        for in_tensor in self.input_tensors:
+            for user in in_tensor.outputs:
+                reaching_set += self._reaching_set(user)
 
-        nodeNames = {node.name for node in reachingSet}
-        retList = [node for node in self.graph.nodes if node.name in nodeNames]
-        return retList
+        node_names = {node.name for node in reaching_set}
+        ret_list = [node for node in self.graph.nodes if node.name in node_names]
+        return ret_list
 
-    def _reachingSet(self, node: gs.Node) -> list[gs.Node]:
+    def _reaching_set(self, node: gs.Node) -> list[gs.Node]:
 
         if node.name in self.memo.keys():
             return self.memo[node.name]
 
-        reachingSet = []
+        reaching_set = []
 
-        if any([output in self.outputTensors for output in node.outputs]):
+        if any([output in self.output_tensors for output in node.outputs]):
             self.memo[node.name] = [node]
             return [node]
 
-        oSet = []
+        o_set = []
         for outp in node.outputs:
             for out in outp.outputs:
-                if outp not in self.inputTensors:
-                    oSet.append(out)
+                if outp not in self.input_tensors:
+                    o_set.append(out)
 
-        for potentialNode in oSet:
-            if potentialNode.name in self.memo.keys():
-                nodeRet = self.memo[potentialNode.name]
+        for potential_node in o_set:
+            if potential_node.name in self.memo.keys():
+                node_ret = self.memo[potential_node.name]
             else:
-                nodeRet = self._reachingSet(potentialNode)
+                node_ret = self._reaching_set(potential_node)
 
-            reachingSet += nodeRet
+            reaching_set += node_ret
 
-        if reachingSet != []:
-            reachingSet.append(node)
+        if reaching_set != []:
+            reaching_set.append(node)
 
-        self.memo[node.name] = reachingSet
+        self.memo[node.name] = reaching_set
 
-        return reachingSet
+        return reaching_set
 
 
 @gs.Graph.register()
-def deleteNode(self, node: gs.Node):
+def delete_node(self, node: gs.Node):
     # LMACAN: Assume only one input and only one output tensor
 
-    inputTensor = node.inputs[0]
-    outputTensor = node.outputs[0]
+    input_tensor = node.inputs[0]
+    output_tensor = node.outputs[0]
 
-    isGlobalOutputTensor = len(outputTensor.outputs) == 0
+    is_global_output_tensor = len(output_tensor.outputs) == 0
 
-    if isGlobalOutputTensor:
-        inputTensor.name = outputTensor.name  # Preserve the output tensor name
-        outputTensor.name = outputTensor.name + "_throwaway"  # Avoid same named tensors in graph; gets immediately removed with cleanup
-        self.outputs[self.outputs.index(outputTensor)] = inputTensor
+    if is_global_output_tensor:
+        input_tensor.name = output_tensor.name  # Preserve the output tensor name
+        output_tensor.name = output_tensor.name + "_throwaway"  # Avoid same named tensors in graph; gets immediately removed with cleanup
+        self.outputs[self.outputs.index(output_tensor)] = input_tensor
     else:
-        for outputNode in list(outputTensor.outputs):
+        for output_node in list(output_tensor.outputs):
             # Swap the outputTensor with inputTensor in the downstream nodes
-            outputNode.inputs[outputNode.inputs.index(outputTensor)] = inputTensor
+            output_node.inputs[output_node.inputs.index(output_tensor)] = input_tensor
         node.inputs.clear()
         node.outputs.clear()
 
     self.cleanup()
 
 
-def _reachableNodes(graph: gs.Graph, inputTensors: list[gs.Tensor], outputTensors: list[gs.Tensor]) -> list[gs.Node]:
+def _reachable_nodes(graph: gs.Graph, input_tensors: list[gs.Tensor], output_tensors: list[gs.Tensor]) -> list[gs.Node]:
 
-    _inputTensors = [tensor for tensor in inputTensors.copy() if tensor.name in graph.tensors().keys()]
-    _outputTensors = [tensor for tensor in outputTensors.copy() if tensor.name in graph.tensors().keys()]
+    _input_tensors = [tensor for tensor in input_tensors.copy() if tensor.name in graph.tensors().keys()]
+    _output_tensors = [tensor for tensor in output_tensors.copy() if tensor.name in graph.tensors().keys()]
 
-    retList = _MemoReach(graph, _inputTensors, _outputTensors).reachingSet()
+    ret_list = _MemoReach(graph, _input_tensors, _output_tensors).reaching_set()
 
-    return retList
+    return ret_list
 
 
 @gs.Graph.register()
-def replaceInsertNode(self, inputs, outputs, newNode):
-    reachableSet = _reachableNodes(self, inputs, outputs)
+def replace_insert_node(self, inputs, outputs, new_node):
+    reachable_set = _reachable_nodes(self, inputs, outputs)
 
-    ret = self.layer(op = newNode.op, name = newNode.name, attrs = newNode.attrs, inputs = inputs, outputs = outputs)
+    ret = self.layer(op = new_node.op, name = new_node.name, attrs = new_node.attrs, inputs = inputs, outputs = outputs)
 
-    for node in reachableSet:
+    for node in reachable_set:
         node.outputs = []
 
     self.toposort().cleanup()
@@ -211,16 +211,16 @@ class SequentialPass(Pass):
 class ContextAwareReplaceMatchWithModulePassMixIn(ContextAwarePassMixIn):
 
     def run_pass(self, ctxt: NetworkContext, graph: gs.Graph):
-        if self.replacementNode is not None:
-            graph.replaceInsertNode(self.replacementNode)
+        if self.replacement_node is not None:
+            graph.replace_insert_node(self.replacement_node)
         return ctxt, graph
 
 
 class ContextAgnosticReplaceMatchWithModulePassMixIn(ContextAgnosticPassMixIn):
 
     def run_pass(self, graph: gs.Graph) -> gs.Graph:
-        if self.replacementNode is not None:
-            graph.replaceInsertNode(self.replacementNode)
+        if self.replacement_node is not None:
+            graph.replace_insert_node(self.replacement_node)
         return graph
 
 
@@ -231,7 +231,7 @@ class ReplaceMatchWithModulePass(Pass):
         # this class needs a name field because the inserted submodules will be named
         super(ReplaceMatchWithModulePass, self).__init__()
         self.match = match
-        self.replacementNode = module
+        self.replacement_node = module
 
 
 class ContextAwareReplaceSequentialPatternPassMixIn(ContextAwareSequentialPassMixIn):
@@ -281,32 +281,32 @@ class ReplaceSequentialPatternPass(SequentialPass):
 
 
 def contextagnostic(cls):
-    mixinClass = None
+    mixin_class = None
     # These need to be sorted from most specific parent class to least specific parent class!
     if issubclass(cls, ReplaceMatchWithModulePass):
-        mixinClass = ContextAgnosticReplaceMatchWithModulePassMixIn
+        mixin_class = ContextAgnosticReplaceMatchWithModulePassMixIn
     elif issubclass(cls, ReplaceSequentialPatternPass):
-        mixinClass = ContextAgnosticReplaceSequentialPatternPassMixIn
+        mixin_class = ContextAgnosticReplaceSequentialPatternPassMixIn
     elif issubclass(cls, SequentialPass):
-        mixinClass = ContextAgnosticSequentialPassMixIn
+        mixin_class = ContextAgnosticSequentialPassMixIn
     elif issubclass(cls, Pass):
-        mixinClass = ContextAgnosticPassMixIn
+        mixin_class = ContextAgnosticPassMixIn
     else:
         raise Exception(f"Tried to decorate class {cls} as contextagnostic, but failed!")
-    return type(cls.__name__, (cls, mixinClass), {})
+    return type(cls.__name__, (cls, mixin_class), {})
 
 
 def contextaware(cls):
-    mixinClass = None
+    mixin_class = None
     # These need to be sorted from most specific parent class to least specific parent class!
     if issubclass(cls, ReplaceMatchWithModulePass):
-        mixinClass = ContextAwareReplaceMatchWithModulePassMixIn
+        mixin_class = ContextAwareReplaceMatchWithModulePassMixIn
     elif issubclass(cls, ReplaceSequentialPatternPass):
-        mixinClass = ContextAwareReplaceSequentialPatternPassMixIn
+        mixin_class = ContextAwareReplaceSequentialPatternPassMixIn
     elif issubclass(cls, SequentialPass):
-        mixinClass = ContextAwareSequentialPassMixIn
+        mixin_class = ContextAwareSequentialPassMixIn
     elif issubclass(cls, Pass):
-        mixinClass = ContextAwarePassMixIn
+        mixin_class = ContextAwarePassMixIn
     else:
         raise Exception(f"Tried to decorate class {cls} as contextaware, but failed!")
-    return type(cls.__name__, (cls, mixinClass), {})
+    return type(cls.__name__, (cls, mixin_class), {})

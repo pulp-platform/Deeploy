@@ -14,17 +14,19 @@ from Deeploy.Targets.Generic.TileConstraints.RQSiGELUTileConstraint import RQSiG
 from Deeploy.Targets.Generic.TileConstraints.RQSiHardswishTileConstraint import RQSiHardswishTileConstraint
 from Deeploy.Targets.Generic.TileConstraints.TransposeTileConstraint import TransposeTileConstraint
 from Deeploy.Targets.Generic.TileConstraints.UnaryTileConstraint import UnaryTileConstraint
-from Deeploy.Targets.PULPOpen.Bindings import PULPAddBindings, PULPBatchNormBindings, PULPConcatBindings, \
-    PULPFloatConv2DBindings, PULPFloatConvTranspose2DBindings, PULPFloatDWConv2DBindings, PULPFloatGELUBinding, \
-    PULPFloatGELUGradBinding, PULPFloatGEMMBindings, PULPGatherBindings, PULPiHardswishBindings, PULPiRMSNormBindings, \
-    PULPiRQSGELUBindings, PULPLayernormBinding, PULPLayernormGradBinding, PULPMatMulBindings, PULPMaxPool1DBindings, \
-    PULPMaxPool2DBindings, PULPMulBindings, PULPPad1DBindings, PULPPad2DBindings, PULPReduceLogSumExpBindings, \
-    PULPReduceMeanBindings, PULPReduceSumBindings, PULPReluBinding, PULPReshapeBindings, PULPRQAddBindings, \
-    PULPRQSBindings, PULPRQSConv1DBindings, PULPRQSConv2DBindings, PULPRQSDWConv2DBindings, PULPRQSGEMMBindings, \
-    PULPRQSiHardswishBindings, PULPRQSMatrixVecBindings, PULPRQSPWConv2DBindings, PULPRQSStemConv2DBindings, \
-    PULPRQSTallGEMMBindings, PULPSGDBindings, PULPSliceBindings, PULPSoftmaxBindings, \
-    PULPSoftmaxCrossEntropyLossBindings, PULPSoftmaxCrossEntropyLossGradBindings, PULPSoftmaxGradBindings, \
-    PULPTransposeBindings, PULPUniformRQSBindings
+from Deeploy.Targets.PULPOpen.Bindings import pulp_add_bindings, pulp_batch_norm_bindings, pulp_concat_bindings, \
+    pulp_float_conv2d_bindings, pulp_float_conv_transpose2d_bindings, pulp_float_dw_conv2d_bindings, \
+    pulp_float_gelu_binding, pulp_float_gelu_grad_binding, pulp_float_gemm_bindings, pulp_gather_bindings, \
+    pulp_i_hardswish_bindings, pulp_i_rms_norm_bindings, pulp_i_rqs_gelu_bindings, pulp_layernorm_binding, \
+    pulp_layernorm_grad_binding, pulp_mat_mul_bindings, pulp_max_pool1d_bindings, pulp_max_pool2d_bindings, \
+    pulp_mul_bindings, pulp_pad1d_bindings, pulp_pad2d_bindings, pulp_reduce_log_sum_exp_bindings, \
+    pulp_reduce_mean_bindings, pulp_reduce_sum_bindings, pulp_relu_binding, pulp_reshape_bindings, \
+    pulp_rq_add_bindings, pulp_rqs_bindings, pulp_rqs_conv1d_bindings, pulp_rqs_conv2d_bindings, \
+    pulp_rqs_dw_conv2d_bindings, pulp_rqs_gemm_bindings, pulp_rqs_i_hardswish_bindings, pulp_rqs_matrix_vec_bindings, \
+    pulp_rqs_pw_conv2d_bindings, pulp_rqs_stem_conv2d_bindings, pulp_rqs_tall_gemm_bindings, pulp_sgd_bindings, \
+    pulp_slice_bindings, pulp_softmax_bindings, pulp_softmax_cross_entropy_loss_bindings, \
+    pulp_softmax_cross_entropy_loss_grad_bindings, pulp_softmax_grad_bindings, pulp_transpose_bindings, \
+    pulp_uniform_rqs_bindings
 from Deeploy.Targets.PULPOpen.TileConstraints.ConvTileConstraint import Conv2DTileConstraint, RQConv1DTileConstraint, \
     RQConv2DTileConstraint
 from Deeploy.Targets.PULPOpen.TileConstraints.ConvTransposeTileConstraint import ConvTranspose2DTileConstraint
@@ -49,142 +51,143 @@ from Deeploy.Targets.PULPOpen.TileConstraints.SliceConstraint import SliceTileCo
 from Deeploy.Targets.PULPOpen.TileConstraints.SoftmaxCrossEntropyTileConstraint import \
     SoftmaxCrossEntropyGradTileConstraint, SoftmaxCrossEntropyTileConstraint
 from Deeploy.Targets.PULPOpen.TileConstraints.StemConvTileConstraint import RQStemConv2DTileConstraint
-from Deeploy.TilingExtension.TilerExtension import TilingReadyNodeBindings
+from Deeploy.TilingExtension.TilerExtension import tiling_ready_node_bindings
 from Deeploy.TilingExtension.UntiledTileConstraint import UntiledTileConstraint
 
-PULPRQSConv1DTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = PULPRQSConv1DBindings,
-                                                           tileConstraint = RQConv1DTileConstraint())
+pulp_rqs_conv1d_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = pulp_rqs_conv1d_bindings,
+                                                                   tile_constraint = RQConv1DTileConstraint())
 
-PULPRQSConv2DTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = PULPRQSConv2DBindings,
-                                                           tileConstraint = RQConv2DTileConstraint())
+pulp_rqs_conv2d_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = pulp_rqs_conv2d_bindings,
+                                                                   tile_constraint = RQConv2DTileConstraint())
 
-PULPRQSPWConv2DTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = PULPRQSPWConv2DBindings,
-                                                             tileConstraint = RQPWConv2DTileConstraint())
+pulp_rqs_pw_conv2d_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = pulp_rqs_pw_conv2d_bindings,
+                                                                      tile_constraint = RQPWConv2DTileConstraint())
 
-PULPRQSStemConv2DTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = PULPRQSStemConv2DBindings,
-                                                               tileConstraint = RQStemConv2DTileConstraint())
+pulp_rqs_stem_conv2d_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = pulp_rqs_stem_conv2d_bindings,
+                                                                        tile_constraint = RQStemConv2DTileConstraint())
 
-PULPRQSDWConv2DTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = PULPRQSDWConv2DBindings,
-                                                             tileConstraint = RQDWConv2DTileConstraint())
+pulp_rqs_dw_conv2d_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = pulp_rqs_dw_conv2d_bindings,
+                                                                      tile_constraint = RQDWConv2DTileConstraint())
 
-PULPConv2DTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = PULPFloatConv2DBindings,
-                                                        tileConstraint = Conv2DTileConstraint())
+pulp_conv2d_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = pulp_float_conv2d_bindings,
+                                                               tile_constraint = Conv2DTileConstraint())
 
-PULPConvTranspose2DTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = PULPFloatConvTranspose2DBindings,
-                                                                 tileConstraint = ConvTranspose2DTileConstraint())
+pulp_conv_transpose2d_tiling_ready_bindings = tiling_ready_node_bindings(
+    node_bindings = pulp_float_conv_transpose2d_bindings, tile_constraint = ConvTranspose2DTileConstraint())
 
-PULPDWConv2DTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = PULPFloatDWConv2DBindings,
-                                                          tileConstraint = DWConv2DTileConstraint())
+pulp_dw_conv2d_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = pulp_float_dw_conv2d_bindings,
+                                                                  tile_constraint = DWConv2DTileConstraint())
 
-PULPRQSGEMMTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = PULPRQSGEMMBindings,
-                                                         tileConstraint = GEMMTileConstraint())
+pulp_rqs_gemm_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = pulp_rqs_gemm_bindings,
+                                                                 tile_constraint = GEMMTileConstraint())
 
-PULPFPGEMMTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = PULPFloatGEMMBindings,
-                                                        tileConstraint = FloatGEMMTileConstraint())
+pulp_fp_gemm_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = pulp_float_gemm_bindings,
+                                                                tile_constraint = FloatGEMMTileConstraint())
 
-PULPRQSMatrixVecTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = PULPRQSMatrixVecBindings,
-                                                              tileConstraint = GEMMTileConstraint())
+pulp_rqs_matrix_vec_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = pulp_rqs_matrix_vec_bindings,
+                                                                       tile_constraint = GEMMTileConstraint())
 
-PULPRQSTallGEMMTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = PULPRQSTallGEMMBindings,
-                                                             tileConstraint = GEMMTileConstraint())
+pulp_rqs_tall_gemm_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = pulp_rqs_tall_gemm_bindings,
+                                                                      tile_constraint = GEMMTileConstraint())
 
-PULPMatMulTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = PULPMatMulBindings,
-                                                        tileConstraint = MatMulTileConstraint())
+pulp_mat_mul_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = pulp_mat_mul_bindings,
+                                                                tile_constraint = MatMulTileConstraint())
 
-PULPRQAddTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = PULPRQAddBindings,
-                                                       tileConstraint = AddTileConstraint())
+pulp_rq_add_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = pulp_rq_add_bindings,
+                                                               tile_constraint = AddTileConstraint())
 
-PULPiHardswishTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = PULPiHardswishBindings,
-                                                            tileConstraint = iHardswishTileConstraint())
+pulp_i_hardswish_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = pulp_i_hardswish_bindings,
+                                                                    tile_constraint = iHardswishTileConstraint())
 
-PULPRQSiHardswishTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = PULPRQSiHardswishBindings,
-                                                               tileConstraint = RQSiHardswishTileConstraint())
+pulp_rqs_i_hardswish_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = pulp_rqs_i_hardswish_bindings,
+                                                                        tile_constraint = RQSiHardswishTileConstraint())
 
-_BasicFlattenBindings = copy.deepcopy(PULPReshapeBindings)
+_basic_flatten_bindings = copy.deepcopy(pulp_reshape_bindings)
 
-PULPFlattenTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = _BasicFlattenBindings,
-                                                         tileConstraint = NOPTileConstraint())
+pulp_flatten_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = _basic_flatten_bindings,
+                                                                tile_constraint = NOPTileConstraint())
 
-PULPMaxPool1DTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = PULPMaxPool1DBindings,
-                                                           tileConstraint = MaxPoolCTileConstraint())
+pulp_max_pool1d_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = pulp_max_pool1d_bindings,
+                                                                   tile_constraint = MaxPoolCTileConstraint())
 
-PULPMaxPool2DTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = PULPMaxPool2DBindings,
-                                                           tileConstraint = MaxPoolCTileConstraint())
+pulp_max_pool2d_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = pulp_max_pool2d_bindings,
+                                                                   tile_constraint = MaxPoolCTileConstraint())
 
-PULPRQSTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = PULPRQSBindings,
-                                                     tileConstraint = RequantShiftTileConstraint())
+pulp_rqs_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = pulp_rqs_bindings,
+                                                            tile_constraint = RequantShiftTileConstraint())
 
-PULPUniformRQSTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = PULPUniformRQSBindings,
-                                                            tileConstraint = UnaryTileConstraint())
+pulp_uniform_rqs_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = pulp_uniform_rqs_bindings,
+                                                                    tile_constraint = UnaryTileConstraint())
 
-PULPTransposeTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = PULPTransposeBindings,
-                                                           tileConstraint = TransposeTileConstraint())
+pulp_transpose_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = pulp_transpose_bindings,
+                                                                  tile_constraint = TransposeTileConstraint())
 
-PULPAddTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = PULPAddBindings,
-                                                     tileConstraint = AddTileConstraint())
+pulp_add_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = pulp_add_bindings,
+                                                            tile_constraint = AddTileConstraint())
 
-PULPSoftmaxTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = PULPSoftmaxBindings,
-                                                         tileConstraint = iSoftmaxTileConstraint())
+pulp_softmax_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = pulp_softmax_bindings,
+                                                                tile_constraint = iSoftmaxTileConstraint())
 
-PULPConcatTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = PULPConcatBindings,
-                                                        tileConstraint = ConcatTileConstraint())
+pulp_concat_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = pulp_concat_bindings,
+                                                               tile_constraint = ConcatTileConstraint())
 
-PULPiRMSNormTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = PULPiRMSNormBindings,
-                                                          tileConstraint = iRMSNormTileConstraint())
+pulp_i_rms_norm_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = pulp_i_rms_norm_bindings,
+                                                                   tile_constraint = iRMSNormTileConstraint())
 
-PULPiRQSGELUTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = PULPiRQSGELUBindings,
-                                                          tileConstraint = RQSiGELUTileConstraint())
+pulp_i_rqs_gelu_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = pulp_i_rqs_gelu_bindings,
+                                                                   tile_constraint = RQSiGELUTileConstraint())
 
-PULPMulTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = PULPMulBindings,
-                                                     tileConstraint = MulTileConstraint())
+pulp_mul_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = pulp_mul_bindings,
+                                                            tile_constraint = MulTileConstraint())
 
-PULPReluTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = [PULPReluBinding],
-                                                      tileConstraint = UnaryTileConstraint())
+pulp_relu_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = [pulp_relu_binding],
+                                                             tile_constraint = UnaryTileConstraint())
 
-PULPLayernormTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = [PULPLayernormBinding],
-                                                           tileConstraint = LayernormTileConstraint())
+pulp_layernorm_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = [pulp_layernorm_binding],
+                                                                  tile_constraint = LayernormTileConstraint())
 
-PULPLayernormGradTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = [PULPLayernormGradBinding],
-                                                               tileConstraint = LayernormGradTileConstraint())
+pulp_layernorm_grad_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = [pulp_layernorm_grad_binding],
+                                                                       tile_constraint = LayernormGradTileConstraint())
 
-PULPFPGELUTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = [PULPFloatGELUBinding],
-                                                        tileConstraint = UnaryTileConstraint())
+pulp_fp_gelu_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = [pulp_float_gelu_binding],
+                                                                tile_constraint = UnaryTileConstraint())
 
-PULPFPGELUGradTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = [PULPFloatGELUGradBinding],
-                                                            tileConstraint = GeluGradTileConstraint())
+pulp_fp_gelu_grad_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = [pulp_float_gelu_grad_binding],
+                                                                     tile_constraint = GeluGradTileConstraint())
 
-PULPGatherTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = PULPGatherBindings,
-                                                        tileConstraint = GatherTileConstraint())
+pulp_gather_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = pulp_gather_bindings,
+                                                               tile_constraint = GatherTileConstraint())
 
-PULPSoftmaxCrossEntropyTilingReadyBindings = TilingReadyNodeBindings(
-    nodeBindings = PULPSoftmaxCrossEntropyLossBindings, tileConstraint = SoftmaxCrossEntropyTileConstraint())
+pulp_softmax_cross_entropy_tiling_ready_bindings = tiling_ready_node_bindings(
+    node_bindings = pulp_softmax_cross_entropy_loss_bindings, tile_constraint = SoftmaxCrossEntropyTileConstraint())
 
-PULPSoftmaxCrossEntropyGradTilingReadyBindings = TilingReadyNodeBindings(
-    nodeBindings = PULPSoftmaxCrossEntropyLossGradBindings, tileConstraint = SoftmaxCrossEntropyGradTileConstraint())
+pulp_softmax_cross_entropy_grad_tiling_ready_bindings = tiling_ready_node_bindings(
+    node_bindings = pulp_softmax_cross_entropy_loss_grad_bindings,
+    tile_constraint = SoftmaxCrossEntropyGradTileConstraint())
 
-PULPSoftmaxGradTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = PULPSoftmaxGradBindings,
-                                                             tileConstraint = SoftmaxGradTileConstraint())
+pulp_softmax_grad_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = pulp_softmax_grad_bindings,
+                                                                     tile_constraint = SoftmaxGradTileConstraint())
 
-PULPReduceSumTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = PULPReduceSumBindings,
-                                                           tileConstraint = ReduceSumTileConstraint())
+pulp_reduce_sum_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = pulp_reduce_sum_bindings,
+                                                                   tile_constraint = ReduceSumTileConstraint())
 
-PULPReduceLogSumExpTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = PULPReduceLogSumExpBindings,
-                                                                 tileConstraint = UntiledTileConstraint())
+pulp_reduce_log_sum_exp_tiling_ready_bindings = tiling_ready_node_bindings(
+    node_bindings = pulp_reduce_log_sum_exp_bindings, tile_constraint = UntiledTileConstraint())
 
-PULPSGDTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = PULPSGDBindings,
-                                                     tileConstraint = SGDTileConstraint())
+pulp_sgd_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = pulp_sgd_bindings,
+                                                            tile_constraint = SGDTileConstraint())
 
-PULPSliceTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = PULPSliceBindings,
-                                                       tileConstraint = SliceTileConstraint())
+pulp_slice_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = pulp_slice_bindings,
+                                                              tile_constraint = SliceTileConstraint())
 
-PULPReduceMeanTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = PULPReduceMeanBindings,
-                                                            tileConstraint = ReduceMeanTileConstraint())
+pulp_reduce_mean_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = pulp_reduce_mean_bindings,
+                                                                    tile_constraint = ReduceMeanTileConstraint())
 
-PULPBatchNormTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = PULPBatchNormBindings,
-                                                           tileConstraint = UntiledTileConstraint())
+pulp_batch_norm_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = pulp_batch_norm_bindings,
+                                                                   tile_constraint = UntiledTileConstraint())
 
-PULPPad1DTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = PULPPad1DBindings,
-                                                       tileConstraint = UntiledTileConstraint())
+pulp_pad1d_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = pulp_pad1d_bindings,
+                                                              tile_constraint = UntiledTileConstraint())
 
-PULPPad2DTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = PULPPad2DBindings,
-                                                       tileConstraint = Pad2DTileConstraint())
+pulp_pad2d_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = pulp_pad2d_bindings,
+                                                              tile_constraint = Pad2DTileConstraint())

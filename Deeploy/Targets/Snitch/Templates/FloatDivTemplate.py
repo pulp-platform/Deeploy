@@ -4,6 +4,6 @@
 
 from Deeploy.DeeployTypes import NodeTemplate
 
-referenceTemplate = NodeTemplate(r"""
+reference_template = NodeTemplate(r"""
 Div_fp32(${A}, ${B}, ${C}, ${size}, ${1 if is_scalar else 0});
 """)

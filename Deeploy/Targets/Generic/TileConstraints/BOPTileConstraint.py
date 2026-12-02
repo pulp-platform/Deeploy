@@ -4,7 +4,7 @@
 
 import numpy as np
 
-from Deeploy.AbstractDataTypes import PointerClass
+from Deeploy.AbstractDataTypes import pointer_class
 from Deeploy.CommonExtensions.DataTypes import uint16_t
 from Deeploy.DeeployTypes import NetworkContext, OperatorRepresentation
 from Deeploy.TilingExtension.MemoryConstraints import NodeMemoryConstraint
@@ -32,81 +32,82 @@ class BOPTileConstraint(TileConstraint):
         broadcasting must use a different tile constraint.
     """
 
-    dataIn1Name = 'data_in_1'  #: str: Name of the first input tensor as defined by the operator's parser
-    dataIn2Name = 'data_in_2'  #: str: Name of the second input tensor as defined by the operator's parser
-    dataOutName = 'data_out'  #: str: Name of the output tensor as defined by the operator's parser
+    data_in1_name = 'data_in_1'  #: str: Name of the first input tensor as defined by the operator's parser
+    data_in2_name = 'data_in_2'  #: str: Name of the second input tensor as defined by the operator's parser
+    data_out_name = 'data_out'  #: str: Name of the output tensor as defined by the operator's parser
 
     @classmethod
-    def addGeometricalConstraint(cls, tilerModel: TilerModel, parseDict: dict, ctxt: NetworkContext) -> TilerModel:
+    def add_geometrical_constraint(cls, tiler_model: TilerModel, parse_dict: dict, ctxt: NetworkContext) -> TilerModel:
 
-        inputBuffer1Name = parseDict[cls.dataIn1Name]
-        inputBuffer2Name = parseDict[cls.dataIn2Name]
-        outputBufferName = parseDict[cls.dataOutName]
+        input_buffer1_name = parse_dict[cls.data_in1_name]
+        input_buffer2_name = parse_dict[cls.data_in2_name]
+        output_buffer_name = parse_dict[cls.data_out_name]
 
-        for bufferName in [inputBuffer1Name, inputBuffer2Name, outputBufferName]:
-            tilerModel.addTensorDimToModel(ctxt, bufferName)
+        for buffer_name in [input_buffer1_name, input_buffer2_name, output_buffer_name]:
+            tiler_model.add_tensor_dim_to_model(ctxt, buffer_name)
 
-        input1Shape = ctxt.lookup(inputBuffer1Name).shape
-        input2Shape = list(ctxt.lookup(inputBuffer2Name).shape)
-        input2_is_scalar = (np.prod(input2Shape) == 1)
+        input1_shape = ctxt.lookup(input_buffer1_name).shape
+        input2_shape = list(ctxt.lookup(input_buffer2_name).shape)
+        input2_is_scalar = (np.prod(input2_shape) == 1)
 
         if input2_is_scalar:
             # Scalar broadcasting: tile input1 and output together; input2 stays full-size.
-            for dim in range(len(input1Shape)):
-                inputDim1Var = tilerModel.getTensorDimVar(tensorName = inputBuffer1Name, dimIdx = dim)
-                outputDimVar = tilerModel.getTensorDimVar(tensorName = outputBufferName, dimIdx = dim)
-                tilerModel.addConstraint(inputDim1Var == outputDimVar)
-            for dim in range(len(input2Shape)):
-                inputDim2Var = tilerModel.getTensorDimVar(tensorName = inputBuffer2Name, dimIdx = dim)
-                tilerModel.addConstraint(inputDim2Var == input2Shape[dim])
+            for dim in range(len(input1_shape)):
+                input_dim1_var = tiler_model.get_tensor_dim_var(tensor_name = input_buffer1_name, dim_idx = dim)
+                output_dim_var = tiler_model.get_tensor_dim_var(tensor_name = output_buffer_name, dim_idx = dim)
+                tiler_model.add_constraint(input_dim1_var == output_dim_var)
+            for dim in range(len(input2_shape)):
+                input_dim2_var = tiler_model.get_tensor_dim_var(tensor_name = input_buffer2_name, dim_idx = dim)
+                tiler_model.add_constraint(input_dim2_var == input2_shape[dim])
         else:
             # Element-wise: all three tensors tiled identically.
-            for dim in range(len(input1Shape)):
-                inputDim1Var = tilerModel.getTensorDimVar(tensorName = inputBuffer1Name, dimIdx = dim)
-                inputDim2Var = tilerModel.getTensorDimVar(tensorName = inputBuffer2Name, dimIdx = dim)
-                outputDimVar = tilerModel.getTensorDimVar(tensorName = outputBufferName, dimIdx = dim)
+            for dim in range(len(input1_shape)):
+                input_dim1_var = tiler_model.get_tensor_dim_var(tensor_name = input_buffer1_name, dim_idx = dim)
+                input_dim2_var = tiler_model.get_tensor_dim_var(tensor_name = input_buffer2_name, dim_idx = dim)
+                output_dim_var = tiler_model.get_tensor_dim_var(tensor_name = output_buffer_name, dim_idx = dim)
 
-                tilerModel.addConstraint(inputDim1Var == inputDim2Var)
-                tilerModel.addConstraint(inputDim1Var == outputDimVar)
+                tiler_model.add_constraint(input_dim1_var == input_dim2_var)
+                tiler_model.add_constraint(input_dim1_var == output_dim_var)
 
-        return tilerModel
+        return tiler_model
 
     @classmethod
-    def serializeTilingSolution(
-            cls, tilingSolution: NodeMemoryConstraint, absoluteOutputCubes: list[AbsoluteHyperRectangle],
-            targetMemLevel: str, ctxt: NetworkContext,
-            operatorRepresentation: OperatorRepresentation) -> tuple[VariableReplacementScheme, TilingSchedule]:
-        outputCubes = [cube.rectangle for cube in absoluteOutputCubes]
+    def serialize_tiling_solution(cls, tiling_solution: NodeMemoryConstraint,
+                                  absolute_output_cubes: list[AbsoluteHyperRectangle], target_mem_level: str,
+                                  ctxt: NetworkContext,
+                                  op_repr: OperatorRepresentation) -> tuple[VariableReplacementScheme, TilingSchedule]:
+        output_cubes = [cube.rectangle for cube in absolute_output_cubes]
 
-        addrNames = [cls.dataIn1Name, cls.dataIn2Name, cls.dataOutName]
-        inputBaseOffsets, outputBaseOffsets = cls.extractBaseAddr(tilingSolution, targetMemLevel,
-                                                                  operatorRepresentation, addrNames)
+        addr_names = [cls.data_in1_name, cls.data_in2_name, cls.data_out_name]
+        input_base_offsets, output_base_offsets = cls.extract_base_addr(tiling_solution, target_mem_level, op_repr,
+                                                                        addr_names)
 
         replacements = {"size": []}
 
-        replacementTypes = {"size": PointerClass(uint16_t)}
+        replacement_types = {"size": pointer_class(uint16_t)}
 
-        for cube in outputCubes:
-            newSize = np.prod(cube.dims)
-            replacements["size"].append(newSize)
+        for cube in output_cubes:
+            new_size = np.prod(cube.dims)
+            replacements["size"].append(new_size)
 
-        input2Shape = list(ctxt.lookup(operatorRepresentation[cls.dataIn2Name]).shape)
-        input2_is_scalar = (np.prod(input2Shape) == 1)
+        input2_shape = list(ctxt.lookup(op_repr[cls.data_in2_name]).shape)
+        input2_is_scalar = (np.prod(input2_shape) == 1)
 
-        inputLoadSchedule = []
-        outputLoadSchedule = []
+        input_load_schedule = []
+        output_load_schedule = []
 
-        for cube in outputCubes:
+        for cube in output_cubes:
             if input2_is_scalar:
-                in2Cube = HyperRectangle(tuple([0] * len(input2Shape)), tuple(input2Shape))
-                inputLoadSchedule.append({cls.dataIn1Name: cube, cls.dataIn2Name: in2Cube})
+                in2_cube = HyperRectangle(tuple([0] * len(input2_shape)), tuple(input2_shape))
+                input_load_schedule.append({cls.data_in1_name: cube, cls.data_in2_name: in2_cube})
             else:
-                inputLoadSchedule.append({cls.dataIn1Name: cube, cls.dataIn2Name: cube})
+                input_load_schedule.append({cls.data_in1_name: cube, cls.data_in2_name: cube})
 
-        for out in outputCubes:
-            outputLoadSchedule.append({cls.dataOutName: out})
+        for out in output_cubes:
+            output_load_schedule.append({cls.data_out_name: out})
 
-        tilingSchedule = TilingSchedule(inputBaseOffsets, outputBaseOffsets, inputLoadSchedule, outputLoadSchedule)
-        variableReplacementSchedule = VariableReplacementScheme(replacements, replacementTypes)
+        tiling_schedule = TilingSchedule(input_base_offsets, output_base_offsets, input_load_schedule,
+                                         output_load_schedule)
+        variable_replacement_schedule = VariableReplacementScheme(replacements, replacement_types)
 
-        return variableReplacementSchedule, tilingSchedule
+        return variable_replacement_schedule, tiling_schedule

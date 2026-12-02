@@ -9,34 +9,34 @@ from Deeploy.DeeployTypes import NetworkContext, NodeTemplate, OperatorRepresent
 
 class _SliceTemplate(NodeTemplate):
 
-    def __init__(self, templateStr):
-        super().__init__(templateStr)
+    def __init__(self, template_str):
+        super().__init__(template_str)
 
-    def alignToContext(self, ctxt: NetworkContext,
-                       operatorRepresentation: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
+    def align_to_context(self, ctxt: NetworkContext,
+                         op_repr: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
 
         # Immediate-ify start
-        startsBuffer = ctxt.lookup(operatorRepresentation['starts'])
-        axesBuffer = ctxt.lookup(operatorRepresentation['axes'])
-        endsBuffer = ctxt.lookup(operatorRepresentation['ends'])
-        stepsBuffer = ctxt.lookup(operatorRepresentation['steps'])
+        starts_buffer = ctxt.lookup(op_repr['starts'])
+        axes_buffer = ctxt.lookup(op_repr['axes'])
+        ends_buffer = ctxt.lookup(op_repr['ends'])
+        steps_buffer = ctxt.lookup(op_repr['steps'])
 
-        startsBuffer._deploy = False
-        axesBuffer._deploy = False
-        endsBuffer._deploy = False
-        stepsBuffer._deploy = False
+        starts_buffer._deploy = False
+        axes_buffer._deploy = False
+        ends_buffer._deploy = False
+        steps_buffer._deploy = False
 
-        operatorRepresentation['starts'] = startsBuffer.values
-        operatorRepresentation['ends'] = endsBuffer.values
-        operatorRepresentation['axes'] = axesBuffer.values
-        operatorRepresentation['steps'] = stepsBuffer.values
+        op_repr['starts'] = starts_buffer.values
+        op_repr['ends'] = ends_buffer.values
+        op_repr['axes'] = axes_buffer.values
+        op_repr['steps'] = steps_buffer.values
 
-        operatorRepresentation['data_in_size'] = np.prod(operatorRepresentation['data_in_shape'])
+        op_repr['data_in_size'] = np.prod(op_repr['data_in_shape'])
 
-        return ctxt, operatorRepresentation, []
+        return ctxt, op_repr, []
 
 
-referenceTemplate = _SliceTemplate("""
+reference_template = _SliceTemplate("""
 // Slice (Name: ${nodeName}, Op: ${nodeOp})
 <%
 dimSteps = []
@@ -54,7 +54,7 @@ else:
     preAxes = []
 %>
 
-${data_out_type.referencedType.typeName}* ref_${data_out} = ${data_out};
+${data_out_type.referenced_type.type_name}* ref_${data_out} = ${data_out};
 % for axis in (list(preAxes) + list(axes)):
 uint32_t ${data_out}_offset_${axis} = 0;
 % endfor
@@ -75,7 +75,7 @@ ${data_out}_offset_0 =  ${dimSteps[axis]} * i_${axis};
 ${data_out}_offset_${axis} =  ${data_out}_offset_${axis-1} + ${dimSteps[axis]} * i_${axis};
 % endif
 % endfor
-memcpy(ref_${data_out}, ${data_in} + ${data_out}_offset_${axis}, ${transferSize* data_out_type.referencedType.typeWidth//8});
+memcpy(ref_${data_out}, ${data_in} + ${data_out}_offset_${axis}, ${transferSize* data_out_type.referenced_type.type_width//8});
 ref_${data_out} += ${transferSize};
 % for axis in range(int(axes[-1])+1):
 }

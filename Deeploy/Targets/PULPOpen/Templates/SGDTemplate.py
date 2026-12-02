@@ -4,7 +4,7 @@
 
 from Deeploy.DeeployTypes import NodeTemplate
 
-referenceTemplate = NodeTemplate("""
+reference_template = NodeTemplate("""
 // SGD Weight Update with Separated Multiplication and Subtraction Unrolling
 // (Name: ${nodeName}, Op: ${nodeOp})
 int8_t ${nodeName}_core_id = pi_core_id();
@@ -13,9 +13,9 @@ int32_t ${nodeName}_chunk = (${size} >> ${nodeName}_log2Core) + ((${size} & (NUM
 int32_t ${nodeName}_chunk_start = MIN(${nodeName}_chunk*${nodeName}_core_id, ${size});
 int32_t ${nodeName}_chunk_stop = MIN(${nodeName}_chunk_start + ${nodeName}_chunk, ${size});
 
-${weight_type.typeName} ref_${weight} = ${weight};
-${grad_type.typeName} ref_${grad} = ${grad};
-${weight_type.typeName} ref_${weight_updated} = ${weight_updated};
+${weight_type.type_name} ref_${weight} = ${weight};
+${grad_type.type_name} ref_${grad} = ${grad};
+${weight_type.type_name} ref_${weight_updated} = ${weight_updated};
 
 float32_t learning_rate = ${lr};
 

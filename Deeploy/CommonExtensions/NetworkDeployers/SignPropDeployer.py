@@ -15,43 +15,43 @@ class SignPropDeployer(NetworkDeployer):
 
     def __init__(self,
                  graph: gs.Graph,
-                 deploymentPlatform: DeploymentPlatform,
-                 inputTypes: dict[str, type[Pointer]],
-                 loweringOptimizer: TopologyOptimizer,
+                 deployment_platform: DeploymentPlatform,
+                 input_types: dict[str, type[Pointer]],
+                 lowering_optimizer: TopologyOptimizer,
                  scheduler: Callable = lambda x: x,
                  name: str = 'DeeployNetwork',
                  default_channels_first: bool = True,
-                 deeployStateDir: str = "DeeployState",
-                 inputOffsets: dict[str, int] = {}):
-        super().__init__(graph, deploymentPlatform, inputTypes, loweringOptimizer, scheduler, name,
-                         default_channels_first, deeployStateDir)
+                 deeploy_state_dir: str = "DeeployState",
+                 input_offsets: dict[str, int] = {}):
+        super().__init__(graph, deployment_platform, input_types, lowering_optimizer, scheduler, name,
+                         default_channels_first, deeploy_state_dir)
 
-        if inputOffsets == {}:
-            for key in inputTypes.keys():
-                inputOffsets[key] = 0
+        if input_offsets == {}:
+            for key in input_types.keys():
+                input_offsets[key] = 0
 
-        self.inputOffsets = inputOffsets
+        self.input_offsets = input_offsets
 
-    def _createIOBindings(self, ctxt, graph):
-        ctxt = super()._createIOBindings(ctxt, graph)
+    def _create_io_bindings(self, ctxt, graph):
+        ctxt = super()._create_io_bindings(ctxt, graph)
         for node in graph.inputs:
             data_name = node.name
             nb = ctxt.lookup(data_name)
-            data_type = self.inputTypes[data_name]
-            nb._signed = (self.inputOffsets[data_name] == 0)
-            nb.nLevels = (2**data_type.referencedType.typeWidth)
+            data_type = self.input_types[data_name]
+            nb._signed = (self.input_offsets[data_name] == 0)
+            nb.n_levels = (2**data_type.referenced_type.type_width)
 
         return ctxt
 
-    def _printInputOutputSummary(self):
+    def _print_input_output_summary(self):
         log.info('Input:')
         for buf in self.inputs():
             log.info(
-                f" - '{buf.name}': Type: {buf._type.referencedType.typeName}, nLevels: {buf.nLevels}, Signed: {buf._signed}, Offset: {self.inputOffsets[buf.name]}"
+                f" - '{buf.name}': Type: {buf._type.referenced_type.type_name}, nLevels: {buf.n_levels}, Signed: {buf._signed}, Offset: {self.input_offsets[buf.name]}"
             )
 
         log.info('Output:')
         for buf in self.outputs():
             log.info(
-                f" - '{buf.name}': Type: {buf._type.referencedType.typeName}, nLevels: {buf.nLevels}, Signed: {buf._signed}"
+                f" - '{buf.name}': Type: {buf._type.referenced_type.type_name}, nLevels: {buf.n_levels}, Signed: {buf._signed}"
             )

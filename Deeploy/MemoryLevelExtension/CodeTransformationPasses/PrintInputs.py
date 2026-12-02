@@ -5,8 +5,8 @@
 import re
 
 from Deeploy.CommonExtensions.CodeTransformationPasses.PrintInputs import PrintConstantGeneration, \
-    PrintInputGeneration, PrintOutputGeneration, _DebugPrintTemplate
-from Deeploy.DeeployTypes import CodeGenVerbosity, ExecutionBlock, NetworkContext, _NoVerbosity
+    PrintInputGeneration, PrintOutputGeneration, _debug_print_template
+from Deeploy.DeeployTypes import CodeGenVerbosity, ExecutionBlock, NetworkContext, _no_verbosity
 
 
 class _MemoryAwareGeneration():
@@ -42,7 +42,7 @@ class _MemoryAwareGeneration():
     deployments.
     """
 
-    def __init__(self, memoryHierarchyRegex: str | None = None):
+    def __init__(self, memory_hierarchy_regex: str | None = None):
         """
         Initialize the MemoryAwareGeneration base class.
 
@@ -53,12 +53,12 @@ class _MemoryAwareGeneration():
             If None, only buffers without memory level annotations are included.
         """
         super().__init__()
-        if memoryHierarchyRegex is not None:
-            self.regex = re.compile(memoryHierarchyRegex)
+        if memory_hierarchy_regex is not None:
+            self.regex = re.compile(memory_hierarchy_regex)
         else:
             self.regex = None
 
-    def _matchesRegex(self, ctxt: NetworkContext, key: str) -> bool:
+    def _matches_regex(self, ctxt: NetworkContext, key: str) -> bool:
         """
         Check if a buffer matches the memory hierarchy regex pattern.
 
@@ -122,9 +122,9 @@ class MemoryAwarePrintInputGeneration(_MemoryAwareGeneration, PrintInputGenerati
 
     def apply(self,
               ctxt: NetworkContext,
-              executionBlock: ExecutionBlock,
+              execution_block: ExecutionBlock,
               name: str,
-              verbose: CodeGenVerbosity = _NoVerbosity) -> tuple[NetworkContext, ExecutionBlock]:
+              verbose: CodeGenVerbosity = _no_verbosity) -> tuple[NetworkContext, ExecutionBlock]:
         """
         Apply memory-aware input tensor printing transformation.
 
@@ -158,19 +158,19 @@ class MemoryAwarePrintInputGeneration(_MemoryAwareGeneration, PrintInputGenerati
         4. Adds debug print statements for qualifying tensors
         """
 
-        references = self.extractDynamicReferences(ctxt,
-                                                   executionBlock,
-                                                   unrollStructs = True,
-                                                   includeGlobalReferences = True)
+        references = self.extract_dynamic_references(ctxt,
+                                                     execution_block,
+                                                     unroll_structs = True,
+                                                     include_global_references = True)
 
-        filteredReferences = [ref for ref in references if self._matchesRegex(ctxt, ref)]
+        filtered_references = [ref for ref in references if self._matches_regex(ctxt, ref)]
 
-        for ref in filteredReferences:
-            refDict = self._getRepDict(ctxt, ref, name)
-            if refDict is not None:
-                executionBlock.addLeft(_DebugPrintTemplate, refDict)
+        for ref in filtered_references:
+            ref_dict = self._get_rep_dict(ctxt, ref, name)
+            if ref_dict is not None:
+                execution_block.add_left(_debug_print_template, ref_dict)
 
-        return ctxt, executionBlock
+        return ctxt, execution_block
 
 
 class MemoryAwarePrintOutputGeneration(_MemoryAwareGeneration, PrintOutputGeneration):
@@ -196,9 +196,9 @@ class MemoryAwarePrintOutputGeneration(_MemoryAwareGeneration, PrintOutputGenera
 
     def apply(self,
               ctxt: NetworkContext,
-              executionBlock: ExecutionBlock,
+              execution_block: ExecutionBlock,
               name: str,
-              verbose: CodeGenVerbosity = _NoVerbosity) -> tuple[NetworkContext, ExecutionBlock]:
+              verbose: CodeGenVerbosity = _no_verbosity) -> tuple[NetworkContext, ExecutionBlock]:
         """
         Apply memory-aware output tensor printing transformation.
 
@@ -232,19 +232,19 @@ class MemoryAwarePrintOutputGeneration(_MemoryAwareGeneration, PrintOutputGenera
         4. Adds debug print statements for qualifying tensors after execution
         """
 
-        references = self.extractDynamicReferences(ctxt,
-                                                   executionBlock,
-                                                   unrollStructs = True,
-                                                   includeGlobalReferences = True)
+        references = self.extract_dynamic_references(ctxt,
+                                                     execution_block,
+                                                     unroll_structs = True,
+                                                     include_global_references = True)
 
-        filteredReferences = [ref for ref in references if self._matchesRegex(ctxt, ref)]
+        filtered_references = [ref for ref in references if self._matches_regex(ctxt, ref)]
 
-        for ref in filteredReferences:
-            refDict = self._getRepDict(ctxt, ref, name)
-            if refDict is not None:
-                executionBlock.addRight(_DebugPrintTemplate, refDict)
+        for ref in filtered_references:
+            ref_dict = self._get_rep_dict(ctxt, ref, name)
+            if ref_dict is not None:
+                execution_block.add_right(_debug_print_template, ref_dict)
 
-        return ctxt, executionBlock
+        return ctxt, execution_block
 
 
 class MemoryAwarePrintConstantGeneration(_MemoryAwareGeneration, PrintConstantGeneration):
@@ -275,9 +275,9 @@ class MemoryAwarePrintConstantGeneration(_MemoryAwareGeneration, PrintConstantGe
 
     def apply(self,
               ctxt: NetworkContext,
-              executionBlock: ExecutionBlock,
+              execution_block: ExecutionBlock,
               name: str,
-              verbose: CodeGenVerbosity = _NoVerbosity) -> tuple[NetworkContext, ExecutionBlock]:
+              verbose: CodeGenVerbosity = _no_verbosity) -> tuple[NetworkContext, ExecutionBlock]:
         """
         Apply memory-aware constant tensor printing transformation.
 
@@ -313,16 +313,16 @@ class MemoryAwarePrintConstantGeneration(_MemoryAwareGeneration, PrintConstantGe
         4. Adds debug print statements for qualifying constant tensors
         """
 
-        references = self.extractDynamicReferences(ctxt,
-                                                   executionBlock,
-                                                   unrollStructs = True,
-                                                   includeGlobalReferences = True)
+        references = self.extract_dynamic_references(ctxt,
+                                                     execution_block,
+                                                     unroll_structs = True,
+                                                     include_global_references = True)
 
-        filteredReferences = [ref for ref in references if self._matchesRegex(ctxt, ref)]
+        filtered_references = [ref for ref in references if self._matches_regex(ctxt, ref)]
 
-        for ref in filteredReferences:
-            refDict = self._getRepDict(ctxt, ref, name)
-            if refDict is not None:
-                executionBlock.addLeft(_DebugPrintTemplate, refDict)
+        for ref in filtered_references:
+            ref_dict = self._get_rep_dict(ctxt, ref, name)
+            if ref_dict is not None:
+                execution_block.add_left(_debug_print_template, ref_dict)
 
-        return ctxt, executionBlock
+        return ctxt, execution_block

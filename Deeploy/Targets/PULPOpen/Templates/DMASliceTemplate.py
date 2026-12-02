@@ -10,112 +10,110 @@ from Deeploy.Targets.PULPOpen.DataTypes import PULPStructDataTypes
 
 class _SliceTemplate(NodeTemplate):
 
-    def __init__(self, templateStr):
-        super().__init__(templateStr)
+    def __init__(self, template_str):
+        super().__init__(template_str)
 
-    def alignToContext(self, ctxt: NetworkContext,
-                       operatorRepresentation: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
+    def align_to_context(self, ctxt: NetworkContext,
+                         op_repr: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
 
-        assert ctxt.lookup(operatorRepresentation['data_in'])._memoryLevel in ["L2",
-                                                                               "L1"], "input data needs to be on-chip!"
-        assert ctxt.lookup(operatorRepresentation['data_out'])._memoryLevel in ["L2", "L1"
-                                                                               ], "output data needs to be on-chip!"
-        assert ctxt.lookup(operatorRepresentation['data_in'])._memoryLevel != ctxt.lookup(
-            operatorRepresentation['data_out'])._memoryLevel, "Can't move on same memory level with Cluster DMA!"
+        assert ctxt.lookup(op_repr['data_in'])._memoryLevel in ["L2", "L1"], "input data needs to be on-chip!"
+        assert ctxt.lookup(op_repr['data_out'])._memoryLevel in ["L2", "L1"], "output data needs to be on-chip!"
+        assert ctxt.lookup(op_repr['data_in'])._memoryLevel != ctxt.lookup(
+            op_repr['data_out'])._memoryLevel, "Can't move on same memory level with Cluster DMA!"
 
-        bufferList = []
+        buffer_list = []
 
-        def _downSample(starts, ends, axes, steps, data_in_shape, idx) -> bool:
+        def _down_sample(starts, ends, axes, steps, data_in_shape, idx) -> bool:
             return steps[idx] != 1 or starts[idx] > 0 or ends[idx] < data_in_shape[axes[idx]]
 
         # Immediate-ify start
-        startsBuffer = ctxt.lookup(operatorRepresentation['starts'])
-        axesBuffer = ctxt.lookup(operatorRepresentation['axes'])
-        endsBuffer = ctxt.lookup(operatorRepresentation['ends'])
-        stepsBuffer = ctxt.lookup(operatorRepresentation['steps'])
+        starts_buffer = ctxt.lookup(op_repr['starts'])
+        axes_buffer = ctxt.lookup(op_repr['axes'])
+        ends_buffer = ctxt.lookup(op_repr['ends'])
+        steps_buffer = ctxt.lookup(op_repr['steps'])
 
-        startsBuffer._deploy = False
-        axesBuffer._deploy = False
-        endsBuffer._deploy = False
-        stepsBuffer._deploy = False
+        starts_buffer._deploy = False
+        axes_buffer._deploy = False
+        ends_buffer._deploy = False
+        steps_buffer._deploy = False
 
-        operatorRepresentation['starts'] = startsBuffer.values
-        operatorRepresentation['ends'] = endsBuffer.values
-        operatorRepresentation['axes'] = axesBuffer.values
-        operatorRepresentation['steps'] = stepsBuffer.values
+        op_repr['starts'] = starts_buffer.values
+        op_repr['ends'] = ends_buffer.values
+        op_repr['axes'] = axes_buffer.values
+        op_repr['steps'] = steps_buffer.values
 
-        operatorRepresentation['data_in_size'] = np.prod(operatorRepresentation['data_in_shape'])
+        op_repr['data_in_size'] = np.prod(op_repr['data_in_shape'])
 
-        data_in_shape = operatorRepresentation['data_in_shape']
-        data_in_size = operatorRepresentation['data_in_size']
-        axes = operatorRepresentation['axes']
-        starts = operatorRepresentation['starts']
-        ends = operatorRepresentation['ends']
-        steps = operatorRepresentation['steps']
+        data_in_shape = op_repr['data_in_shape']
+        data_in_size = op_repr['data_in_size']
+        axes = op_repr['axes']
+        starts = op_repr['starts']
+        ends = op_repr['ends']
+        steps = op_repr['steps']
 
-        dimSteps = []
-        dimSteps.append(data_in_size // data_in_shape[0])
+        dim_steps = []
+        dim_steps.append(data_in_size // data_in_shape[0])
         for dim in data_in_shape[1:]:
-            dimSteps.append(dimSteps[-1] // dim)
+            dim_steps.append(dim_steps[-1] // dim)
 
         number_of_1d_copies = 1
         number_of_2d_copies = 1
         stride_1d = 0
         stride_2d = 0
 
-        numCopies = []
+        num_copies = []
         strides = []
-        downSample = []
+        down_sample = []
 
-        switchIdx = 0
+        switch_idx = 0
 
         for i in range(len(axes)):
-            numCopies.append(ends[i] - starts[i])
-            strides.append(dimSteps[axes[i]])
-            downSample.append(_downSample(starts, ends, axes, steps, data_in_shape, i))
+            num_copies.append(ends[i] - starts[i])
+            strides.append(dim_steps[axes[i]])
+            down_sample.append(_down_sample(starts, ends, axes, steps, data_in_shape, i))
 
-        for idx, switch in enumerate(downSample):
+        for idx, switch in enumerate(down_sample):
             if switch == True:
-                switchIdx = idx
+                switch_idx = idx
                 break
-            switchIdx = axes[idx] + 1
+            switch_idx = axes[idx] + 1
 
-        operatorRepresentation["offset"] = starts[switchIdx] * dimSteps[axes[switchIdx]]
+        op_repr["offset"] = starts[switch_idx] * dim_steps[axes[switch_idx]]
 
-        operatorRepresentation['numberIterations'] = np.prod(data_in_shape[:axes[switchIdx]])
+        op_repr['numberIterations'] = np.prod(data_in_shape[:axes[switch_idx]])
 
-        inputOffset = dimSteps[axes[switchIdx]] * data_in_shape[axes[switchIdx]]
-        outputOffset = int(inputOffset * ((ends[switchIdx] - starts[switchIdx]) / data_in_shape[axes[switchIdx]]))
-        consecutiveCopies = outputOffset
-        transferSize1D = consecutiveCopies * operatorRepresentation['data_in_type'].referencedType.typeWidth // 8
+        input_offset = dim_steps[axes[switch_idx]] * data_in_shape[axes[switch_idx]]
+        output_offset = int(input_offset * ((ends[switch_idx] - starts[switch_idx]) / data_in_shape[axes[switch_idx]]))
+        consecutive_copies = output_offset
+        transfer_size1d = consecutive_copies * op_repr['data_in_type'].referenced_type.type_width // 8
 
-        if ctxt.lookup(operatorRepresentation['data_in'])._memoryLevel == "L2":
+        if ctxt.lookup(op_repr['data_in'])._memoryLevel == "L2":
             # Target address:
-            ext = operatorRepresentation['data_in']
+            ext = op_repr['data_in']
             # Source address:
-            loc = operatorRepresentation['data_out']
+            loc = op_repr['data_out']
             _dir = 1
-            operatorRepresentation["extOffset"] = inputOffset
-            operatorRepresentation["locOffset"] = outputOffset
+            op_repr["extOffset"] = input_offset
+            op_repr["locOffset"] = output_offset
         else:
             # Target address:
-            ext = operatorRepresentation['data_out']
+            ext = op_repr['data_out']
             # Source address:
-            loc = operatorRepresentation['data_in']
+            loc = op_repr['data_in']
             _dir = 0
-            operatorRepresentation["locOffset"] = inputOffset
-            operatorRepresentation["extOffset"] = outputOffset
+            op_repr["locOffset"] = input_offset
+            op_repr["extOffset"] = output_offset
 
-        operatorRepresentation["dir"] = _dir
+        op_repr["dir"] = _dir
 
-        length_2d_copy = number_of_1d_copies * transferSize1D
+        length_2d_copy = number_of_1d_copies * transfer_size1d
         mchan_flags = _dir + 0x2 + 0x8
         if number_of_1d_copies > 1 or number_of_2d_copies > 1:
             mchan_flags += 0x4
         mchan_cmd = length_2d_copy + (mchan_flags << 17)
 
-        bufferList += [
-            ctxt.hoistStruct(
+        buffer_list += [
+            ctxt.hoist_struct(
                 {
                     "ext": ext,
                     "loc": loc,
@@ -124,19 +122,19 @@ class _SliceTemplate(NodeTemplate):
                     "number_of_2d_copies": number_of_2d_copies,
                     "stride_1d": stride_1d,
                     "number_of_1d_copies": number_of_1d_copies,
-                    "length_1d_copy": transferSize1D,
+                    "length_1d_copy": transfer_size1d,
                     "mchan_cmd": mchan_cmd,
                     "dir": _dir,
                     "tid": 0
-                }, operatorRepresentation['nodeName'] + "_stateReference", PULPStructDataTypes.DMA_copy)
+                }, op_repr['nodeName'] + "_stateReference", PULPStructDataTypes.DMA_copy)
         ]
 
-        operatorRepresentation['stateReference'] = operatorRepresentation['nodeName'] + "_stateReference"
+        op_repr['stateReference'] = op_repr['nodeName'] + "_stateReference"
 
-        return ctxt, operatorRepresentation, bufferList
+        return ctxt, op_repr, buffer_list
 
 
-referenceTemplate = _SliceTemplate("""
+reference_template = _SliceTemplate("""
 // Slice (Name: ${nodeName}, Op: ${nodeOp})
 // data_in : ${data_in_shape}
 // data_out : ${data_out_shape}

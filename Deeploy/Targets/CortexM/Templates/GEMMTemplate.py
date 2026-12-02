@@ -4,30 +4,28 @@
 
 from Deeploy.DeeployTypes import NetworkContext, NodeTemplate, OperatorRepresentation
 
-from .CMSISUtils import bindFCParams
+from .CMSISUtils import bind_fc_params
 
 
-class _GEMM_8_Template(NodeTemplate):
+class _GEMM8Template(NodeTemplate):
 
-    def __init__(self, templateStr):
-        super().__init__(templateStr)
+    def __init__(self, template_str):
+        super().__init__(template_str)
 
-    def alignToContext(self, ctxt: NetworkContext,
-                       operatorRepresentation: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
+    def align_to_context(self, ctxt: NetworkContext,
+                         op_repr: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
 
         # Hoist the structs to the global ctxt
-        data_in = ctxt.lookup(operatorRepresentation['A'])
-        weight = ctxt.lookup(operatorRepresentation['B'])
+        data_in = ctxt.lookup(op_repr['A'])
+        weight = ctxt.lookup(op_repr['B'])
 
-        ctxt, operatorRepresentation, nameList = bindFCParams(ctxt, operatorRepresentation['data_out'],
-                                                              operatorRepresentation['mul'],
-                                                              operatorRepresentation['shift'], data_in, weight,
-                                                              operatorRepresentation)
+        ctxt, op_repr, name_list = bind_fc_params(ctxt, op_repr['data_out'], op_repr['mul'], op_repr['shift'], data_in,
+                                                  weight, op_repr)
 
-        return ctxt, operatorRepresentation, nameList
+        return ctxt, op_repr, name_list
 
 
-Linear_8_Template = _GEMM_8_Template("""
+linear_8_template = _GEMM8Template("""
 // GEMM
 int8_t* ref_${data_out}_${A} = ${A};
 int8_t* ref_${data_out}_${B} = ${B};
@@ -41,26 +39,24 @@ for(int i=0;i<${batch};i++){
 """)
 
 
-class _GEMM_16_Template(NodeTemplate):
+class _GEMM16Template(NodeTemplate):
 
-    def __init__(self, templateStr):
-        super().__init__(templateStr)
+    def __init__(self, template_str):
+        super().__init__(template_str)
 
-    def alignToContext(self, ctxt: NetworkContext,
-                       operatorRepresentation: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
+    def align_to_context(self, ctxt: NetworkContext,
+                         op_repr: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
         # Hoist the structs to the global ctxt
-        data_in = ctxt.lookup(operatorRepresentation['A'])
-        weight = ctxt.lookup(operatorRepresentation['B'])
+        data_in = ctxt.lookup(op_repr['A'])
+        weight = ctxt.lookup(op_repr['B'])
 
-        ctxt, operatorRepresentation, nameList = bindFCParams(ctxt, operatorRepresentation['data_out'],
-                                                              operatorRepresentation['mul'],
-                                                              operatorRepresentation['shift'], data_in, weight,
-                                                              operatorRepresentation)
+        ctxt, op_repr, name_list = bind_fc_params(ctxt, op_repr['data_out'], op_repr['mul'], op_repr['shift'], data_in,
+                                                  weight, op_repr)
 
-        return ctxt, operatorRepresentation, nameList
+        return ctxt, op_repr, name_list
 
 
-Linear_16_Template = _GEMM_16_Template("""
+linear_16_template = _GEMM16Template("""
 // FC
 arm_fully_connected_s16(&${ctxt}, &${fc_params}, &${quant_params}, &${input_dims}, ${A}, &${filter_dims}, ${B}, &${bias_dims}, ${C}, &${output_dims}, ${data_out});
 """)

@@ -9,29 +9,29 @@ from Deeploy.DeeployTypes import NetworkContext, NodeTemplate, OperatorRepresent
 
 class SnitchRqGemmTemplate(NodeTemplate):
 
-    def alignToContext(self, ctxt: NetworkContext,
-                       operatorRepresentation: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
-        if isinstance(operatorRepresentation['alpha'], float):
-            assert operatorRepresentation['alpha'].is_integer()
-            operatorRepresentation['alpha'] = int(np.asarray(operatorRepresentation['alpha']).item())
-        if isinstance(operatorRepresentation['beta'], float):
-            assert operatorRepresentation['beta'].is_integer()
-            operatorRepresentation['beta'] = int(np.asarray(operatorRepresentation['beta']).item())
+    def align_to_context(self, ctxt: NetworkContext,
+                         op_repr: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
+        if isinstance(op_repr['alpha'], float):
+            assert op_repr['alpha'].is_integer()
+            op_repr['alpha'] = int(np.asarray(op_repr['alpha']).item())
+        if isinstance(op_repr['beta'], float):
+            assert op_repr['beta'].is_integer()
+            op_repr['beta'] = int(np.asarray(op_repr['beta']).item())
 
         #LMACAN: WARNING: Assumes rounding is expected
-        add = ctxt.lookup(operatorRepresentation['add'])
-        add.values += 2**(operatorRepresentation['log2D'] - 1)
+        add = ctxt.lookup(op_repr['add'])
+        add.values += 2**(op_repr['log2D'] - 1)
 
-        if operatorRepresentation['transB']:
-            operatorRepresentation['kernelName'] = 'RQGemm_s8_transB_row_parallel_unrolled'
+        if op_repr['transB']:
+            op_repr['kernelName'] = 'RQGemm_s8_transB_row_parallel_unrolled'
         else:
-            operatorRepresentation['kernelName'] = 'RQGemm_s8_row_parallel_unrolled'
+            op_repr['kernelName'] = 'RQGemm_s8_row_parallel_unrolled'
 
-        return ctxt, operatorRepresentation, []
+        return ctxt, op_repr, []
 
 
-SnitchRqGemmTemplateStr = r"""
+snitch_rq_gemm_template_str = r"""
 ${kernelName}(${A}, ${B}, ${C}, ${data_out}, ${M}, ${N}, ${O}, ${alpha}, ${beta}, ${mul}, ${add}, ${log2D});
 """
 
-SnitchRqGemm_Template = SnitchRqGemmTemplate(SnitchRqGemmTemplateStr)
+snitch_rq_gemm_template = SnitchRqGemmTemplate(snitch_rq_gemm_template_str)

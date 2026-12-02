@@ -7,26 +7,25 @@ from Deeploy.DeeployTypes import NetworkContext, NodeTemplate, OperatorRepresent
 
 class _RequantShiftTemplate(NodeTemplate):
 
-    def __init__(self, templateStr):
-        super().__init__(templateStr)
+    def __init__(self, template_str):
+        super().__init__(template_str)
 
-    def alignToContext(self, ctxt: NetworkContext,
-                       operatorRepresentation: OperatorRepresentation) -> tuple[NetworkContext, dict]:
+    def align_to_context(self, ctxt: NetworkContext, op_repr: OperatorRepresentation) -> tuple[NetworkContext, dict]:
 
-        data_in = ctxt.lookup(operatorRepresentation['data_in'])
-        data_out = ctxt.lookup(operatorRepresentation['data_out'])
+        data_in = ctxt.lookup(op_repr['data_in'])
+        data_out = ctxt.lookup(op_repr['data_out'])
         # operatorRepresentation['input_offset'] = (data_in._signed == 0) * operatorRepresentation['n_levels']//2
         # operatorRepresentation['output_offset'] = -(data_out._signed == 0) * operatorRepresentation['n_levels']//2
-        operatorRepresentation['input_offset'] = (data_in._signed == 0) * int(data_in.nLevels / 2)
-        operatorRepresentation['output_offset'] = -(data_out._signed == 0) * operatorRepresentation['n_levels'] // 2
+        op_repr['input_offset'] = (data_in._signed == 0) * int(data_in.n_levels / 2)
+        op_repr['output_offset'] = -(data_out._signed == 0) * op_repr['n_levels'] // 2
 
-        operatorRepresentation['output_min'] = -(operatorRepresentation['n_levels'] // 2)
-        operatorRepresentation['output_max'] = (operatorRepresentation['n_levels'] // 2) - 1
+        op_repr['output_min'] = -(op_repr['n_levels'] // 2)
+        op_repr['output_max'] = (op_repr['n_levels'] // 2) - 1
 
-        return ctxt, operatorRepresentation, []
+        return ctxt, op_repr, []
 
 
-MemPoolParallelTemplate = _RequantShiftTemplate("""
+mempool_parallel_template = _RequantShiftTemplate("""
 <%
 if isinstance(log2D, int):
     log2Dstring = log2D
@@ -37,8 +36,8 @@ else:
 // RequantShift Parallel (Name: ${nodeName}, Op: ${nodeOp})
 mempool_barrier(numThreads);
 % if channels_first:
-    %if output_min==-128 and output_max==127 and data_in_type.referencedType.typeWidth==32 and data_out_type.referencedType.typeWidth==8 and size%4==0:
-        RequantShift_unrolled_1x4_parallel_s${data_in_type.referencedType.typeWidth}_s${data_out_type.referencedType.typeWidth}_NCHW(
+    %if output_min==-128 and output_max==127 and data_in_type.referenced_type.type_width==32 and data_out_type.referenced_type.type_width==8 and size%4==0:
+        RequantShift_unrolled_1x4_parallel_s${data_in_type.referenced_type.type_width}_s${data_out_type.referenced_type.type_width}_NCHW(
             ${data_in},
             ${size},
             ${mul},
@@ -52,7 +51,7 @@ mempool_barrier(numThreads);
             core_id,
             numThreads);
     %else:
-        RequantShift_parallel_s${data_in_type.referencedType.typeWidth}_s${data_out_type.referencedType.typeWidth}_NCHW(
+        RequantShift_parallel_s${data_in_type.referenced_type.type_width}_s${data_out_type.referenced_type.type_width}_NCHW(
             ${data_in},
             ${size},
             ${mul},
@@ -69,7 +68,7 @@ mempool_barrier(numThreads);
             numThreads);
     %endif
 % else:
-    RequantShift_parallel_s${data_in_type.referencedType.typeWidth}_s${data_out_type.referencedType.typeWidth}_NHWC(
+    RequantShift_parallel_s${data_in_type.referenced_type.type_width}_s${data_out_type.referenced_type.type_width}_NHWC(
         ${data_in},
         ${size},
         ${mul}, ${add},

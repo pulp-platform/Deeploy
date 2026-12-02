@@ -8,164 +8,144 @@ from Deeploy.Targets.CortexM.DataTypes import cmsis_nn_activation, cmsis_nn_cont
     cmsis_nn_dims, cmsis_nn_fc_params, cmsis_nn_per_channel_quant_params, cmsis_nn_per_tensor_quant_params
 
 
-def bindConvParams(ctxt, name, repName, batch, operatorRepresentation):
+def bind_conv_params(ctxt, name, rep_name, batch, op_repr):
 
-    nameList = []
+    name_list = []
 
     # Hoist the structs to the global ctxt
 
     # First the context
     # https://review.trustedfirmware.org/plugins/gitiles/mirror/ARM-software/CMSIS_5/+/refs/heads/bias_for_conv/CMSIS/NN/Source/ConvolutionFunctions/arm_convolve_s8.c
-    bufferSize = 2 * operatorRepresentation['ch_im_in'] * operatorRepresentation[
-        'dim_kernel_x'] * operatorRepresentation['dim_kernel_y'] * 2
+    buffer_size = 2 * op_repr['ch_im_in'] * op_repr['dim_kernel_x'] * op_repr['dim_kernel_y'] * 2
 
-    ctxtDict = {
-        'buf': operatorRepresentation['ctxtBuffer'],  #f'{name}_ctxt_buffer',
-        'size': bufferSize
+    ctxt_dict = {
+        'buf': op_repr['ctxtBuffer'],  #f'{name}_ctxt_buffer',
+        'size': buffer_size
     }
 
-    nameList += [ctxt.hoistStruct(ctxtDict, f'{name}_ctxt', cmsis_nn_context)]
-    operatorRepresentation[f'{repName}_ctxt'] = f'{name}_ctxt'
+    name_list += [ctxt.hoist_struct(ctxt_dict, f'{name}_ctxt', cmsis_nn_context)]
+    op_repr[f'{rep_name}_ctxt'] = f'{name}_ctxt'
 
     # Next the conv params
     # stride
-    strideDict = {
-        'h': operatorRepresentation['stride_x'],
-        'w': operatorRepresentation['stride_y'],
+    stride_dict = {
+        'h': op_repr['stride_x'],
+        'w': op_repr['stride_y'],
     }
     # padding
-    paddingDict = {'h': operatorRepresentation['padding_x'], 'w': operatorRepresentation['padding_y']}
+    padding_dict = {'h': op_repr['padding_x'], 'w': op_repr['padding_y']}
     # dilation
-    dilationDict = {'h': operatorRepresentation['dilation_x'], 'w': operatorRepresentation['dilation_y']}
-    activationDict = {
-        'min': -(operatorRepresentation['n_levels'] // 2),
-        'max': (operatorRepresentation['n_levels'] // 2) - 1
-    }
+    dilation_dict = {'h': op_repr['dilation_x'], 'w': op_repr['dilation_y']}
+    activation_dict = {'min': -(op_repr['n_levels'] // 2), 'max': (op_repr['n_levels'] // 2) - 1}
 
-    if 'data_in' in operatorRepresentation:
-        data_in = ctxt.lookup(operatorRepresentation['data_in'])
+    if 'data_in' in op_repr:
+        data_in = ctxt.lookup(op_repr['data_in'])
         data_in_signed = data_in._signed
     else:
-        data_in_signed = operatorRepresentation['data_in_signed']
+        data_in_signed = op_repr['data_in_signed']
 
-    if 'data_out' in operatorRepresentation:
-        data_out = ctxt.lookup(operatorRepresentation['data_out'])
+    if 'data_out' in op_repr:
+        data_out = ctxt.lookup(op_repr['data_out'])
         data_out_signed = data_out._signed
     else:
-        data_out_signed = operatorRepresentation['data_out_signed']
+        data_out_signed = op_repr['data_out_signed']
 
     assert data_in_signed is not None
     assert data_out_signed is not None
 
-    convParamsDict = {
-        'input_offset': (data_in_signed == 0) * operatorRepresentation['n_levels'] // 2,
-        'output_offset': -(data_out_signed == 0) * operatorRepresentation['n_levels'] // 2,
-        'stride': strideDict,
-        'padding': paddingDict,
-        'dilation': dilationDict,
-        'activation': activationDict,
+    conv_params_dict = {
+        'input_offset': (data_in_signed == 0) * op_repr['n_levels'] // 2,
+        'output_offset': -(data_out_signed == 0) * op_repr['n_levels'] // 2,
+        'stride': stride_dict,
+        'padding': padding_dict,
+        'dilation': dilation_dict,
+        'activation': activation_dict,
     }
-    nameList += [ctxt.hoistStruct(convParamsDict, f'{name}_conv_params', cmsis_nn_conv_params)]
-    operatorRepresentation[f'{repName}_conv_params'] = ctxt.lookup(f'{name}_conv_params').name
+    name_list += [ctxt.hoist_struct(conv_params_dict, f'{name}_conv_params', cmsis_nn_conv_params)]
+    op_repr[f'{rep_name}_conv_params'] = ctxt.lookup(f'{name}_conv_params').name
 
-    convQuantDict = {
-        'multiplier': operatorRepresentation['mul'],
-        'shift': operatorRepresentation['shift'],
+    conv_quant_dict = {
+        'multiplier': op_repr['mul'],
+        'shift': op_repr['shift'],
     }
-    nameList += [ctxt.hoistStruct(convQuantDict, f'{name}_quant_params', cmsis_nn_per_channel_quant_params)]
-    operatorRepresentation[f'{repName}_quant_params'] = ctxt.lookup(f'{name}_quant_params').name
+    name_list += [ctxt.hoist_struct(conv_quant_dict, f'{name}_quant_params', cmsis_nn_per_channel_quant_params)]
+    op_repr[f'{rep_name}_quant_params'] = ctxt.lookup(f'{name}_quant_params').name
 
-    inputDimsDict = {
+    input_dims_dict = {'n': batch, 'h': op_repr['dim_im_in_x'], 'w': op_repr['dim_im_in_y'], 'c': op_repr['ch_im_in']}
+    name_list += [ctxt.hoist_struct(input_dims_dict, f'{name}_input_dims', cmsis_nn_dims)]
+    op_repr[f'{rep_name}_input_dims'] = ctxt.lookup(f'{name}_input_dims').name
+
+    filter_dims_dict = {
+        'n': op_repr['ch_im_out'],
+        'h': op_repr['dim_kernel_x'],
+        'w': op_repr['dim_kernel_y'],
+        'c': op_repr['ch_im_in']
+    }
+    name_list += [ctxt.hoist_struct(filter_dims_dict, f'{name}_filter_dims', cmsis_nn_dims)]
+    op_repr[f'{rep_name}_filter_dims'] = ctxt.lookup(f'{name}_filter_dims').name
+
+    output_dims_dict = {
         'n': batch,
-        'h': operatorRepresentation['dim_im_in_x'],
-        'w': operatorRepresentation['dim_im_in_y'],
-        'c': operatorRepresentation['ch_im_in']
+        'h': op_repr['dim_im_out_x'],
+        'w': op_repr['dim_im_out_y'],
+        'c': op_repr['ch_im_out']
     }
-    nameList += [ctxt.hoistStruct(inputDimsDict, f'{name}_input_dims', cmsis_nn_dims)]
-    operatorRepresentation[f'{repName}_input_dims'] = ctxt.lookup(f'{name}_input_dims').name
+    name_list += [ctxt.hoist_struct(output_dims_dict, f'{name}_output_dims', cmsis_nn_dims)]
+    op_repr[f'{rep_name}_output_dims'] = ctxt.lookup(f'{name}_output_dims').name
 
-    filterDimsDict = {
-        'n': operatorRepresentation['ch_im_out'],
-        'h': operatorRepresentation['dim_kernel_x'],
-        'w': operatorRepresentation['dim_kernel_y'],
-        'c': operatorRepresentation['ch_im_in']
-    }
-    nameList += [ctxt.hoistStruct(filterDimsDict, f'{name}_filter_dims', cmsis_nn_dims)]
-    operatorRepresentation[f'{repName}_filter_dims'] = ctxt.lookup(f'{name}_filter_dims').name
-
-    outputDimsDict = {
-        'n': batch,
-        'h': operatorRepresentation['dim_im_out_x'],
-        'w': operatorRepresentation['dim_im_out_y'],
-        'c': operatorRepresentation['ch_im_out']
-    }
-    nameList += [ctxt.hoistStruct(outputDimsDict, f'{name}_output_dims', cmsis_nn_dims)]
-    operatorRepresentation[f'{repName}_output_dims'] = ctxt.lookup(f'{name}_output_dims').name
-
-    biasDimsDict = {
+    bias_dims_dict = {
         'n': 1,
         'h': 1,
         'w': 1,
-        'c': operatorRepresentation['ch_im_out'],
+        'c': op_repr['ch_im_out'],
     }
-    nameList += [ctxt.hoistStruct(biasDimsDict, f'{name}_bias_dims', cmsis_nn_dims)]
-    operatorRepresentation[f'{repName}_bias_dims'] = ctxt.lookup(f'{name}_bias_dims').name
+    name_list += [ctxt.hoist_struct(bias_dims_dict, f'{name}_bias_dims', cmsis_nn_dims)]
+    op_repr[f'{rep_name}_bias_dims'] = ctxt.lookup(f'{name}_bias_dims').name
 
-    return ctxt, operatorRepresentation
+    return ctxt, op_repr
 
 
-def bindFCParams(ctxt,
-                 name,
-                 mul,
-                 shift,
-                 data_in,
-                 weight,
-                 operatorRepresentation,
-                 operatorRepresentationPrefix = '',
-                 bias = True):
+def bind_fc_params(ctxt, name, mul, shift, data_in, weight, op_repr, op_repr_prefix = '', bias = True):
 
-    nameList = []
+    name_list = []
 
-    operatorRepresentation['in_N'] = operatorRepresentation['M']
-    operatorRepresentation['in_C'] = operatorRepresentation['N']
-    operatorRepresentation['weight_N'] = operatorRepresentation['N']
-    operatorRepresentation['weight_C'] = operatorRepresentation['O']
+    op_repr['in_N'] = op_repr['M']
+    op_repr['in_C'] = op_repr['N']
+    op_repr['weight_N'] = op_repr['N']
+    op_repr['weight_C'] = op_repr['O']
 
-    ctxtDict = {'buf': None, 'size': 0}
+    ctxt_dict = {'buf': None, 'size': 0}
 
-    nameList += [ctxt.hoistStruct(ctxtDict, f'{name}_ctxt', cmsis_nn_context)]
-    operatorRepresentation[f'{operatorRepresentationPrefix}ctxt'] = f'{name}_ctxt'
+    name_list += [ctxt.hoist_struct(ctxt_dict, f'{name}_ctxt', cmsis_nn_context)]
+    op_repr[f'{op_repr_prefix}ctxt'] = f'{name}_ctxt'
 
     # activation
-    activationDict = {
-        'min': -(operatorRepresentation['n_levels'] // 2),
-        'max': (operatorRepresentation['n_levels'] // 2) - 1
-    }
-    nameList += [ctxt.hoistStruct(activationDict, f'{name}_activation', cmsis_nn_activation)]
+    activation_dict = {'min': -(op_repr['n_levels'] // 2), 'max': (op_repr['n_levels'] // 2) - 1}
+    name_list += [ctxt.hoist_struct(activation_dict, f'{name}_activation', cmsis_nn_activation)]
 
-    data_out = ctxt.lookup(operatorRepresentation['data_out'])
+    data_out = ctxt.lookup(op_repr['data_out'])
 
     # SCHEREMO: Workaround for MHSA:
     if not hasattr(data_in, '_signed') or not hasattr(data_out, '_signed'):
 
-        fcParamsDict = {
+        fc_params_dict = {
             'input_offset': 0,
             'output_offset': 0,
             'filter_offset': 0,
-            'activation': activationDict,
+            'activation': activation_dict,
         }
 
     else:
 
-        fcParamsDict = {
-            'input_offset': (data_in._signed == 0) * operatorRepresentation['n_levels'] // 2,
-            'output_offset': -(data_out._signed == 0) * operatorRepresentation['n_levels'] // 2,
+        fc_params_dict = {
+            'input_offset': (data_in._signed == 0) * op_repr['n_levels'] // 2,
+            'output_offset': -(data_out._signed == 0) * op_repr['n_levels'] // 2,
             'filter_offset': 0,
-            'activation': activationDict,
+            'activation': activation_dict,
         }
 
-    nameList += [ctxt.hoistStruct(fcParamsDict, f'{name}_fc_params', cmsis_nn_fc_params)]
-    operatorRepresentation[f'{operatorRepresentationPrefix}fc_params'] = ctxt.lookup(f'{name}_fc_params').name
+    name_list += [ctxt.hoist_struct(fc_params_dict, f'{name}_fc_params', cmsis_nn_fc_params)]
+    op_repr[f'{op_repr_prefix}fc_params'] = ctxt.lookup(f'{name}_fc_params').name
 
     if isinstance(mul, str):
         __mul = ctxt.lookup(mul).values
@@ -183,35 +163,35 @@ def bindFCParams(ctxt,
     else:
         _shift = shift
 
-    gemmQuantDict = {'multiplier': _mul, 'shift': _shift}
+    gemm_quant_dict = {'multiplier': _mul, 'shift': _shift}
 
-    nameList += [ctxt.hoistStruct(gemmQuantDict, f'{name}_quant_params', cmsis_nn_per_tensor_quant_params)]
-    operatorRepresentation[f'{operatorRepresentationPrefix}quant_params'] = ctxt.lookup(f'{name}_quant_params').name
+    name_list += [ctxt.hoist_struct(gemm_quant_dict, f'{name}_quant_params', cmsis_nn_per_tensor_quant_params)]
+    op_repr[f'{op_repr_prefix}quant_params'] = ctxt.lookup(f'{name}_quant_params').name
 
-    inputDimsDict = {
-        'n': operatorRepresentation['in_N'],
+    input_dims_dict = {
+        'n': op_repr['in_N'],
         'h': 1,
         'w': 1,
-        'c': operatorRepresentation['in_C'],
+        'c': op_repr['in_C'],
     }
-    nameList += [ctxt.hoistStruct(inputDimsDict, f'{name}_input_dims', cmsis_nn_dims)]
-    operatorRepresentation[f'{operatorRepresentationPrefix}input_dims'] = ctxt.lookup(f'{name}_input_dims').name
+    name_list += [ctxt.hoist_struct(input_dims_dict, f'{name}_input_dims', cmsis_nn_dims)]
+    op_repr[f'{op_repr_prefix}input_dims'] = ctxt.lookup(f'{name}_input_dims').name
 
-    filterDimsDict = {'n': operatorRepresentation['weight_N'], 'h': 1, 'w': 1, 'c': operatorRepresentation['weight_C']}
-    nameList += [ctxt.hoistStruct(filterDimsDict, f'{name}_filter_dims', cmsis_nn_dims)]
-    operatorRepresentation[f'{operatorRepresentationPrefix}filter_dims'] = ctxt.lookup(f'{name}_filter_dims').name
+    filter_dims_dict = {'n': op_repr['weight_N'], 'h': 1, 'w': 1, 'c': op_repr['weight_C']}
+    name_list += [ctxt.hoist_struct(filter_dims_dict, f'{name}_filter_dims', cmsis_nn_dims)]
+    op_repr[f'{op_repr_prefix}filter_dims'] = ctxt.lookup(f'{name}_filter_dims').name
 
-    outputDimsDict = {'n': operatorRepresentation['in_N'], 'h': 1, 'w': 1, 'c': operatorRepresentation['weight_C']}
-    nameList += [ctxt.hoistStruct(outputDimsDict, f'{name}_output_dims', cmsis_nn_dims)]
-    operatorRepresentation[f'{operatorRepresentationPrefix}output_dims'] = ctxt.lookup(f'{name}_output_dims').name
+    output_dims_dict = {'n': op_repr['in_N'], 'h': 1, 'w': 1, 'c': op_repr['weight_C']}
+    name_list += [ctxt.hoist_struct(output_dims_dict, f'{name}_output_dims', cmsis_nn_dims)]
+    op_repr[f'{op_repr_prefix}output_dims'] = ctxt.lookup(f'{name}_output_dims').name
 
-    biasDimsDict = {
+    bias_dims_dict = {
         'n': 1,
         'h': 1,
         'w': 1,
-        'c': operatorRepresentation['weight_C'] * bias,
+        'c': op_repr['weight_C'] * bias,
     }
-    nameList += [ctxt.hoistStruct(biasDimsDict, f'{name}_bias_dims', cmsis_nn_dims)]
-    operatorRepresentation[f'{operatorRepresentationPrefix}bias_dims'] = ctxt.lookup(f'{name}_bias_dims').name
+    name_list += [ctxt.hoist_struct(bias_dims_dict, f'{name}_bias_dims', cmsis_nn_dims)]
+    op_repr[f'{op_repr_prefix}bias_dims'] = ctxt.lookup(f'{name}_bias_dims').name
 
-    return ctxt, operatorRepresentation, nameList
+    return ctxt, op_repr, name_list
