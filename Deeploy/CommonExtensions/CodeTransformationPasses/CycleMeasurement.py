@@ -4,7 +4,7 @@
 
 
 from Deeploy.DeeployTypes import CodeGenVerbosity, CodeTransformationPass, ExecutionBlock, NetworkContext, \
-    NodeTemplate, _NoVerbosity
+    NodeTemplate, _no_verbosity
 
 
 class ProfilingCodeGeneration(CodeTransformationPass):
@@ -35,9 +35,9 @@ class ProfilingCodeGeneration(CodeTransformationPass):
 
     def apply(self,
               ctxt: NetworkContext,
-              executionBlock: ExecutionBlock,
+              execution_block: ExecutionBlock,
               name: str,
-              verbose: CodeGenVerbosity = _NoVerbosity) -> tuple[NetworkContext, ExecutionBlock]:
+              verbose: CodeGenVerbosity = _no_verbosity) -> tuple[NetworkContext, ExecutionBlock]:
         """
         Apply cycle measurement profiling to an execution block.
 
@@ -69,12 +69,12 @@ class ProfilingCodeGeneration(CodeTransformationPass):
             - The unchanged network context
             - The modified execution block with profiling code added
         """
-        executionBlock.addLeft(NodeTemplate("""
+        execution_block.add_left(NodeTemplate("""
         uint32_t ${op}_cycles = getCycles();
         """), {"op": name})
-        executionBlock.addRight(
+        execution_block.add_right(
             NodeTemplate("""
         uint32_t ${op}_endCycles = getCycles();
         printf("${op} took %u cycles \\n", ${op}_endCycles - ${op}_cycles);
         """), {"op": name})
-        return ctxt, executionBlock
+        return ctxt, execution_block

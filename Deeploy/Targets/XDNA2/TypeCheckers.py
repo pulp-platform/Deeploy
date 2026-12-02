@@ -18,12 +18,10 @@ class XDNA2AddChecker(SignPropTypeChecker):
     def __init__(self, input_types: Sequence[type[Pointer]], output_types: Sequence[type[Pointer]]):
         super().__init__(input_types, output_types)
 
-    def _inferNumLevels(self, inputs: list[VariableBuffer],
-                        operatorRepresentation: OperatorRepresentation) -> list[int] | None:
+    def _infer_num_levels(self, inputs: list[VariableBuffer], op_repr: OperatorRepresentation) -> list[int] | None:
         # Float types do not have a meaningful nLevels — return 1 as a neutral value.
         return [1]
 
-    def _inferSignedness(self, inputs: list[VariableBuffer],
-                         operatorRepresentation: OperatorRepresentation) -> list[bool] | None:
+    def _infer_signedness(self, inputs: list[VariableBuffer], op_repr: OperatorRepresentation) -> list[bool] | None:
         # BF16 is a signed floating-point type.
         return [True]

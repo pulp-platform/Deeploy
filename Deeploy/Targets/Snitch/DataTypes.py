@@ -2,15 +2,15 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from Deeploy.AbstractDataTypes import PointerClass, Struct, VoidType
+from Deeploy.AbstractDataTypes import Struct, VoidType, pointer_class
 from Deeploy.CommonExtensions.DataTypes import uint16_t
 
 
-class Snitch_DMA_copy(Struct):
-    typeName = "DMA_copy"
-    structTypeDict = {
-        "dst": PointerClass(VoidType),
-        "src": PointerClass(VoidType),
+class SnitchDMACopy(Struct):
+    type_name = "DMA_copy"
+    struct_type_dict = {
+        "dst": pointer_class(VoidType),
+        "src": pointer_class(VoidType),
         "size": uint16_t,
         "dst_stride": uint16_t,
         "src_stride": uint16_t,

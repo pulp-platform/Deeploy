@@ -7,25 +7,25 @@ from Deeploy.DeeployTypes import NetworkContext, NodeTemplate, OperatorRepresent
 
 class _RQSiGELUTemplate(NodeTemplate):
 
-    def __init__(self, templateStr):
-        super().__init__(templateStr)
+    def __init__(self, template_str):
+        super().__init__(template_str)
 
-    def alignToContext(self, ctxt: NetworkContext,
-                       operatorRepresentation: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
+    def align_to_context(self, ctxt: NetworkContext,
+                         op_repr: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
 
-        data_in = ctxt.lookup(operatorRepresentation['data_in'])
-        data_out = ctxt.lookup(operatorRepresentation['data_out'])
-        operatorRepresentation['input_offset'] = 0
-        if hasattr(data_in, "_signed") and hasattr(data_in, "nLevels"):
-            operatorRepresentation['input_offset'] = (data_in._signed == 0) * int(data_in.nLevels / 2)
-        operatorRepresentation['output_offset'] = 0
-        if hasattr(data_out, "_signed") and hasattr(data_out, "nLevels"):
-            operatorRepresentation['output_offset'] = -(data_out._signed == 0) * int(data_out.nLevels / 2)
+        data_in = ctxt.lookup(op_repr['data_in'])
+        data_out = ctxt.lookup(op_repr['data_out'])
+        op_repr['input_offset'] = 0
+        if hasattr(data_in, "_signed") and hasattr(data_in, "n_levels"):
+            op_repr['input_offset'] = (data_in._signed == 0) * int(data_in.n_levels / 2)
+        op_repr['output_offset'] = 0
+        if hasattr(data_out, "_signed") and hasattr(data_out, "n_levels"):
+            op_repr['output_offset'] = -(data_out._signed == 0) * int(data_out.n_levels / 2)
 
-        return ctxt, operatorRepresentation, []
+        return ctxt, op_repr, []
 
 
-referenceTemplate = _RQSiGELUTemplate("""
+reference_template = _RQSiGELUTemplate("""
 // RequantizediGELU (Name: ${nodeName}, Op: ${nodeOp})
-SINGLE_CORE RQGELU_s${data_in_type.referencedType.typeWidth}_s${data_in_type.referencedType.typeWidth}(${data_in}, ${data_out}, ${size}, ${b}, ${one}, ${input_offset}, ${output_offset}, ${mul}, ${add}, ${shift});
+SINGLE_CORE RQGELU_s${data_in_type.referenced_type.type_width}_s${data_in_type.referenced_type.type_width}(${data_in}, ${data_out}, ${size}, ${b}, ${one}, ${input_offset}, ${output_offset}, ${mul}, ${add}, ${shift});
 """)

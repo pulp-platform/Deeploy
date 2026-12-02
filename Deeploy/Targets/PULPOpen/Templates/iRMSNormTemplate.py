@@ -7,16 +7,16 @@ from Deeploy.DeeployTypes import NetworkContext, NodeTemplate, OperatorRepresent
 
 class _iRMSNormTemplate(NodeTemplate):
 
-    def __init__(self, templateStr):
-        super().__init__(templateStr)
+    def __init__(self, template_str):
+        super().__init__(template_str)
 
-    def alignToContext(self, ctxt: NetworkContext,
-                       operatorRepresentation: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
+    def align_to_context(self, ctxt: NetworkContext,
+                         op_repr: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
 
-        return ctxt, operatorRepresentation, []
+        return ctxt, op_repr, []
 
 
-referenceTemplate = _iRMSNormTemplate("""
+reference_template = _iRMSNormTemplate("""
 // iRMSnorm (Name: ${nodeName}, Op: ${nodeOp})
-iRMSnorm_s${data_in_type.referencedType.typeWidth}_s${data_out_type.referencedType.typeWidth}_plp(${data_in}, ${data_out}, ${weight}, ${inputSize}, ${NormalizedAxesSize}, ${log2D});
+iRMSnorm_s${data_in_type.referenced_type.type_width}_s${data_out_type.referenced_type.type_width}_plp(${data_in}, ${data_out}, ${weight}, ${inputSize}, ${NormalizedAxesSize}, ${log2D});
 """)

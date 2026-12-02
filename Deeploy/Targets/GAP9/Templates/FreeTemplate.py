@@ -4,18 +4,18 @@
 
 from Deeploy.DeeployTypes import NodeTemplate
 
-gap9L2LocalTemplate = NodeTemplate("pi_l2_free(${name}, sizeof(${type.referencedType.typeName}) * ${size});")
-gap9L2GlobalTemplate = NodeTemplate("pi_l2_free(${name}, sizeof(${type.referencedType.typeName}) * ${size});")
-gap9L1FreeTemplate = NodeTemplate("pi_l1_free(${name}, sizeof(${type.referencedType.typeName}) * ${size});\n")
-gap9L1GlobalFreeTemplate = NodeTemplate("")
+gap9_l2_local_template = NodeTemplate("pi_l2_free(${name}, sizeof(${type.referenced_type.type_name}) * ${size});")
+gap9_l2_global_template = NodeTemplate("pi_l2_free(${name}, sizeof(${type.referenced_type.type_name}) * ${size});")
+gap9_l1_free_template = NodeTemplate("pi_l1_free(${name}, sizeof(${type.referenced_type.type_name}) * ${size});\n")
+gap9_l1_global_free_template = NodeTemplate("")
 
-gap9GenericFree = NodeTemplate("""
+gap9_generic_free = NodeTemplate("""
 % if _memoryLevel == "L1":
-pi_l1_free(${name}, sizeof(${type.referencedType.typeName}) * ${size});
+pi_l1_free(${name}, sizeof(${type.referenced_type.type_name}) * ${size});
 % elif _memoryLevel == "L2" or _memoryLevel is None:
-pi_l2_free(${name}, sizeof(${type.referencedType.typeName}) * ${size});
+pi_l2_free(${name}, sizeof(${type.referenced_type.type_name}) * ${size});
 % elif _memoryLevel == "L3":
-cl_ram_free(${name}, sizeof(${type.referencedType.typeName}) * ${size});
+cl_ram_free(${name}, sizeof(${type.referenced_type.type_name}) * ${size});
 % else:
 //COMPILER BLOCK - MEMORYLEVEL ${_memoryLevel} NOT FOUND \n
 % endif

@@ -12,31 +12,31 @@ class _FloatReduceMeanTemplate(NodeTemplate):
     from different parallelization and tiling strategies.
     '''
 
-    def __init__(self, templateStr):
-        super().__init__(templateStr)
+    def __init__(self, template_str):
+        super().__init__(template_str)
 
-    def alignToContext(self, ctxt: NetworkContext,
-                       operatorRepresentation: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
+    def align_to_context(self, ctxt: NetworkContext,
+                         op_repr: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
 
-        data_in = ctxt.lookup(operatorRepresentation['data_in'])
-        data_out = ctxt.lookup(operatorRepresentation['data_out'])
+        data_in = ctxt.lookup(op_repr['data_in'])
+        data_out = ctxt.lookup(op_repr['data_out'])
 
-        operatorRepresentation['input_offset'] = 0
-        if hasattr(data_in, "_signed") and hasattr(data_in, "nLevels"):
-            operatorRepresentation['input_offset'] = (data_in._signed == 0) * int(data_in.nLevels / 2)
+        op_repr['input_offset'] = 0
+        if hasattr(data_in, "_signed") and hasattr(data_in, "n_levels"):
+            op_repr['input_offset'] = (data_in._signed == 0) * int(data_in.n_levels / 2)
 
-        operatorRepresentation['output_offset'] = 0
-        if hasattr(data_out, "_signed") and hasattr(data_out, "nLevels"):
-            operatorRepresentation['output_offset'] = -(data_out._signed == 0) * int(data_out.nLevels / 2)
+        op_repr['output_offset'] = 0
+        if hasattr(data_out, "_signed") and hasattr(data_out, "n_levels"):
+            op_repr['output_offset'] = -(data_out._signed == 0) * int(data_out.n_levels / 2)
 
-        for ax in range(len(operatorRepresentation['data_in_shape'])):
-            if ax not in operatorRepresentation['axes']:
-                _ = operatorRepresentation['dim_in_' + str(ax)]
+        for ax in range(len(op_repr['data_in_shape'])):
+            if ax not in op_repr['axes']:
+                _ = op_repr['dim_in_' + str(ax)]
 
-        return ctxt, operatorRepresentation, []
+        return ctxt, op_repr, []
 
 
-referenceTemplate = _FloatReduceMeanTemplate("""
+reference_template = _FloatReduceMeanTemplate("""
 ## =============== Perform necessary precomputations ===============
 <%
 # Update input shape based on tiling
@@ -123,16 +123,16 @@ ${data_out}[out_idx] = ${input_offset}*${reduceLength};
 % for i in list(axes):
 for(uint32_t i_${i} = 0; i_${i} < ${data_in_shape[i]}; i_${i}++) {
 % endfor
-${data_out}[out_idx] += ((${data_in_type.referencedType.typeName} (*)${shapeStr})${data_in})${accessStr};
+${data_out}[out_idx] += ((${data_in_type.referenced_type.type_name} (*)${shapeStr})${data_in})${accessStr};
 % for i in range(len(axes)):
 }
 % endfor
 
 ## Write back the mean value
 % if keepdims:
-${data_out}[out_idx] = (${data_out_type.referencedType.typeName}) (${data_out}[out_idx] / ${reduceLength} + ${output_offset});
+${data_out}[out_idx] = (${data_out_type.referenced_type.type_name}) (${data_out}[out_idx] / ${reduceLength} + ${output_offset});
 % else:
-${data_out}[out_idx] = (${data_out_type.referencedType.typeName}) (${data_out}[out_idx] / ${reduceLength});
+${data_out}[out_idx] = (${data_out_type.referenced_type.type_name}) (${data_out}[out_idx] / ${reduceLength});
 % endif
 % for i in range(len(restDims)):
 }

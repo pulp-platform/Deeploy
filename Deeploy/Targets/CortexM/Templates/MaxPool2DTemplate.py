@@ -8,64 +8,54 @@ from Deeploy.Targets.CortexM.DataTypes import cmsis_nn_context, cmsis_nn_dims, c
 
 class _MaxPool2DTemplate(NodeTemplate):
 
-    def __init__(self, templateStr):
-        super().__init__(templateStr)
+    def __init__(self, template_str):
+        super().__init__(template_str)
 
-    def alignToContext(self, ctxt: NetworkContext,
-                       operatorRepresentation: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
+    def align_to_context(self, ctxt: NetworkContext,
+                         op_repr: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
 
-        nameList = []
+        name_list = []
 
-        data_out_name = operatorRepresentation['data_out']
+        data_out_name = op_repr['data_out']
 
-        ctxtDict = {'buf': None, 'size': 0}
+        ctxt_dict = {'buf': None, 'size': 0}
 
-        nameList += [ctxt.hoistStruct(ctxtDict, f'{data_out_name}_ctxt', cmsis_nn_context)]
-        operatorRepresentation['ctxt'] = f'{data_out_name}_ctxt'
+        name_list += [ctxt.hoist_struct(ctxt_dict, f'{data_out_name}_ctxt', cmsis_nn_context)]
+        op_repr['ctxt'] = f'{data_out_name}_ctxt'
 
-        strideDict = {'h': operatorRepresentation['stride_x'], 'w': operatorRepresentation['stride_y']}
-        paddingDict = {'h': operatorRepresentation['padding_x'], 'w': operatorRepresentation['padding_y']}
-        activationDict = {'min': -2**7, 'max': 2**7 - 1}
+        stride_dict = {'h': op_repr['stride_x'], 'w': op_repr['stride_y']}
+        padding_dict = {'h': op_repr['padding_x'], 'w': op_repr['padding_y']}
+        activation_dict = {'min': -2**7, 'max': 2**7 - 1}
 
-        convParamsDict = {
-            'stride': strideDict,
-            'padding': paddingDict,
-            'activation': activationDict,
+        conv_params_dict = {
+            'stride': stride_dict,
+            'padding': padding_dict,
+            'activation': activation_dict,
         }
-        nameList += [ctxt.hoistStruct(convParamsDict, f'{data_out_name}_pool_params', cmsis_nn_pool_params)]
-        operatorRepresentation['pool_params'] = ctxt.lookup(f'{data_out_name}_pool_params').name
+        name_list += [ctxt.hoist_struct(conv_params_dict, f'{data_out_name}_pool_params', cmsis_nn_pool_params)]
+        op_repr['pool_params'] = ctxt.lookup(f'{data_out_name}_pool_params').name
 
-        inputDimsDict = {
+        input_dims_dict = {'n': 1, 'h': op_repr['dim_im_in_x'], 'w': op_repr['dim_im_in_y'], 'c': op_repr['ch_im_in']}
+        name_list += [ctxt.hoist_struct(input_dims_dict, f'{data_out_name}_input_dims', cmsis_nn_dims)]
+        op_repr['input_dims'] = ctxt.lookup(f'{data_out_name}_input_dims').name
+
+        filter_dims_dict = {'n': 1, 'h': op_repr['dim_kernel_x'], 'w': op_repr['dim_kernel_y'], 'c': 1}
+        name_list += [ctxt.hoist_struct(filter_dims_dict, f'{data_out_name}_filter_dims', cmsis_nn_dims)]
+        op_repr['filter_dims'] = ctxt.lookup(f'{data_out_name}_filter_dims').name
+
+        output_dims_dict = {
             'n': 1,
-            'h': operatorRepresentation['dim_im_in_x'],
-            'w': operatorRepresentation['dim_im_in_y'],
-            'c': operatorRepresentation['ch_im_in']
+            'h': op_repr['dim_im_out_x'],
+            'w': op_repr['dim_im_out_y'],
+            'c': op_repr['ch_im_out']
         }
-        nameList += [ctxt.hoistStruct(inputDimsDict, f'{data_out_name}_input_dims', cmsis_nn_dims)]
-        operatorRepresentation['input_dims'] = ctxt.lookup(f'{data_out_name}_input_dims').name
+        name_list += [ctxt.hoist_struct(output_dims_dict, f'{data_out_name}_output_dims', cmsis_nn_dims)]
+        op_repr['output_dims'] = ctxt.lookup(f'{data_out_name}_output_dims').name
 
-        filterDimsDict = {
-            'n': 1,
-            'h': operatorRepresentation['dim_kernel_x'],
-            'w': operatorRepresentation['dim_kernel_y'],
-            'c': 1
-        }
-        nameList += [ctxt.hoistStruct(filterDimsDict, f'{data_out_name}_filter_dims', cmsis_nn_dims)]
-        operatorRepresentation['filter_dims'] = ctxt.lookup(f'{data_out_name}_filter_dims').name
-
-        outputDimsDict = {
-            'n': 1,
-            'h': operatorRepresentation['dim_im_out_x'],
-            'w': operatorRepresentation['dim_im_out_y'],
-            'c': operatorRepresentation['ch_im_out']
-        }
-        nameList += [ctxt.hoistStruct(outputDimsDict, f'{data_out_name}_output_dims', cmsis_nn_dims)]
-        operatorRepresentation['output_dims'] = ctxt.lookup(f'{data_out_name}_output_dims').name
-
-        return ctxt, operatorRepresentation, nameList
+        return ctxt, op_repr, name_list
 
 
-cmsisTemplate = _MaxPool2DTemplate("""
+cmsis_template = _MaxPool2DTemplate("""
 <%
 batchSizeIn = dim_im_in_x * dim_im_in_y * ch_im_in
 batchSizeOut = dim_im_out_x * dim_im_out_y * ch_im_out

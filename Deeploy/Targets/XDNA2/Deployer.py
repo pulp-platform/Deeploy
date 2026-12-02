@@ -51,31 +51,31 @@ class XDNA2Deployer(SignPropDeployer):
 
     def __init__(self,
                  graph: gs.Graph,
-                 deploymentPlatform: DeploymentPlatform,
-                 inputTypes: dict[str, type[Pointer]],
-                 loweringOptimizer: TopologyOptimizer,
+                 deployment_platform: DeploymentPlatform,
+                 input_types: dict[str, type[Pointer]],
+                 lowering_optimizer: TopologyOptimizer,
                  scheduler: Callable = lambda x: x,
                  name: str = 'DeeployNetwork',
                  default_channels_first: bool = False,
-                 deeployStateDir: str = "DeeployStateDir",
-                 inputOffsets: dict[str, int] | None = None):
+                 deeploy_state_dir: str = "DeeployStateDir",
+                 input_offsets: dict[str, int] | None = None):
         super().__init__(
             graph,
-            deploymentPlatform,
-            inputTypes,
-            loweringOptimizer,
+            deployment_platform,
+            input_types,
+            lowering_optimizer,
             scheduler,
             name,
             default_channels_first = default_channels_first,
-            deeployStateDir = deeployStateDir,
-            inputOffsets = inputOffsets if inputOffsets is not None else {},
+            deeploy_state_dir = deeploy_state_dir,
+            input_offsets = input_offsets if input_offsets is not None else {},
         )
 
     # ------------------------------------------------------------------
     # MLIR generation
     # ------------------------------------------------------------------
 
-    def generateMLIR(self) -> str:
+    def generate_mlir(self) -> str:
         """Generate an mlir-aie MLIR module for the prepared graph.
 
         Iterates over bound layers in two phases:
@@ -98,51 +98,51 @@ class XDNA2Deployer(SignPropDeployer):
 
         # Collect per-node info from the bound layers
         nodes = []
-        for nodeName, layer in self.layerBinding.items():
+        for node_name, layer in self.layer_binding.items():
             mapper = layer.mapper
             binder = mapper.binder
             template = binder.template
-            opRepr = mapper.parser.operatorRepresentation
-            codeTransformer = binder.codeTransformer
+            op_repr = mapper.parser.op_repr
+            code_transformer = binder.code_transformer
 
             # Tiling constraint from the midend solver (may be None)
-            executionBlock = binder.executionBlock
-            tilingConstraint = getattr(executionBlock, 'patternMemoryConstraint', None)
+            execution_block = binder.execution_block
+            tiling_constraint = getattr(execution_block, 'pattern_memory_constraint', None)
 
             if not isinstance(template, MLIRNodeTemplate):
-                raise RuntimeError(f"Node '{nodeName}' has no MLIRNodeTemplate — "
+                raise RuntimeError(f"Node '{node_name}' has no MLIRNodeTemplate — "
                                    f"only BF16 Add is supported in this release.")
-            if not isinstance(codeTransformer, MLIRCodeTransformation):
-                raise RuntimeError(f"Node '{nodeName}' uses a non-MLIR CodeTransformation — "
-                                   f"expected MLIRCodeTransformation, got {type(codeTransformer).__name__}.")
+            if not isinstance(code_transformer, MLIRCodeTransformation):
+                raise RuntimeError(f"Node '{node_name}' uses a non-MLIR CodeTransformation — "
+                                   f"expected MLIRCodeTransformation, got {type(code_transformer).__name__}.")
 
             nodes.append({
-                'nodeName': nodeName,
+                'nodeName': node_name,
                 'template': template,
-                'opRepr': opRepr,
-                'codeTransformer': codeTransformer,
-                'tilingConstraint': tilingConstraint,
+                'opRepr': op_repr,
+                'codeTransformer': code_transformer,
+                'tilingConstraint': tiling_constraint,
             })
 
         if not nodes:
             raise RuntimeError("No bound layers found — cannot generate MLIR.")
 
         # Build the MLIR module
-        mlirBlocks = []
+        mlir_blocks = []
 
         with mlir_mod_ctx() as ctx:
 
             @aie_d.device(aie_d.AIEDevice.npu2)
             def _device():
-                computeTile = aie_d.tile(0, 2)  # TODO: generalize to full array
-                shimTile = aie_d.tile(0, 0)
+                compute_tile = aie_d.tile(0, 2)  # TODO: generalize to full array
+                shim_tile = aie_d.tile(0, 0)
 
                 # === Device phase ===
                 for node in nodes:
                     # Create MLIRExecutionBlock with deployer-level state
-                    eb = MLIRExecutionBlock(computeTile = computeTile, shimTile = shimTile)
-                    eb.operatorRepresentation = node['opRepr']
-                    eb.patternMemoryConstraint = node['tilingConstraint']
+                    eb = MLIRExecutionBlock(compute_tile = compute_tile, shim_tile = shim_tile)
+                    eb.op_repr = node['opRepr']
+                    eb.pattern_memory_constraint = node['tilingConstraint']
                     eb.template = node['template']
 
                     log.info(f"[XDNA2] Device phase for '{node['nodeName']}'" +
@@ -152,28 +152,28 @@ class XDNA2Deployer(SignPropDeployer):
                     #  1. MLIRObjectFifoPass — creates FIFOs, declares kernel
                     #  2. MLIRComputeCorePass — opens core + loops, calls
                     #     template.emit() with acquired FIFO elements in opRepr
-                    self.ctxt, eb = node['codeTransformer'].applyDevicePasses(self.ctxt, eb, node['nodeName'])
+                    self.ctxt, eb = node['codeTransformer'].apply_device_passes(self.ctxt, eb, node['nodeName'])
 
-                    mlirBlocks.append((node, eb))
+                    mlir_blocks.append((node, eb))
 
                 # === Runtime-sequence phase ===
                 # Derive tensor type from the first node's numElements
-                _, firstEb = mlirBlocks[0]
-                numElements = firstEb.numElements
-                tensorTy = ir.MemRefType.get((numElements,), ir.BF16Type.get())
+                _, first_eb = mlir_blocks[0]
+                num_elements = first_eb.num_elements
+                tensor_ty = ir.MemRefType.get((num_elements,), ir.BF16Type.get())
 
-                @aiex_d.runtime_sequence(tensorTy, tensorTy, tensorTy)
+                @aiex_d.runtime_sequence(tensor_ty, tensor_ty, tensor_ty)
                 def _seq(*args):
-                    for node, eb in mlirBlocks:
-                        eb.runtimeSequenceArgs = list(args)
+                    for node, eb in mlir_blocks:
+                        eb.runtime_sequence_args = list(args)
                         log.info(f"[XDNA2] Runtime-sequence phase for '{node['nodeName']}'")
-                        self.ctxt, eb = node['codeTransformer'].applyRuntimeSequencePasses(
+                        self.ctxt, eb = node['codeTransformer'].apply_runtime_sequence_passes(
                             self.ctxt, eb, node['nodeName'])
 
             module = ctx.module
             assert module.operation.verify(), \
                 "[XDNA2] Generated MLIR module failed verification"
 
-        mlirStr = str(module)
-        log.info(f"[XDNA2] MLIR module generated ({len(mlirStr)} bytes)")
-        return mlirStr
+        mlir_str = str(module)
+        log.info(f"[XDNA2] MLIR module generated ({len(mlir_str)} bytes)")
+        return mlir_str

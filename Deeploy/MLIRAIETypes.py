@@ -56,36 +56,36 @@ class MLIRExecutionBlock:
        all of the above to emit DMA configuration.
     """
 
-    def __init__(self, computeTile: Any = None, shimTile: Any = None) -> None:
+    def __init__(self, compute_tile: Any = None, shim_tile: Any = None) -> None:
         # MLIR tile references (set by deployer)
-        self.computeTile: Any = computeTile
-        self.shimTile: Any = shimTile
+        self.compute_tile: Any = compute_tile
+        self.shim_tile: Any = shim_tile
 
         # Operator metadata (set by deployer from parser)
-        self.operatorRepresentation: OperatorRepresentation = {}
+        self.op_repr: OperatorRepresentation = {}
 
         # Tiling constraint from midend solver (may be None)
-        self.patternMemoryConstraint: Any = None
+        self.pattern_memory_constraint: Any = None
 
         # Populated by device-phase passes (e.g. MLIRObjectFifoPass)
-        self.fifoMap: dict[str, str] = {}  # tensor name → FIFO name
-        self.fifoTypes: dict[str, Any] = {}  # tensor name → MemRefType
-        self.tileSize: int = 0
-        self.numTiles: int = 0
-        self.numElements: int = 0
-        self.kernelFuncName: str | None = None
-        self.kernelObjFile: str | None = None
+        self.fifo_map: dict[str, str] = {}  # tensor name → FIFO name
+        self.fifo_types: dict[str, Any] = {}  # tensor name → MemRefType
+        self.tile_size: int = 0
+        self.num_tiles: int = 0
+        self.num_elements: int = 0
+        self.kernel_func_name: str | None = None
+        self.kernel_obj_file: str | None = None
 
         # The MLIRNodeTemplate for this node (set by deployer, called by
         # MLIRComputeCorePass to emit the kernel call inside the core block)
         self.template: Any | None = None
 
         # Set by deployer before runtime-sequence phase
-        self.runtimeSequenceArgs: list[Any] = []
+        self.runtime_sequence_args: list[Any] = []
 
         # Input / output tensor name lists (set by deployer from parser)
-        self.inputNames: list[str] = []
-        self.outputNames: list[str] = []
+        self.input_names: list[str] = []
+        self.output_names: list[str] = []
 
 
 # ======================================================================
@@ -100,9 +100,9 @@ class MLIRCodeTransformationPass:
     and optionally emit MLIR operations into the current insertion point.
     """
 
-    def apply(self, ctxt: NetworkContext, mlirBlock: MLIRExecutionBlock,
+    def apply(self, ctxt: NetworkContext, mlir_block: MLIRExecutionBlock,
               name: str) -> tuple[NetworkContext, MLIRExecutionBlock]:
-        return ctxt, mlirBlock
+        return ctxt, mlir_block
 
 
 class MLIRCodeTransformation:
@@ -119,22 +119,22 @@ class MLIRCodeTransformation:
     """
 
     def __init__(self,
-                 devicePasses: list[MLIRCodeTransformationPass] | None = None,
-                 runtimeSequencePasses: list[MLIRCodeTransformationPass] | None = None) -> None:
-        self.devicePasses: list[MLIRCodeTransformationPass] = devicePasses or []
-        self.runtimeSequencePasses: list[MLIRCodeTransformationPass] = runtimeSequencePasses or []
+                 device_passes: list[MLIRCodeTransformationPass] | None = None,
+                 runtime_sequence_passes: list[MLIRCodeTransformationPass] | None = None) -> None:
+        self.device_passes: list[MLIRCodeTransformationPass] = device_passes or []
+        self.runtime_sequence_passes: list[MLIRCodeTransformationPass] = runtime_sequence_passes or []
 
-    def applyDevicePasses(self, ctxt: NetworkContext, mlirBlock: MLIRExecutionBlock,
-                          name: str) -> tuple[NetworkContext, MLIRExecutionBlock]:
-        for _pass in self.devicePasses:
-            ctxt, mlirBlock = _pass.apply(ctxt, mlirBlock, name)
-        return ctxt, mlirBlock
+    def apply_device_passes(self, ctxt: NetworkContext, mlir_block: MLIRExecutionBlock,
+                            name: str) -> tuple[NetworkContext, MLIRExecutionBlock]:
+        for _pass in self.device_passes:
+            ctxt, mlir_block = _pass.apply(ctxt, mlir_block, name)
+        return ctxt, mlir_block
 
-    def applyRuntimeSequencePasses(self, ctxt: NetworkContext, mlirBlock: MLIRExecutionBlock,
-                                   name: str) -> tuple[NetworkContext, MLIRExecutionBlock]:
-        for _pass in self.runtimeSequencePasses:
-            ctxt, mlirBlock = _pass.apply(ctxt, mlirBlock, name)
-        return ctxt, mlirBlock
+    def apply_runtime_sequence_passes(self, ctxt: NetworkContext, mlir_block: MLIRExecutionBlock,
+                                      name: str) -> tuple[NetworkContext, MLIRExecutionBlock]:
+        for _pass in self.runtime_sequence_passes:
+            ctxt, mlir_block = _pass.apply(ctxt, mlir_block, name)
+        return ctxt, mlir_block
 
 
 # ======================================================================
@@ -163,7 +163,7 @@ class MLIRNodeTemplate(NodeTemplate):
     # ------------------------------------------------------------------
 
     @abstractmethod
-    def emit(self, operatorRepresentation: OperatorRepresentation, **kwargs) -> None:
+    def emit(self, op_repr: OperatorRepresentation, **kwargs) -> None:
         """Populate an MLIR module with the operations for this node.
 
         The caller (typically the deployer) sets up an ``mlir.ir.Module``
@@ -184,7 +184,7 @@ class MLIRNodeTemplate(NodeTemplate):
     # NodeTemplate overrides
     # ------------------------------------------------------------------
 
-    def generate(self, operatorRepresentation = {}, **kwargs) -> str:
+    def generate(self, op_repr = {}, **kwargs) -> str:
         """Generate an MLIR string for this node.
 
         This default implementation is a thin wrapper: it delegates to
@@ -197,5 +197,5 @@ class MLIRNodeTemplate(NodeTemplate):
         str
             MLIR text (printable module or fragment).
         """
-        self.emit(operatorRepresentation, **kwargs)
+        self.emit(op_repr, **kwargs)
         return ""

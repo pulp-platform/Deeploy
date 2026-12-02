@@ -4,7 +4,7 @@
 
 from Deeploy.DeeployTypes import NodeTemplate
 
-referenceTemplate = NodeTemplate("""
+reference_template = NodeTemplate("""
 // BatchNorm (Name: ${nodeName}, Op: ${nodeOp})
 BEGIN_SINGLE_CORE
     BatchNorm_fp32(

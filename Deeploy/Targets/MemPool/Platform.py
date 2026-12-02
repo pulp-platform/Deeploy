@@ -6,11 +6,12 @@ import numpy as np
 
 from Deeploy.DeeployTypes import ConstantBuffer, DeploymentEngine, DeploymentPlatform, NodeMapper, NodeTemplate, \
     StructBuffer, TopologyOptimizer, TransientBuffer, VariableBuffer
-from Deeploy.Targets.Generic.Bindings import BasicAddBindings, BasicConv1DBindings, BasicConv2DBindings, \
-    BasicDebugPrintBindings, BasicDivBindings, BasicDWConv1DBinding, BasicDWConv2DBindings, BasicGatherBindings, \
-    BasicGELUBindings, BasicLayerNormBindings, BasicMulBindings, BasicPad1DBindings, BasicPad2DBindings, \
-    BasicReduceMeanBindings, BasicReduceSumBindings, BasicReshapeBindings, BasicRQIntegerDivBinding, \
-    BasicRQSGELUBinding, BasicSliceBindings, BasicSoftmaxBindings, BasicTransposeBindings, DummyBinding
+from Deeploy.Targets.Generic.Bindings import basic_add_bindings, basic_conv1d_bindings, basic_conv2d_bindings, \
+    basic_debug_print_bindings, basic_div_bindings, basic_dw_conv1d_binding, basic_dw_conv2d_bindings, \
+    basic_gather_bindings, basic_gelu_bindings, basic_layer_norm_bindings, basic_mul_bindings, basic_pad1d_bindings, \
+    basic_pad2d_bindings, basic_reduce_mean_bindings, basic_reduce_sum_bindings, basic_reshape_bindings, \
+    basic_rq_integer_div_binding, basic_rqs_gelu_binding, basic_slice_bindings, basic_softmax_bindings, \
+    basic_transpose_bindings, dummy_binding
 from Deeploy.Targets.Generic.Layers import AddLayer, ConvLayer, DebugPrintLayer, DivLayer, GatherLayer, GELULayer, \
     GEMMLayer, ITAMaxLayer, LayerNormLayer, MatMulLayer, MaxPoolLayer, MHSALayer, MulLayer, PadLayer, ReduceMeanLayer, \
     ReduceSumLayer, RequantShiftLayer, ReshapeLayer, RQGEMMLayer, RQIntegerDivLayer, RQMatMulLayer, RQSiGELULayer, \
@@ -23,11 +24,11 @@ from Deeploy.Targets.Generic.Parsers import AddParser, DebugParser, DummyParser,
     iLayerNormParser, iSoftmaxParser
 from Deeploy.Targets.Generic.TopologyOptimizationPasses.Passes import ExtractPaddingFromConvPass, \
     ExtractPaddingFromPoolPass, MatMulAddMergePass, MergeConstAddAndRequantPass, SplitAddPass, iGELURequantMergePass
-from Deeploy.Targets.MemPool.Bindings import MemPoolConv1D_8_8_32_Binding, MemPoolConv2D_8_8_32_Binding, \
-    MemPoolDWConv1D_8_8_32_Binding, MemPoolDWConv2D_8_8_32_Binding, MemPoolGEMMBinding_8_8_32_32, \
-    MemPoolITASoftmaxBinding_8_8, MemPoolMatMul_8_8_32_Binding, MemPoolMaxPool2D_8_8_Binding, \
-    MemPoolMHSA_1H_INT8_Binding, MemPoolMHSA_2H_INT8_Binding, MemPoolMHSA_4H_INT8_Binding, \
-    MemPoolRQGEMMBinding_8_8_32_32_32_8, MemPoolRQMatMul_8_8_32_32_Binding, MemPoolRQSBindings_x_32_32_8
+from Deeploy.Targets.MemPool.Bindings import mempool_conv1d_8_8_32_binding, mempool_conv2d_8_8_32_binding, \
+    mempool_dw_conv1d_8_8_32_binding, mempool_dw_conv2d_8_8_32_binding, mempool_gemm_binding_8_8_32_32, \
+    mempool_ita_softmax_binding_8_8, mempool_mat_mul_8_8_32_binding, mempool_max_pool2d_8_8_binding, \
+    mempool_mhsa_1h_int8_binding, mempool_mhsa_2h_int8_binding, mempool_mhsa_4h_int8_binding, \
+    mempool_rq_gemm_binding_8_8_32_32_32_8, mempool_rq_mat_mul_8_8_32_32_binding, mempool_rqs_bindings_x_32_32_8
 from Deeploy.Targets.MemPool.Parsers import MemPoolITAM4HSAParser, MemPoolM1HSAParser, MemPoolM2HSAParser
 from Deeploy.Targets.MemPool.Templates import AllocateTemplate, FreeTemplate
 from Deeploy.Targets.MemPool.TopologyOptimizationPasses.Passes import MemPoolFuseMHSAPass, \
@@ -35,138 +36,140 @@ from Deeploy.Targets.MemPool.TopologyOptimizationPasses.Passes import MemPoolFus
 
 # Fallback bindings from the generic platform
 # (they support a wider range of attribute values)
-GenericConv1D_Mapper = NodeMapper(GenericConv1DParser(), BasicConv1DBindings)
-GenericDWConv1D_Mapper = NodeMapper(GenericDWConv1DParser(), [BasicDWConv1DBinding])
-GenericConv2D_Mapper = NodeMapper(GenericConv2DParser(), BasicConv2DBindings)
-GenericDWConv2D_Mapper = NodeMapper(GenericDWConv2DParser(), BasicDWConv2DBindings)
+generic_conv1d_mapper = NodeMapper(GenericConv1DParser(), basic_conv1d_bindings)
+generic_dw_conv1d_mapper = NodeMapper(GenericDWConv1DParser(), [basic_dw_conv1d_binding])
+generic_conv2d_mapper = NodeMapper(GenericConv2DParser(), basic_conv2d_bindings)
+generic_dw_conv2d_mapper = NodeMapper(GenericDWConv2DParser(), basic_dw_conv2d_bindings)
 
-GenericConv_Mappers = [GenericConv2D_Mapper, GenericDWConv2D_Mapper, GenericConv1D_Mapper, GenericDWConv1D_Mapper]
+generic_conv_mappers = [
+    generic_conv2d_mapper, generic_dw_conv2d_mapper, generic_conv1d_mapper, generic_dw_conv1d_mapper
+]
 
 # Basic bindings
-Add_Mapper = NodeMapper(AddParser(), BasicAddBindings)
-DebugPrint_Mapper = NodeMapper(DebugParser(), BasicDebugPrintBindings)
-Flatten_Mapper = NodeMapper(FlattenParser(), BasicReshapeBindings)
-Gather_Mapper = NodeMapper(GatherParser(), BasicGatherBindings)
-GELU_Mapper = NodeMapper(GELUParser(), BasicGELUBindings)
-iLayerNorm_Mapper = NodeMapper(iLayerNormParser(), BasicLayerNormBindings)
-IntegerDiv_Mapper = NodeMapper(IntegerDivParser(), BasicDivBindings)
-ITAMaxMapper = NodeMapper(ITAMaxParser(), [MemPoolITASoftmaxBinding_8_8])
-Mul_Mapper = NodeMapper(MulParser(), BasicMulBindings)
-Pad1D_Mapper = NodeMapper(Pad1DParser(), BasicPad1DBindings)
-Pad2D_Mapper = NodeMapper(Pad2DParser(), BasicPad2DBindings)
-ReduceMean_Mapper = NodeMapper(ReduceMeanParser(), BasicReduceMeanBindings)
-ReduceSum_Mapper = NodeMapper(ReduceSumParser(), BasicReduceSumBindings)
-RequantShift_Mapper = NodeMapper(RequantShiftParser(), MemPoolRQSBindings_x_32_32_8)
-Reshape_Mapper = NodeMapper(ReshapeParser(), BasicReshapeBindings)
-RQGELU_Mapper = NodeMapper(RQSiGELUParser(), [BasicRQSGELUBinding])
-RQIntegerDiv_Mapper = NodeMapper(RQIntegerDivParser(), [BasicRQIntegerDivBinding])
-Softmax_Mapper = NodeMapper(iSoftmaxParser(), BasicSoftmaxBindings)
-Transpose_Mapper = NodeMapper(TransposeParser(), BasicTransposeBindings)
-Unsqueeze_Mapper = NodeMapper(UnsqueezeParser(), BasicReshapeBindings)
+add_mapper = NodeMapper(AddParser(), basic_add_bindings)
+debug_print_mapper = NodeMapper(DebugParser(), basic_debug_print_bindings)
+flatten_mapper = NodeMapper(FlattenParser(), basic_reshape_bindings)
+gather_mapper = NodeMapper(GatherParser(), basic_gather_bindings)
+gelu_mapper = NodeMapper(GELUParser(), basic_gelu_bindings)
+i_layer_norm_mapper = NodeMapper(iLayerNormParser(), basic_layer_norm_bindings)
+integer_div_mapper = NodeMapper(IntegerDivParser(), basic_div_bindings)
+ita_max_mapper = NodeMapper(ITAMaxParser(), [mempool_ita_softmax_binding_8_8])
+mul_mapper = NodeMapper(MulParser(), basic_mul_bindings)
+pad1d_mapper = NodeMapper(Pad1DParser(), basic_pad1d_bindings)
+pad2d_mapper = NodeMapper(Pad2DParser(), basic_pad2d_bindings)
+reduce_mean_mapper = NodeMapper(ReduceMeanParser(), basic_reduce_mean_bindings)
+reduce_sum_mapper = NodeMapper(ReduceSumParser(), basic_reduce_sum_bindings)
+requant_shift_mapper = NodeMapper(RequantShiftParser(), mempool_rqs_bindings_x_32_32_8)
+reshape_mapper = NodeMapper(ReshapeParser(), basic_reshape_bindings)
+rq_gelu_mapper = NodeMapper(RQSiGELUParser(), [basic_rqs_gelu_binding])
+rq_integer_div_mapper = NodeMapper(RQIntegerDivParser(), [basic_rq_integer_div_binding])
+softmax_mapper = NodeMapper(iSoftmaxParser(), basic_softmax_bindings)
+transpose_mapper = NodeMapper(TransposeParser(), basic_transpose_bindings)
+unsqueeze_mapper = NodeMapper(UnsqueezeParser(), basic_reshape_bindings)
 
 # MemPool specific bindings
-Conv1D_Mapper = NodeMapper(GenericConv1DParser(), [MemPoolConv1D_8_8_32_Binding])
-Conv2D_Mapper = NodeMapper(GenericConv2DParser(), [MemPoolConv2D_8_8_32_Binding])
-DWConv1D_Mapper = NodeMapper(GenericDWConv1DParser(), [MemPoolDWConv1D_8_8_32_Binding])
-DWConv2D_Mapper = NodeMapper(GenericDWConv2DParser(), [MemPoolDWConv2D_8_8_32_Binding])
-GEMM_Mapper = NodeMapper(GenericGEMMParser(), [MemPoolGEMMBinding_8_8_32_32])
-MatMul_Mapper = NodeMapper(MatMulParser(), [MemPoolMatMul_8_8_32_Binding])
-MaxPool_Mapper = NodeMapper(GenericMaxPool2DParser(), [MemPoolMaxPool2D_8_8_Binding])
-M1HSA_Mapper = NodeMapper(MemPoolM1HSAParser(), [MemPoolMHSA_1H_INT8_Binding])
-M2HSA_Mapper = NodeMapper(MemPoolM2HSAParser(), [MemPoolMHSA_2H_INT8_Binding])
-M4HSA_Mapper = NodeMapper(MemPoolITAM4HSAParser(), [MemPoolMHSA_4H_INT8_Binding])
-RQMatMul_Mapper = NodeMapper(RQMatMulParser(), [MemPoolRQMatMul_8_8_32_32_Binding])
-RQGemm_Mapper = NodeMapper(RQGEMMParser(), [MemPoolRQGEMMBinding_8_8_32_32_32_8])
+conv1d_mapper = NodeMapper(GenericConv1DParser(), [mempool_conv1d_8_8_32_binding])
+conv2d_mapper = NodeMapper(GenericConv2DParser(), [mempool_conv2d_8_8_32_binding])
+dw_conv1d_mapper = NodeMapper(GenericDWConv1DParser(), [mempool_dw_conv1d_8_8_32_binding])
+dw_conv2d_mapper = NodeMapper(GenericDWConv2DParser(), [mempool_dw_conv2d_8_8_32_binding])
+gemm_mapper = NodeMapper(GenericGEMMParser(), [mempool_gemm_binding_8_8_32_32])
+mat_mul_mapper = NodeMapper(MatMulParser(), [mempool_mat_mul_8_8_32_binding])
+max_pool_mapper = NodeMapper(GenericMaxPool2DParser(), [mempool_max_pool2d_8_8_binding])
+m1_hsa_mapper = NodeMapper(MemPoolM1HSAParser(), [mempool_mhsa_1h_int8_binding])
+m2_hsa_mapper = NodeMapper(MemPoolM2HSAParser(), [mempool_mhsa_2h_int8_binding])
+m4_hsa_mapper = NodeMapper(MemPoolITAM4HSAParser(), [mempool_mhsa_4h_int8_binding])
+rq_mat_mul_mapper = NodeMapper(RQMatMulParser(), [mempool_rq_mat_mul_8_8_32_32_binding])
+rq_gemm_mapper = NodeMapper(RQGEMMParser(), [mempool_rq_gemm_binding_8_8_32_32_32_8])
 
-MHSA_Mappers = [M4HSA_Mapper, M2HSA_Mapper, M1HSA_Mapper]
+mhsa_mappers = [m4_hsa_mapper, m2_hsa_mapper, m1_hsa_mapper]
 
-Conv_Mappers = [Conv2D_Mapper, DWConv2D_Mapper, Conv1D_Mapper, DWConv1D_Mapper]
+conv_mappers = [conv2d_mapper, dw_conv2d_mapper, conv1d_mapper, dw_conv1d_mapper]
 
-SliceMapper = NodeMapper(SliceParser(), BasicSliceBindings)
+slice_mapper = NodeMapper(SliceParser(), basic_slice_bindings)
 
 # Dummy nodes are intended for development purposes only!
 # They should always generate compiler errors to not accidentally end up in production code
-DummyMapper = NodeMapper(DummyParser(), [DummyBinding])
+dummy_mapper = NodeMapper(DummyParser(), [dummy_binding])
 
-MemPoolMapping = {
-    'Add': AddLayer([Add_Mapper]),
-    'Conv': ConvLayer(Conv_Mappers + GenericConv_Mappers),  # Mapper with higher priority should be placed first!
-    'DebugPrint': DebugPrintLayer([DebugPrint_Mapper]),
-    'Div': DivLayer([IntegerDiv_Mapper]),
-    'Flatten': ReshapeLayer([Flatten_Mapper]),
-    'Gather': GatherLayer([Gather_Mapper]),
-    'Gemm': GEMMLayer([GEMM_Mapper]),
-    'iGELU': GELULayer([GELU_Mapper]),
-    'iLayerNorm': LayerNormLayer([iLayerNorm_Mapper]),
-    'IntegerDiv': DivLayer([IntegerDiv_Mapper]),
-    'IntegerMean': ReduceMeanLayer([ReduceMean_Mapper]),
-    'iSoftmax': SoftmaxLayer([Softmax_Mapper]),
-    'ITAMax': ITAMaxLayer([ITAMaxMapper]),
-    'MatMul': MatMulLayer([MatMul_Mapper]),
-    'MatMulInteger': MatMulLayer([MatMul_Mapper]),
-    'MaxPool': MaxPoolLayer([MaxPool_Mapper]),
-    'MHSA': MHSALayer(MHSA_Mappers),
-    'Mul': MulLayer([Mul_Mapper]),
-    'Pad': PadLayer([Pad1D_Mapper, Pad2D_Mapper]),
-    'ReduceMean': ReduceMeanLayer([ReduceMean_Mapper]),
-    'ReduceSum': ReduceSumLayer([ReduceSum_Mapper]),
-    'RequantizediGELU': RQSiGELULayer([RQGELU_Mapper]),
-    'RequantShift': RequantShiftLayer([RequantShift_Mapper]),
-    'Reshape': ReshapeLayer([Reshape_Mapper]),
-    'RQIntegerDiv': RQIntegerDivLayer([RQIntegerDiv_Mapper]),
-    'RQGemm': RQGEMMLayer([RQGemm_Mapper]),
-    'RQMatMul': RQMatMulLayer([RQMatMul_Mapper]),
-    'Transpose': TransposeLayer([Transpose_Mapper]),
-    'Unsqueeze': ReshapeLayer([Unsqueeze_Mapper]),
-    'Slice': SliceLayer([SliceMapper])
+mempool_mapping = {
+    'Add': AddLayer([add_mapper]),
+    'Conv': ConvLayer(conv_mappers + generic_conv_mappers),  # Mapper with higher priority should be placed first!
+    'DebugPrint': DebugPrintLayer([debug_print_mapper]),
+    'Div': DivLayer([integer_div_mapper]),
+    'Flatten': ReshapeLayer([flatten_mapper]),
+    'Gather': GatherLayer([gather_mapper]),
+    'Gemm': GEMMLayer([gemm_mapper]),
+    'iGELU': GELULayer([gelu_mapper]),
+    'iLayerNorm': LayerNormLayer([i_layer_norm_mapper]),
+    'IntegerDiv': DivLayer([integer_div_mapper]),
+    'IntegerMean': ReduceMeanLayer([reduce_mean_mapper]),
+    'iSoftmax': SoftmaxLayer([softmax_mapper]),
+    'ITAMax': ITAMaxLayer([ita_max_mapper]),
+    'MatMul': MatMulLayer([mat_mul_mapper]),
+    'MatMulInteger': MatMulLayer([mat_mul_mapper]),
+    'MaxPool': MaxPoolLayer([max_pool_mapper]),
+    'MHSA': MHSALayer(mhsa_mappers),
+    'Mul': MulLayer([mul_mapper]),
+    'Pad': PadLayer([pad1d_mapper, pad2d_mapper]),
+    'ReduceMean': ReduceMeanLayer([reduce_mean_mapper]),
+    'ReduceSum': ReduceSumLayer([reduce_sum_mapper]),
+    'RequantizediGELU': RQSiGELULayer([rq_gelu_mapper]),
+    'RequantShift': RequantShiftLayer([requant_shift_mapper]),
+    'Reshape': ReshapeLayer([reshape_mapper]),
+    'RQIntegerDiv': RQIntegerDivLayer([rq_integer_div_mapper]),
+    'RQGemm': RQGEMMLayer([rq_gemm_mapper]),
+    'RQMatMul': RQMatMulLayer([rq_mat_mul_mapper]),
+    'Transpose': TransposeLayer([transpose_mapper]),
+    'Unsqueeze': ReshapeLayer([unsqueeze_mapper]),
+    'Slice': SliceLayer([slice_mapper])
 }
 
 
 class MemPoolVariableBuffer(VariableBuffer):
 
-    initTemplate = AllocateTemplate.MemPoolInitTemplate
-    allocTemplate = AllocateTemplate.MemPoolAllocateTemplate
-    deallocTemplate = FreeTemplate.MemPoolLocalTemplate
+    init_template = AllocateTemplate.mempool_init_template
+    alloc_template = AllocateTemplate.mempool_allocate_template
+    dealloc_template = FreeTemplate.mempool_local_template
 
 
 class MemPoolTransientBuffer(TransientBuffer):
 
-    initTemplate = AllocateTemplate.MemPoolInitTemplate
-    allocTemplate = AllocateTemplate.MemPoolAllocateTemplate
-    deallocTemplate = FreeTemplate.MemPoolLocalTemplate
+    init_template = AllocateTemplate.mempool_init_template
+    alloc_template = AllocateTemplate.mempool_allocate_template
+    dealloc_template = FreeTemplate.mempool_local_template
 
 
 class MemPoolConstantBuffer(ConstantBuffer):
 
-    initTemplate = AllocateTemplate.MemPoolGlobalInitTemplate
-    allocTemplate = AllocateTemplate.MemPoolGlobalAllocateTemplate
-    deallocTemplate = FreeTemplate.MemPoolGlobalTemplate
+    init_template = AllocateTemplate.mempool_global_init_template
+    alloc_template = AllocateTemplate.mempool_global_allocate_template
+    dealloc_template = FreeTemplate.mempool_global_template
 
-    def _bufferRepresentation(self) -> dict:
-        retDict = super()._bufferRepresentation()
+    def _buffer_representation(self) -> dict:
+        ret_dict = super()._buffer_representation()
         # WIESEP: Workaround for banshee simulations.
         # Due to problems wrongly copied bytes, we want array sized a multiple of 4
-        bytes = np.prod(self.shape) * (self._type.typeWidth // 8)
+        bytes = np.prod(self.shape) * (self._type.type_width // 8)
         if bytes % 4 != 0:
             bytes = 4 * int((bytes / 4 + 1))
-        size = (bytes * 8) // self._type.typeWidth
-        retDict['size'] = int(size)
-        return retDict
+        size = (bytes * 8) // self._type.type_width
+        ret_dict['size'] = int(size)
+        return ret_dict
 
 
 class MemPoolStructBuffer(StructBuffer):
 
-    initTemplate = AllocateTemplate.MemPoolStructInitTemplate
-    allocTemplate = AllocateTemplate.MemPoolStructAllocateTemplate
-    deallocTemplate = NodeTemplate("")
+    init_template = AllocateTemplate.mempool_struct_init_template
+    alloc_template = AllocateTemplate.mempool_struct_allocate_template
+    dealloc_template = NodeTemplate("")
 
 
-MemPoolOptimizer = TopologyOptimizer(
+mempool_optimizer = TopologyOptimizer(
     [
-        MemPoolFuseMHSAPass(H = 8, bias = False, preSoftMaxRQ = True, integerDiv = False),
-        MemPoolFuseMHSAPass(H = 1, bias = False, preSoftMaxRQ = True, integerDiv = False),
-        MemPoolFuseMHSAPass(H = -1, bias = False, preSoftMaxRQ = True, integerDiv = False),
-        MemPoolFuseMHSAPass(H = -1, bias = True, preSoftMaxRQ = True, integerDiv = False),
+        MemPoolFuseMHSAPass(num_heads = 8, bias = False, pre_soft_max_rq = True, integer_div = False),
+        MemPoolFuseMHSAPass(num_heads = 1, bias = False, pre_soft_max_rq = True, integer_div = False),
+        MemPoolFuseMHSAPass(num_heads = -1, bias = False, pre_soft_max_rq = True, integer_div = False),
+        MemPoolFuseMHSAPass(num_heads = -1, bias = True, pre_soft_max_rq = True, integer_div = False),
         MemPoolSplitMHSAPass(),
         iGELURequantMergePass(),
         MatMulAddMergePass(),
@@ -180,23 +183,23 @@ MemPoolOptimizer = TopologyOptimizer(
     ],
     name = "MemPoolOptimizer")
 
-includeList = ["DeeployMath.h", "runtime.h", "synchronization.h"]
+include_list = ["DeeployMath.h", "runtime.h", "synchronization.h"]
 
 
 class MemPoolEngine(DeploymentEngine):
 
-    def __init__(self, name: str, Mapping = MemPoolMapping, initCode: str = "", includeList = includeList) -> None:
-        super().__init__(name, Mapping, initCode, includeList)
+    def __init__(self, name: str, mapping = mempool_mapping, init_code: str = "", include_list = include_list) -> None:
+        super().__init__(name, mapping, init_code, include_list)
 
 
 class MemPoolPlatform(DeploymentPlatform):
 
     def __init__(self,
                  engines = None,
-                 variableBuffer = MemPoolVariableBuffer,
-                 constantBuffer = MemPoolConstantBuffer,
-                 structBuffer = MemPoolStructBuffer,
-                 transientBuffer = MemPoolTransientBuffer):
+                 variable_buffer = MemPoolVariableBuffer,
+                 constant_buffer = MemPoolConstantBuffer,
+                 struct_buffer = MemPoolStructBuffer,
+                 transient_buffer = MemPoolTransientBuffer):
         if engines is None:
             engines = [MemPoolEngine("MemPool")]
-        super().__init__(engines, variableBuffer, constantBuffer, structBuffer, transientBuffer)
+        super().__init__(engines, variable_buffer, constant_buffer, struct_buffer, transient_buffer)

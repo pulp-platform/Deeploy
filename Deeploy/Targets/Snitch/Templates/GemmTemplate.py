@@ -9,27 +9,25 @@ from Deeploy.DeeployTypes import NetworkContext, NodeTemplate, OperatorRepresent
 
 class SnitchGemmTemplate(NodeTemplate):
 
-    def alignToContext(self, ctxt: NetworkContext,
-                       operatorRepresentation: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
-        if isinstance(operatorRepresentation['alpha'], float):
-            assert operatorRepresentation['alpha'].is_integer(
-            ), f"Parameter alpha is not an integer: {operatorRepresentation['alpha']}"
-            operatorRepresentation['alpha'] = int(np.asarray(operatorRepresentation['alpha']).item())
-        if isinstance(operatorRepresentation['beta'], float):
-            assert operatorRepresentation['beta'].is_integer(
-            ), f"Parameter beta is not an integer: {operatorRepresentation['beta']}"
-            operatorRepresentation['beta'] = int(np.asarray(operatorRepresentation['beta']).item())
+    def align_to_context(self, ctxt: NetworkContext,
+                         op_repr: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
+        if isinstance(op_repr['alpha'], float):
+            assert op_repr['alpha'].is_integer(), f"Parameter alpha is not an integer: {op_repr['alpha']}"
+            op_repr['alpha'] = int(np.asarray(op_repr['alpha']).item())
+        if isinstance(op_repr['beta'], float):
+            assert op_repr['beta'].is_integer(), f"Parameter beta is not an integer: {op_repr['beta']}"
+            op_repr['beta'] = int(np.asarray(op_repr['beta']).item())
 
-        if operatorRepresentation['transB']:
-            operatorRepresentation['kernelName'] = "Gemm_s8_transB_row_parallel"
+        if op_repr['transB']:
+            op_repr['kernelName'] = "Gemm_s8_transB_row_parallel"
         else:
-            operatorRepresentation['kernelName'] = "Gemm_s8_row_parallel"
+            op_repr['kernelName'] = "Gemm_s8_row_parallel"
 
-        return ctxt, operatorRepresentation, []
+        return ctxt, op_repr, []
 
 
-SnitchGemmTemplateStr = r"""
+snitch_gemm_template_str = r"""
 ${kernelName}(${A}, ${B}, ${C}, ${data_out}, ${M}, ${N}, ${O}, ${alpha}, ${beta});
 """
 
-SnitchGemm_Template = SnitchGemmTemplate(SnitchGemmTemplateStr)
+snitch_gemm_template = SnitchGemmTemplate(snitch_gemm_template_str)

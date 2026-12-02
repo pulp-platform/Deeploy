@@ -4,7 +4,7 @@
 
 from Deeploy.DeeployTypes import NodeTemplate
 
-referenceTemplate = NodeTemplate("""
+reference_template = NodeTemplate("""
 BEGIN_SINGLE_CORE
     // SoftmaxCrossEntropyLoss (Name: ${nodeName}, Op: ${nodeOp})
     for (uint32_t i = 0; i < ${batch}; i++) {
@@ -28,7 +28,7 @@ BEGIN_SINGLE_CORE
 END_SINGLE_CORE
 """)
 
-referenceGradientTemplate = NodeTemplate("""
+reference_gradient_template = NodeTemplate("""
 BEGIN_SINGLE_CORE
     // SoftmaxCrossEntropyLossGrad (Name: ${nodeName}, Op: ${nodeOp})
     float32_t batch_norm = 1.0f / ${total_batch};

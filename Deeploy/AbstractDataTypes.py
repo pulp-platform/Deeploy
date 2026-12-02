@@ -74,12 +74,12 @@ class BaseType(Generic[_PythonType, _DeeployType], _SlotPickleMixin):
     __slots__ = [
         "value"  #: _PythonType: Variable that stores the underlying represented Python-typed value
     ]
-    typeName: str  #: str: The C typename of this type
-    typeWidth: int  #: int: the number of BITS to be assigned to the type
+    type_name: str  #: str: The C typename of this type
+    type_width: int  #: int: the number of BITS to be assigned to the type
 
     @classmethod
     @abstractmethod
-    def checkValue(cls, value: _PythonType, ctxt: _NetworkContext | None = None) -> bool:
+    def check_value(cls, value: _PythonType, ctxt: _NetworkContext | None = None) -> bool:
         """Checks whether a given Python-type value (usually FP64) can be represented with a Deeploy type
 
         Parameters
@@ -99,7 +99,7 @@ class BaseType(Generic[_PythonType, _DeeployType], _SlotPickleMixin):
 
     @classmethod
     @abstractmethod
-    def checkPromotion(cls, value: _PythonType | _DeeployType, ctxt: _NetworkContext | None = None) -> bool:
+    def check_promotion(cls, value: _PythonType | _DeeployType, ctxt: _NetworkContext | None = None) -> bool:
         """Checks whether a given Python-typed or Deeploy-typed value can be represented with the Deeploy type
 
         Parameters
@@ -124,8 +124,8 @@ class VoidType(BaseType):
 
     """
     __slots__ = []
-    typeName = "void"
-    typeWidth = 32
+    type_name = "void"
+    type_width = 32
 
 
 class Immediate(BaseType[_PythonType, _ImmediateType]):
@@ -133,11 +133,11 @@ class Immediate(BaseType[_PythonType, _ImmediateType]):
     """
 
     def __init__(self, value: int | float | Immediate, ctxt: _NetworkContext | None = None):
-        assert self.checkPromotion(value), f"Cannot assign {value} to a {self.typeName}"
+        assert self.check_promotion(value), f"Cannot assign {value} to a {self.type_name}"
         self.value = value
 
     @classmethod
-    def partialOrderUpcast(cls, otherCls: type[Immediate]) -> bool:
+    def partial_order_upcast(cls, other_cls: type[Immediate]) -> bool:
         """This method checks whether a data type (cls) can be used to represent any value that can be represented by another data type (otherCls). For more information on partial order sets and type conversion, check:https://en.wikipedia.org/wiki/Partially_ordered_set https://en.wikipedia.org/wiki/Type_conversion
 
         Parameters
@@ -155,12 +155,12 @@ class Immediate(BaseType[_PythonType, _ImmediateType]):
         return False
 
     @classmethod
-    def checkPromotion(cls, value: _PythonType | _ImmediateType, ctxt: _NetworkContext | None = None):
+    def check_promotion(cls, value: _PythonType | _ImmediateType, ctxt: _NetworkContext | None = None):
         # SCHEREMO: np.ndarray is Iterable
         if isinstance(value, Immediate):
-            return cls.checkPromotion(value.value, ctxt)
+            return cls.check_promotion(value.value, ctxt)
 
-        return cls.checkValue(value, ctxt)
+        return cls.check_value(value, ctxt)
 
     def __eq__(self, other) -> bool:
         if not (isinstance(self, type(other)) and hasattr(other, "value")):
@@ -174,36 +174,36 @@ class Immediate(BaseType[_PythonType, _ImmediateType]):
 class IntegerImmediate(Immediate[Union[int, Iterable[int]], _ImmediateType]):
 
     signed: bool  #: bool: Represents whether the underlying integer is signed or unsigned
-    typeMax: int  #: int: Represents the largest possible representable value, i.e. `2^{typeWidth}-1` for unsigned values and `2^{typeWidth-1}-1` for signed values.
-    typeMin: int  #: int: Represenst the smallest possible representable value, i.e. `0` for unsigned values and `-2^{typeWidth-1}` for signed values.
+    type_max: int  #: int: Represents the largest possible representable value, i.e. `2^{typeWidth}-1` for unsigned values and `2^{typeWidth-1}-1` for signed values.
+    type_min: int  #: int: Represenst the smallest possible representable value, i.e. `0` for unsigned values and `-2^{typeWidth-1}` for signed values.
 
     @_classproperty
-    def typeMax(cls) -> int:
+    def type_max(cls) -> int:
         if cls.signed:
-            return 2**(cls.typeWidth - 1) - 1
+            return 2**(cls.type_width - 1) - 1
         else:
-            return 2**(cls.typeWidth) - 1
+            return 2**(cls.type_width) - 1
 
     @_classproperty
-    def typeMin(cls) -> int:
+    def type_min(cls) -> int:
         if cls.signed:
-            return -2**(cls.typeWidth - 1)
+            return -2**(cls.type_width - 1)
         else:
             return 0
 
     @_classproperty
-    def nLevels(cls) -> int:
-        return cls.typeMax - cls.typeMin + 1
+    def n_levels(cls) -> int:
+        return cls.type_max - cls.type_min + 1
 
     @classmethod
-    def partialOrderUpcast(cls, otherCls: type[Immediate]) -> bool:
-        if issubclass(otherCls, IntegerImmediate):
-            return cls.typeMax >= otherCls.typeMax and cls.typeMin <= otherCls.typeMin
+    def partial_order_upcast(cls, other_cls: type[Immediate]) -> bool:
+        if issubclass(other_cls, IntegerImmediate):
+            return cls.type_max >= other_cls.type_max and cls.type_min <= other_cls.type_min
         else:
             return False
 
     @classmethod
-    def checkValue(cls, value: int | Iterable[int] | np.ndarray, ctxt: _NetworkContext | None = None):
+    def check_value(cls, value: int | Iterable[int] | np.ndarray, ctxt: _NetworkContext | None = None):
 
         if isinstance(value, int):
             _max, _min = (value, value)
@@ -214,48 +214,48 @@ class IntegerImmediate(Immediate[Union[int, Iterable[int]], _ImmediateType]):
             _max = max(value)
             _min = min(value)
 
-        if _max > cls.typeMax:
+        if _max > cls.type_max:
             return False
-        if _min < cls.typeMin:
+        if _min < cls.type_min:
             return False
         return True
 
     @classmethod
-    def fitsNumLevels(cls, nLevels: int) -> bool:
-        return nLevels <= cls.nLevels
+    def fits_num_levels(cls, n_levels: int) -> bool:
+        return n_levels <= cls.n_levels
 
 
 class FloatImmediate(Immediate[Union[float, Iterable[float]], _ImmediateType]):
-    typeMantissa: int  #: int: Represents the number of bits reserved for the mantissa part
-    typeExponent: int  #: int: Represents the number of bits reserved for the exponent part
+    type_mantissa: int  #: int: Represents the number of bits reserved for the mantissa part
+    type_exponent: int  #: int: Represents the number of bits reserved for the exponent part
 
-    typeExponentMax: int  #: int: Represents the maximum representable exponent value.
-    typeExponentOffset: int  #: int: Represents the offset added to the exponent.
-    typeMin: float
+    type_exponent_max: int  #: int: Represents the maximum representable exponent value.
+    type_exponent_offset: int  #: int: Represents the offset added to the exponent.
+    type_min: float
 
     @_classproperty
-    def typeExponentMax(cls) -> int:
+    def type_exponent_max(cls) -> int:
         # In floating point, all 1 in exponent is reserved for special numbers (i.e. NaN or Inf)
-        return 2**(cls.typeExponent) - 2
+        return 2**(cls.type_exponent) - 2
 
     @_classproperty
-    def typeExponentOffset(cls) -> int:
+    def type_exponent_offset(cls) -> int:
         # The offset added to the exponent
-        return 2**(cls.typeExponent - 1) - 1
+        return 2**(cls.type_exponent - 1) - 1
 
     @_classproperty
-    def typeMin(cls) -> float:
+    def type_min(cls) -> float:
         return -math.inf
 
     @classmethod
-    def partialOrderUpcast(cls, otherCls: type[Immediate]) -> bool:
-        if issubclass(otherCls, FloatImmediate):
-            return cls.typeMantissa >= otherCls.typeMantissa and cls.typeExponent >= otherCls.typeExponent
+    def partial_order_upcast(cls, other_cls: type[Immediate]) -> bool:
+        if issubclass(other_cls, FloatImmediate):
+            return cls.type_mantissa >= other_cls.type_mantissa and cls.type_exponent >= other_cls.type_exponent
         else:
             return False
 
     @classmethod
-    def checkValue(cls, value: float | Iterable[float] | np.ndarray, ctxt: _NetworkContext | None = None):
+    def check_value(cls, value: float | Iterable[float] | np.ndarray, ctxt: _NetworkContext | None = None):
         """
         This method tries to manually cast standard python's standard immediate float precision values
         (64 bits) to an arbitrary FP representation and check if the new representation is close enough
@@ -274,7 +274,7 @@ class FloatImmediate(Immediate[Union[float, Iterable[float]], _ImmediateType]):
             raise Exception("Immediate type not recognized.")
 
         # The exponent bias for FP64 is 2**(11-1)-1 as the exponent has 11 bits.
-        DOUBLE_MIN_EXP = -1023
+        double_min_exp = -1023
 
         for val in _val_list:
 
@@ -286,15 +286,16 @@ class FloatImmediate(Immediate[Union[float, Iterable[float]], _ImmediateType]):
             exponent -= 1
 
             # Check if the number is finite, nonzero and not denormal, otherwise skip the check.
-            if not (math.isfinite(val) and val != 0 and exponent > DOUBLE_MIN_EXP):
+            if not (math.isfinite(val) and val != 0 and exponent > double_min_exp):
                 continue
 
             # Check if exponent is representable.
-            if (cls.typeExponentOffset + exponent) > cls.typeExponentMax or (cls.typeExponentOffset + exponent) < 0:
+            if (cls.type_exponent_offset + exponent) > cls.type_exponent_max or (cls.type_exponent_offset +
+                                                                                 exponent) < 0:
                 return False
 
             # Check if mantissa is representable. Implicit assumption is that cls.typeMantissa < 52 (like in FP64)
-            truncated_mantissa = 1 + math.floor((2**cls.typeMantissa) * (mantissa - 1)) / (2**cls.typeMantissa)
+            truncated_mantissa = 1 + math.floor((2**cls.type_mantissa) * (mantissa - 1)) / (2**cls.type_mantissa)
             if math.fabs(truncated_mantissa - mantissa) > 0.0:
                 return False
 
@@ -305,16 +306,16 @@ class Pointer(BaseType[Optional[str], _PointerType]):
     """Represents a C Pointer type to an underlying BaseType data type
     """
 
-    __slots__: list[str] = ["referenceName", "_mangledReferenceName"]
-    referencedType: type[
+    __slots__: list[str] = ["reference_name", "_mangled_reference_name"]
+    referenced_type: type[
         _DeeployType]  #: Type[_DeeployType]: type definition of the underlying type that this type points to
 
     @_classproperty
-    def typeName(cls):
-        return cls.referencedType.typeName + "*"
+    def type_name(cls):
+        return cls.referenced_type.type_name + "*"
 
     @classmethod
-    def checkValue(cls, value: str | None, ctxt: _NetworkContext | None = None) -> bool:
+    def check_value(cls, value: str | None, ctxt: _NetworkContext | None = None) -> bool:
         if ctxt is None:
             return False
 
@@ -327,25 +328,25 @@ class Pointer(BaseType[Optional[str], _PointerType]):
         if hasattr(reference, "_type") and reference._type is not None:
             # Void pointer & DeeployType check
             _type = reference._type
-            if not issubclass(cls.referencedType, VoidType) and _type.referencedType != cls.referencedType:
+            if not issubclass(cls.referenced_type, VoidType) and _type.referenced_type != cls.referenced_type:
                 return False
             return True
 
         if not hasattr(reference, value):
             return True
-        return cls.referencedType.checkPromotion(reference.value, ctxt)
+        return cls.referenced_type.check_promotion(reference.value, ctxt)
 
     @classmethod
-    def checkPromotion(cls, _value: str | None | Pointer, ctxt: _NetworkContext | None = None) -> bool:
+    def check_promotion(cls, _value: str | None | Pointer, ctxt: _NetworkContext | None = None) -> bool:
         if isinstance(_value, Pointer):
-            value = _value.referenceName
+            value = _value.reference_name
         else:
             value = _value
-        return cls.checkValue(value, ctxt)
+        return cls.check_value(value, ctxt)
 
     @classmethod
-    def fitsNumLevels(cls, nLevels: int) -> bool:
-        return cls.referencedType.fitsNumLevels(nLevels)
+    def fits_num_levels(cls, n_levels: int) -> bool:
+        return cls.referenced_type.fits_num_levels(n_levels)
 
     def __init__(self, _value: str | None | Pointer, ctxt: _NetworkContext | None = None):
         """Initializes a pointer to a registered object in the NetworkContext
@@ -366,88 +367,88 @@ class Pointer(BaseType[Optional[str], _PointerType]):
 
         """
 
-        if _value is not None and not self.checkPromotion(_value, ctxt):
-            raise ValueError(f"value {_value} is not of type {self.referencedType}!")
+        if _value is not None and not self.check_promotion(_value, ctxt):
+            raise ValueError(f"value {_value} is not of type {self.referenced_type}!")
 
         if _value is None:
-            self.referenceName = "NULL"  #: str: Either NULL iff this pointer corresponds to a NULL pointer in C, or the name of the memory buffer this pointer points to.
-            self._mangledReferenceName = "NULL"
+            self.reference_name = "NULL"  #: str: Either NULL iff this pointer corresponds to a NULL pointer in C, or the name of the memory buffer this pointer points to.
+            self._mangled_reference_name = "NULL"
         elif isinstance(_value, Pointer):
-            self.referenceName = _value.referenceName
-            self._mangledReferenceName = _value._mangledReferenceName
+            self.reference_name = _value.reference_name
+            self._mangled_reference_name = _value._mangled_reference_name
         else:
-            self.referenceName = _value
-            self._mangledReferenceName = ctxt._mangle(_value)
+            self.reference_name = _value
+            self._mangled_reference_name = ctxt._mangle(_value)
 
     def __eq__(self, other):
         if not isinstance(other, Pointer):
             return False
 
-        return self.referenceName == other.referenceName
+        return self.reference_name == other.reference_name
 
     def __repr__(self):
-        return f"{self._mangledReferenceName}"
+        return f"{self._mangled_reference_name}"
 
 
 class Struct(BaseType[Union[str, dict[str, _DeeployType]], _StructType]):
     """Deeploy data type abstraction for C-like packed structs
     """
 
-    structTypeDict: dict[str, type[BaseType]] = {
+    struct_type_dict: dict[str, type[BaseType]] = {
     }  #: Dict[str, Type[BaseType]]: The definition of the struct mapping its field names to their associated Deeploy-types
 
     @_classproperty
-    def typeWidth(cls) -> int:
-        return sum(q.typeWidth for q in cls.structTypeDict.values())
+    def type_width(cls) -> int:
+        return sum(q.type_width for q in cls.struct_type_dict.values())
 
     @classmethod
-    def _castDict(cls,
-                  inputValue: str | Struct | dict[str, BaseType],
-                  ctxt: _NetworkContext | None = None) -> dict[str, BaseType]:
+    def _cast_dict(cls,
+                   input_value: str | Struct | dict[str, BaseType],
+                   ctxt: _NetworkContext | None = None) -> dict[str, BaseType]:
 
-        if isinstance(inputValue, str):
-            inputDict = ctxt.lookup(inputValue).structDict.value
-        elif isinstance(inputValue, Struct):
-            inputDict = inputValue.value
+        if isinstance(input_value, str):
+            input_dict = ctxt.lookup(input_value).struct_dict.value
+        elif isinstance(input_value, Struct):
+            input_dict = input_value.value
         else:
-            inputDict = inputValue
+            input_dict = input_value
 
-        castedDict: dict[str, BaseType] = {}
+        casted_dict: dict[str, BaseType] = {}
 
-        for key, value in copy.deepcopy(inputDict).items():
-            castedDict[key] = cls.structTypeDict[key](inputDict[key], ctxt)
+        for key, value in copy.deepcopy(input_dict).items():
+            casted_dict[key] = cls.struct_type_dict[key](input_dict[key], ctxt)
 
-        return castedDict
+        return casted_dict
 
     @classmethod
-    def checkValue(cls, value: str | dict[str, BaseType], ctxt: _NetworkContext | None = None):
+    def check_value(cls, value: str | dict[str, BaseType], ctxt: _NetworkContext | None = None):
 
         if isinstance(value, str):
-            value = ctxt.lookup(value).structDict.value
+            value = ctxt.lookup(value).struct_dict.value
 
         if not hasattr(value, "keys"):
             return False
 
-        if set(value.keys()) != set(cls.structTypeDict.keys()):
+        if set(value.keys()) != set(cls.struct_type_dict.keys()):
             return False
 
         for key, _value in value.items():
-            if not cls.structTypeDict[key].checkPromotion(_value, ctxt):
+            if not cls.struct_type_dict[key].check_promotion(_value, ctxt):
                 return False
 
         return True
 
     @classmethod
-    def checkPromotion(cls, _other: str | dict[str, BaseType] | Struct, ctxt: _NetworkContext | None = None):
+    def check_promotion(cls, _other: str | dict[str, BaseType] | Struct, ctxt: _NetworkContext | None = None):
 
         if isinstance(_other, Struct):
             other = _other.value
         else:
             other = _other
 
-        return cls.checkValue(other, ctxt)
+        return cls.check_value(other, ctxt)
 
-    def __init__(self, structDict: str | Struct | dict[str, BaseType], ctxt: _NetworkContext | None = None):
+    def __init__(self, struct_dict: str | Struct | dict[str, BaseType], ctxt: _NetworkContext | None = None):
         """Initialize a new struct object
 
         Parameters
@@ -468,16 +469,16 @@ class Struct(BaseType[Union[str, dict[str, _DeeployType]], _StructType]):
 
         """
 
-        if not self.checkPromotion(structDict, ctxt):
-            raise Exception(f"Can't assign {structDict} to {type(self)}!")
+        if not self.check_promotion(struct_dict, ctxt):
+            raise Exception(f"Can't assign {struct_dict} to {type(self)}!")
 
-        self.value = self._castDict(
-            structDict, ctxt
+        self.value = self._cast_dict(
+            struct_dict, ctxt
         )  #: structTypeDict: the value of the struct; corresponds to an element with type layout defined in cls.structTypeDict
 
     def __eq__(self, other):
 
-        if not (hasattr(other, 'typeWidth') and hasattr(other, 'typeName') and hasattr(other, "value")):
+        if not (hasattr(other, 'type_width') and hasattr(other, 'type_name') and hasattr(other, "value")):
             return False
 
         if any([not key in other.value.keys() for key in self.value.keys()]):
@@ -494,17 +495,17 @@ class Struct(BaseType[Union[str, dict[str, _DeeployType]], _StructType]):
         _repr += "}"
         return _repr
 
-    def _typeDefRepr(self):
+    def _type_def_repr(self):
         _repr = "{"
         pairs = []
         for key, value in self.value.items():
-            pairs.append(f"{value.typeName} {key}")
+            pairs.append(f"{value.type_name} {key}")
         _repr += ("; ").join(pairs)
         _repr += ";}"
         return _repr
 
 
-def StructClass(typeName: str, _structTypeDict: dict[str, type[BaseType]]) -> type[Struct]:  # type: ignore
+def struct_class(type_name: str, _struct_type_dict: dict[str, type[BaseType]]) -> type[Struct]:  # type: ignore
     """Helper function to dynamically generate a Struct class from a structTypeDict definition. Used in Closure Generation to capture a closure's arguments.
 
     Parameters
@@ -522,19 +523,19 @@ def StructClass(typeName: str, _structTypeDict: dict[str, type[BaseType]]) -> ty
 
     """
 
-    if typeName not in globals().keys():
-        retCls = type(typeName, (Struct,), {
-            "typeName": typeName,
-            "structTypeDict": _structTypeDict,
+    if type_name not in globals().keys():
+        ret_cls = type(type_name, (Struct,), {
+            "type_name": type_name,
+            "struct_type_dict": _struct_type_dict,
         })
-        globals()[typeName] = retCls
+        globals()[type_name] = ret_cls
     else:
-        retCls = globals()[typeName]
+        ret_cls = globals()[type_name]
 
-    return retCls
+    return ret_cls
 
 
-def PointerClass(DeeployType: _DeeployType) -> type[Pointer[BaseType]]:  # type: ignore
+def pointer_class(deeploy_type: _DeeployType) -> type[Pointer[BaseType]]:  # type: ignore
     """Generates a Pointer class definition at runtime that wraps around the given referenceType
 
     Parameters
@@ -550,11 +551,11 @@ def PointerClass(DeeployType: _DeeployType) -> type[Pointer[BaseType]]:  # type:
 
     """
 
-    typeName = DeeployType.typeName + "Ptr"
-    if typeName not in globals().keys():
-        retCls = type(typeName, (Pointer,), {"typeWidth": 32, "referencedType": DeeployType})
-        globals()[typeName] = retCls
+    type_name = deeploy_type.type_name + "Ptr"
+    if type_name not in globals().keys():
+        ret_cls = type(type_name, (Pointer,), {"type_width": 32, "referenced_type": deeploy_type})
+        globals()[type_name] = ret_cls
     else:
-        retCls = globals()[typeName]
+        ret_cls = globals()[type_name]
 
-    return retCls
+    return ret_cls

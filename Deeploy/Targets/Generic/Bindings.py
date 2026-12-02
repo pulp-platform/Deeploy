@@ -4,11 +4,11 @@
 
 import itertools
 
-from Deeploy.AbstractDataTypes import PointerClass
+from Deeploy.AbstractDataTypes import pointer_class
 from Deeploy.CommonExtensions.CodeTransformationPasses.MemoryAllocation import ArgumentStructGeneration, \
     MemoryManagementGeneration, MemoryPassthroughGeneration
-from Deeploy.CommonExtensions.DataTypes import FloatDataTypes, IntegerDataTypes, SignedIntegerDataTypes, float32_t, \
-    int8_t, int32_t, int64_t, uint8_t
+from Deeploy.CommonExtensions.DataTypes import float32_t, float_data_types, int8_t, int32_t, int64_t, \
+    integer_data_types, signed_integer_data_types, uint8_t
 from Deeploy.DeeployTypes import CodeTransformation, NodeBinding
 from Deeploy.FutureExtension.CodeTransformationPasses.FutureCodeTransformation import FutureGeneration
 from Deeploy.Targets.Generic.Templates import AddTemplate, BatchNormalizationTemplate, Col2ImTemplate, ConcatTemplate, \
@@ -31,468 +31,477 @@ from Deeploy.Targets.Generic.TypeCheckers import AddChecker, BatchNormChecker, C
     QuantChecker, ReduceLogSumExpChecker, ReduceMeanChecker, ReduceSumChecker, ReluChecker, RequantShiftChecker, \
     ReshapeChecker, RQIntegerDivChecker, SigmoidChecker, SliceChecker, SoftmaxChecker, SplitChecker, TransposeChecker
 
-BasicTransformer = CodeTransformation([ArgumentStructGeneration(), MemoryManagementGeneration(), FutureGeneration()])
+basic_transformer = CodeTransformation([ArgumentStructGeneration(), MemoryManagementGeneration(), FutureGeneration()])
 
-ReshapeSkipTransformer = CodeTransformation(
+reshape_skip_transformer = CodeTransformation(
     [ArgumentStructGeneration(), MemoryPassthroughGeneration(),
      FutureGeneration()])
 
-BasicSliceBindings = [
+basic_slice_bindings = [
     NodeBinding(
         SliceChecker([
-            PointerClass(type),
-            PointerClass(uint8_t),
-            PointerClass(uint8_t),
-            PointerClass(uint8_t),
-            PointerClass(uint8_t)
-        ], [PointerClass(type)]), SliceTemplate.referenceTemplate, BasicTransformer)
-    for type in (*FloatDataTypes, *IntegerDataTypes)
+            pointer_class(type),
+            pointer_class(uint8_t),
+            pointer_class(uint8_t),
+            pointer_class(uint8_t),
+            pointer_class(uint8_t)
+        ], [pointer_class(type)]), SliceTemplate.reference_template, basic_transformer)
+    for type in (*float_data_types, *integer_data_types)
 ]
 
-BasicAddBindings = [
-    NodeBinding(AddChecker([PointerClass(type1), PointerClass(type2)], [PointerClass(int32_t)]),
-                AddTemplate.referenceTemplate, BasicTransformer)
-    for type1 in IntegerDataTypes
-    for type2 in IntegerDataTypes
+basic_add_bindings = [
+    NodeBinding(AddChecker([pointer_class(type1), pointer_class(type2)], [pointer_class(int32_t)]),
+                AddTemplate.reference_template, basic_transformer)
+    for type1 in integer_data_types
+    for type2 in integer_data_types
 ] + [
-    NodeBinding(AddChecker([PointerClass(float32_t), PointerClass(float32_t)], [PointerClass(float32_t)]),
-                FloatAddTemplate.referenceTemplate, BasicTransformer)
+    NodeBinding(AddChecker([pointer_class(float32_t), pointer_class(float32_t)], [pointer_class(float32_t)]),
+                FloatAddTemplate.reference_template, basic_transformer)
 ]
 
 # using AddChecker since they are exactly the same
-BasicSubBindings = [
-    NodeBinding(AddChecker([PointerClass(type1), PointerClass(type2)], [PointerClass(int32_t)]),
-                SubTemplate.referenceTemplate, BasicTransformer)
-    for type1 in IntegerDataTypes
-    for type2 in IntegerDataTypes
+basic_sub_bindings = [
+    NodeBinding(AddChecker([pointer_class(type1), pointer_class(type2)], [pointer_class(int32_t)]),
+                SubTemplate.reference_template, basic_transformer)
+    for type1 in integer_data_types
+    for type2 in integer_data_types
 ] + [
-    NodeBinding(AddChecker([PointerClass(float32_t), PointerClass(float32_t)], [PointerClass(float32_t)]),
-                FloatSubTemplate.referenceTemplate, BasicTransformer)
+    NodeBinding(AddChecker([pointer_class(float32_t), pointer_class(float32_t)], [pointer_class(float32_t)]),
+                FloatSubTemplate.reference_template, basic_transformer)
 ]
 
-BasicConv1DBindings = [
+basic_conv1d_bindings = [
     NodeBinding(ConvChecker(
-        [PointerClass(type), PointerClass(type), PointerClass(type)], [PointerClass(type)]),
-                FloatConvTemplate.reference1DTemplate, BasicTransformer) for type in FloatDataTypes
+        [pointer_class(type), pointer_class(type), pointer_class(type)], [pointer_class(type)]),
+                FloatConvTemplate.reference1d_template, basic_transformer) for type in float_data_types
 ] + [
-    NodeBinding(ConvChecker([PointerClass(int8_t), PointerClass(int8_t)], [PointerClass(int32_t)]),
-                ConvTemplate.reference1DTemplate, BasicTransformer)
+    NodeBinding(ConvChecker([pointer_class(int8_t), pointer_class(int8_t)], [pointer_class(int32_t)]),
+                ConvTemplate.reference1d_template, basic_transformer)
 ]
 
-BasicDWConv1DBinding = NodeBinding(ConvChecker([PointerClass(int8_t), PointerClass(int8_t)], [PointerClass(int32_t)]),
-                                   DWConvTemplate.reference1DTemplate, BasicTransformer)
+basic_dw_conv1d_binding = NodeBinding(
+    ConvChecker([pointer_class(int8_t), pointer_class(int8_t)], [pointer_class(int32_t)]),
+    DWConvTemplate.reference1d_template, basic_transformer)
 
-BasicConv2DBindings = [
-    NodeBinding(ConvChecker([PointerClass(int8_t), PointerClass(int8_t)], [PointerClass(int32_t)]),
-                ConvTemplate.reference2DTemplate, BasicTransformer)
-] + [
-    NodeBinding(
-        ConvChecker([PointerClass(float32_t), PointerClass(float32_t),
-                     PointerClass(float32_t)], [PointerClass(float32_t)]), FloatConvTemplate.reference2DTemplate,
-        BasicTransformer)
-]
-
-BasicDWConv2DBindings = [
-    NodeBinding(ConvChecker([PointerClass(int8_t), PointerClass(int8_t)], [PointerClass(int32_t)]),
-                DWConvTemplate.reference2DTemplate, BasicTransformer)
+basic_conv2d_bindings = [
+    NodeBinding(ConvChecker([pointer_class(int8_t), pointer_class(int8_t)], [pointer_class(int32_t)]),
+                ConvTemplate.reference2d_template, basic_transformer)
 ] + [
     NodeBinding(
-        ConvChecker([PointerClass(float32_t), PointerClass(float32_t),
-                     PointerClass(float32_t)], [PointerClass(float32_t)]), FloatDWConvTemplate.reference2DTemplate,
-        BasicTransformer)
+        ConvChecker(
+            [pointer_class(float32_t), pointer_class(float32_t),
+             pointer_class(float32_t)], [pointer_class(float32_t)]), FloatConvTemplate.reference2d_template,
+        basic_transformer)
 ]
 
-BasicDebugPrintBindings = [
-    NodeBinding(DebugPrintChecker([PointerClass(type)], [PointerClass(type)]), DebugPrintTemplate.referenceTemplate,
-                ReshapeSkipTransformer) for type in SignedIntegerDataTypes
-]
-
-BasicGatherBindings = [
-    NodeBinding(GatherChecker([PointerClass(type), PointerClass(int32_t)], [PointerClass(type)]),
-                GatherTemplate.referenceTemplate, BasicTransformer) for type in SignedIntegerDataTypes
-] + [
-    NodeBinding(GatherChecker([PointerClass(float32_t), PointerClass(type)], [PointerClass(float32_t)]),
-                GatherTemplate.referenceTemplate, BasicTransformer) for type in IntegerDataTypes
-]
-
-BasicGELUBindings = [
-    NodeBinding(GELUChecker([PointerClass(int8_t)], [PointerClass(int32_t)]), iGELUTemplate.referenceTemplate,
-                BasicTransformer)
-] + [
-    NodeBinding(GELUChecker([PointerClass(float32_t)], [PointerClass(float32_t)]), FloatGELUTemplate.referenceTemplate,
-                BasicTransformer)
-]
-
-BasicGEMMBindings = [
-    NodeBinding(
-        GEMMChecker([PointerClass(int8_t), PointerClass(int8_t),
-                     PointerClass(int32_t)], [PointerClass(int32_t)]), GemmTemplate.referenceTemplate, BasicTransformer)
+basic_dw_conv2d_bindings = [
+    NodeBinding(ConvChecker([pointer_class(int8_t), pointer_class(int8_t)], [pointer_class(int32_t)]),
+                DWConvTemplate.reference2d_template, basic_transformer)
 ] + [
     NodeBinding(
-        GEMMChecker([PointerClass(float32_t), PointerClass(float32_t),
-                     PointerClass(float32_t)], [PointerClass(float32_t)]), FloatGemmTemplate.referenceTemplate,
-        BasicTransformer)
+        ConvChecker(
+            [pointer_class(float32_t), pointer_class(float32_t),
+             pointer_class(float32_t)], [pointer_class(float32_t)]), FloatDWConvTemplate.reference2d_template,
+        basic_transformer)
 ]
 
-BasicPowBindings = [
-    NodeBinding(DummyChecker([PointerClass(float32_t), PointerClass(float32_t)], [PointerClass(float32_t)]),
-                FloatPowTemplate.referenceTemplate, BasicTransformer),
+basic_debug_print_bindings = [
+    NodeBinding(DebugPrintChecker([pointer_class(type)], [pointer_class(type)]), DebugPrintTemplate.reference_template,
+                reshape_skip_transformer) for type in signed_integer_data_types
 ]
 
-BasicSqrtBindings = [
-    NodeBinding(DummyChecker([PointerClass(float32_t)], [PointerClass(float32_t)]), FloatSqrtTemplate.referenceTemplate,
-                BasicTransformer),
-]
-
-BasicDivBindings = [
-    NodeBinding(DivChecker([PointerClass(int32_t), PointerClass(int32_t)], [PointerClass(int32_t)]),
-                IntegerDivTemplate.referenceTemplate, BasicTransformer)
+basic_gather_bindings = [
+    NodeBinding(GatherChecker([pointer_class(type), pointer_class(int32_t)], [pointer_class(type)]),
+                GatherTemplate.reference_template, basic_transformer) for type in signed_integer_data_types
 ] + [
-    NodeBinding(DivChecker([PointerClass(float32_t), PointerClass(float32_t)], [PointerClass(float32_t)]),
-                FloatDivTemplate.referenceTemplate, BasicTransformer)
+    NodeBinding(GatherChecker([pointer_class(float32_t), pointer_class(type)], [pointer_class(float32_t)]),
+                GatherTemplate.reference_template, basic_transformer) for type in integer_data_types
 ]
 
-BasicITASoftmaxBinding = NodeBinding(SoftmaxChecker([PointerClass(int8_t)], [PointerClass(int8_t)]),
-                                     ITAMaxTemplate.referenceTemplate, BasicTransformer)
+basic_gelu_bindings = [
+    NodeBinding(GELUChecker([pointer_class(int8_t)], [pointer_class(int32_t)]), iGELUTemplate.reference_template,
+                basic_transformer)
+] + [
+    NodeBinding(GELUChecker([pointer_class(float32_t)], [pointer_class(float32_t)]),
+                FloatGELUTemplate.reference_template, basic_transformer)
+]
 
-BasicITAPartialSoftmaxBinding = NodeBinding(SoftmaxChecker([PointerClass(int8_t)], [PointerClass(int8_t)]),
-                                            ITAPartialMaxTemplate.referenceTemplate, BasicTransformer)
-
-BasicLayerNormBindings = [
+basic_gemm_bindings = [
     NodeBinding(
-        LayerNormChecker([PointerClass(int8_t), PointerClass(int32_t),
-                          PointerClass(int32_t)], [PointerClass(int8_t)]), iLayernormTemplate.referenceTemplate,
-        BasicTransformer)
+        GEMMChecker([pointer_class(int8_t), pointer_class(int8_t),
+                     pointer_class(int32_t)], [pointer_class(int32_t)]), GemmTemplate.reference_template,
+        basic_transformer)
+] + [
+    NodeBinding(
+        GEMMChecker(
+            [pointer_class(float32_t), pointer_class(float32_t),
+             pointer_class(float32_t)], [pointer_class(float32_t)]), FloatGemmTemplate.reference_template,
+        basic_transformer)
+]
+
+basic_pow_bindings = [
+    NodeBinding(DummyChecker([pointer_class(float32_t), pointer_class(float32_t)], [pointer_class(float32_t)]),
+                FloatPowTemplate.reference_template, basic_transformer),
+]
+
+basic_sqrt_bindings = [
+    NodeBinding(DummyChecker([pointer_class(float32_t)], [pointer_class(float32_t)]),
+                FloatSqrtTemplate.reference_template, basic_transformer),
+]
+
+basic_div_bindings = [
+    NodeBinding(DivChecker([pointer_class(int32_t), pointer_class(int32_t)], [pointer_class(int32_t)]),
+                IntegerDivTemplate.reference_template, basic_transformer)
+] + [
+    NodeBinding(DivChecker([pointer_class(float32_t), pointer_class(float32_t)], [pointer_class(float32_t)]),
+                FloatDivTemplate.reference_template, basic_transformer)
+]
+
+basic_ita_softmax_binding = NodeBinding(SoftmaxChecker([pointer_class(int8_t)], [pointer_class(int8_t)]),
+                                        ITAMaxTemplate.reference_template, basic_transformer)
+
+basic_ita_partial_softmax_binding = NodeBinding(SoftmaxChecker([pointer_class(int8_t)], [pointer_class(int8_t)]),
+                                                ITAPartialMaxTemplate.reference_template, basic_transformer)
+
+basic_layer_norm_bindings = [
+    NodeBinding(
+        LayerNormChecker([pointer_class(int8_t), pointer_class(int32_t),
+                          pointer_class(int32_t)], [pointer_class(int8_t)]), iLayernormTemplate.reference_template,
+        basic_transformer)
 ] + [
     NodeBinding(
         LayerNormChecker(
-            [PointerClass(float32_t), PointerClass(float32_t),
-             PointerClass(float32_t)],
-            [PointerClass(float32_t), PointerClass(float32_t),
-             PointerClass(float32_t)]), FloatLayernormTemplate.referenceTemplate, BasicTransformer)
+            [pointer_class(float32_t), pointer_class(float32_t),
+             pointer_class(float32_t)],
+            [pointer_class(float32_t), pointer_class(float32_t),
+             pointer_class(float32_t)]), FloatLayernormTemplate.reference_template, basic_transformer)
 ]
 
-BasicMatMulBindings = [
-    NodeBinding(MatMulChecker([PointerClass(int8_t), PointerClass(int8_t)], [PointerClass(int32_t)]),
-                MatMulTemplate.referenceTemplate, BasicTransformer)
+basic_mat_mul_bindings = [
+    NodeBinding(MatMulChecker([pointer_class(int8_t), pointer_class(int8_t)], [pointer_class(int32_t)]),
+                MatMulTemplate.reference_template, basic_transformer)
 ] + [
-    NodeBinding(MatMulChecker([PointerClass(float32_t), PointerClass(float32_t)], [PointerClass(float32_t)]),
-                FloatMatMulTemplate.referenceTemplate, BasicTransformer)
+    NodeBinding(MatMulChecker([pointer_class(float32_t), pointer_class(float32_t)], [pointer_class(float32_t)]),
+                FloatMatMulTemplate.reference_template, basic_transformer)
 ]
 
-BasicMaxPool1DBindings = [
-    NodeBinding(MaxPoolChecker([PointerClass(int8_t)], [PointerClass(int8_t)]), MaxPoolTemplate.reference1DTemplate,
-                BasicTransformer)
+basic_max_pool1d_bindings = [
+    NodeBinding(MaxPoolChecker([pointer_class(int8_t)], [pointer_class(int8_t)]), MaxPoolTemplate.reference1d_template,
+                basic_transformer)
 ] + [
-    NodeBinding(MaxPoolChecker([PointerClass(type)], [PointerClass(type)]), FloatMaxPoolTemplate.reference1DTemplate,
-                BasicTransformer) for type in FloatDataTypes
+    NodeBinding(MaxPoolChecker([pointer_class(type)], [pointer_class(type)]), FloatMaxPoolTemplate.reference1d_template,
+                basic_transformer) for type in float_data_types
 ]
 
-BasicMaxPool2DBindings = [
-    NodeBinding(MaxPoolChecker([PointerClass(int8_t)], [PointerClass(int8_t)]), MaxPoolTemplate.reference2DTemplate,
-                BasicTransformer)
+basic_max_pool2d_bindings = [
+    NodeBinding(MaxPoolChecker([pointer_class(int8_t)], [pointer_class(int8_t)]), MaxPoolTemplate.reference2d_template,
+                basic_transformer)
 ] + [
-    NodeBinding(MaxPoolChecker([PointerClass(float32_t)], [PointerClass(float32_t)]),
-                FloatMaxPoolTemplate.referenceTemplate, BasicTransformer)
+    NodeBinding(MaxPoolChecker([pointer_class(float32_t)], [pointer_class(float32_t)]),
+                FloatMaxPoolTemplate.reference_template, basic_transformer)
 ]
 
-BasicMulBindings = [
-    NodeBinding(MulChecker([PointerClass(typeA), PointerClass(typeB)], [PointerClass(int32_t)]),
-                MulTemplate.referenceTemplate, BasicTransformer)
-    for typeA, typeB in itertools.product(SignedIntegerDataTypes, SignedIntegerDataTypes)
+basic_mul_bindings = [
+    NodeBinding(MulChecker([pointer_class(type_a), pointer_class(type_b)], [pointer_class(int32_t)]),
+                MulTemplate.reference_template, basic_transformer)
+    for type_a, type_b in itertools.product(signed_integer_data_types, signed_integer_data_types)
 ] + [
-    NodeBinding(MulChecker([PointerClass(float32_t), PointerClass(float32_t)], [PointerClass(float32_t)]),
-                FloatMulTemplate.referenceTemplate, BasicTransformer)
+    NodeBinding(MulChecker([pointer_class(float32_t), pointer_class(float32_t)], [pointer_class(float32_t)]),
+                FloatMulTemplate.reference_template, basic_transformer)
 ]
 
 # Input types: data, pads (int64, opset 11+), constant_value (data type, opset 11+). The type checker zips the node
 # inputs with these types, so the same bindings match the legacy single-input Pad and the 2- and 3-input forms.
 # PadParser decodes pads / constant_value and excludes their tensors from deployment; declaring their types is still
 # required because binding reads the type of every global node input.
-BasicPad1DBindings = [
+basic_pad1d_bindings = [
     NodeBinding(PadChecker(
-        [PointerClass(type), PointerClass(int64_t), PointerClass(type)], [PointerClass(type)]),
-                PadTemplate.reference1DTemplate, BasicTransformer) for type in SignedIntegerDataTypes
+        [pointer_class(type), pointer_class(int64_t), pointer_class(type)], [pointer_class(type)]),
+                PadTemplate.reference1d_template, basic_transformer) for type in signed_integer_data_types
 ] + [
     NodeBinding(PadChecker(
-        [PointerClass(type), PointerClass(int64_t), PointerClass(type)], [PointerClass(type)]),
-                FloatPadTemplate.reference1DTemplate, BasicTransformer) for type in FloatDataTypes
+        [pointer_class(type), pointer_class(int64_t), pointer_class(type)], [pointer_class(type)]),
+                FloatPadTemplate.reference1d_template, basic_transformer) for type in float_data_types
 ]
 
-BasicPad2DBindings = [
+basic_pad2d_bindings = [
     NodeBinding(PadChecker(
-        [PointerClass(type), PointerClass(int64_t), PointerClass(type)], [PointerClass(type)]),
-                PadTemplate.reference2DTemplate, BasicTransformer) for type in SignedIntegerDataTypes
+        [pointer_class(type), pointer_class(int64_t), pointer_class(type)], [pointer_class(type)]),
+                PadTemplate.reference2d_template, basic_transformer) for type in signed_integer_data_types
 ] + [
     NodeBinding(PadChecker(
-        [PointerClass(type), PointerClass(int64_t), PointerClass(type)], [PointerClass(type)]),
-                FloatPadTemplate.reference2DTemplate, BasicTransformer) for type in FloatDataTypes
+        [pointer_class(type), pointer_class(int64_t), pointer_class(type)], [pointer_class(type)]),
+                FloatPadTemplate.reference2d_template, basic_transformer) for type in float_data_types
 ]
 
-BasicReduceMeanBindings = [
-    NodeBinding(ReduceMeanChecker([PointerClass(type)], [PointerClass(type)]), ReduceMeanTemplate.referenceTemplate,
-                BasicTransformer) for type in SignedIntegerDataTypes
+basic_reduce_mean_bindings = [
+    NodeBinding(ReduceMeanChecker([pointer_class(type)], [pointer_class(type)]), ReduceMeanTemplate.reference_template,
+                basic_transformer) for type in signed_integer_data_types
 ] + [
     # ONNX OPSET < 18
-    NodeBinding(ReduceMeanChecker([PointerClass(float_type), PointerClass(integer_type)], [PointerClass(float_type)]),
-                FloatReduceMeanTemplate.referenceTemplate, BasicTransformer)
-    for integer_type in SignedIntegerDataTypes
-    for float_type in FloatDataTypes
+    NodeBinding(
+        ReduceMeanChecker([pointer_class(float_type), pointer_class(integer_type)], [pointer_class(float_type)]),
+        FloatReduceMeanTemplate.reference_template, basic_transformer)
+    for integer_type in signed_integer_data_types
+    for float_type in float_data_types
 ] + [
     # ONNX OPSET >= 18
-    NodeBinding(ReduceMeanChecker([PointerClass(float_type)], [PointerClass(float_type)]),
-                FloatReduceMeanTemplate.referenceTemplate, BasicTransformer) for float_type in FloatDataTypes
+    NodeBinding(ReduceMeanChecker([pointer_class(float_type)], [pointer_class(float_type)]),
+                FloatReduceMeanTemplate.reference_template, basic_transformer) for float_type in float_data_types
 ]
 
-BasicReduceSumBindings = [
-    NodeBinding(ReduceSumChecker([PointerClass(type)], [PointerClass(int32_t)]), ReduceSumTemplate.referenceTemplate,
-                BasicTransformer) for type in SignedIntegerDataTypes
+basic_reduce_sum_bindings = [
+    NodeBinding(ReduceSumChecker([pointer_class(type)], [pointer_class(int32_t)]), ReduceSumTemplate.reference_template,
+                basic_transformer) for type in signed_integer_data_types
 ]
 
-BasicReduceLogSumExpBindings = [
-    NodeBinding(ReduceLogSumExpChecker([PointerClass(float32_t)], [PointerClass(float32_t)]),
-                FloatReduceLogSumExpTemplate.referenceTemplate, BasicTransformer)
+basic_reduce_log_sum_exp_bindings = [
+    NodeBinding(ReduceLogSumExpChecker([pointer_class(float32_t)], [pointer_class(float32_t)]),
+                FloatReduceLogSumExpTemplate.reference_template, basic_transformer)
 ]
 
-BasicReluBinding = NodeBinding(ReluChecker([PointerClass(float32_t)], [PointerClass(float32_t)]),
-                               FloatReluTemplate.referenceTemplate, BasicTransformer)
+basic_relu_binding = NodeBinding(ReluChecker([pointer_class(float32_t)], [pointer_class(float32_t)]),
+                                 FloatReluTemplate.reference_template, basic_transformer)
 
-BasicReshapeBindings = [
-    NodeBinding(ReshapeChecker([PointerClass(type), PointerClass(int32_t)], [PointerClass(type)]),
-                ReshapeTemplate.referenceTemplate, ReshapeSkipTransformer) for type in IntegerDataTypes
+basic_reshape_bindings = [
+    NodeBinding(ReshapeChecker([pointer_class(type), pointer_class(int32_t)], [pointer_class(type)]),
+                ReshapeTemplate.reference_template, reshape_skip_transformer) for type in integer_data_types
 ] + [
-    NodeBinding(ReshapeChecker([PointerClass(float32_t), PointerClass(type)], [PointerClass(float32_t)]),
-                ReshapeTemplate.referenceTemplate, ReshapeSkipTransformer) for type in IntegerDataTypes
+    NodeBinding(ReshapeChecker([pointer_class(float32_t), pointer_class(type)], [pointer_class(float32_t)]),
+                ReshapeTemplate.reference_template, reshape_skip_transformer) for type in integer_data_types
 ]
 
-BasicRQSBindings = [
+basic_rqs_bindings = [
     NodeBinding(
-        RequantShiftChecker([PointerClass(type), PointerClass(int32_t),
-                             PointerClass(int32_t)], [PointerClass(int8_t)]), RequantShiftTemplate.referenceTemplate,
-        BasicTransformer) for type in SignedIntegerDataTypes
+        RequantShiftChecker([pointer_class(type), pointer_class(int32_t),
+                             pointer_class(int32_t)], [pointer_class(int8_t)]), RequantShiftTemplate.reference_template,
+        basic_transformer) for type in signed_integer_data_types
 ]
 
-BasicRQSGELUBinding = NodeBinding(
-    GELUChecker([PointerClass(int8_t),
-                 PointerClass(int32_t),
-                 PointerClass(int32_t),
-                 PointerClass(int32_t)], [PointerClass(int8_t)]), RQSiGELUTemplate.referenceTemplate, BasicTransformer)
+basic_rqs_gelu_binding = NodeBinding(
+    GELUChecker([pointer_class(int8_t),
+                 pointer_class(int32_t),
+                 pointer_class(int32_t),
+                 pointer_class(int32_t)], [pointer_class(int8_t)]), RQSiGELUTemplate.reference_template,
+    basic_transformer)
 
-BasicRQIntegerDivBinding = NodeBinding(
+basic_rq_integer_div_binding = NodeBinding(
     RQIntegerDivChecker([
-        PointerClass(int32_t),
-        PointerClass(int32_t),
-        PointerClass(int32_t),
-        PointerClass(int32_t),
-        PointerClass(int32_t)
-    ], [PointerClass(int8_t)]), RQIntegerDivTemplate.referenceTemplate, BasicTransformer)
+        pointer_class(int32_t),
+        pointer_class(int32_t),
+        pointer_class(int32_t),
+        pointer_class(int32_t),
+        pointer_class(int32_t)
+    ], [pointer_class(int8_t)]), RQIntegerDivTemplate.reference_template, basic_transformer)
 
-BasicSoftmaxBindings = [
-    NodeBinding(SoftmaxChecker([PointerClass(int8_t)], [PointerClass(int8_t)]), iSoftmaxTemplate.referenceTemplate,
-                BasicTransformer)
+basic_softmax_bindings = [
+    NodeBinding(SoftmaxChecker([pointer_class(int8_t)], [pointer_class(int8_t)]), iSoftmaxTemplate.reference_template,
+                basic_transformer)
 ] + [
-    NodeBinding(SoftmaxChecker([PointerClass(float32_t)], [PointerClass(float32_t)]),
-                FloatSoftmaxTemplate.referenceTemplate, BasicTransformer)
+    NodeBinding(SoftmaxChecker([pointer_class(float32_t)], [pointer_class(float32_t)]),
+                FloatSoftmaxTemplate.reference_template, basic_transformer)
 ]
 
-BasicTransposeBindings = [
-    NodeBinding(TransposeChecker([PointerClass(type)], [PointerClass(type)]), TransposeTemplate.referenceTemplate,
-                BasicTransformer) for type in IntegerDataTypes
+basic_transpose_bindings = [
+    NodeBinding(TransposeChecker([pointer_class(type)], [pointer_class(type)]), TransposeTemplate.reference_template,
+                basic_transformer) for type in integer_data_types
 ] + [
-    NodeBinding(TransposeChecker([PointerClass(float32_t)], [PointerClass(float32_t)]),
-                TransposeTemplate.referenceTemplate, BasicTransformer)
+    NodeBinding(TransposeChecker([pointer_class(float32_t)], [pointer_class(float32_t)]),
+                TransposeTemplate.reference_template, basic_transformer)
 ]
 
-BasiciRMSNormBinding = NodeBinding(
-    LayerNormChecker([PointerClass(int8_t), PointerClass(int32_t)], [PointerClass(int8_t)]),
-    iRMSNormTemplate.referenceTemplate, BasicTransformer)
+basic_i_rms_norm_binding = NodeBinding(
+    LayerNormChecker([pointer_class(int8_t), pointer_class(int32_t)], [pointer_class(int8_t)]),
+    iRMSNormTemplate.reference_template, basic_transformer)
 
-DummyBinding = NodeBinding(DummyChecker([PointerClass(int8_t)], [PointerClass(int8_t)]),
-                           DummyTemplate.referenceTemplate, BasicTransformer)
+dummy_binding = NodeBinding(DummyChecker([pointer_class(int8_t)], [pointer_class(int8_t)]),
+                            DummyTemplate.reference_template, basic_transformer)
 
-BasicConcatBindings = [
-    NodeBinding(ConcatChecker([PointerClass(type), PointerClass(type)], [PointerClass(type)]),
-                ConcatTemplate.referenceTemplate, BasicTransformer) for type in IntegerDataTypes
+basic_concat_bindings = [
+    NodeBinding(ConcatChecker([pointer_class(type), pointer_class(type)], [pointer_class(type)]),
+                ConcatTemplate.reference_template, basic_transformer) for type in integer_data_types
 ] + [
-    NodeBinding(FloatConcatChecker([PointerClass(float32_t), PointerClass(float32_t)], [PointerClass(float32_t)]),
-                ConcatTemplate.referenceTemplate, BasicTransformer)
+    NodeBinding(FloatConcatChecker([pointer_class(float32_t), pointer_class(float32_t)], [pointer_class(float32_t)]),
+                ConcatTemplate.reference_template, basic_transformer)
 ]
 
-BasicSplitBindings = [
-    NodeBinding(SplitChecker([PointerClass(type), PointerClass(int32_t)], [PointerClass(type)]),
-                SplitTemplate.referenceTemplate, BasicTransformer) for type in IntegerDataTypes + FloatDataTypes
+basic_split_bindings = [
+    NodeBinding(SplitChecker([pointer_class(type), pointer_class(int32_t)], [pointer_class(type)]),
+                SplitTemplate.reference_template, basic_transformer) for type in integer_data_types + float_data_types
 ]
 
-BasicQuantBindings = [
-    NodeBinding(QuantChecker([PointerClass(float32_t)], [PointerClass(int8_t)]), QuantTemplate.referenceTemplate,
-                BasicTransformer),
+basic_quant_bindings = [
+    NodeBinding(QuantChecker([pointer_class(float32_t)], [pointer_class(int8_t)]), QuantTemplate.reference_template,
+                basic_transformer),
 ]
 
-BasicDequantBindings = [
-    NodeBinding(DequantChecker([PointerClass(int8_t)], [PointerClass(float32_t)]), DequantTemplate.referenceTemplate,
-                BasicTransformer),
+basic_dequant_bindings = [
+    NodeBinding(DequantChecker([pointer_class(int8_t)], [pointer_class(float32_t)]), DequantTemplate.reference_template,
+                basic_transformer),
 ] + [
-    NodeBinding(DequantChecker([PointerClass(int32_t)], [PointerClass(float32_t)]), DequantTemplate.referenceTemplate,
-                BasicTransformer),
+    NodeBinding(DequantChecker([pointer_class(int32_t)], [pointer_class(float32_t)]),
+                DequantTemplate.reference_template, basic_transformer),
 ]
 
-BasicBatchNormBindings = [
+basic_batch_norm_bindings = [
     NodeBinding(
         BatchNormChecker(
-            [PointerClass(type),
-             PointerClass(type),
-             PointerClass(type),
-             PointerClass(type),
-             PointerClass(type)], [PointerClass(type)]), BatchNormalizationTemplate.referenceTemplate, BasicTransformer)
-    for type in FloatDataTypes
+            [pointer_class(type),
+             pointer_class(type),
+             pointer_class(type),
+             pointer_class(type),
+             pointer_class(type)], [pointer_class(type)]), BatchNormalizationTemplate.reference_template,
+        basic_transformer) for type in float_data_types
 ]
 
-BasicConvTranspose1DBindings = [
+basic_conv_transpose1d_bindings = [
     NodeBinding(
         ConvChecker(
-            [PointerClass(dtype), PointerClass(dtype), PointerClass(dtype)],  # input, weight, bias
-            [PointerClass(dtype)]),
-        ConvTransposeTemplate.referenceTemplate1D,
-        BasicTransformer) for dtype in FloatDataTypes
+            [pointer_class(dtype), pointer_class(dtype),
+             pointer_class(dtype)],  # input, weight, bias
+            [pointer_class(dtype)]),
+        ConvTransposeTemplate.reference_template1d,
+        basic_transformer) for dtype in float_data_types
 ] + [
     NodeBinding(
         ConvChecker(
-            [PointerClass(dtype), PointerClass(dtype)],  # input, weight
-            [PointerClass(dtype)]),
-        ConvTransposeTemplate.referenceTemplate1D,
-        BasicTransformer) for dtype in FloatDataTypes
+            [pointer_class(dtype), pointer_class(dtype)],  # input, weight
+            [pointer_class(dtype)]),
+        ConvTransposeTemplate.reference_template1d,
+        basic_transformer) for dtype in float_data_types
 ]
 
-BasicConvTranspose2DBindings = [
+basic_conv_transpose2d_bindings = [
     NodeBinding(
         ConvChecker(
-            [PointerClass(type), PointerClass(type), PointerClass(type)],  # input, weight, bias
-            [PointerClass(type)]),
-        ConvTransposeTemplate.referenceTemplate2D,
-        BasicTransformer) for type in FloatDataTypes
+            [pointer_class(type), pointer_class(type), pointer_class(type)],  # input, weight, bias
+            [pointer_class(type)]),
+        ConvTransposeTemplate.reference_template2d,
+        basic_transformer) for type in float_data_types
 ] + [
     NodeBinding(
         ConvChecker(
-            [PointerClass(type), PointerClass(type)],  # input, weight
-            [PointerClass(type)]),
-        ConvTransposeTemplate.referenceTemplate2D,
-        BasicTransformer) for type in FloatDataTypes
+            [pointer_class(type), pointer_class(type)],  # input, weight
+            [pointer_class(type)]),
+        ConvTransposeTemplate.reference_template2d,
+        basic_transformer) for type in float_data_types
 ]
 
-BasicCeilBindings = [
-    NodeBinding(DummyChecker([PointerClass(float32_t)], [PointerClass(float32_t)]), FloatCeilTemplate.referenceTemplate,
-                BasicTransformer),
+basic_ceil_bindings = [
+    NodeBinding(DummyChecker([pointer_class(float32_t)], [pointer_class(float32_t)]),
+                FloatCeilTemplate.reference_template, basic_transformer),
 ]
 
-BasicFloorBindings = [
-    NodeBinding(DummyChecker([PointerClass(float32_t)], [PointerClass(float32_t)]),
-                FloatFloorTemplate.referenceTemplate, BasicTransformer),
+basic_floor_bindings = [
+    NodeBinding(DummyChecker([pointer_class(float32_t)], [pointer_class(float32_t)]),
+                FloatFloorTemplate.reference_template, basic_transformer),
 ]
 
-BasicClipBindings = [
+basic_clip_bindings = [
     NodeBinding(
         DummyChecker(
-            [PointerClass(float32_t), PointerClass(float32_t),
-             PointerClass(float32_t)], [PointerClass(float32_t)]), FloatClipTemplate.referenceTemplate,
-        BasicTransformer),
+            [pointer_class(float32_t), pointer_class(float32_t),
+             pointer_class(float32_t)], [pointer_class(float32_t)]), FloatClipTemplate.reference_template,
+        basic_transformer),
 ]
 
-BasicExpBindings = [
-    NodeBinding(DummyChecker([PointerClass(float32_t)], [PointerClass(float32_t)]), FloatExpTemplate.referenceTemplate,
-                BasicTransformer),
+basic_exp_bindings = [
+    NodeBinding(DummyChecker([pointer_class(float32_t)], [pointer_class(float32_t)]),
+                FloatExpTemplate.reference_template, basic_transformer),
 ]
 
-BasicTanhBindings = [
-    NodeBinding(DummyChecker([PointerClass(float32_t)], [PointerClass(float32_t)]), FloatTanhTemplate.referenceTemplate,
-                BasicTransformer),
+basic_tanh_bindings = [
+    NodeBinding(DummyChecker([pointer_class(float32_t)], [pointer_class(float32_t)]),
+                FloatTanhTemplate.reference_template, basic_transformer),
 ]
 
-BasicSigmoidBindings = [
-    NodeBinding(SigmoidChecker([PointerClass(float32_t)], [PointerClass(float32_t)]),
-                FloatSigmoidTemplate.referenceTemplate, BasicTransformer),
+basic_sigmoid_bindings = [
+    NodeBinding(SigmoidChecker([pointer_class(float32_t)], [pointer_class(float32_t)]),
+                FloatSigmoidTemplate.reference_template, basic_transformer),
 ]
 
-BasicSwishBindings = [
-    NodeBinding(DummyChecker([PointerClass(float32_t)], [PointerClass(float32_t)]),
-                FloatSwishTemplate.referenceTemplate, BasicTransformer),
+basic_swish_bindings = [
+    NodeBinding(DummyChecker([pointer_class(float32_t)], [pointer_class(float32_t)]),
+                FloatSwishTemplate.reference_template, basic_transformer),
 ]
 
-BasicHardSigmoidBindings = [
-    NodeBinding(DummyChecker([PointerClass(float32_t)], [PointerClass(float32_t)]),
-                FloatHardSigmoidTemplate.referenceTemplate, BasicTransformer),
+basic_hard_sigmoid_bindings = [
+    NodeBinding(DummyChecker([pointer_class(float32_t)], [pointer_class(float32_t)]),
+                FloatHardSigmoidTemplate.reference_template, basic_transformer),
 ]
 
-BasicHardSwishBindings = [
-    NodeBinding(DummyChecker([PointerClass(float32_t)], [PointerClass(float32_t)]),
-                FloatHardSwishTemplate.referenceTemplate, BasicTransformer),
+basic_hard_swish_bindings = [
+    NodeBinding(DummyChecker([pointer_class(float32_t)], [pointer_class(float32_t)]),
+                FloatHardSwishTemplate.reference_template, basic_transformer),
 ]
 
-BasicEluBindings = [
-    NodeBinding(DummyChecker([PointerClass(float32_t)], [PointerClass(float32_t)]), FloatEluTemplate.referenceTemplate,
-                BasicTransformer),
+basic_elu_bindings = [
+    NodeBinding(DummyChecker([pointer_class(float32_t)], [pointer_class(float32_t)]),
+                FloatEluTemplate.reference_template, basic_transformer),
 ]
 
-BasicSeluBindings = [
-    NodeBinding(DummyChecker([PointerClass(float32_t)], [PointerClass(float32_t)]), FloatSeluTemplate.referenceTemplate,
-                BasicTransformer),
+basic_selu_bindings = [
+    NodeBinding(DummyChecker([pointer_class(float32_t)], [pointer_class(float32_t)]),
+                FloatSeluTemplate.reference_template, basic_transformer),
 ]
 
-BasicLeakyReluBindings = [
-    NodeBinding(DummyChecker([PointerClass(float32_t)], [PointerClass(float32_t)]),
-                FloatLeakyReluTemplate.referenceTemplate, BasicTransformer),
+basic_leaky_relu_bindings = [
+    NodeBinding(DummyChecker([pointer_class(float32_t)], [pointer_class(float32_t)]),
+                FloatLeakyReluTemplate.reference_template, basic_transformer),
 ]
 
-BasicInstanceNormBindings = [
+basic_instance_norm_bindings = [
     NodeBinding(
         DummyChecker(
-            [PointerClass(float32_t), PointerClass(float32_t),
-             PointerClass(float32_t)], [PointerClass(float32_t)]), FloatInstanceNormTemplate.referenceTemplate,
-        BasicTransformer),
+            [pointer_class(float32_t), pointer_class(float32_t),
+             pointer_class(float32_t)], [pointer_class(float32_t)]), FloatInstanceNormTemplate.reference_template,
+        basic_transformer),
 ]
 
-BasicGroupNormBindings = [
+basic_group_norm_bindings = [
     NodeBinding(
         DummyChecker(
-            [PointerClass(float32_t), PointerClass(float32_t),
-             PointerClass(float32_t)], [PointerClass(float32_t)]), FloatGroupNormTemplate.referenceTemplate,
-        BasicTransformer),
+            [pointer_class(float32_t), pointer_class(float32_t),
+             pointer_class(float32_t)], [pointer_class(float32_t)]), FloatGroupNormTemplate.reference_template,
+        basic_transformer),
 ]
 
-BasicAveragePool1DBindings = [
-    NodeBinding(DummyChecker([PointerClass(float32_t)], [PointerClass(float32_t)]),
-                FloatAveragePoolTemplate.referenceTemplate1d, BasicTransformer)
+basic_average_pool1d_bindings = [
+    NodeBinding(DummyChecker([pointer_class(float32_t)], [pointer_class(float32_t)]),
+                FloatAveragePoolTemplate.reference_template1d, basic_transformer)
 ]
 
-BasicAveragePool2DBindings = [
-    NodeBinding(DummyChecker([PointerClass(float32_t)], [PointerClass(float32_t)]),
-                FloatAveragePoolTemplate.referenceTemplate2d, BasicTransformer)
+basic_average_pool2d_bindings = [
+    NodeBinding(DummyChecker([pointer_class(float32_t)], [pointer_class(float32_t)]),
+                FloatAveragePoolTemplate.reference_template2d, basic_transformer)
 ]
 
-BasicGlobalAveragePoolBindings = [
-    NodeBinding(DummyChecker([PointerClass(float32_t)], [PointerClass(float32_t)]),
-                FloatGlobalAveragePoolTemplate.referenceTemplate, BasicTransformer)
+basic_global_average_pool_bindings = [
+    NodeBinding(DummyChecker([pointer_class(float32_t)], [pointer_class(float32_t)]),
+                FloatGlobalAveragePoolTemplate.reference_template, basic_transformer)
 ]
 
-BasicGlobalMaxPoolBindings = [
-    NodeBinding(DummyChecker([PointerClass(float32_t)], [PointerClass(float32_t)]),
-                FloatGlobalMaxPoolTemplate.referenceTemplate, BasicTransformer)
+basic_global_max_pool_bindings = [
+    NodeBinding(DummyChecker([pointer_class(float32_t)], [pointer_class(float32_t)]),
+                FloatGlobalMaxPoolTemplate.reference_template, basic_transformer)
 ]
 
-BasicCol2ImBindings = [
-    NodeBinding(
-        PassThroughTypeChecker([PointerClass(type), PointerClass(int32_t),
-                                PointerClass(int32_t)], [PointerClass(type)]), Col2ImTemplate.referenceTemplate,
-        BasicTransformer) for type in (int8_t, uint8_t, float32_t)
-]
-
-BasicScatterBindings = [
+basic_col2_im_bindings = [
     NodeBinding(
         PassThroughTypeChecker(
-            [PointerClass(type), PointerClass(int32_t), PointerClass(type)], [PointerClass(type)]),
-        ScatterTemplate.referenceTemplate, BasicTransformer) for type in (int8_t, uint8_t, float32_t)
+            [pointer_class(type), pointer_class(int32_t),
+             pointer_class(int32_t)], [pointer_class(type)]), Col2ImTemplate.reference_template, basic_transformer)
+    for type in (int8_t, uint8_t, float32_t)
 ]
 
-BasicResizeBindings = [
-    NodeBinding(PassThroughTypeChecker([PointerClass(type)], [PointerClass(type)]), ResizeTemplate.referenceTemplate,
-                BasicTransformer) for type in (int8_t, uint8_t, float32_t)
+basic_scatter_bindings = [
+    NodeBinding(
+        PassThroughTypeChecker([pointer_class(type), pointer_class(int32_t),
+                                pointer_class(type)], [pointer_class(type)]), ScatterTemplate.reference_template,
+        basic_transformer) for type in (int8_t, uint8_t, float32_t)
+]
+
+basic_resize_bindings = [
+    NodeBinding(PassThroughTypeChecker([pointer_class(type)], [pointer_class(type)]), ResizeTemplate.reference_template,
+                basic_transformer) for type in (int8_t, uint8_t, float32_t)
 ]

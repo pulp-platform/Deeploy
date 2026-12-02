@@ -13,8 +13,8 @@ from Deeploy.DeeployTypes import NodeTemplate
 
 class _iLeakyReLUTemplate(NodeTemplate):
 
-    def __init__(self, templateStr):
-        super().__init__(templateStr)
+    def __init__(self, template_str):
+        super().__init__(template_str)
 
 
 # TODO(student): fill in the Mako template body so it emits a single
@@ -24,7 +24,7 @@ class _iLeakyReLUTemplate(NodeTemplate):
 #
 # All five `${...}` substitutions correspond to keys you populated in
 # the parser (or that Deeploy fills automatically for tensor names).
-referenceTemplate = _iLeakyReLUTemplate("""
+reference_template = _iLeakyReLUTemplate("""
 // iLeakyReLU (Name: ${nodeName}, Op: ${nodeOp})
 // TODO(student): emit the kernel call here.
 """)

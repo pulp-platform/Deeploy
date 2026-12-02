@@ -10,14 +10,14 @@ from Deeploy.TilingExtension.TilerModel import TilerModel
 class NOPTileConstraint(TileConstraint):
 
     @staticmethod
-    def addGeometricalConstraint(tilerModel: TilerModel, parseDict: dict, ctxt: NetworkContext) -> TilerModel:
+    def add_geometrical_constraint(tiler_model: TilerModel, parse_dict: dict, ctxt: NetworkContext) -> TilerModel:
 
-        inputBufferName = parseDict['data_in']
-        outputBufferName = parseDict['data_out']
+        input_buffer_name = parse_dict['data_in']
+        output_buffer_name = parse_dict['data_out']
 
         pointer: list[str] = []
 
-        for key, value in parseDict.items():
+        for key, value in parse_dict.items():
             if not isinstance(value, str):
                 continue
 
@@ -25,18 +25,19 @@ class NOPTileConstraint(TileConstraint):
                 pointer.append(value)
 
         #Add I/O dimensions to the model as variables
-        for bufferName in [inputBufferName, outputBufferName]:
+        for buffer_name in [input_buffer_name, output_buffer_name]:
 
-            _buffer = ctxt.lookup(bufferName)
+            _buffer = ctxt.lookup(buffer_name)
 
-            tilerModel.addTensorDimToModel(ctxt, bufferName)
+            tiler_model.add_tensor_dim_to_model(ctxt, buffer_name)
 
-            for idx, shapeDim in enumerate(_buffer.shape):
-                tilerModel.addConstraint(tilerModel.getTensorDimVar(tensorName = bufferName, dimIdx = idx) <= shapeDim)
+            for idx, shape_dim in enumerate(_buffer.shape):
+                tiler_model.add_constraint(
+                    tiler_model.get_tensor_dim_var(tensor_name = buffer_name, dim_idx = idx) <= shape_dim)
 
         # Remove unused tensors from deployment
-        for bufferName in pointer:
-            if bufferName not in [inputBufferName, outputBufferName]:
-                ctxt.lookup(bufferName)._deploy = False
+        for buffer_name in pointer:
+            if buffer_name not in [input_buffer_name, output_buffer_name]:
+                ctxt.lookup(buffer_name)._deploy = False
 
-        return tilerModel
+        return tiler_model

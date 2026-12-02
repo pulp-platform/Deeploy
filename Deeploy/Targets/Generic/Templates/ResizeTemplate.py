@@ -44,21 +44,21 @@ _NEAREST_MAP = {
 }
 
 
-def _typeSuffix(ref_type) -> str:
+def _type_suffix(ref_type) -> str:
     if issubclass(ref_type, FloatImmediate):
-        return f'fp{ref_type.typeWidth}'
+        return f'fp{ref_type.type_width}'
     elif ref_type.signed:
-        return f's{ref_type.typeWidth}'
+        return f's{ref_type.type_width}'
     else:
-        return f'u{ref_type.typeWidth}'
+        return f'u{ref_type.type_width}'
 
 
 class _ResizeTemplate(NodeTemplate):
 
-    def alignToContext(self, ctxt: NetworkContext,
-                       operatorRepresentation: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
+    def align_to_context(self, ctxt: NetworkContext,
+                         op_repr: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
 
-        rep = operatorRepresentation
+        rep = op_repr
 
         if rep.get('roi', None) is not None:
             raise ValueError("Resize: 'roi' input is not supported.")
@@ -76,14 +76,14 @@ class _ResizeTemplate(NodeTemplate):
 
             # 'scales' has one entry per axis (N, C, spatial...), while input_shape/output_shape
             # only hold the spatial dims. Batch and channels are never resized by this kernel.
-            inShape = [int(rep['batch_size']), int(rep['channels'])] + [int(d) for d in rep['input_shape']]
-            outShape = [int(rep['batch_size']), int(rep['channels'])] + [int(d) for d in rep['output_shape']]
+            in_shape = [int(rep['batch_size']), int(rep['channels'])] + [int(d) for d in rep['input_shape']]
+            out_shape = [int(rep['batch_size']), int(rep['channels'])] + [int(d) for d in rep['output_shape']]
 
-            if not (len(scales) == len(inShape) == len(outShape)):
+            if not (len(scales) == len(in_shape) == len(out_shape)):
                 raise ValueError(
-                    f"Resize: 'scales' has {len(scales)} entries but the tensor has {len(inShape)} dimensions.")
+                    f"Resize: 'scales' has {len(scales)} entries but the tensor has {len(in_shape)} dimensions.")
 
-            for axis, (scale, i, o) in enumerate(zip(scales, inShape, outShape)):
+            for axis, (scale, i, o) in enumerate(zip(scales, in_shape, out_shape)):
                 # Exact rational comparison: the (float32) scale must equal o / i with no rounding error.
                 if Fraction(float(scale)) != Fraction(o, i):
                     raise ValueError(
@@ -106,7 +106,7 @@ class _ResizeTemplate(NodeTemplate):
             raise ValueError("Resize: mode='cubic' is not supported by this kernel.")
 
         data_in = ctxt.lookup(rep['data_in'])
-        type_suffix = _typeSuffix(data_in._type.referencedType)
+        type_suffix = _type_suffix(data_in._type.referenced_type)
         rep['type_tag'] = _TYPE_TAG_MAP[type_suffix]
         rep['mode'] = _MODE_MAP[rep['mode']]
         rep['coord_mode'] = _COORD_MAP[rep['coord_mode']]
@@ -115,7 +115,7 @@ class _ResizeTemplate(NodeTemplate):
         return ctxt, rep, []
 
 
-referenceTemplate = _ResizeTemplate("""
+reference_template = _ResizeTemplate("""
 // Resize (Name: ${nodeName}, Op: ${nodeOp})
 Resize(
     ${data_in}, ${data_out}, ${type_tag},

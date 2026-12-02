@@ -7,23 +7,23 @@ from Deeploy.DeeployTypes import NetworkContext, NodeTemplate, OperatorRepresent
 
 class _PULPTallGEMMTemplate(NodeTemplate):
 
-    def __init__(self, templateStr):
-        super().__init__(templateStr)
+    def __init__(self, template_str):
+        super().__init__(template_str)
 
-    def alignToContext(self, ctxt: NetworkContext,
-                       operatorRepresentation: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
+    def align_to_context(self, ctxt: NetworkContext,
+                         op_repr: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
 
-        signedW = ctxt.lookup(operatorRepresentation['B'])._type.referencedType.typeMin < 0
-        signedI = ctxt.lookup(operatorRepresentation['A'])._type.referencedType.typeMin < 0
-        signedO = ctxt.lookup(operatorRepresentation['data_out'])._type.referencedType.typeMin < 0
-        operatorRepresentation['weight_signed'] = signedW
-        operatorRepresentation['input_signed'] = signedI
-        operatorRepresentation['output_signed'] = signedO
+        signed_w = ctxt.lookup(op_repr['B'])._type.referenced_type.type_min < 0
+        signed_i = ctxt.lookup(op_repr['A'])._type.referenced_type.type_min < 0
+        signed_o = ctxt.lookup(op_repr['data_out'])._type.referenced_type.type_min < 0
+        op_repr['weight_signed'] = signed_w
+        op_repr['input_signed'] = signed_i
+        op_repr['output_signed'] = signed_o
 
-        return ctxt, operatorRepresentation, []
+        return ctxt, op_repr, []
 
 
-referenceTemplate = _PULPTallGEMMTemplate("""
+reference_template = _PULPTallGEMMTemplate("""
 // TallGEMM (Name: ${nodeName}, Op: ${nodeOp})
 
 int8_t ${nodeName}_core_id = pi_core_id();

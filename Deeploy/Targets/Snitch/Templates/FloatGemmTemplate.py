@@ -7,16 +7,16 @@ from Deeploy.DeeployTypes import NetworkContext, NodeTemplate, OperatorRepresent
 
 class SnitchFloatGemmTemplate(NodeTemplate):
 
-    def alignToContext(self, ctxt: NetworkContext,
-                       operatorRepresentation: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
-        if operatorRepresentation['alpha'] != 1 or operatorRepresentation['beta'] not in (0, 1):
-            raise ValueError(f"Float GEMM {operatorRepresentation['nodeName']} supports only alpha = 1 and beta = 0 "
-                             f"or 1, got alpha = {operatorRepresentation['alpha']}, "
-                             f"beta = {operatorRepresentation['beta']}")
-        return ctxt, operatorRepresentation, []
+    def align_to_context(self, ctxt: NetworkContext,
+                         op_repr: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
+        if op_repr['alpha'] != 1 or op_repr['beta'] not in (0, 1):
+            raise ValueError(f"Float GEMM {op_repr['nodeName']} supports only alpha = 1 and beta = 0 "
+                             f"or 1, got alpha = {op_repr['alpha']}, "
+                             f"beta = {op_repr['beta']}")
+        return ctxt, op_repr, []
 
 
-referenceTemplate = SnitchFloatGemmTemplate("""
+reference_template = SnitchFloatGemmTemplate("""
 uint32_t compute_num = snrt_cluster_compute_core_num();
 
 % if transB:

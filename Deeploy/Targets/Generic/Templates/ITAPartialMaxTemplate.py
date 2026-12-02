@@ -7,16 +7,15 @@ from Deeploy.DeeployTypes import NetworkContext, NodeTemplate, OperatorRepresent
 
 class _ITAPartialMaxTemplate(NodeTemplate):
 
-    def __init__(self, templateStr):
-        super().__init__(templateStr)
+    def __init__(self, template_str):
+        super().__init__(template_str)
 
-    def alignToContext(self, ctxt: NetworkContext,
-                       operatorRepresentation: OperatorRepresentation) -> tuple[NetworkContext, dict]:
+    def align_to_context(self, ctxt: NetworkContext, op_repr: OperatorRepresentation) -> tuple[NetworkContext, dict]:
         ctxt = ctxt.copy()
-        return ctxt, operatorRepresentation, []
+        return ctxt, op_repr, []
 
 
-referenceTemplate = _ITAPartialMaxTemplate("""
+reference_template = _ITAPartialMaxTemplate("""
 // ITAPartialMax (Name: ${nodeName}, Op: ${nodeOp})
-SINGLE_CORE ITAPartialMax_s${data_in_type.referencedType.typeWidth}(${data_in}, ${data_out}, ${size}, ${lastDimLength}, ${group_width}, ${n_levels});
+SINGLE_CORE ITAPartialMax_s${data_in_type.referenced_type.type_width}(${data_in}, ${data_out}, ${size}, ${lastDimLength}, ${group_width}, ${n_levels});
 """)

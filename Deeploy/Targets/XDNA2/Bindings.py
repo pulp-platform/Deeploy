@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from Deeploy.AbstractDataTypes import PointerClass
+from Deeploy.AbstractDataTypes import pointer_class
 from Deeploy.CommonExtensions.DataTypes import bfloat16_t
 from Deeploy.DeeployTypes import NodeBinding
 from Deeploy.MLIRAIETypes import MLIRCodeTransformation
@@ -17,31 +17,31 @@ _ADD_OUTPUT_KEYS = ['data_out']
 
 # JUNGVI: TODO: This logic should not be boiled down for 1 operator but should be applied on every nodes of the network
 # Likewise the kernelName and object file name should be specified in the node template of each operator.
-XDNA2Transformer = MLIRCodeTransformation(
-    devicePasses = [
+xdna2_transformer = MLIRCodeTransformation(
+    device_passes = [
         MLIRObjectFifoPass(
-            inputTensorKeys = _ADD_INPUT_KEYS,
-            outputTensorKeys = _ADD_OUTPUT_KEYS,
-            kernelFuncName = "eltwise_add_bf16_vector",
-            kernelObjFile = "add.o",
+            input_tensor_keys = _ADD_INPUT_KEYS,
+            output_tensor_keys = _ADD_OUTPUT_KEYS,
+            kernel_func_name = "eltwise_add_bf16_vector",
+            kernel_obj_file = "add.o",
         ),
         MLIRComputeCorePass(
-            inputTensorKeys = _ADD_INPUT_KEYS,
-            outputTensorKeys = _ADD_OUTPUT_KEYS,
+            input_tensor_keys = _ADD_INPUT_KEYS,
+            output_tensor_keys = _ADD_OUTPUT_KEYS,
         ),
     ],
-    runtimeSequencePasses = [
+    runtime_sequence_passes = [
         MLIRRuntimeSequencePass(
-            inputTensorKeys = _ADD_INPUT_KEYS,
-            outputTensorKeys = _ADD_OUTPUT_KEYS,
+            input_tensor_keys = _ADD_INPUT_KEYS,
+            output_tensor_keys = _ADD_OUTPUT_KEYS,
         ),
     ],
 )
 
-XDNA2AddBindings = [
+xdna2_add_bindings = [
     NodeBinding(
-        XDNA2AddChecker([PointerClass(bfloat16_t), PointerClass(bfloat16_t)], [PointerClass(bfloat16_t)]),
-        AddTemplate.referenceTemplate,
-        XDNA2Transformer,
+        XDNA2AddChecker([pointer_class(bfloat16_t), pointer_class(bfloat16_t)], [pointer_class(bfloat16_t)]),
+        AddTemplate.reference_template,
+        xdna2_transformer,
     )
 ]

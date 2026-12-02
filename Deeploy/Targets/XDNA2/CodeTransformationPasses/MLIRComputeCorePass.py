@@ -52,56 +52,56 @@ class MLIRComputeCorePass(MLIRCodeTransformationPass):
         Keys that name output tensors.
     """
 
-    def __init__(self, inputTensorKeys: list[str], outputTensorKeys: list[str]) -> None:
-        self.inputTensorKeys = inputTensorKeys
-        self.outputTensorKeys = outputTensorKeys
+    def __init__(self, input_tensor_keys: list[str], output_tensor_keys: list[str]) -> None:
+        self.input_tensor_keys = input_tensor_keys
+        self.output_tensor_keys = output_tensor_keys
 
-    def apply(self, ctxt: NetworkContext, mlirBlock: MLIRExecutionBlock,
+    def apply(self, ctxt: NetworkContext, mlir_block: MLIRExecutionBlock,
               name: str) -> tuple[NetworkContext, MLIRExecutionBlock]:
-        computeTile = mlirBlock.computeTile
-        tileSize = mlirBlock.tileSize
-        numTiles = mlirBlock.numTiles
-        opRepr = mlirBlock.operatorRepresentation
-        template = mlirBlock.template
+        compute_tile = mlir_block.compute_tile
+        tile_size = mlir_block.tile_size
+        num_tiles = mlir_block.num_tiles
+        op_repr = mlir_block.op_repr
+        template = mlir_block.template
 
         # Use the first tensor's type as representative tile memref type
-        firstKey = self.inputTensorKeys[0]
-        tileTy = mlirBlock.fifoTypes[firstKey]
+        first_key = self.input_tensor_keys[0]
+        tile_ty = mlir_block.fifo_types[first_key]
 
-        @aie_d.core(computeTile)
+        @aie_d.core(compute_tile)
         def _core():
-            subviewTy = aie_d.ObjectFifoSubviewType.get(tileTy)
+            subview_ty = aie_d.ObjectFifoSubviewType.get(tile_ty)
             for _ in scf_d.for_(0, 0x7FFFFFFFFFFFFFFF, 1):
-                for _ in scf_d.for_(0, numTiles, 1):
+                for _ in scf_d.for_(0, num_tiles, 1):
                     # Acquire all input FIFO elements
-                    acquiredElements = {}
-                    for key in self.inputTensorKeys:
-                        fifoName = mlirBlock.fifoMap[key]
-                        acq = aie_d.objectfifo_acquire(subviewTy, aie_d.ObjectFifoPort.Consume, fifoName, 1)
-                        acquiredElements[key] = aie_d.objectfifo_subview_access(tileTy, acq, 0)
+                    acquired_elements = {}
+                    for key in self.input_tensor_keys:
+                        fifo_name = mlir_block.fifo_map[key]
+                        acq = aie_d.objectfifo_acquire(subview_ty, aie_d.ObjectFifoPort.Consume, fifo_name, 1)
+                        acquired_elements[key] = aie_d.objectfifo_subview_access(tile_ty, acq, 0)
 
                     # Acquire all output FIFO elements
-                    for key in self.outputTensorKeys:
-                        fifoName = mlirBlock.fifoMap[key]
-                        acq = aie_d.objectfifo_acquire(subviewTy, aie_d.ObjectFifoPort.Produce, fifoName, 1)
-                        acquiredElements[key] = aie_d.objectfifo_subview_access(tileTy, acq, 0)
+                    for key in self.output_tensor_keys:
+                        fifo_name = mlir_block.fifo_map[key]
+                        acq = aie_d.objectfifo_acquire(subview_ty, aie_d.ObjectFifoPort.Produce, fifo_name, 1)
+                        acquired_elements[key] = aie_d.objectfifo_subview_access(tile_ty, acq, 0)
 
                     # Build modified opRepr: replace tensor names with MLIR
                     # values, replace size with tile size.  This mirrors the
                     # C backend's TilingVariableReplacement pass.
-                    modifiedOpRepr = {**opRepr, 'size': tileSize, **acquiredElements}
+                    modified_op_repr = {**op_repr, 'size': tile_size, **acquired_elements}
 
                     # Call the template — it only emits func_d.call()
-                    template.emit(modifiedOpRepr)
+                    template.emit(modified_op_repr)
 
                     # Release all inputs
-                    for key in self.inputTensorKeys:
-                        aie_d.objectfifo_release(aie_d.ObjectFifoPort.Consume, mlirBlock.fifoMap[key], 1)
+                    for key in self.input_tensor_keys:
+                        aie_d.objectfifo_release(aie_d.ObjectFifoPort.Consume, mlir_block.fifo_map[key], 1)
                     # Release all outputs
-                    for key in self.outputTensorKeys:
-                        aie_d.objectfifo_release(aie_d.ObjectFifoPort.Produce, mlirBlock.fifoMap[key], 1)
+                    for key in self.output_tensor_keys:
+                        aie_d.objectfifo_release(aie_d.ObjectFifoPort.Produce, mlir_block.fifo_map[key], 1)
 
                     scf_d.yield_([])
                 scf_d.yield_([])
 
-        return ctxt, mlirBlock
+        return ctxt, mlir_block

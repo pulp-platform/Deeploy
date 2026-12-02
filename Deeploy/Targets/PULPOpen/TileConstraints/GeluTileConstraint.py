@@ -7,6 +7,6 @@ from Deeploy.Targets.Generic.TileConstraints.BOPTileConstraint import BOPTileCon
 
 class GeluGradTileConstraint(BOPTileConstraint):
 
-    dataIn1Name = 'grad_in'
-    dataIn2Name = 'data_in'
-    dataOutName = 'grad_out'
+    data_in1_name = 'grad_in'
+    data_in2_name = 'data_in'
+    data_out_name = 'grad_out'

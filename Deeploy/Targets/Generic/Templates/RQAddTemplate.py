@@ -7,17 +7,17 @@ from Deeploy.DeeployTypes import NetworkContext, NodeTemplate, OperatorRepresent
 
 class RQAddTemplate(NodeTemplate):
 
-    def __init__(self, templateStr):
-        super().__init__(templateStr)
+    def __init__(self, template_str):
+        super().__init__(template_str)
 
-    def alignToContext(self, ctxt: NetworkContext,
-                       operatorRepresentation: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
+    def align_to_context(self, ctxt: NetworkContext,
+                         op_repr: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
         # Extract signedness information of input, weights and output
-        signedI2 = ctxt.lookup(operatorRepresentation['data_in_2'])._type.referencedType.typeMin < 0
-        signedI = ctxt.lookup(operatorRepresentation['data_in_1'])._type.referencedType.typeMin < 0
-        signedO = ctxt.lookup(operatorRepresentation['data_out'])._type.referencedType.typeMin < 0
-        operatorRepresentation['input_2_signed'] = signedI2
-        operatorRepresentation['input_signed'] = signedI
-        operatorRepresentation['output_signed'] = signedO
+        signed_i2 = ctxt.lookup(op_repr['data_in_2'])._type.referenced_type.type_min < 0
+        signed_i = ctxt.lookup(op_repr['data_in_1'])._type.referenced_type.type_min < 0
+        signed_o = ctxt.lookup(op_repr['data_out'])._type.referenced_type.type_min < 0
+        op_repr['input_2_signed'] = signed_i2
+        op_repr['input_signed'] = signed_i
+        op_repr['output_signed'] = signed_o
 
-        return ctxt, operatorRepresentation, []
+        return ctxt, op_repr, []

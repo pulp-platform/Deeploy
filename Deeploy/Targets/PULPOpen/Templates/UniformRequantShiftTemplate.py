@@ -7,45 +7,45 @@ from Deeploy.DeeployTypes import NetworkContext, NodeTemplate, OperatorRepresent
 
 class _UniformRequantShiftTemplate(NodeTemplate):
 
-    def __init__(self, templateStr):
-        super().__init__(templateStr)
+    def __init__(self, template_str):
+        super().__init__(template_str)
 
-    def alignToContext(self, ctxt: NetworkContext,
-                       operatorRepresentation: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
+    def align_to_context(self, ctxt: NetworkContext,
+                         op_repr: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
 
-        data_in = ctxt.lookup(operatorRepresentation['data_in'])
-        data_out = ctxt.lookup(operatorRepresentation['data_out'])
+        data_in = ctxt.lookup(op_repr['data_in'])
+        data_out = ctxt.lookup(op_repr['data_out'])
 
-        operatorRepresentation["signedI"] = data_in._type.referencedType.typeMin < 0
-        operatorRepresentation["signedO"] = data_out._type.referencedType.typeMin < 0
+        op_repr["signedI"] = data_in._type.referenced_type.type_min < 0
+        op_repr["signedO"] = data_out._type.referenced_type.type_min < 0
 
-        operatorRepresentation['input_offset'] = 0
-        if hasattr(data_in, "_signed") and hasattr(data_in, "nLevels"):
-            operatorRepresentation['input_offset'] = (data_in._signed == 0) * int(data_in.nLevels / 2)
-        operatorRepresentation['output_offset'] = 0
-        if hasattr(data_out, "_signed") and hasattr(data_out, "nLevels"):
-            operatorRepresentation['output_offset'] = -(data_out._signed == 0) * operatorRepresentation['n_levels'] // 2
+        op_repr['input_offset'] = 0
+        if hasattr(data_in, "_signed") and hasattr(data_in, "n_levels"):
+            op_repr['input_offset'] = (data_in._signed == 0) * int(data_in.n_levels / 2)
+        op_repr['output_offset'] = 0
+        if hasattr(data_out, "_signed") and hasattr(data_out, "n_levels"):
+            op_repr['output_offset'] = -(data_out._signed == 0) * op_repr['n_levels'] // 2
 
-        if operatorRepresentation["signed"]:
-            operatorRepresentation['output_min'] = -(operatorRepresentation['n_levels'] // 2)
-            operatorRepresentation['output_max'] = (operatorRepresentation['n_levels'] // 2) - 1
+        if op_repr["signed"]:
+            op_repr['output_min'] = -(op_repr['n_levels'] // 2)
+            op_repr['output_max'] = (op_repr['n_levels'] // 2) - 1
         else:
-            operatorRepresentation['output_min'] = 0
-            operatorRepresentation['output_max'] = operatorRepresentation['n_levels'] - 1
+            op_repr['output_min'] = 0
+            op_repr['output_max'] = op_repr['n_levels'] - 1
 
-        operatorRepresentation['mul_immediate'] = ctxt.lookup(operatorRepresentation['mul']).values.flatten()[0]
-        operatorRepresentation['add_immediate'] = ctxt.lookup(operatorRepresentation['add']).values.flatten()[0]
+        op_repr['mul_immediate'] = ctxt.lookup(op_repr['mul']).values.flatten()[0]
+        op_repr['add_immediate'] = ctxt.lookup(op_repr['add']).values.flatten()[0]
 
         # JUNGVI: Don't tile the mul and add tensors in case of uniform requantization
-        mul_buffer = ctxt.lookup(operatorRepresentation['mul'])
-        add_buffer = ctxt.lookup(operatorRepresentation['add'])
+        mul_buffer = ctxt.lookup(op_repr['mul'])
+        add_buffer = ctxt.lookup(op_repr['add'])
         mul_buffer._deploy = False
         add_buffer._deploy = False
 
-        return ctxt, operatorRepresentation, []
+        return ctxt, op_repr, []
 
 
-referenceTemplate = _UniformRequantShiftTemplate("""
+reference_template = _UniformRequantShiftTemplate("""
 <%
 if isinstance(log2D, int):
     log2Dstring = log2D
@@ -59,5 +59,5 @@ add_int_immediate = int(add_immediate)
 %>
 
 // UniformRequantShift (Name: ${nodeName}, Op: ${nodeOp})
-UniformRequantShift_${inSignage}${data_in_type.referencedType.typeWidth}_${outSignage}${data_out_type.referencedType.typeWidth}(${data_in}, ${size}, ${mul_int_immediate}, ${add_int_immediate}, ${data_out}, ${log2Dstring}, ${channel_width}, 0, 0 , ${output_min}, ${output_max}, 1);
+UniformRequantShift_${inSignage}${data_in_type.referenced_type.type_width}_${outSignage}${data_out_type.referenced_type.type_width}(${data_in}, ${size}, ${mul_int_immediate}, ${add_int_immediate}, ${data_out}, ${log2Dstring}, ${channel_width}, 0, 0 , ${output_min}, ${output_max}, 1);
 """)

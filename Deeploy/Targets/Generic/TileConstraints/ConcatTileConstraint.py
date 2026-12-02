@@ -6,7 +6,7 @@ import copy
 
 import numpy as np
 
-from Deeploy.AbstractDataTypes import PointerClass
+from Deeploy.AbstractDataTypes import pointer_class
 from Deeploy.CommonExtensions.DataTypes import uint16_t
 from Deeploy.DeeployTypes import NetworkContext, OperatorRepresentation
 from Deeploy.TilingExtension.MemoryConstraints import NodeMemoryConstraint
@@ -18,101 +18,102 @@ from Deeploy.TilingExtension.TilingCodegen import AbsoluteHyperRectangle, Tiling
 class ConcatTileConstraint(TileConstraint):
 
     @staticmethod
-    def addGeometricalConstraint(tilerModel: TilerModel, parseDict: dict, ctxt: NetworkContext) -> TilerModel:
+    def add_geometrical_constraint(tiler_model: TilerModel, parse_dict: dict, ctxt: NetworkContext) -> TilerModel:
 
-        inputBuffer1Name = parseDict['data_in_1']
-        inputBuffer2Name = parseDict['data_in_2']
-        outputBufferName = parseDict['data_out']
+        input_buffer1_name = parse_dict['data_in_1']
+        input_buffer2_name = parse_dict['data_in_2']
+        output_buffer_name = parse_dict['data_out']
 
-        for bufferName in [inputBuffer1Name, inputBuffer2Name, outputBufferName]:
-            tilerModel.addTensorDimToModel(ctxt, bufferName)
+        for buffer_name in [input_buffer1_name, input_buffer2_name, output_buffer_name]:
+            tiler_model.add_tensor_dim_to_model(ctxt, buffer_name)
 
-        input1Shape = ctxt.lookup(inputBuffer1Name).shape
-        outputShape = ctxt.lookup(outputBufferName).shape
+        input1_shape = ctxt.lookup(input_buffer1_name).shape
+        output_shape = ctxt.lookup(output_buffer_name).shape
 
-        axis = parseDict['axis']
-        posAxis = axis if axis >= 0 else len(input1Shape) + axis
+        axis = parse_dict['axis']
+        pos_axis = axis if axis >= 0 else len(input1_shape) + axis
 
-        for dim in range(len(input1Shape)):
-            inputDim1Var = tilerModel.getTensorDimVar(tensorName = inputBuffer1Name, dimIdx = dim)
-            inputDim2Var = tilerModel.getTensorDimVar(tensorName = inputBuffer2Name, dimIdx = dim)
-            outputDimVar = tilerModel.getTensorDimVar(tensorName = outputBufferName, dimIdx = dim)
+        for dim in range(len(input1_shape)):
+            input_dim1_var = tiler_model.get_tensor_dim_var(tensor_name = input_buffer1_name, dim_idx = dim)
+            input_dim2_var = tiler_model.get_tensor_dim_var(tensor_name = input_buffer2_name, dim_idx = dim)
+            output_dim_var = tiler_model.get_tensor_dim_var(tensor_name = output_buffer_name, dim_idx = dim)
 
-            if dim == posAxis:
-                tilerModel.addConstraint(inputDim1Var + inputDim2Var == outputDimVar)
+            if dim == pos_axis:
+                tiler_model.add_constraint(input_dim1_var + input_dim2_var == output_dim_var)
             else:
-                tilerModel.addConstraint(inputDim1Var == outputDimVar)
-                tilerModel.addConstraint(inputDim2Var == inputDim1Var)
+                tiler_model.add_constraint(input_dim1_var == output_dim_var)
+                tiler_model.add_constraint(input_dim2_var == input_dim1_var)
 
-        for dim in range(posAxis, len(input1Shape), 1):
+        for dim in range(pos_axis, len(input1_shape), 1):
 
-            inputDim1Var = tilerModel.getTensorDimVar(tensorName = inputBuffer1Name, dimIdx = dim)
-            inputDim2Var = tilerModel.getTensorDimVar(tensorName = inputBuffer2Name, dimIdx = dim)
-            outputDimVar = tilerModel.getTensorDimVar(tensorName = outputBufferName, dimIdx = dim)
+            input_dim1_var = tiler_model.get_tensor_dim_var(tensor_name = input_buffer1_name, dim_idx = dim)
+            input_dim2_var = tiler_model.get_tensor_dim_var(tensor_name = input_buffer2_name, dim_idx = dim)
+            output_dim_var = tiler_model.get_tensor_dim_var(tensor_name = output_buffer_name, dim_idx = dim)
 
-            tilerModel.addConstraint(inputDim1Var == input1Shape[dim])
-            tilerModel.addConstraint(outputDimVar == outputShape[dim])
+            tiler_model.add_constraint(input_dim1_var == input1_shape[dim])
+            tiler_model.add_constraint(output_dim_var == output_shape[dim])
 
-        return tilerModel
+        return tiler_model
 
     @classmethod
-    def serializeTilingSolution(
-            cls, tilingSolution: NodeMemoryConstraint, absoluteOutputCubes: list[AbsoluteHyperRectangle],
-            targetMemLevel: str, ctxt: NetworkContext,
-            operatorRepresentation: OperatorRepresentation) -> tuple[VariableReplacementScheme, TilingSchedule]:
-        outputCubes = [cube.rectangle for cube in absoluteOutputCubes]
+    def serialize_tiling_solution(cls, tiling_solution: NodeMemoryConstraint,
+                                  absolute_output_cubes: list[AbsoluteHyperRectangle], target_mem_level: str,
+                                  ctxt: NetworkContext,
+                                  op_repr: OperatorRepresentation) -> tuple[VariableReplacementScheme, TilingSchedule]:
+        output_cubes = [cube.rectangle for cube in absolute_output_cubes]
 
-        addrNames = ['data_in_1', 'data_in_2', 'data_out']
-        inputBaseOffsets, outputBaseOffsets = cls.extractBaseAddr(tilingSolution, targetMemLevel,
-                                                                  operatorRepresentation, addrNames)
+        addr_names = ['data_in_1', 'data_in_2', 'data_out']
+        input_base_offsets, output_base_offsets = cls.extract_base_addr(tiling_solution, target_mem_level, op_repr,
+                                                                        addr_names)
 
         replacements = {"iterations": [], "in1TransferLength": [], "in2TransferLength": []}
-        replacementTypes = {
-            "iterations": PointerClass(uint16_t),
-            "in1TransferLength": PointerClass(uint16_t),
-            "in2TransferLength": PointerClass(uint16_t)
+        replacement_types = {
+            "iterations": pointer_class(uint16_t),
+            "in1TransferLength": pointer_class(uint16_t),
+            "in2TransferLength": pointer_class(uint16_t)
         }
 
-        in1Shape = ctxt.lookup(operatorRepresentation['data_in_1']).shape
-        in2Shape = ctxt.lookup(operatorRepresentation['data_in_2']).shape
+        in1_shape = ctxt.lookup(op_repr['data_in_1']).shape
+        in2_shape = ctxt.lookup(op_repr['data_in_2']).shape
 
-        dataIn1 = ctxt.lookup(operatorRepresentation['data_in_1'])
-        dataIn2 = ctxt.lookup(operatorRepresentation['data_in_2'])
+        data_in1 = ctxt.lookup(op_repr['data_in_1'])
+        data_in2 = ctxt.lookup(op_repr['data_in_2'])
 
-        axis = operatorRepresentation['axis']
-        posAxis = axis if axis >= 0 else len(in1Shape) + axis
+        axis = op_repr['axis']
+        pos_axis = axis if axis >= 0 else len(in1_shape) + axis
 
-        for cube in outputCubes:
-            newIterations = np.prod(cube.dims[:axis])
-            replacements["iterations"].append(newIterations)
+        for cube in output_cubes:
+            new_iterations = np.prod(cube.dims[:axis])
+            replacements["iterations"].append(new_iterations)
 
-        inputLoadSchedule = []
-        outputLoadSchedule = []
+        input_load_schedule = []
+        output_load_schedule = []
 
-        for cube in outputCubes:
+        for cube in output_cubes:
 
-            in1Cube = copy.deepcopy(cube)
-            in2Cube = copy.deepcopy(cube)
+            in1_cube = copy.deepcopy(cube)
+            in2_cube = copy.deepcopy(cube)
 
-            if posAxis < (len(in1Shape) - 1):
-                in1Cube.dims = (*in1Cube.dims[:posAxis], in1Shape[posAxis], *in1Cube.dims[posAxis + 1:])
-                in2Cube.dims = (*in2Cube.dims[:posAxis], in2Shape[posAxis], *in2Cube.dims[posAxis + 1:])
+            if pos_axis < (len(in1_shape) - 1):
+                in1_cube.dims = (*in1_cube.dims[:pos_axis], in1_shape[pos_axis], *in1_cube.dims[pos_axis + 1:])
+                in2_cube.dims = (*in2_cube.dims[:pos_axis], in2_shape[pos_axis], *in2_cube.dims[pos_axis + 1:])
 
             else:
-                in1Cube.dims = (*in1Cube.dims[:posAxis], in1Shape[posAxis])
-                in2Cube.dims = (*in2Cube.dims[:posAxis], in2Shape[posAxis])
+                in1_cube.dims = (*in1_cube.dims[:pos_axis], in1_shape[pos_axis])
+                in2_cube.dims = (*in2_cube.dims[:pos_axis], in2_shape[pos_axis])
 
             replacements["in1TransferLength"].append(
-                np.prod(in1Cube.dims[posAxis:]) * (dataIn1._type.referencedType.typeWidth // 8))
+                np.prod(in1_cube.dims[pos_axis:]) * (data_in1._type.referenced_type.type_width // 8))
             replacements["in2TransferLength"].append(
-                np.prod(in2Cube.dims[posAxis:]) * (dataIn2._type.referencedType.typeWidth // 8))
+                np.prod(in2_cube.dims[pos_axis:]) * (data_in2._type.referenced_type.type_width // 8))
 
-            inputLoadSchedule.append({"data_in_1": in1Cube, "data_in_2": in2Cube})
+            input_load_schedule.append({"data_in_1": in1_cube, "data_in_2": in2_cube})
 
-        for out in outputCubes:
-            outputLoadSchedule.append({"data_out": out})
+        for out in output_cubes:
+            output_load_schedule.append({"data_out": out})
 
-        tilingSchedule = TilingSchedule(inputBaseOffsets, outputBaseOffsets, inputLoadSchedule, outputLoadSchedule)
-        variableReplacementSchedule = VariableReplacementScheme(replacements, replacementTypes)
+        tiling_schedule = TilingSchedule(input_base_offsets, output_base_offsets, input_load_schedule,
+                                         output_load_schedule)
+        variable_replacement_schedule = VariableReplacementScheme(replacements, replacement_types)
 
-        return variableReplacementSchedule, tilingSchedule
+        return variable_replacement_schedule, tiling_schedule

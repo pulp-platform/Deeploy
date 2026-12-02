@@ -7,17 +7,17 @@ from Deeploy.DeeployTypes import NetworkContext, NodeTemplate, OperatorRepresent
 
 class PULPMaxPoolTemplate(NodeTemplate):
 
-    def __init__(self, templateStr):
-        super().__init__(templateStr)
+    def __init__(self, template_str):
+        super().__init__(template_str)
 
-    def alignToContext(self, ctxt: NetworkContext,
-                       operatorRepresentation: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
-        signedI = ctxt.lookup(operatorRepresentation['data_in'])._type.referencedType.typeMin < 0
-        operatorRepresentation['input_signed'] = signedI
-        return ctxt, operatorRepresentation, []
+    def align_to_context(self, ctxt: NetworkContext,
+                         op_repr: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
+        signed_i = ctxt.lookup(op_repr['data_in'])._type.referenced_type.type_min < 0
+        op_repr['input_signed'] = signed_i
+        return ctxt, op_repr, []
 
 
-PULPMaxPool2D_8_Template = PULPMaxPoolTemplate("""
+pulp_max_pool2d_8_template = PULPMaxPoolTemplate("""
 // PULP NN MaxPool 2D
 <%
 signatureString = ''
@@ -29,7 +29,7 @@ else:
 pulp_nn_maxpool${signatureString}(${data_in}, ${data_out}, ${dim_im_in_y}, ${dim_im_in_x}, ${ch_im_in}, ${dim_im_out_y}, ${dim_im_out_x}, ${dim_kernel_y}, ${dim_kernel_x}, ${padding_y_top}, ${padding_y_bottom}, ${padding_x_left}, ${padding_x_right}, ${stride_y}, ${stride_x});
 """)
 
-PULPMaxPool1D_8_Template = PULPMaxPoolTemplate("""
+pulp_max_pool1d_8_template = PULPMaxPoolTemplate("""
 // PULP NN MaxPool 1D
 <%
 signatureString = ''

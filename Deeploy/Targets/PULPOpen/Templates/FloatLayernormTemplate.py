@@ -4,9 +4,9 @@
 
 from Deeploy.DeeployTypes import NodeTemplate
 
-referenceTemplate = NodeTemplate("""
+reference_template = NodeTemplate("""
 // Float Layernorm (Name: ${nodeName}, Op: ${nodeOp})
-PULP_Layernorm_fp${data_in_type.referencedType.typeWidth}_fp${data_out_type.referencedType.typeWidth}(
+PULP_Layernorm_fp${data_in_type.referenced_type.type_width}_fp${data_out_type.referenced_type.type_width}(
     ${data_in},
     ${data_out},
     ${weight},
@@ -17,7 +17,7 @@ PULP_Layernorm_fp${data_in_type.referencedType.typeWidth}_fp${data_out_type.refe
 );
 """)
 
-referenceGradTemplate = NodeTemplate("""
+reference_grad_template = NodeTemplate("""
 // FloatLayernormGrad Parallel (Name: ${nodeName}, Op: ${nodeOp})
 
 int8_t ${nodeName}_core_id = pi_core_id();
@@ -33,12 +33,12 @@ int32_t ${nodeName}_elem_start = ${nodeName}_start * ${lastDimLength};
 int32_t ${nodeName}_elem_end = ${nodeName}_end * ${lastDimLength};
 int32_t ${nodeName}_elem_count = ${nodeName}_elem_end - ${nodeName}_elem_start;
 
-const float${grad_in_type.referencedType.typeWidth}_t* ${nodeName}_grad_in_ptr = ${grad_in} + ${nodeName}_elem_start;
-const float${data_in_type.referencedType.typeWidth}_t* ${nodeName}_data_in_ptr = ${data_in} + ${nodeName}_elem_start;
-float${grad_out_type.referencedType.typeWidth}_t* ${nodeName}_grad_out_ptr = ${grad_out} + ${nodeName}_elem_start;
+const float${grad_in_type.referenced_type.type_width}_t* ${nodeName}_grad_in_ptr = ${grad_in} + ${nodeName}_elem_start;
+const float${data_in_type.referenced_type.type_width}_t* ${nodeName}_data_in_ptr = ${data_in} + ${nodeName}_elem_start;
+float${grad_out_type.referenced_type.type_width}_t* ${nodeName}_grad_out_ptr = ${grad_out} + ${nodeName}_elem_start;
 
 if (${nodeName}_elem_count > 0) {
-  LayernormGrad_fp${grad_in_type.referencedType.typeWidth}_fp${grad_out_type.referencedType.typeWidth}(
+  LayernormGrad_fp${grad_in_type.referenced_type.type_width}_fp${grad_out_type.referenced_type.type_width}(
       ${nodeName}_grad_in_ptr,     // Upstream gradient (dy)
       ${nodeName}_data_in_ptr,     // Original input (x)
       ${nodeName}_grad_out_ptr,    // Output gradient (dx)

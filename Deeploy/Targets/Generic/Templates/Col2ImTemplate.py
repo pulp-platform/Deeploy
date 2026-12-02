@@ -6,27 +6,27 @@ from Deeploy.AbstractDataTypes import FloatImmediate
 from Deeploy.DeeployTypes import NetworkContext, NodeTemplate, OperatorRepresentation
 
 
-def _typeSuffix(ref_type) -> str:
+def _type_suffix(ref_type) -> str:
     if issubclass(ref_type, FloatImmediate):
-        return f'fp{ref_type.typeWidth}'
+        return f'fp{ref_type.type_width}'
     elif ref_type.signed:
-        return f's{ref_type.typeWidth}'
+        return f's{ref_type.type_width}'
     else:
-        return f'u{ref_type.typeWidth}'
+        return f'u{ref_type.type_width}'
 
 
 class _Col2ImTemplate(NodeTemplate):
 
-    def alignToContext(self, ctxt: NetworkContext,
-                       operatorRepresentation: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
+    def align_to_context(self, ctxt: NetworkContext,
+                         op_repr: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
 
-        data_in = ctxt.lookup(operatorRepresentation['data_in'])
-        operatorRepresentation['type_suffix'] = _typeSuffix(data_in._type.referencedType)
+        data_in = ctxt.lookup(op_repr['data_in'])
+        op_repr['type_suffix'] = _type_suffix(data_in._type.referenced_type)
 
-        return ctxt, operatorRepresentation, []
+        return ctxt, op_repr, []
 
 
-referenceTemplate = _Col2ImTemplate("""
+reference_template = _Col2ImTemplate("""
 // Col2Im (Name: ${nodeName}, Op: ${nodeOp})
 Col2Im_${type_suffix}(
     ${data_in}, ${data_out},

@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from Deeploy.AbstractDataTypes import PointerClass
+from Deeploy.AbstractDataTypes import pointer_class
 from Deeploy.CommonExtensions.DataTypes import uint32_t
 from Deeploy.DeeployTypes import NetworkContext, OperatorRepresentation
 from Deeploy.TilingExtension.MemoryConstraints import NodeMemoryConstraint
@@ -15,114 +15,114 @@ from Deeploy.TilingExtension.TilingCodegen import AbsoluteHyperRectangle, HyperR
 class RqGemmTileConstraint(TileConstraint):
 
     @staticmethod
-    def addGeometricalConstraint(tilerModel: TilerModel, parseDict: dict, ctxt: NetworkContext) -> TilerModel:
+    def add_geometrical_constraint(tiler_model: TilerModel, parse_dict: dict, ctxt: NetworkContext) -> TilerModel:
 
         # Get to-be-tiled tensor's buffers
-        bufferA = ctxt.lookup(name = parseDict['A'])
-        bufferB = ctxt.lookup(name = parseDict['B'])
-        bufferY = ctxt.lookup(name = parseDict['data_out'])
+        buffer_a = ctxt.lookup(name = parse_dict['A'])
+        buffer_b = ctxt.lookup(name = parse_dict['B'])
+        buffer_y = ctxt.lookup(name = parse_dict['data_out'])
 
         # Add I/O dimensions to the model as variables
-        for bufferName in [bufferA.name, bufferB.name, bufferY.name]:
-            tilerModel.addTensorDimToModel(ctxt, bufferName)
+        for buffer_name in [buffer_a.name, buffer_b.name, buffer_y.name]:
+            tiler_model.add_tensor_dim_to_model(ctxt, buffer_name)
 
-        dimCountA = len(bufferA.shape)
-        if parseDict['transA'] == 0:
-            heightIdxA, widthIdxA = dimCountA - 2, dimCountA - 1
+        dim_count_a = len(buffer_a.shape)
+        if parse_dict['transA'] == 0:
+            height_idx_a, width_idx_a = dim_count_a - 2, dim_count_a - 1
         else:
-            heightIdxA, widthIdxA = dimCountA - 1, dimCountA - 2
-        AHeightDimVar = tilerModel.getTensorDimVar(tensorName = bufferA.name, dimIdx = heightIdxA)
-        AWidthDimVar = tilerModel.getTensorDimVar(tensorName = bufferA.name, dimIdx = widthIdxA)
+            height_idx_a, width_idx_a = dim_count_a - 1, dim_count_a - 2
+        a_height_dim_var = tiler_model.get_tensor_dim_var(tensor_name = buffer_a.name, dim_idx = height_idx_a)
+        a_width_dim_var = tiler_model.get_tensor_dim_var(tensor_name = buffer_a.name, dim_idx = width_idx_a)
 
-        dimCountB = len(bufferB.shape)
-        if parseDict['transB'] == 0:
-            heightIdxB, widthIdxB = dimCountB - 2, dimCountB - 1
+        dim_count_b = len(buffer_b.shape)
+        if parse_dict['transB'] == 0:
+            height_idx_b, width_idx_b = dim_count_b - 2, dim_count_b - 1
         else:
-            heightIdxB, widthIdxB = dimCountB - 1, dimCountB - 2
-        BHeightDimVar = tilerModel.getTensorDimVar(tensorName = bufferB.name, dimIdx = heightIdxB)
-        BWidthDimVar = tilerModel.getTensorDimVar(tensorName = bufferB.name, dimIdx = widthIdxB)
+            height_idx_b, width_idx_b = dim_count_b - 1, dim_count_b - 2
+        b_height_dim_var = tiler_model.get_tensor_dim_var(tensor_name = buffer_b.name, dim_idx = height_idx_b)
+        b_width_dim_var = tiler_model.get_tensor_dim_var(tensor_name = buffer_b.name, dim_idx = width_idx_b)
 
-        dimCountY = len(bufferY.shape)
-        heightIdxY, widthIdxY = dimCountY - 2, dimCountY - 1
-        YHeightDimVar = tilerModel.getTensorDimVar(tensorName = bufferY.name, dimIdx = heightIdxY)
-        YWidthDimVar = tilerModel.getTensorDimVar(tensorName = bufferY.name, dimIdx = widthIdxY)
+        dim_count_y = len(buffer_y.shape)
+        height_idx_y, width_idx_y = dim_count_y - 2, dim_count_y - 1
+        y_height_dim_var = tiler_model.get_tensor_dim_var(tensor_name = buffer_y.name, dim_idx = height_idx_y)
+        y_width_dim_var = tiler_model.get_tensor_dim_var(tensor_name = buffer_y.name, dim_idx = width_idx_y)
 
-        tilerModel.addConstraint(YHeightDimVar == AHeightDimVar)
-        tilerModel.addConstraint(YWidthDimVar == BWidthDimVar)
-        tilerModel.addConstraint(AWidthDimVar == BHeightDimVar)
+        tiler_model.add_constraint(y_height_dim_var == a_height_dim_var)
+        tiler_model.add_constraint(y_width_dim_var == b_width_dim_var)
+        tiler_model.add_constraint(a_width_dim_var == b_height_dim_var)
 
-        if 'C' in parseDict:
-            bufferC = ctxt.lookup(name = parseDict['C'])
+        if 'C' in parse_dict:
+            buffer_c = ctxt.lookup(name = parse_dict['C'])
 
-            tilerModel.addTensorDimToModel(ctxt, bufferC.name)
+            tiler_model.add_tensor_dim_to_model(ctxt, buffer_c.name)
 
-            dimCountC = len(bufferC.shape)
-            heightIdxC, widthIdxC = dimCountC - 2, dimCountC - 1
-            CHeightDimVar = tilerModel.getTensorDimVar(tensorName = bufferC.name, dimIdx = heightIdxC)
-            CWidthDimVar = tilerModel.getTensorDimVar(tensorName = bufferC.name, dimIdx = widthIdxC)
+            dim_count_c = len(buffer_c.shape)
+            height_idx_c, width_idx_c = dim_count_c - 2, dim_count_c - 1
+            c_height_dim_var = tiler_model.get_tensor_dim_var(tensor_name = buffer_c.name, dim_idx = height_idx_c)
+            c_width_dim_var = tiler_model.get_tensor_dim_var(tensor_name = buffer_c.name, dim_idx = width_idx_c)
 
-            tilerModel.addConstraint(CHeightDimVar == YHeightDimVar)
-            tilerModel.addConstraint(CWidthDimVar == YWidthDimVar)
+            tiler_model.add_constraint(c_height_dim_var == y_height_dim_var)
+            tiler_model.add_constraint(c_width_dim_var == y_width_dim_var)
 
-        bufferMul = ctxt.lookup(name = parseDict['mul'])
-        bufferAdd = ctxt.lookup(name = parseDict['add'])
+        buffer_mul = ctxt.lookup(name = parse_dict['mul'])
+        buffer_add = ctxt.lookup(name = parse_dict['add'])
 
         # Add I/O dimensions to the model as variables
-        for bufferName in [bufferMul.name, bufferAdd.name]:
-            tilerModel.addTensorDimToModel(ctxt, bufferName)
+        for buffer_name in [buffer_mul.name, buffer_add.name]:
+            tiler_model.add_tensor_dim_to_model(ctxt, buffer_name)
 
-        MulDimVar = tilerModel.getTensorDimVar(tensorName = bufferMul.name, dimIdx = 0)
-        AddDimVar = tilerModel.getTensorDimVar(tensorName = bufferAdd.name, dimIdx = 0)
+        mul_dim_var = tiler_model.get_tensor_dim_var(tensor_name = buffer_mul.name, dim_idx = 0)
+        add_dim_var = tiler_model.get_tensor_dim_var(tensor_name = buffer_add.name, dim_idx = 0)
 
-        tilerModel.addConstraint(MulDimVar == YHeightDimVar)
-        tilerModel.addConstraint(MulDimVar == AddDimVar)
+        tiler_model.add_constraint(mul_dim_var == y_height_dim_var)
+        tiler_model.add_constraint(mul_dim_var == add_dim_var)
 
-        return tilerModel
+        return tiler_model
 
     @staticmethod
-    def addPolicyConstraint(tilerModel: TilerModel, parseDict: dict, ctxt: NetworkContext) -> TilerModel:
-        bufferA = ctxt.lookup(name = parseDict['A'])
-        bufferY = ctxt.lookup(name = parseDict['data_out'])
+    def add_policy_constraint(tiler_model: TilerModel, parse_dict: dict, ctxt: NetworkContext) -> TilerModel:
+        buffer_a = ctxt.lookup(name = parse_dict['A'])
+        buffer_y = ctxt.lookup(name = parse_dict['data_out'])
 
-        dimCountA = len(bufferA.shape)
-        if parseDict['transA'] == 0:
-            heightIdxA, widthIdxA = dimCountA - 2, dimCountA - 1
+        dim_count_a = len(buffer_a.shape)
+        if parse_dict['transA'] == 0:
+            height_idx_a, width_idx_a = dim_count_a - 2, dim_count_a - 1
         else:
-            heightIdxA, widthIdxA = dimCountA - 1, dimCountA - 2
-        AHeightDimVar = tilerModel.getTensorDimVar(tensorName = bufferA.name, dimIdx = heightIdxA)
-        AWidthDimVar = tilerModel.getTensorDimVar(tensorName = bufferA.name, dimIdx = widthIdxA)
+            height_idx_a, width_idx_a = dim_count_a - 1, dim_count_a - 2
+        a_height_dim_var = tiler_model.get_tensor_dim_var(tensor_name = buffer_a.name, dim_idx = height_idx_a)
+        a_width_dim_var = tiler_model.get_tensor_dim_var(tensor_name = buffer_a.name, dim_idx = width_idx_a)
 
-        dimCountY = len(bufferY.shape)
-        heightIdxY, widthIdxY = dimCountY - 2, dimCountY - 1
-        YHeightDimVar = tilerModel.getTensorDimVar(tensorName = bufferY.name, dimIdx = heightIdxY)
-        YWidthDimVar = tilerModel.getTensorDimVar(tensorName = bufferY.name, dimIdx = widthIdxY)
+        dim_count_y = len(buffer_y.shape)
+        height_idx_y, width_idx_y = dim_count_y - 2, dim_count_y - 1
+        y_height_dim_var = tiler_model.get_tensor_dim_var(tensor_name = buffer_y.name, dim_idx = height_idx_y)
+        y_width_dim_var = tiler_model.get_tensor_dim_var(tensor_name = buffer_y.name, dim_idx = width_idx_y)
 
         # Full inner dimension
-        tilerModel.addConstraint(AWidthDimVar == AWidthDimVar.Max())
+        tiler_model.add_constraint(a_width_dim_var == a_width_dim_var.Max())
 
         # We parallelize over the output height dimension so try to keep it divisible by the number of cores (8)
-        if parseDict["M"] > 8:
-            tilerModel.addTileSizeDivisibleConstraint(parseDict,
-                                                      "M",
-                                                      YHeightDimVar,
-                                                      8,
-                                                      strategy = PerformanceHint(priority = 1))
+        if parse_dict["M"] > 8:
+            tiler_model.add_tile_size_divisible_constraint(parse_dict,
+                                                           "M",
+                                                           y_height_dim_var,
+                                                           8,
+                                                           strategy = PerformanceHint(priority = 1))
 
-        return tilerModel
+        return tiler_model
 
     @classmethod
-    def serializeTilingSolution(
-            cls, tilingSolution: NodeMemoryConstraint, absoluteOutputCubes: list[AbsoluteHyperRectangle],
-            targetMemLevel: str, ctxt: NetworkContext,
-            operatorRepresentation: OperatorRepresentation) -> tuple[VariableReplacementScheme, TilingSchedule]:
-        outputCubes = [cube.rectangle for cube in absoluteOutputCubes]
+    def serialize_tiling_solution(cls, tiling_solution: NodeMemoryConstraint,
+                                  absolute_output_cubes: list[AbsoluteHyperRectangle], target_mem_level: str,
+                                  ctxt: NetworkContext,
+                                  op_repr: OperatorRepresentation) -> tuple[VariableReplacementScheme, TilingSchedule]:
+        output_cubes = [cube.rectangle for cube in absolute_output_cubes]
 
-        addrNames = ['A', 'B', 'C', 'mul', 'add', 'data_out']
-        inputBaseOffsets, outputBaseOffsets = cls.extractBaseAddr(tilingSolution, targetMemLevel,
-                                                                  operatorRepresentation, addrNames)
+        addr_names = ['A', 'B', 'C', 'mul', 'add', 'data_out']
+        input_base_offsets, output_base_offsets = cls.extract_base_addr(tiling_solution, target_mem_level, op_repr,
+                                                                        addr_names)
 
-        NOffset = 0
-        NSize = operatorRepresentation["N"]
+        n_offset = 0
+        n_size = op_repr["N"]
 
         replacements = {
             "M": [],
@@ -130,50 +130,50 @@ class RqGemmTileConstraint(TileConstraint):
             "batch": [],
         }
 
-        replacementTypes = {
-            "M": PointerClass(uint32_t),
-            "O": PointerClass(uint32_t),
-            "batch": PointerClass(uint32_t),
+        replacement_types = {
+            "M": pointer_class(uint32_t),
+            "O": pointer_class(uint32_t),
+            "batch": pointer_class(uint32_t),
         }
 
-        inputLoadSchedule = []
-        outputLoadSchedule = []
+        input_load_schedule = []
+        output_load_schedule = []
 
-        for YCube in outputCubes:
-            assert len(YCube.offset) >= 2 or len(
-                YCube.offset) <= 3, f"Unsupported YCube dimensionality: {len(YCube.offset)}"
+        for y_cube in output_cubes:
+            assert len(y_cube.offset) >= 2 or len(
+                y_cube.offset) <= 3, f"Unsupported YCube dimensionality: {len(y_cube.offset)}"
 
-            MOffset, OOffset = YCube.offset[-2:]
-            MSize, OSize = YCube.dims[-2:]
+            m_offset, o_offset = y_cube.offset[-2:]
+            m_size, o_size = y_cube.dims[-2:]
 
-            replacements["M"].append(MSize)
-            replacements["O"].append(OSize)
+            replacements["M"].append(m_size)
+            replacements["O"].append(o_size)
 
-            if len(YCube.offset) == 3:
-                BatchOffset = YCube.offset[0]
-                BatchSize = YCube.dims[0]
+            if len(y_cube.offset) == 3:
+                batch_offset = y_cube.offset[0]
+                batch_size = y_cube.dims[0]
             else:
-                BatchOffset = 0
-                BatchSize = 1
+                batch_offset = 0
+                batch_size = 1
 
-            replacements["batch"].append(BatchSize)
+            replacements["batch"].append(batch_size)
 
-            if operatorRepresentation['transA'] == 0:
-                ACube = HyperRectangle((BatchOffset, MOffset, NOffset), (BatchSize, MSize, NSize))
+            if op_repr['transA'] == 0:
+                a_cube = HyperRectangle((batch_offset, m_offset, n_offset), (batch_size, m_size, n_size))
             else:
-                ACube = HyperRectangle((BatchOffset, NOffset, MOffset), (BatchSize, NSize, MSize))
+                a_cube = HyperRectangle((batch_offset, n_offset, m_offset), (batch_size, n_size, m_size))
 
-            if operatorRepresentation['transB'] == 0:
-                BCube = HyperRectangle((BatchOffset, NOffset, OOffset), (BatchSize, NSize, OSize))
+            if op_repr['transB'] == 0:
+                b_cube = HyperRectangle((batch_offset, n_offset, o_offset), (batch_size, n_size, o_size))
             else:
-                BCube = HyperRectangle((BatchOffset, OOffset, NOffset), (BatchSize, OSize, NSize))
+                b_cube = HyperRectangle((batch_offset, o_offset, n_offset), (batch_size, o_size, n_size))
 
-            MulCube = HyperRectangle((MOffset,), (MSize,))
-            AddCube = HyperRectangle((MOffset,), (MSize,))
+            mul_cube = HyperRectangle((m_offset,), (m_size,))
+            add_cube = HyperRectangle((m_offset,), (m_size,))
 
-            inputLoadSchedule.append({"A": ACube, "B": BCube, "C": YCube, "mul": MulCube, "add": AddCube})
-            outputLoadSchedule.append({"data_out": YCube})
+            input_load_schedule.append({"A": a_cube, "B": b_cube, "C": y_cube, "mul": mul_cube, "add": add_cube})
+            output_load_schedule.append({"data_out": y_cube})
 
-        schedule = TilingSchedule(inputBaseOffsets, outputBaseOffsets, inputLoadSchedule, outputLoadSchedule)
+        schedule = TilingSchedule(input_base_offsets, output_base_offsets, input_load_schedule, output_load_schedule)
 
-        return VariableReplacementScheme(replacements, replacementTypes), schedule
+        return VariableReplacementScheme(replacements, replacement_types), schedule

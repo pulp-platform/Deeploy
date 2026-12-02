@@ -76,7 +76,7 @@ class SubgraphMatcher:
         # operation matching policy
         self.regex_op = regex_op
 
-    def is_op_match(self, patternNode: gs.Node, graphNode: gs.Node):
+    def is_op_match(self, pattern_node: gs.Node, graph_node: gs.Node):
         """
         Check if a pattern node operation matches a graph node operation.
 
@@ -104,9 +104,9 @@ class SubgraphMatcher:
         is used.
         """
         if self.regex_op:
-            return re.fullmatch(patternNode.op, graphNode.op) is not None
+            return re.fullmatch(pattern_node.op, graph_node.op) is not None
         else:
-            return patternNode.op == graphNode.op
+            return pattern_node.op == graph_node.op
 
     # Override this
     def _valid_pattern(self, pattern: gs.Graph) -> None:

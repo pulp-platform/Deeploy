@@ -14,45 +14,46 @@ from Deeploy.TilingExtension.TilingCodegen import AbsoluteHyperRectangle, Tiling
 class GatherTileConstraint(TileConstraint):
 
     @staticmethod
-    def addGeometricalConstraint(tilerModel: TilerModel, parseDict: dict, ctxt: NetworkContext) -> TilerModel:
+    def add_geometrical_constraint(tiler_model: TilerModel, parse_dict: dict, ctxt: NetworkContext) -> TilerModel:
 
         pointer: list[str] = []
 
-        for key, value in parseDict.items():
+        for key, value in parse_dict.items():
             if not isinstance(value, str):
                 continue
 
             if ctxt.is_global(value) or ctxt.is_local(value):
                 pointer.append(value)
 
-        for tensorName in pointer:
+        for tensor_name in pointer:
 
-            _buffer = ctxt.lookup(tensorName)
+            _buffer = ctxt.lookup(tensor_name)
             if isinstance(_buffer, TransientBuffer):
                 continue
 
-            tilerModel.addTensorDimToModel(ctxt, tensorName)
+            tiler_model.add_tensor_dim_to_model(ctxt, tensor_name)
 
-            for idx, shapeDim in enumerate(_buffer.shape):
-                tilerModel.addConstraint(tilerModel.getTensorDimVar(tensorName = tensorName, dimIdx = idx) == shapeDim)
+            for idx, shape_dim in enumerate(_buffer.shape):
+                tiler_model.add_constraint(
+                    tiler_model.get_tensor_dim_var(tensor_name = tensor_name, dim_idx = idx) == shape_dim)
 
-        return tilerModel
+        return tiler_model
 
     @staticmethod
-    def constructSymbolicNodeRep(tilerModel: TilerModel, parseDict: dict,
-                                 ctxt: NetworkContext) -> dict[str, int | IntVar]:
+    def construct_symbolic_node_rep(tiler_model: TilerModel, parse_dict: dict,
+                                    ctxt: NetworkContext) -> dict[str, int | IntVar]:
 
-        symbolicParseDict = parseDict.copy()
+        symbolic_parse_dict = parse_dict.copy()
 
-        return symbolicParseDict
+        return symbolic_parse_dict
 
     @classmethod
-    def serializeTilingSolution(
-            cls, tilingSolution: NodeMemoryConstraint, absoluteOutputCubes: list[AbsoluteHyperRectangle],
-            targetMemLevel: str, ctxt: NetworkContext,
-            operatorRepresentation: OperatorRepresentation) -> tuple[VariableReplacementScheme, TilingSchedule]:
+    def serialize_tiling_solution(cls, tiling_solution: NodeMemoryConstraint,
+                                  absolute_output_cubes: list[AbsoluteHyperRectangle], target_mem_level: str,
+                                  ctxt: NetworkContext,
+                                  op_repr: OperatorRepresentation) -> tuple[VariableReplacementScheme, TilingSchedule]:
 
         schedule = TilingSchedule({}, {}, [], [])
-        repScheme = VariableReplacementScheme({}, {})
+        rep_scheme = VariableReplacementScheme({}, {})
 
-        return repScheme, schedule
+        return rep_scheme, schedule

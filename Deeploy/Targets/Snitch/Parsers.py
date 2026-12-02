@@ -12,79 +12,79 @@ from Deeploy.Targets.Generic.Parsers import AddParser, DivParser, GEMMParser, Mu
 
 class SnitchGEMMParser(GEMMParser):
 
-    def parseNode(self, node: gs.Node) -> bool:
-        ret = super().parseNode(node)
+    def parse_node(self, node: gs.Node) -> bool:
+        ret = super().parse_node(node)
 
         if not ret:
             return False
 
         if not all([
-                self.operatorRepresentation['transA'] == 0,
+                self.op_repr['transA'] == 0,
         ]):
             return False
 
         return True
 
-    def parseNodeCtxt(self,
-                      ctxt: NetworkContext,
-                      node: gs.Node,
-                      channels_first: bool = True) -> tuple[NetworkContext, bool]:
-        newCtxt, ret = super().parseNodeCtxt(ctxt, node, channels_first)
+    def parse_node_ctxt(self,
+                        ctxt: NetworkContext,
+                        node: gs.Node,
+                        channels_first: bool = True) -> tuple[NetworkContext, bool]:
+        new_ctxt, ret = super().parse_node_ctxt(ctxt, node, channels_first)
 
         if not ret:
             return ctxt, False
 
         if not all([
-                self.operatorRepresentation['batch'] == 1,
+                self.op_repr['batch'] == 1,
         ]):
             return ctxt, False
 
-        return newCtxt, True
+        return new_ctxt, True
 
 
 class SnitchRQGEMMParser(RQGEMMParser):
 
-    def parseNode(self, node: gs.Node) -> bool:
-        ret = super().parseNode(node)
+    def parse_node(self, node: gs.Node) -> bool:
+        ret = super().parse_node(node)
 
         if not ret:
             return False
 
         if not all([
-                self.operatorRepresentation['transA'] == 0,
+                self.op_repr['transA'] == 0,
         ]):
             return False
 
         return True
 
-    def parseNodeCtxt(self,
-                      ctxt: NetworkContext,
-                      node: gs.Node,
-                      channels_first: bool = True) -> tuple[NetworkContext, bool]:
-        newCtxt, ret = super().parseNodeCtxt(ctxt, node, channels_first)
+    def parse_node_ctxt(self,
+                        ctxt: NetworkContext,
+                        node: gs.Node,
+                        channels_first: bool = True) -> tuple[NetworkContext, bool]:
+        new_ctxt, ret = super().parse_node_ctxt(ctxt, node, channels_first)
 
         if not ret:
             return ctxt, False
 
         if not all([
-                self.operatorRepresentation['batch'] == 1,
+                self.op_repr['batch'] == 1,
         ]):
             return ctxt, False
 
-        return newCtxt, True
+        return new_ctxt, True
 
 
 class SnitchRMSNormParser(iRMSNormParser):
     """FP32 RMSNorm parser. Inherits parseNodeCtxt from iRMSNormParser."""
 
-    def parseNode(self, node: gs.Node) -> bool:
+    def parse_node(self, node: gs.Node) -> bool:
         if node.op != 'RMSNorm':
             return False
         if len(node.inputs) != 2 or len(node.outputs) != 1:
             return False
 
         eps = node.attrs.get('eps', node.attrs.get('epsilon', 1e-6))
-        self.operatorRepresentation['eps'] = f"{float(eps):.10e}f"
+        self.op_repr['eps'] = f"{float(eps):.10e}f"
 
         stash_type = node.attrs.get('stash_type', 1)
         if stash_type != 1:
@@ -96,7 +96,7 @@ class SnitchRMSNormParser(iRMSNormParser):
 class SnitchHardSwishParser(iHardswishParser):
     """FP32 HardSwish parser. Inherits parseNodeCtxt from iHardswishParser."""
 
-    def parseNode(self, node: gs.Node) -> bool:
+    def parse_node(self, node: gs.Node) -> bool:
         if node.op != 'HardSwish':
             return False
         if len(node.inputs) != 1 or len(node.outputs) != 1:
@@ -113,11 +113,11 @@ class _ScalarElementwiseMixin:
     fail to bind instead of generating out-of-bounds reads.
     """
 
-    def parseNodeCtxt(self,
-                      ctxt: NetworkContext,
-                      node: gs.Node,
-                      channels_first: bool = True) -> tuple[NetworkContext, bool]:
-        ctxt, ret = super().parseNodeCtxt(ctxt, node, channels_first)
+    def parse_node_ctxt(self,
+                        ctxt: NetworkContext,
+                        node: gs.Node,
+                        channels_first: bool = True) -> tuple[NetworkContext, bool]:
+        ctxt, ret = super().parse_node_ctxt(ctxt, node, channels_first)
         if not ret:
             return ctxt, False
 
@@ -128,8 +128,8 @@ class _ScalarElementwiseMixin:
         if shape1 != shape2 and not second_is_scalar:
             return ctxt, False
 
-        self.operatorRepresentation['size'] = int(np.prod(shape1))
-        self.operatorRepresentation['is_scalar'] = second_is_scalar
+        self.op_repr['size'] = int(np.prod(shape1))
+        self.op_repr['is_scalar'] = second_is_scalar
 
         return ctxt, True
 

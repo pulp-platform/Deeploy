@@ -7,11 +7,11 @@ from Deeploy.DeeployTypes import NodeTemplate
 
 class _DequantTemplate(NodeTemplate):
 
-    def __init__(self, templateStr):
-        super().__init__(templateStr)
+    def __init__(self, template_str):
+        super().__init__(template_str)
 
 
-referenceTemplate = _DequantTemplate("""
+reference_template = _DequantTemplate("""
 // Dequantization (Name: ${nodeName}, Op: ${nodeOp})
 BEGIN_SINGLE_CORE
 
@@ -20,7 +20,7 @@ BEGIN_SINGLE_CORE
         float32_t shifted_val = quantized - ${zero_point};
         float32_t dequantized = shifted_val * ${scale};
 
-        ${data_out}[i] = (${data_out_type.referencedType.typeName})dequantized;
+        ${data_out}[i] = (${data_out_type.referenced_type.type_name})dequantized;
     }
 
 END_SINGLE_CORE

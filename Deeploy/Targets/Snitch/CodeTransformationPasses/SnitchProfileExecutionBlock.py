@@ -4,9 +4,9 @@
 
 
 from Deeploy.DeeployTypes import CodeGenVerbosity, CodeTransformationPass, ExecutionBlock, NetworkContext, \
-    NodeTemplate, _NoVerbosity
+    NodeTemplate, _no_verbosity
 
-_dumpCycleCntTemplate = NodeTemplate("""
+_dump_cycle_cnt_template = NodeTemplate("""
         snrt_cluster_hw_barrier();
         if (snrt_is_dm_core()) {
             #if !defined(BANSHEE_SIMULATION) && !defined(GVSOC_SIMULATION)
@@ -22,9 +22,9 @@ class SnitchProfileExecutionBlockPass(CodeTransformationPass):
 
     def apply(self,
               ctxt: NetworkContext,
-              executionBlock: ExecutionBlock,
+              execution_block: ExecutionBlock,
               name: str,
-              verbose: CodeGenVerbosity = _NoVerbosity) -> tuple[NetworkContext, ExecutionBlock]:
-        executionBlock.addLeft(_dumpCycleCntTemplate, {"position": "Start", "nodeName": name})
-        executionBlock.addRight(_dumpCycleCntTemplate, {"position": "End", "nodeName": name})
-        return ctxt, executionBlock
+              verbose: CodeGenVerbosity = _no_verbosity) -> tuple[NetworkContext, ExecutionBlock]:
+        execution_block.add_left(_dump_cycle_cnt_template, {"position": "Start", "nodeName": name})
+        execution_block.add_right(_dump_cycle_cnt_template, {"position": "End", "nodeName": name})
+        return ctxt, execution_block

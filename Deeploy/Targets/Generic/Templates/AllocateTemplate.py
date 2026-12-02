@@ -4,19 +4,20 @@
 
 from Deeploy.DeeployTypes import NodeTemplate
 
-referenceInitTemplate = NodeTemplate("${type.typeName} ${name};\n")
-referenceAllocateTemplate = NodeTemplate(
-    "${name} = (${type.typeName}) deeploy_malloc(${type.referencedType.typeWidth//8} * ${size});\n")
+reference_init_template = NodeTemplate("${type.type_name} ${name};\n")
+reference_allocate_template = NodeTemplate(
+    "${name} = (${type.type_name}) deeploy_malloc(${type.referenced_type.type_width//8} * ${size});\n")
 
-referenceGlobalInitTemplate = NodeTemplate("static ${type.referencedType.typeName} ${name}[${size}] = {${values}};\n")
+reference_global_init_template = NodeTemplate(
+    "static ${type.referenced_type.type_name} ${name}[${size}] = {${values}};\n")
 
-referenceGlobalAllocateTemplate = NodeTemplate("")
+reference_global_allocate_template = NodeTemplate("")
 
-referenceStructInitTemplate = NodeTemplate("""
-static ${type.typeName} ${name};
+reference_struct_init_template = NodeTemplate("""
+static ${type.type_name} ${name};
 """)
 #static const ${type}* ${name} = &${name}_UL;
 
-referenceStructAllocateTemplate = NodeTemplate("""
-    ${name} = (${structDict.typeName}) ${str(structDict)};
+reference_struct_allocate_template = NodeTemplate("""
+    ${name} = (${structDict.type_name}) ${str(structDict)};
 """)

@@ -4,7 +4,7 @@
 
 from Deeploy.DeeployTypes import NodeTemplate
 
-referenceTemplate = NodeTemplate("""
+reference_template = NodeTemplate("""
 // Dummy (Name: ${nodeName}, Op: ${nodeOp})
 SINGLE_CORE void DummyOP(${data_in}, ${data_out}, ${size});
 """)

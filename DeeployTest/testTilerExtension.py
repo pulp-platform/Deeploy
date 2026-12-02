@@ -9,9 +9,9 @@ import numpy as np
 import onnx
 import onnx_graphsurgeon as gs
 import pytest
-from testUtils.platformMapping import mapDeployer, mapPlatform, setupMemoryPlatform
+from testUtils.platformMapping import map_deployer, map_platform, setup_memory_platform
 from testUtils.testRunner import TestGeneratorArgumentParser
-from testUtils.typeMapping import inferTypeAndOffset
+from testUtils.typeMapping import infer_type_and_offset
 
 from Deeploy.DeeployTypes import GlobalDefinition, NetworkDeployer, ONNXLayer, Schedule, TransientBuffer
 from Deeploy.MemoryLevelExtension.MemoryLevels import MemoryHierarchy, MemoryLevel
@@ -25,114 +25,115 @@ from Deeploy.TilingExtension.TilerExtension import TilerDeployerWrapper
 # Inner list represent the patter over which we tile
 
 
-def _mockScheduler(graph: gs.Graph) -> list[list[gs.Node]]:
+def _mock_scheduler(graph: gs.Graph) -> list[list[gs.Node]]:
 
     schedule = [[node] for node in graph.nodes]
 
     return schedule
 
 
-def _filterSchedule(schedule: list[list[gs.Node]], layerBinding: 'OrderedDict[str, ONNXLayer]') -> list[list[gs.Node]]:
+def _filter_schedule(schedule: list[list[gs.Node]],
+                     layer_binding: 'OrderedDict[str, ONNXLayer]') -> list[list[gs.Node]]:
 
-    filteredSchedule = []
+    filtered_schedule = []
 
     for pattern in schedule:
 
-        filteredSchedulePattern = []
+        filtered_schedule_pattern = []
         for node in pattern:
-            if node.name in layerBinding.keys():
-                filteredSchedulePattern.append(node)
-        filteredSchedule.append(filteredSchedulePattern)
+            if node.name in layer_binding.keys():
+                filtered_schedule_pattern.append(node)
+        filtered_schedule.append(filtered_schedule_pattern)
 
-    return filteredSchedule
+    return filtered_schedule
 
 
-def getMemoryOccupation(ctxt, tiledTensors, memoryLevel):
+def get_memory_occupation(ctxt, tiled_tensors, memory_level):
 
     occupation = 0
 
-    for tensor in ctxt.globalObjects.values():
+    for tensor in ctxt.global_objects.values():
 
         if isinstance(tensor, GlobalDefinition):
             continue
 
-        if tensor._memoryLevel == memoryLevel and tensor._users != []:
-            occupation += np.prod(tensor.shape) * (tensor._type.referencedType.typeWidth // 8)
+        if tensor._memoryLevel == memory_level and tensor._users != []:
+            occupation += np.prod(tensor.shape) * (tensor._type.referenced_type.type_width // 8)
 
-    for tensor in tiledTensors.values():
-        for memoryConstraint in tensor.memoryConstraints.values():
-            if memoryConstraint.memoryLevel == memoryLevel:
+    for tensor in tiled_tensors.values():
+        for memory_constraint in tensor.memory_constraints.values():
+            if memory_constraint.memory_level == memory_level:
 
-                if not isinstance(ctxt.lookup(tensor.tensorName), TransientBuffer):
-                    typeWidth = (ctxt.lookup(tensor.tensorName)._type.referencedType.typeWidth // 8)
+                if not isinstance(ctxt.lookup(tensor.tensor_name), TransientBuffer):
+                    type_width = (ctxt.lookup(tensor.tensor_name)._type.referenced_type.type_width // 8)
                 else:
-                    typeWidth = 1
+                    type_width = 1
 
-                delta = memoryConstraint.multiBufferCoefficient * memoryConstraint.size * typeWidth
+                delta = memory_constraint.multi_buffer_coefficient * memory_constraint.size * type_width
                 occupation += delta
 
     return occupation
 
 
-def validateSolution(schedule: Schedule, tilingSchedule: Schedule, memoryHierarchy: MemoryHierarchy):
+def validate_solution(schedule: Schedule, tiling_schedule: Schedule, memory_hierarchy: MemoryHierarchy):
 
-    assert len(schedule) == len(tilingSchedule), "ERROR: schedule and tilingSchedule don't have the same length"
+    assert len(schedule) == len(tiling_schedule), "ERROR: schedule and tilingSchedule don't have the same length"
 
-    for pattern, tilingPattern in zip(schedule, tilingSchedule):
-        subGraph = gs.Graph(nodes = pattern)
-        patternTensors = set([key for key, value in subGraph.tensors().items() if ctxt.lookup(key)._deploy])
+    for pattern, tiling_pattern in zip(schedule, tiling_schedule):
+        sub_graph = gs.Graph(nodes = pattern)
+        pattern_tensors = set([key for key, value in sub_graph.tensors().items() if ctxt.lookup(key)._deploy])
 
         # intermediateTensors are all tensors that are used and produced by the pattern.
         # Including transient Buffers!
-        usedTensors = set()
-        producedTensors = set()
-        transientTensors = set()
+        used_tensors = set()
+        produced_tensors = set()
+        transient_tensors = set()
 
-        for tensor in patternTensors:
+        for tensor in pattern_tensors:
             users = ctxt.lookup(tensor)._users
 
             for node in pattern:
                 if node.name in users:
-                    usedTensors.add(tensor)
+                    used_tensors.add(tensor)
                     break
 
         for node in pattern:
-            outputTensors = {node.name for node in node.outputs}
-            producedTensors |= outputTensors
+            output_tensors = {node.name for node in node.outputs}
+            produced_tensors |= output_tensors
 
-        for tensorName, varBuffer in ctxt.localObjects.items():
-            if isinstance(varBuffer, TransientBuffer):
-                assert len(varBuffer._users) == 1
-                if varBuffer._users[0] in patternTensors:
-                    transientTensors.add(tensorName)
+        for tensor_name, var_buffer in ctxt.local_objects.items():
+            if isinstance(var_buffer, TransientBuffer):
+                assert len(var_buffer._users) == 1
+                if var_buffer._users[0] in pattern_tensors:
+                    transient_tensors.add(tensor_name)
 
-        for tilingStep in tilingPattern.nodeConstraints:
-            borderTensors = {
-                tensor.tensorName
-                for tensor in tilingStep.tensorMemoryConstraints.values()
-                if len(tensor.memoryConstraints) > 1
+        for tiling_step in tiling_pattern.node_constraints:
+            border_tensors = {
+                tensor.tensor_name
+                for tensor in tiling_step.tensor_memory_constraints.values()
+                if len(tensor.memory_constraints) > 1
             }
 
-            intermediateTensors = patternTensors - borderTensors
+            intermediate_tensors = pattern_tensors - border_tensors
 
-            assert intermediateTensors == ((usedTensors & producedTensors) |
-                                           transientTensors), "ERROR in tilingSchedule!"
-            assert borderTensors == (usedTensors - producedTensors) | (producedTensors -
-                                                                       usedTensors), "ERROR in tilingSchedule!"
+            assert intermediate_tensors == ((used_tensors & produced_tensors) |
+                                            transient_tensors), "ERROR in tilingSchedule!"
+            assert border_tensors == (used_tensors - produced_tensors) | (produced_tensors -
+                                                                          used_tensors), "ERROR in tilingSchedule!"
 
-            l1Occupation = getMemoryOccupation(ctxt, tilingStep.tensorMemoryConstraints, "L1")
-            assert l1Occupation <= memoryHierarchy.memoryLevels['L1'].size, "L1 usage is too high!"
+            l1_occupation = get_memory_occupation(ctxt, tiling_step.tensor_memory_constraints, "L1")
+            assert l1_occupation <= memory_hierarchy.memory_levels['L1'].size, "L1 usage is too high!"
 
-            l2Occupation = getMemoryOccupation(ctxt, tilingStep.tensorMemoryConstraints, "L2")
-            assert l2Occupation <= memoryHierarchy.memoryLevels['L2'].size, "L2 usage is too high!"
+            l2_occupation = get_memory_occupation(ctxt, tiling_step.tensor_memory_constraints, "L2")
+            assert l2_occupation <= memory_hierarchy.memory_levels['L2'].size, "L2 usage is too high!"
 
 
-def setupDeployer(memoryHierarchy: MemoryHierarchy, graph: gs.Graph) -> NetworkDeployer:
+def setup_deployer(memory_hierarchy: MemoryHierarchy, graph: gs.Graph) -> NetworkDeployer:
 
-    inputTypes = {}
-    inputOffsets = {}
+    input_types = {}
+    input_offsets = {}
 
-    _DEEPLOYSTATEDIR = os.path.join(args.dumpdir, "deeployStates")
+    _deeploy_state_dir = os.path.join(args.dumpdir, "deeployStates")
 
     inputs = np.load(f'./{args.dir}/inputs.npz')
     tensors = graph.tensors()
@@ -140,35 +141,35 @@ def setupDeployer(memoryHierarchy: MemoryHierarchy, graph: gs.Graph) -> NetworkD
     # Load as int64 and infer types later
     test_inputs = [inputs[x].reshape(-1).astype(np.int64) for x in inputs.files]
 
-    platform, signProp = mapPlatform(args.platform)
+    platform, sign_prop = map_platform(args.platform)
 
     for index, num in enumerate(test_inputs):
-        _type, offset = inferTypeAndOffset(num, signProp)
-        inputTypes[f"input_{index}"] = _type
-        inputOffsets[f"input_{index}"] = offset
+        _type, offset = infer_type_and_offset(num, sign_prop)
+        input_types[f"input_{index}"] = _type
+        input_offsets[f"input_{index}"] = offset
         if "CNN_Linear2" in args.dir:
-            inputOffsets[f"input_{index}"] = 0
+            input_offsets[f"input_{index}"] = 0
 
-    deployer = mapDeployer(platform,
-                           graph,
-                           inputTypes,
-                           deeployStateDir = _DEEPLOYSTATEDIR,
-                           inputOffsets = inputOffsets,
-                           scheduler = _mockScheduler)
+    deployer = map_deployer(platform,
+                            graph,
+                            input_types,
+                            deeploy_state_dir = _deeploy_state_dir,
+                            input_offsets = input_offsets,
+                            scheduler = _mock_scheduler)
 
-    memoryLevelAnnotationPasses = [AnnotateIOMemoryLevel("L2"), AnnotateDefaultMemoryLevel(memoryHierarchy)]
+    memory_level_annotation_passes = [AnnotateIOMemoryLevel("L2"), AnnotateDefaultMemoryLevel(memory_hierarchy)]
 
     # Make the platform memory-level aware
-    deployer.Platform = setupMemoryPlatform(deployer.Platform,
-                                            memoryHierarchy,
-                                            defaultTargetMemoryLevel = memoryHierarchy.memoryLevels["L1"])
+    deployer.platform = setup_memory_platform(deployer.platform,
+                                              memory_hierarchy,
+                                              default_target_memory_level = memory_hierarchy.memory_levels["L1"])
     # Make the deployer memory-level aware
-    deployer = MemoryDeployerWrapper(deployer, memoryLevelAnnotationPasses)
+    deployer = MemoryDeployerWrapper(deployer, memory_level_annotation_passes)
 
     # Make the deployer tiler aware
     deployer = TilerDeployerWrapper(deployer)
 
-    deployer.frontEnd()
+    deployer.front_end()
 
     return deployer
 
@@ -186,35 +187,35 @@ if __name__ == '__main__':
     graph = gs.import_onnx(onnx_graph)
 
     # Instantiate Classes Requried for Memory Level Annotation Extension
-    L3_2 = MemoryLevel(name = "L3.1", neighbourNames = ["L2"], size = 1024000)
-    L3_1 = MemoryLevel(name = "L3.2", neighbourNames = ["L2"], size = 4000)
-    L2 = MemoryLevel(name = "L2", neighbourNames = ["L3.1", "L3.2", "L1"], size = 512000)
-    L1 = MemoryLevel(name = "L1", neighbourNames = ["L2"], size = args.l1)
+    L3_2 = MemoryLevel(name = "L3.1", neighbour_names = ["L2"], size = 1024000)
+    L3_1 = MemoryLevel(name = "L3.2", neighbour_names = ["L2"], size = 4000)
+    l2 = MemoryLevel(name = "L2", neighbour_names = ["L3.1", "L3.2", "L1"], size = 512000)
+    l1 = MemoryLevel(name = "L1", neighbour_names = ["L2"], size = args.l1)
 
-    memoryHierarchy = MemoryHierarchy([L3_1, L3_2, L2, L1])
-    memoryHierarchy.setDefaultMemoryLevel("L2")
+    memory_hierarchy = MemoryHierarchy([L3_1, L3_2, l2, l1])
+    memory_hierarchy.set_default_memory_level("L2")
 
-    deployer = setupDeployer(memoryHierarchy, graph)
+    deployer = setup_deployer(memory_hierarchy, graph)
 
-    schedule = _filterSchedule(_mockScheduler(graph), deployer.layerBinding)
+    schedule = _filter_schedule(_mock_scheduler(graph), deployer.layer_binding)
 
     if args.shouldFail:
         with pytest.raises(Exception):
-            tilingSchedule = deployer.tiler.computeTilingSchedule(deployer.ctxt)
+            tiling_schedule = deployer.tiler.compute_tiling_schedule(deployer.ctxt)
 
         print("Tiler test ended, failed as expected!")
     else:
 
-        _ = deployer.generateFunction()
+        _ = deployer.generate_function()
 
-        tilingSchedule = deployer.tiler._getTilingSolution(deployer.tiler.tilerModel, deployer.ctxt,
-                                                           deployer.tiler.tilerModel._collector,
-                                                           deployer.tiler.symbolicMemoryConstraints)
+        tiling_schedule = deployer.tiler._get_tiling_solution(deployer.tiler.tiler_model, deployer.ctxt,
+                                                              deployer.tiler.tiler_model._collector,
+                                                              deployer.tiler.symbolic_memory_constraints)
 
         ctxt = deployer.ctxt
-        layerBinding = deployer.layerBinding
-        schedule = _mockScheduler(deployer.graph)
+        layer_binding = deployer.layer_binding
+        schedule = _mock_scheduler(deployer.graph)
 
-        validateSolution(schedule, tilingSchedule, memoryHierarchy)
+        validate_solution(schedule, tiling_schedule, memory_hierarchy)
 
         print("Tiler test ended, no memory violations!")

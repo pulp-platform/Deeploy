@@ -6,6 +6,6 @@ from .BOPTileConstraint import BOPTileConstraint
 
 
 class MulTileConstraint(BOPTileConstraint):
-    dataIn1Name = "A"
-    dataIn2Name = "B"
-    dataOutName = "C"
+    data_in1_name = "A"
+    data_in2_name = "B"
+    data_out_name = "C"

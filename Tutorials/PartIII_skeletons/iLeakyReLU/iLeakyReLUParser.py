@@ -17,14 +17,14 @@ class iLeakyReLUParser(NodeParser):
     def __init__(self):
         super().__init__()
 
-    def parseNode(self, node: gs.Node) -> bool:
+    def parse_node(self, node: gs.Node) -> bool:
         # TODO(student): return False if the node doesn't have exactly
         # one input, exactly one output, and both 'mul' and 'shift'
         # attributes. On success, store them into
         # self.operatorRepresentation as ints and return True.
         return False
 
-    def parseNodeCtxt(self, ctxt: NetworkContext, node: gs.Node, channels_first: bool = True):
+    def parse_node_ctxt(self, ctxt: NetworkContext, node: gs.Node, channels_first: bool = True):
         # TODO(student): look up the input and output tensors from ctxt
         # using node.inputs[0].name / node.outputs[0].name, and populate
         # self.operatorRepresentation with:

@@ -2,10 +2,10 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from Deeploy.AbstractDataTypes import PointerClass
+from Deeploy.AbstractDataTypes import pointer_class
 from Deeploy.CommonExtensions.CodeTransformationPasses.MemoryAllocation import ArgumentStructGeneration, \
     MemoryManagementGeneration
-from Deeploy.CommonExtensions.DataTypes import IntegerDataTypes, int8_t, int32_t
+from Deeploy.CommonExtensions.DataTypes import int8_t, int32_t, integer_data_types
 from Deeploy.DeeployTypes import CodeTransformation, NodeBinding
 from Deeploy.FutureExtension.CodeTransformationPasses.FutureCodeTransformation import FutureGeneration
 from Deeploy.Targets.Generic.TypeCheckers import ConvChecker, GEMMChecker, MatMulChecker, MaxPoolChecker, MHSAChecker, \
@@ -13,62 +13,60 @@ from Deeploy.Targets.Generic.TypeCheckers import ConvChecker, GEMMChecker, MatMu
 from Deeploy.Targets.MemPool.Templates import ConvTemplate, DWConvTemplate, GemmTemplate, ITAMaxTemplate, ITATemplate, \
     MatMulTemplate, MaxPoolTemplate, RequantShiftTemplate, RQGemmTemplate, RQMatMulTemplate
 
-BasicTransformer = CodeTransformation([MemoryManagementGeneration(), ArgumentStructGeneration(), FutureGeneration()])
+basic_transformer = CodeTransformation([MemoryManagementGeneration(), ArgumentStructGeneration(), FutureGeneration()])
 
-MemPoolConv1D_8_8_32_Binding = NodeBinding(
-    ConvChecker([PointerClass(int8_t), PointerClass(int8_t)], [PointerClass(int32_t)]),
-    ConvTemplate.MemPoolParallel1DTemplate, BasicTransformer)
-MemPoolConv2D_8_8_32_Binding = NodeBinding(
-    ConvChecker([PointerClass(int8_t), PointerClass(int8_t)], [PointerClass(int32_t)]),
-    ConvTemplate.MemPoolParallel2DTemplate, BasicTransformer)
-MemPoolDWConv1D_8_8_32_Binding = NodeBinding(
-    ConvChecker([PointerClass(int8_t), PointerClass(int8_t)], [PointerClass(int32_t)]),
-    DWConvTemplate.MemPoolParallel1DTemplate, BasicTransformer)
-MemPoolDWConv2D_8_8_32_Binding = NodeBinding(
-    ConvChecker([PointerClass(int8_t), PointerClass(int8_t)], [PointerClass(int32_t)]),
-    DWConvTemplate.MemPoolParallel2DTemplate, BasicTransformer)
-MemPoolGEMMBinding_8_8_32_32 = NodeBinding(
-    GEMMChecker(
-        [PointerClass(int8_t), PointerClass(int8_t), PointerClass(int32_t)], [PointerClass(int32_t)]),
-    GemmTemplate.MemPoolParallelTemplate, BasicTransformer)
-MemPoolITASoftmaxBinding_8_8 = NodeBinding(SoftmaxChecker([PointerClass(int8_t)], [PointerClass(int8_t)]),
-                                           ITAMaxTemplate.MemPoolParallelTemplate, BasicTransformer)
-MemPoolMatMul_8_8_32_Binding = NodeBinding(
-    MatMulChecker([PointerClass(int8_t), PointerClass(int8_t)], [PointerClass(int32_t)]),
-    MatMulTemplate.MemPoolParallelTemplate, BasicTransformer)
-MemPoolMaxPool2D_8_8_Binding = NodeBinding(MaxPoolChecker([PointerClass(int8_t)], [PointerClass(int8_t)]),
-                                           MaxPoolTemplate.MemPoolParallelTemplate, BasicTransformer)
-MemPoolMHSA_1H_INT8_Binding = NodeBinding(
-    MHSAChecker(
-        [PointerClass(int8_t), PointerClass(int8_t), PointerClass(int8_t)] +
-        [PointerClass(int8_t), PointerClass(int32_t)] * 4, [PointerClass(int8_t)]),
-    ITATemplate.MemPoolParallelTemplate_1H, BasicTransformer)
-MemPoolMHSA_2H_INT8_Binding = NodeBinding(
-    MHSAChecker(
-        [PointerClass(int8_t), PointerClass(int8_t), PointerClass(int8_t)] +
-        [PointerClass(int8_t), PointerClass(int32_t)] * 4, [PointerClass(int8_t)]),
-    ITATemplate.MemPoolParallelTemplate_2H, BasicTransformer)
-MemPoolMHSA_4H_INT8_Binding = NodeBinding(
-    MHSAChecker(
-        [PointerClass(int8_t), PointerClass(int8_t), PointerClass(int8_t)] +
-        [PointerClass(int8_t), PointerClass(int32_t)] * 4, [PointerClass(int8_t)]),
-    ITATemplate.MemPoolParallelTemplate_4H, BasicTransformer)
-MemPoolRQGEMMBinding_8_8_32_32_32_8 = NodeBinding(
+mempool_conv1d_8_8_32_binding = NodeBinding(
+    ConvChecker([pointer_class(int8_t), pointer_class(int8_t)], [pointer_class(int32_t)]),
+    ConvTemplate.mempool_parallel1d_template, basic_transformer)
+mempool_conv2d_8_8_32_binding = NodeBinding(
+    ConvChecker([pointer_class(int8_t), pointer_class(int8_t)], [pointer_class(int32_t)]),
+    ConvTemplate.mempool_parallel2d_template, basic_transformer)
+mempool_dw_conv1d_8_8_32_binding = NodeBinding(
+    ConvChecker([pointer_class(int8_t), pointer_class(int8_t)], [pointer_class(int32_t)]),
+    DWConvTemplate.mempool_parallel1d_template, basic_transformer)
+mempool_dw_conv2d_8_8_32_binding = NodeBinding(
+    ConvChecker([pointer_class(int8_t), pointer_class(int8_t)], [pointer_class(int32_t)]),
+    DWConvTemplate.mempool_parallel2d_template, basic_transformer)
+mempool_gemm_binding_8_8_32_32 = NodeBinding(
+    GEMMChecker([pointer_class(int8_t), pointer_class(int8_t),
+                 pointer_class(int32_t)], [pointer_class(int32_t)]), GemmTemplate.mempool_parallel_template,
+    basic_transformer)
+mempool_ita_softmax_binding_8_8 = NodeBinding(SoftmaxChecker([pointer_class(int8_t)], [pointer_class(int8_t)]),
+                                              ITAMaxTemplate.mempool_parallel_template, basic_transformer)
+mempool_mat_mul_8_8_32_binding = NodeBinding(
+    MatMulChecker([pointer_class(int8_t), pointer_class(int8_t)], [pointer_class(int32_t)]),
+    MatMulTemplate.mempool_parallel_template, basic_transformer)
+mempool_max_pool2d_8_8_binding = NodeBinding(MaxPoolChecker([pointer_class(int8_t)], [pointer_class(int8_t)]),
+                                             MaxPoolTemplate.mempool_parallel_template, basic_transformer)
+mempool_mhsa_1h_int8_binding = NodeBinding(
+    MHSAChecker([pointer_class(int8_t), pointer_class(int8_t),
+                 pointer_class(int8_t)] + [pointer_class(int8_t), pointer_class(int32_t)] * 4, [pointer_class(int8_t)]),
+    ITATemplate.mempool_parallel_template_1h, basic_transformer)
+mempool_mhsa_2h_int8_binding = NodeBinding(
+    MHSAChecker([pointer_class(int8_t), pointer_class(int8_t),
+                 pointer_class(int8_t)] + [pointer_class(int8_t), pointer_class(int32_t)] * 4, [pointer_class(int8_t)]),
+    ITATemplate.mempool_parallel_template_2h, basic_transformer)
+mempool_mhsa_4h_int8_binding = NodeBinding(
+    MHSAChecker([pointer_class(int8_t), pointer_class(int8_t),
+                 pointer_class(int8_t)] + [pointer_class(int8_t), pointer_class(int32_t)] * 4, [pointer_class(int8_t)]),
+    ITATemplate.mempool_parallel_template_4h, basic_transformer)
+mempool_rq_gemm_binding_8_8_32_32_32_8 = NodeBinding(
     RQGEMMChecker([
-        PointerClass(int8_t),
-        PointerClass(int8_t),
-        PointerClass(int32_t),
-        PointerClass(int32_t),
-        PointerClass(int32_t)
-    ], [PointerClass(int8_t)]), RQGemmTemplate.MemPoolParallelTemplate, BasicTransformer)
-MemPoolRQMatMul_8_8_32_32_Binding = NodeBinding(
-    RQMatMulChecker(
-        [PointerClass(int8_t), PointerClass(int8_t),
-         PointerClass(int32_t),
-         PointerClass(int32_t)], [PointerClass(int8_t)]), RQMatMulTemplate.MemPoolParallelTemplate, BasicTransformer)
-MemPoolRQSBindings_x_32_32_8 = [
+        pointer_class(int8_t),
+        pointer_class(int8_t),
+        pointer_class(int32_t),
+        pointer_class(int32_t),
+        pointer_class(int32_t)
+    ], [pointer_class(int8_t)]), RQGemmTemplate.mempool_parallel_template, basic_transformer)
+mempool_rq_mat_mul_8_8_32_32_binding = NodeBinding(
+    RQMatMulChecker([pointer_class(int8_t),
+                     pointer_class(int8_t),
+                     pointer_class(int32_t),
+                     pointer_class(int32_t)], [pointer_class(int8_t)]), RQMatMulTemplate.mempool_parallel_template,
+    basic_transformer)
+mempool_rqs_bindings_x_32_32_8 = [
     NodeBinding(
-        RequantShiftChecker([PointerClass(_type), PointerClass(int32_t),
-                             PointerClass(int32_t)], [PointerClass(int8_t)]),
-        RequantShiftTemplate.MemPoolParallelTemplate, BasicTransformer) for _type in IntegerDataTypes
+        RequantShiftChecker([pointer_class(_type), pointer_class(int32_t),
+                             pointer_class(int32_t)], [pointer_class(int8_t)]),
+        RequantShiftTemplate.mempool_parallel_template, basic_transformer) for _type in integer_data_types
 ]

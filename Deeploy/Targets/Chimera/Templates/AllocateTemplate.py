@@ -4,7 +4,7 @@
 
 from Deeploy.DeeployTypes import NodeTemplate
 
-memoryIslandAllocateTemplate = NodeTemplate(
-    "${name} = (${type.typeName}) memory_island_malloc(${type.referencedType.typeWidth//8} * ${size});\n")
+memory_island_allocate_template = NodeTemplate(
+    "${name} = (${type.type_name}) memory_island_malloc(${type.referenced_type.type_width//8} * ${size});\n")
 
-memoryIslandFreeTemplate = NodeTemplate("memory_island_free(${name})")
+memory_island_free_template = NodeTemplate("memory_island_free(${name})")

@@ -9,238 +9,215 @@ from Deeploy.Targets.CortexM.DataTypes import cmsis_nn_context, cmsis_nn_conv_pa
     cmsis_nn_per_channel_quant_params
 
 
-class _Conv2D_8_Template(NodeTemplate):
+class _Conv2D8Template(NodeTemplate):
 
-    def __init__(self, templateStr):
-        super().__init__(templateStr)
+    def __init__(self, template_str):
+        super().__init__(template_str)
 
-    def alignToContext(self, ctxt: NetworkContext,
-                       operatorRepresentation: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
+    def align_to_context(self, ctxt: NetworkContext,
+                         op_repr: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
 
-        nameList = []
+        name_list = []
 
-        data_out_name = operatorRepresentation['data_out']
-        ctxtDict = {'buf': operatorRepresentation['ctxtBuffer'], 'size': operatorRepresentation['ctxtBufferSize']}
-        nameList += [ctxt.hoistStruct(ctxtDict, f'{data_out_name}_ctxt', cmsis_nn_context)]
-        operatorRepresentation['ctxt'] = f'{data_out_name}_ctxt'
+        data_out_name = op_repr['data_out']
+        ctxt_dict = {'buf': op_repr['ctxtBuffer'], 'size': op_repr['ctxtBufferSize']}
+        name_list += [ctxt.hoist_struct(ctxt_dict, f'{data_out_name}_ctxt', cmsis_nn_context)]
+        op_repr['ctxt'] = f'{data_out_name}_ctxt'
 
-        strideDict = {
-            'h': operatorRepresentation['stride_x'],
-            'w': operatorRepresentation['stride_y'],
+        stride_dict = {
+            'h': op_repr['stride_x'],
+            'w': op_repr['stride_y'],
         }
-        paddingDict = {'h': operatorRepresentation['padding_x'], 'w': operatorRepresentation['padding_y']}
-        dilationDict = {'h': operatorRepresentation['dilation_x'], 'w': operatorRepresentation['dilation_y']}
-        activationDict = {
-            'min': -(operatorRepresentation['n_levels'] // 2),
-            'max': (operatorRepresentation['n_levels'] // 2) - 1
-        }
+        padding_dict = {'h': op_repr['padding_x'], 'w': op_repr['padding_y']}
+        dilation_dict = {'h': op_repr['dilation_x'], 'w': op_repr['dilation_y']}
+        activation_dict = {'min': -(op_repr['n_levels'] // 2), 'max': (op_repr['n_levels'] // 2) - 1}
 
-        data_in = ctxt.lookup(operatorRepresentation['data_in'])
-        data_out = ctxt.lookup(operatorRepresentation['data_out'])
+        data_in = ctxt.lookup(op_repr['data_in'])
+        data_out = ctxt.lookup(op_repr['data_out'])
 
         assert data_in._signed is not None
         assert data_out._signed is not None
 
-        convParamsDict = cmsis_nn_conv_params({
-            'input_offset': (data_in._signed == 0) * operatorRepresentation['n_levels'] // 2,
-            'output_offset': -(data_out._signed == 0) * operatorRepresentation['n_levels'] // 2,
-            'stride': strideDict,
-            'padding': paddingDict,
-            'dilation': dilationDict,
-            'activation': activationDict,
+        conv_params_dict = cmsis_nn_conv_params({
+            'input_offset': (data_in._signed == 0) * op_repr['n_levels'] // 2,
+            'output_offset': -(data_out._signed == 0) * op_repr['n_levels'] // 2,
+            'stride': stride_dict,
+            'padding': padding_dict,
+            'dilation': dilation_dict,
+            'activation': activation_dict,
         })
-        nameList += [ctxt.hoistStruct(convParamsDict, f'{data_out_name}_conv_params', cmsis_nn_conv_params)]
-        operatorRepresentation['conv_params'] = ctxt.lookup(f'{data_out_name}_conv_params').name
+        name_list += [ctxt.hoist_struct(conv_params_dict, f'{data_out_name}_conv_params', cmsis_nn_conv_params)]
+        op_repr['conv_params'] = ctxt.lookup(f'{data_out_name}_conv_params').name
 
-        convQuantDict = cmsis_nn_per_channel_quant_params(
-            {
-                'multiplier': operatorRepresentation['mul'],
-                'shift': operatorRepresentation['shift'],
-            }, ctxt)
+        conv_quant_dict = cmsis_nn_per_channel_quant_params({
+            'multiplier': op_repr['mul'],
+            'shift': op_repr['shift'],
+        }, ctxt)
 
-        nameList += [
-            ctxt.hoistStruct(convQuantDict, f'{data_out_name}_quant_params', cmsis_nn_per_channel_quant_params)
+        name_list += [
+            ctxt.hoist_struct(conv_quant_dict, f'{data_out_name}_quant_params', cmsis_nn_per_channel_quant_params)
         ]
-        operatorRepresentation['quant_params'] = ctxt.lookup(f'{data_out_name}_quant_params').name
+        op_repr['quant_params'] = ctxt.lookup(f'{data_out_name}_quant_params').name
 
-        inputDimsDict = cmsis_nn_dims({
+        input_dims_dict = cmsis_nn_dims({
             'n': data_in.shape[0],
-            'h': operatorRepresentation['dim_im_in_x'],
-            'w': operatorRepresentation['dim_im_in_y'],
-            'c': operatorRepresentation['ch_im_in']
+            'h': op_repr['dim_im_in_x'],
+            'w': op_repr['dim_im_in_y'],
+            'c': op_repr['ch_im_in']
         })
-        nameList += [ctxt.hoistStruct(inputDimsDict, f'{data_out_name}_input_dims', cmsis_nn_dims)]
-        operatorRepresentation['input_dims'] = ctxt.lookup(f'{data_out_name}_input_dims').name
+        name_list += [ctxt.hoist_struct(input_dims_dict, f'{data_out_name}_input_dims', cmsis_nn_dims)]
+        op_repr['input_dims'] = ctxt.lookup(f'{data_out_name}_input_dims').name
 
-        filterDimsDict = cmsis_nn_dims({
-            'n': operatorRepresentation['ch_im_out'],
-            'h': operatorRepresentation['dim_kernel_x'],
-            'w': operatorRepresentation['dim_kernel_y'],
-            'c': operatorRepresentation['ch_im_in']
+        filter_dims_dict = cmsis_nn_dims({
+            'n': op_repr['ch_im_out'],
+            'h': op_repr['dim_kernel_x'],
+            'w': op_repr['dim_kernel_y'],
+            'c': op_repr['ch_im_in']
         })
-        nameList += [ctxt.hoistStruct(filterDimsDict, f'{data_out_name}_filter_dims', cmsis_nn_dims)]
-        operatorRepresentation['filter_dims'] = ctxt.lookup(f'{data_out_name}_filter_dims').name
+        name_list += [ctxt.hoist_struct(filter_dims_dict, f'{data_out_name}_filter_dims', cmsis_nn_dims)]
+        op_repr['filter_dims'] = ctxt.lookup(f'{data_out_name}_filter_dims').name
 
-        outputDimsDict = cmsis_nn_dims({
+        output_dims_dict = cmsis_nn_dims({
             'n': data_in.shape[0],
-            'h': operatorRepresentation['dim_im_out_x'],
-            'w': operatorRepresentation['dim_im_out_y'],
-            'c': operatorRepresentation['ch_im_out']
+            'h': op_repr['dim_im_out_x'],
+            'w': op_repr['dim_im_out_y'],
+            'c': op_repr['ch_im_out']
         })
-        nameList += [ctxt.hoistStruct(outputDimsDict, f'{data_out_name}_output_dims', cmsis_nn_dims)]
-        operatorRepresentation['output_dims'] = ctxt.lookup(f'{data_out_name}_output_dims').name
+        name_list += [ctxt.hoist_struct(output_dims_dict, f'{data_out_name}_output_dims', cmsis_nn_dims)]
+        op_repr['output_dims'] = ctxt.lookup(f'{data_out_name}_output_dims').name
 
-        biasDimsDict = cmsis_nn_dims({
+        bias_dims_dict = cmsis_nn_dims({
             'n': 1,
             'h': 1,
             'w': 1,
-            'c': operatorRepresentation['ch_im_out'],
+            'c': op_repr['ch_im_out'],
         })
-        nameList += [ctxt.hoistStruct(biasDimsDict, f'{data_out_name}_bias_dims', cmsis_nn_dims)]
-        operatorRepresentation['bias_dims'] = ctxt.lookup(f'{data_out_name}_bias_dims').name
+        name_list += [ctxt.hoist_struct(bias_dims_dict, f'{data_out_name}_bias_dims', cmsis_nn_dims)]
+        op_repr['bias_dims'] = ctxt.lookup(f'{data_out_name}_bias_dims').name
 
-        return ctxt, operatorRepresentation, nameList
+        return ctxt, op_repr, name_list
 
-    def computeTransientBuffersSize(self, ctxt: NetworkContext,
-                                    operatorRepresentation: OperatorRepresentation) -> list[tuple[str, int | IntVar]]:
-        size = 2 * operatorRepresentation['ch_im_in'] * operatorRepresentation['dim_kernel_x'] * operatorRepresentation[
-            'dim_kernel_y'] * 2
-        name = operatorRepresentation['nodeName'] + f"_buffer"
+    def compute_transient_buffers_size(self, ctxt: NetworkContext,
+                                       op_repr: OperatorRepresentation) -> list[tuple[str, int | IntVar]]:
+        size = 2 * op_repr['ch_im_in'] * op_repr['dim_kernel_x'] * op_repr['dim_kernel_y'] * 2
+        name = op_repr['nodeName'] + f"_buffer"
         return [(name, size)]
 
-    def hoistTransientBuffers(self, ctxt: NetworkContext,
-                              operatorRepresentation: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
+    def hoist_transient_buffers(self, ctxt: NetworkContext,
+                                op_repr: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
         # SCHEREMO: Hoist transient buffer
         # https://review.trustedfirmware.org/plugins/gitiles/mirror/ARM-software/CMSIS_5/+/refs/heads/bias_for_conv/CMSIS/NN/Source/ConvolutionFunctions/arm_convolve_s8.c
 
-        name, size = self.computeTransientBuffersSize(ctxt, operatorRepresentation)[0]
-        ctxt.hoistTransientBuffer(name, size)
-        operatorRepresentation['ctxtBuffer'] = name
-        operatorRepresentation['ctxtBufferSize'] = size
-        return ctxt, operatorRepresentation, [name]
+        name, size = self.compute_transient_buffers_size(ctxt, op_repr)[0]
+        ctxt.hoist_transient_buffer(name, size)
+        op_repr['ctxtBuffer'] = name
+        op_repr['ctxtBufferSize'] = size
+        return ctxt, op_repr, [name]
 
 
-cmsis2D_8_Template = _Conv2D_8_Template("\
+cmsis2d_8_template = _Conv2D8Template("\
 arm_convolve_wrapper_s8(&${ctxt}, &${conv_params}, &${quant_params}, &${input_dims}, ${data_in}, &${filter_dims}, ${weight}, &${bias_dims}, ${add}, &${output_dims}, ${data_out}); \n\
 ")
 
 
-class _Conv1D_16_Template(NodeTemplate):
+class _Conv1D16Template(NodeTemplate):
 
-    def __init__(self, templateStr):
-        super().__init__(templateStr)
+    def __init__(self, template_str):
+        super().__init__(template_str)
 
-    def alignToContext(self, ctxt: NetworkContext,
-                       operatorRepresentation: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
+    def align_to_context(self, ctxt: NetworkContext,
+                         op_repr: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
 
-        data_out_name = operatorRepresentation['data_out']
-        nameList = []
+        data_out_name = op_repr['data_out']
+        name_list = []
 
         # Hoist the structs to the global ctxt
-        ctxtDict = {'buf': operatorRepresentation['ctxtBuffer'], 'size': operatorRepresentation['ctxtBufferSize']}
-        nameList += [ctxt.hoistStruct(ctxtDict, f'{data_out_name}_ctxt', cmsis_nn_context)]
-        operatorRepresentation['ctxt'] = f'{data_out_name}_ctxt'
+        ctxt_dict = {'buf': op_repr['ctxtBuffer'], 'size': op_repr['ctxtBufferSize']}
+        name_list += [ctxt.hoist_struct(ctxt_dict, f'{data_out_name}_ctxt', cmsis_nn_context)]
+        op_repr['ctxt'] = f'{data_out_name}_ctxt'
 
         # Next the conv params
         # stride
-        strideDict = {
+        stride_dict = {
             'h': 1,
-            'w': operatorRepresentation['stride_y'],
+            'w': op_repr['stride_y'],
         }
-        paddingDict = {'h': 0, 'w': operatorRepresentation['padding_y']}
-        dilationDict = {'h': 1, 'w': operatorRepresentation['dilation_y']}
-        activationDict = {
-            'min': -(operatorRepresentation['n_levels'] // 2),
-            'max': (operatorRepresentation['n_levels'] // 2) - 1
-        }
+        padding_dict = {'h': 0, 'w': op_repr['padding_y']}
+        dilation_dict = {'h': 1, 'w': op_repr['dilation_y']}
+        activation_dict = {'min': -(op_repr['n_levels'] // 2), 'max': (op_repr['n_levels'] // 2) - 1}
 
-        data_in = ctxt.lookup(operatorRepresentation['data_in'])
-        data_out = ctxt.lookup(operatorRepresentation['data_out'])
+        data_in = ctxt.lookup(op_repr['data_in'])
+        data_out = ctxt.lookup(op_repr['data_out'])
 
         assert data_in._signed is not None
         assert data_out._signed is not None
 
-        convParamsDict = {
-            'input_offset': (data_in._signed == 0) * operatorRepresentation['n_levels'] // 2,
-            'output_offset': -(data_out._signed == 0) * operatorRepresentation['n_levels'] // 2,
-            'stride': strideDict,
-            'padding': paddingDict,
-            'dilation': dilationDict,
-            'activation': activationDict,
+        conv_params_dict = {
+            'input_offset': (data_in._signed == 0) * op_repr['n_levels'] // 2,
+            'output_offset': -(data_out._signed == 0) * op_repr['n_levels'] // 2,
+            'stride': stride_dict,
+            'padding': padding_dict,
+            'dilation': dilation_dict,
+            'activation': activation_dict,
         }
-        nameList += [ctxt.hoistStruct(convParamsDict, f'{data_out_name}_conv_params', cmsis_nn_conv_params)]
-        operatorRepresentation['conv_params'] = ctxt.lookup(f'{data_out_name}_conv_params').name
+        name_list += [ctxt.hoist_struct(conv_params_dict, f'{data_out_name}_conv_params', cmsis_nn_conv_params)]
+        op_repr['conv_params'] = ctxt.lookup(f'{data_out_name}_conv_params').name
 
-        convQuantDict = {
-            'multiplier': operatorRepresentation['mul'],
-            'shift': operatorRepresentation['shift'],
+        conv_quant_dict = {
+            'multiplier': op_repr['mul'],
+            'shift': op_repr['shift'],
         }
-        nameList += [
-            ctxt.hoistStruct(convQuantDict, f'{data_out_name}_quant_params', cmsis_nn_per_channel_quant_params)
+        name_list += [
+            ctxt.hoist_struct(conv_quant_dict, f'{data_out_name}_quant_params', cmsis_nn_per_channel_quant_params)
         ]
-        operatorRepresentation['quant_params'] = ctxt.lookup(f'{data_out_name}_quant_params').name
+        op_repr['quant_params'] = ctxt.lookup(f'{data_out_name}_quant_params').name
 
-        inputDimsDict = {
-            'n': data_in.shape[0],
-            'h': 1,
-            'w': operatorRepresentation['dim_im_in_y'],
-            'c': operatorRepresentation['ch_im_in']
-        }
-        nameList += [ctxt.hoistStruct(inputDimsDict, f'{data_out_name}_input_dims', cmsis_nn_dims)]
-        operatorRepresentation['input_dims'] = ctxt.lookup(f'{data_out_name}_input_dims').name
+        input_dims_dict = {'n': data_in.shape[0], 'h': 1, 'w': op_repr['dim_im_in_y'], 'c': op_repr['ch_im_in']}
+        name_list += [ctxt.hoist_struct(input_dims_dict, f'{data_out_name}_input_dims', cmsis_nn_dims)]
+        op_repr['input_dims'] = ctxt.lookup(f'{data_out_name}_input_dims').name
 
-        filterDimsDict = {
-            'n': operatorRepresentation['ch_im_out'],
-            'h': 1,
-            'w': operatorRepresentation['dim_kernel_y'],
-            'c': operatorRepresentation['ch_im_in']
-        }
-        nameList += [ctxt.hoistStruct(filterDimsDict, f'{data_out_name}_filter_dims', cmsis_nn_dims)]
-        operatorRepresentation['filter_dims'] = ctxt.lookup(f'{data_out_name}_filter_dims').name
+        filter_dims_dict = {'n': op_repr['ch_im_out'], 'h': 1, 'w': op_repr['dim_kernel_y'], 'c': op_repr['ch_im_in']}
+        name_list += [ctxt.hoist_struct(filter_dims_dict, f'{data_out_name}_filter_dims', cmsis_nn_dims)]
+        op_repr['filter_dims'] = ctxt.lookup(f'{data_out_name}_filter_dims').name
 
-        outputDimsDict = {
-            'n': data_in.shape[0],
-            'h': 1,
-            'w': operatorRepresentation['dim_im_out_y'],
-            'c': operatorRepresentation['ch_im_out']
-        }
-        nameList += [ctxt.hoistStruct(outputDimsDict, f'{data_out_name}_output_dims', cmsis_nn_dims)]
-        operatorRepresentation['output_dims'] = ctxt.lookup(f'{data_out_name}_output_dims').name
+        output_dims_dict = {'n': data_in.shape[0], 'h': 1, 'w': op_repr['dim_im_out_y'], 'c': op_repr['ch_im_out']}
+        name_list += [ctxt.hoist_struct(output_dims_dict, f'{data_out_name}_output_dims', cmsis_nn_dims)]
+        op_repr['output_dims'] = ctxt.lookup(f'{data_out_name}_output_dims').name
 
-        biasDimsDict = {
+        bias_dims_dict = {
             'n': 1,
             'h': 1,
             'w': 1,
-            'c': operatorRepresentation['ch_im_out'],
+            'c': op_repr['ch_im_out'],
         }
-        nameList += [ctxt.hoistStruct(biasDimsDict, f'{data_out_name}_bias_dims', cmsis_nn_dims)]
-        operatorRepresentation['bias_dims'] = ctxt.lookup(f'{data_out_name}_bias_dims').name
+        name_list += [ctxt.hoist_struct(bias_dims_dict, f'{data_out_name}_bias_dims', cmsis_nn_dims)]
+        op_repr['bias_dims'] = ctxt.lookup(f'{data_out_name}_bias_dims').name
 
-        return ctxt, operatorRepresentation, nameList
+        return ctxt, op_repr, name_list
 
-    def computeTransientBuffersSize(self, ctxt: NetworkContext,
-                                    operatorRepresentation: OperatorRepresentation) -> list[tuple[str, int | IntVar]]:
-        size = 2 * operatorRepresentation['ch_im_in'] * operatorRepresentation['dim_kernel_y'] * 2
-        name = operatorRepresentation['nodeName'] + f"_buffer"
+    def compute_transient_buffers_size(self, ctxt: NetworkContext,
+                                       op_repr: OperatorRepresentation) -> list[tuple[str, int | IntVar]]:
+        size = 2 * op_repr['ch_im_in'] * op_repr['dim_kernel_y'] * 2
+        name = op_repr['nodeName'] + f"_buffer"
         return [(name, size)]
 
-    def hoistTransientBuffers(self, ctxt: NetworkContext,
-                              operatorRepresentation: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
+    def hoist_transient_buffers(self, ctxt: NetworkContext,
+                                op_repr: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
         # SCHEREMO: Hoist transient buffer
         # https://review.trustedfirmware.org/plugins/gitiles/mirror/ARM-software/CMSIS_5/+/refs/heads/bias_for_conv/CMSIS/NN/Source/ConvolutionFunctions/arm_convolve_s8.c
 
-        nameList = []
-        name, size = self.computeTransientBuffersSize(ctxt, operatorRepresentation)[0]
-        nameList += [ctxt.hoistTransientBuffer(name, size)]
-        operatorRepresentation['ctxtBuffer'] = name
-        operatorRepresentation['ctxtBufferSize'] = size
-        return ctxt, operatorRepresentation, nameList
+        name_list = []
+        name, size = self.compute_transient_buffers_size(ctxt, op_repr)[0]
+        name_list += [ctxt.hoist_transient_buffer(name, size)]
+        op_repr['ctxtBuffer'] = name
+        op_repr['ctxtBufferSize'] = size
+        return ctxt, op_repr, name_list
 
 
-cmsis1D_16_Template = _Conv1D_16_Template("""
+cmsis1d_16_template = _Conv1D16Template("""
 arm_convolve_wrapper_s16(&${ctxt}, &${conv_params}, &${quant_params}, &${input_dims}, ${data_in}, &${filter_dims}, ${weight}, &${bias_dims}, ${add}, &${output_dims}, ${data_out});
 """)
 
-cmsis1D_8_Template = _Conv1D_16_Template("""
+cmsis1d_8_template = _Conv1D16Template("""
 arm_convolve_wrapper_s8(&${ctxt}, &${conv_params}, &${quant_params}, &${input_dims}, ${data_in}, &${filter_dims}, ${weight}, &${bias_dims}, ${add}, &${output_dims}, ${data_out});
 """)

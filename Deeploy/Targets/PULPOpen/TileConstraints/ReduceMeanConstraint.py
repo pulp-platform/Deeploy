@@ -4,7 +4,7 @@
 
 from ortools.constraint_solver.pywrapcp import IntVar
 
-from Deeploy.AbstractDataTypes import PointerClass
+from Deeploy.AbstractDataTypes import pointer_class
 from Deeploy.CommonExtensions.DataTypes import uint32_t
 from Deeploy.DeeployTypes import NetworkContext, OperatorRepresentation
 from Deeploy.TilingExtension.MemoryConstraints import NodeMemoryConstraint
@@ -22,91 +22,94 @@ class ReduceMeanTileConstraint(TileConstraint):
     '''
 
     @staticmethod
-    def addGeometricalConstraint(tilerModel: TilerModel, parseDict: dict, ctxt: NetworkContext) -> TilerModel:
+    def add_geometrical_constraint(tiler_model: TilerModel, parse_dict: dict, ctxt: NetworkContext) -> TilerModel:
         # ===== GET NECESSARY INFORMATION =====
         #   Get I/O buffer names
-        inputBufferName = parseDict['data_in']
-        outputBufferName = parseDict['data_out']
+        input_buffer_name = parse_dict['data_in']
+        output_buffer_name = parse_dict['data_out']
 
         #   Get other necessary information
-        reduceAxes = parseDict['axes']
-        keepDims = parseDict['keepdims']
+        reduce_axes = parse_dict['axes']
+        keep_dims = parse_dict['keepdims']
 
         # ===== ADD I/O DIMENSIONS TO THE MODEL AS VARIABLES =====
-        for bufferName in [inputBufferName, outputBufferName]:
-            tilerModel.addTensorDimToModel(ctxt, bufferName)
+        for buffer_name in [input_buffer_name, output_buffer_name]:
+            tiler_model.add_tensor_dim_to_model(ctxt, buffer_name)
 
         # ===== ADD CONSTRAINTS =====
         #   Add constraints for the relationship between the I/O dimensions
         #   Iterate over input axes and maintain an output index pointer
-        inputShape = parseDict['data_in_shape']
+        input_shape = parse_dict['data_in_shape']
         output_idx = 0
-        for input_ax in range(len(inputShape)):
-            if input_ax in reduceAxes:
+        for input_ax in range(len(input_shape)):
+            if input_ax in reduce_axes:
                 # This axis is reduced
-                if keepDims:
+                if keep_dims:
                     # Get the output dimension variable and constrain it to 1
-                    outputDimensionVar = tilerModel.getTensorDimVar(tensorName = outputBufferName, dimIdx = output_idx)
-                    tilerModel.addConstraint(outputDimensionVar == 1)
+                    output_dimension_var = tiler_model.get_tensor_dim_var(tensor_name = output_buffer_name,
+                                                                          dim_idx = output_idx)
+                    tiler_model.add_constraint(output_dimension_var == 1)
                     output_idx += 1
                 # If keepDims is false, this axis doesn't exist in output, so don't increment output_idx
             else:
                 # This axis is not reduced, so input and output dimensions need to be equal
-                inputDimensionVar = tilerModel.getTensorDimVar(tensorName = inputBufferName, dimIdx = input_ax)
-                outputDimensionVar = tilerModel.getTensorDimVar(tensorName = outputBufferName, dimIdx = output_idx)
-                tilerModel.addConstraint(outputDimensionVar == inputDimensionVar)
+                input_dimension_var = tiler_model.get_tensor_dim_var(tensor_name = input_buffer_name,
+                                                                     dim_idx = input_ax)
+                output_dimension_var = tiler_model.get_tensor_dim_var(tensor_name = output_buffer_name,
+                                                                      dim_idx = output_idx)
+                tiler_model.add_constraint(output_dimension_var == input_dimension_var)
                 output_idx += 1
 
-        return tilerModel
+        return tiler_model
 
     @staticmethod
-    def addPolicyConstraint(tilerModel: TilerModel, parseDict: dict, ctxt: NetworkContext) -> TilerModel:
+    def add_policy_constraint(tiler_model: TilerModel, parse_dict: dict, ctxt: NetworkContext) -> TilerModel:
         # ===== GET NECESSARY INFORMATION =====
         #   Get I/O buffer names
-        inputBufferName = parseDict['data_in']
+        input_buffer_name = parse_dict['data_in']
 
         #   Get other necessary information
-        inputShape = parseDict['data_in_shape']
-        reduceAxes = parseDict['axes']
-        nonReducedDims = [ax for ax in range(len(inputShape)) if ax not in reduceAxes]
+        input_shape = parse_dict['data_in_shape']
+        reduce_axes = parse_dict['axes']
+        non_reduced_dims = [ax for ax in range(len(input_shape)) if ax not in reduce_axes]
 
-        if len(nonReducedDims) > 0:
-            biggestNonReducedDim = max(nonReducedDims, key = lambda ax: inputShape[ax])
+        if len(non_reduced_dims) > 0:
+            biggest_non_reduced_dim = max(non_reduced_dims, key = lambda ax: input_shape[ax])
         else:
-            biggestNonReducedDim = -1  # No non-reduced dimensions
+            biggest_non_reduced_dim = -1  # No non-reduced dimensions
 
         # ===== ADD CONSTRAINTS =====
         #  Kernel parallelized only on biggest non-reduced dimension,
         #  so tile only on that dimension
-        for ax in range(len(inputShape)):
-            dimVar = tilerModel.getTensorDimVar(tensorName = inputBufferName, dimIdx = ax)
-            if ax != biggestNonReducedDim:
+        for ax in range(len(input_shape)):
+            dim_var = tiler_model.get_tensor_dim_var(tensor_name = input_buffer_name, dim_idx = ax)
+            if ax != biggest_non_reduced_dim:
                 # This is not the biggest non-reduced dimension, force no tiling
-                tilerModel.addConstraint(dimVar == inputShape[ax])
+                tiler_model.add_constraint(dim_var == input_shape[ax])
 
-        return tilerModel
-
-    @staticmethod
-    def constructSymbolicNodeRep(tilerModel: TilerModel, parseDict: dict,
-                                 ctxt: NetworkContext) -> dict[str, int | IntVar]:
-        symbolicParseDict = parseDict.copy()
-
-        inputBuffer = ctxt.lookup(name = parseDict['data_in'])
-        for ax in range(len(parseDict['data_in_shape'])):
-            if ax not in parseDict['axes']:
-                dimVar = tilerModel.getTensorDimVar(tensorName = inputBuffer.name, dimIdx = ax)
-                symbolicParseDict['dim_in_' + str(ax)] = dimVar
-
-        return symbolicParseDict
+        return tiler_model
 
     @staticmethod
-    def computeInputCubeFromOutputCube(outputCube: HyperRectangle, parseDict: dict) -> HyperRectangle:
+    def construct_symbolic_node_rep(tiler_model: TilerModel, parse_dict: dict,
+                                    ctxt: NetworkContext) -> dict[str, int | IntVar]:
+        symbolic_parse_dict = parse_dict.copy()
+
+        input_buffer = ctxt.lookup(name = parse_dict['data_in'])
+        for ax in range(len(parse_dict['data_in_shape'])):
+            if ax not in parse_dict['axes']:
+                dim_var = tiler_model.get_tensor_dim_var(tensor_name = input_buffer.name, dim_idx = ax)
+                symbolic_parse_dict['dim_in_' + str(ax)] = dim_var
+
+        return symbolic_parse_dict
+
+    @staticmethod
+    def compute_input_cube_from_output_cube(output_cube: HyperRectangle, parse_dict: dict) -> HyperRectangle:
         # Get required parameters
-        originalInputShape = parseDict['data_in_shape']
-        keepDims = parseDict['keepdims']
+        original_input_shape = parse_dict['data_in_shape']
+        keep_dims = parse_dict['keepdims']
 
         # Start from the output cube dimensions and offsets
-        in_cube_dims = list(originalInputShape).copy()
+        in_cube_dims = list(original_input_shape).copy()
         in_cube_offset = [
             0,
         ] * len(in_cube_dims)
@@ -114,64 +117,64 @@ class ReduceMeanTileConstraint(TileConstraint):
         # Iterate through input axes
         out_idx = 0
         for ax in range(len(in_cube_dims)):
-            if ax in parseDict['axes']:
+            if ax in parse_dict['axes']:
                 # This axis is reduced
-                if keepDims:
+                if keep_dims:
                     # Keepdims is set, so the output cube has a dimension here (which will be 1, as it's the reduction result)
                     out_idx += 1
             else:
                 # This axis is not reduced, so copy from output cube
-                in_cube_dims[ax] = outputCube.dims[out_idx]
-                in_cube_offset[ax] = outputCube.offset[out_idx]
+                in_cube_dims[ax] = output_cube.dims[out_idx]
+                in_cube_offset[ax] = output_cube.offset[out_idx]
                 out_idx += 1
 
         return HyperRectangle(offset = tuple(in_cube_offset), dims = tuple(in_cube_dims))
 
     @classmethod
-    def serializeTilingSolution(
-            cls, tilingSolution: NodeMemoryConstraint, absoluteOutputCubes: list[AbsoluteHyperRectangle],
-            targetMemLevel: str, ctxt: NetworkContext,
-            operatorRepresentation: OperatorRepresentation) -> tuple[VariableReplacementScheme, TilingSchedule]:
+    def serialize_tiling_solution(cls, tiling_solution: NodeMemoryConstraint,
+                                  absolute_output_cubes: list[AbsoluteHyperRectangle], target_mem_level: str,
+                                  ctxt: NetworkContext,
+                                  op_repr: OperatorRepresentation) -> tuple[VariableReplacementScheme, TilingSchedule]:
 
         # Prepare address names
-        addrNames = ['data_in', 'data_out']
+        addr_names = ['data_in', 'data_out']
 
         # Extract memory base addresses for each of the required components,
         # based on the computed memory configuration
-        inputBaseOffsets, outputBaseOffsets = cls.extractBaseAddr(tilingSolution, targetMemLevel,
-                                                                  operatorRepresentation, addrNames)
+        input_base_offsets, output_base_offsets = cls.extract_base_addr(tiling_solution, target_mem_level, op_repr,
+                                                                        addr_names)
 
         # Prepare replacements for non-reduced input sizes
         replacements: dict[str, list[int]] = dict()
-        replacementTypes = dict()
+        replacement_types = dict()
 
-        for ax in range(len(operatorRepresentation['data_in_shape'])):
-            if ax not in operatorRepresentation['axes']:
+        for ax in range(len(op_repr['data_in_shape'])):
+            if ax not in op_repr['axes']:
                 replacements["dim_in_" + str(ax)] = []
-                replacementTypes["dim_in_" + str(ax)] = PointerClass(uint32_t)
+                replacement_types["dim_in_" + str(ax)] = pointer_class(uint32_t)
 
         # Prepare loading schedule lists
-        inputLoadSchedule = []
-        outputLoadSchedule = []
+        input_load_schedule = []
+        output_load_schedule = []
 
         # Iterate over output cubes to compute corresponding input cubes
-        for out_cube in [cube.rectangle for cube in absoluteOutputCubes]:
+        for out_cube in [cube.rectangle for cube in absolute_output_cubes]:
             # Compute input cube
-            in_cube = ReduceMeanTileConstraint.computeInputCubeFromOutputCube(out_cube,
-                                                                              parseDict = operatorRepresentation)
+            in_cube = ReduceMeanTileConstraint.compute_input_cube_from_output_cube(out_cube, parse_dict = op_repr)
 
             # Add replacements for non-reduced input sizes
-            for ax in range(len(operatorRepresentation['data_in_shape'])):
-                if ax not in operatorRepresentation['axes']:
+            for ax in range(len(op_repr['data_in_shape'])):
+                if ax not in op_repr['axes']:
                     replacements["dim_in_" + str(ax)].append(in_cube.dims[ax])
 
             # Append new cubes
-            inputLoadSchedule.append({"data_in": in_cube})
-            outputLoadSchedule.append({"data_out": out_cube})
+            input_load_schedule.append({"data_in": in_cube})
+            output_load_schedule.append({"data_out": out_cube})
 
         # Prepare containing objects with information computed in this function regarding tiling schedule
         # and variable replacement inside operator representation
-        tilingSchedule = TilingSchedule(inputBaseOffsets, outputBaseOffsets, inputLoadSchedule, outputLoadSchedule)
-        variableReplacementSchedule = VariableReplacementScheme(replacements, replacementTypes)
+        tiling_schedule = TilingSchedule(input_base_offsets, output_base_offsets, input_load_schedule,
+                                         output_load_schedule)
+        variable_replacement_schedule = VariableReplacementScheme(replacements, replacement_types)
 
-        return variableReplacementSchedule, tilingSchedule
+        return variable_replacement_schedule, tiling_schedule

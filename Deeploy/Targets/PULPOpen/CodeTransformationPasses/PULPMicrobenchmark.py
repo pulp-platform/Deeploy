@@ -4,12 +4,12 @@
 
 
 from Deeploy.DeeployTypes import CodeGenVerbosity, CodeTransformationPass, ExecutionBlock, NetworkContext, \
-    NodeTemplate, _NoVerbosity
+    NodeTemplate, _no_verbosity
 
 
 class PULPMicrobenchmark(CodeTransformationPass):
 
-    _preTemplate = NodeTemplate("""
+    _pre_template = NodeTemplate("""
     perf_stats_t ${op}_perf_start, ${op}_perf_end, ${op}_perf_total;
     if (pi_core_id() == 0) {
         perf_bench_init();
@@ -18,7 +18,7 @@ class PULPMicrobenchmark(CodeTransformationPass):
     }
     """)
 
-    _postTemplate = NodeTemplate("""
+    _post_template = NodeTemplate("""
     if (pi_core_id() == 0) {
         perf_bench_stop();
         perf_bench_read(&${op}_perf_end);
@@ -29,13 +29,13 @@ class PULPMicrobenchmark(CodeTransformationPass):
 
     def apply(self,
               ctxt: NetworkContext,
-              executionBlock: ExecutionBlock,
+              execution_block: ExecutionBlock,
               name: str,
-              verbose: CodeGenVerbosity = _NoVerbosity) -> tuple[NetworkContext, ExecutionBlock]:
+              verbose: CodeGenVerbosity = _no_verbosity) -> tuple[NetworkContext, ExecutionBlock]:
 
-        if not verbose.microbenchmarkProfiling:
-            return ctxt, executionBlock
+        if not verbose.microbenchmark_profiling:
+            return ctxt, execution_block
 
-        executionBlock.addLeft(self._preTemplate, {"op": name})
-        executionBlock.addRight(self._postTemplate, {"op": name})
-        return ctxt, executionBlock
+        execution_block.add_left(self._pre_template, {"op": name})
+        execution_block.add_right(self._post_template, {"op": name})
+        return ctxt, execution_block

@@ -16,24 +16,24 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from testUtils.codeGenerate import generateTestNetwork
+from testUtils.codeGenerate import generate_test_network
 from testUtils.dmaUtils import MemcpyLayer, MemcpyParser, MemcpyTileConstraint, MemcpyTypeChecker, generate_graph, \
-    memcpyTemplate, prepare_deployer_with_custom_tiling, setup_pulp_deployer, setup_snitch_deployer
+    memcpy_template, prepare_deployer_with_custom_tiling, setup_pulp_deployer, setup_snitch_deployer
 from testUtils.pytestRunner import build_binary, configure_cmake, get_test_paths, get_worker_id
-from testUtils.typeMapping import baseTypeFromName, dtypeFromDeeployType
+from testUtils.typeMapping import base_type_from_name, dtype_from_deeploy_type
 
-from Deeploy.AbstractDataTypes import PointerClass
+from Deeploy.AbstractDataTypes import pointer_class
 from Deeploy.CommonExtensions.CodeTransformationPasses.MemoryAllocation import ArgumentStructGeneration, \
     MemoryManagementGeneration
-from Deeploy.DeeployTypes import CodeTransformation, NodeBinding, NodeMapper, _NoVerbosity
-from Deeploy.Targets.PULPOpen.Bindings import L3MemoryAwareFunctionCallClosure
-from Deeploy.Targets.PULPOpen.Bindings import MemoryAwareFunctionCallClosure as PULPMemoryAwareFunctionCallClosure
-from Deeploy.Targets.PULPOpen.Bindings import TilingCallClosure as PULPTilingCallClosure
+from Deeploy.DeeployTypes import CodeTransformation, NodeBinding, NodeMapper, _no_verbosity
+from Deeploy.Targets.PULPOpen.Bindings import l3_memory_aware_function_call_closure
+from Deeploy.Targets.PULPOpen.Bindings import memory_aware_function_call_closure as PULPMemoryAwareFunctionCallClosure
+from Deeploy.Targets.PULPOpen.Bindings import tiling_call_closure as PULPTilingCallClosure
 from Deeploy.Targets.PULPOpen.CodeTransformationPasses.PULPClusterTiling import PULPClusterTiling
 from Deeploy.Targets.PULPOpen.CodeTransformationPasses.PULPL3Tiling import PULPL3Tiling
-from Deeploy.Targets.PULPOpen.DMA.L3Dma import L3Dma, l3DmaHack
+from Deeploy.Targets.PULPOpen.DMA.L3Dma import L3Dma, l3_dma_hack
 from Deeploy.Targets.PULPOpen.DMA.MchanDma import MchanDma
-from Deeploy.Targets.Snitch.Bindings import MemoryAwareFunctionCallClosure, TilingCallClosure
+from Deeploy.Targets.Snitch.Bindings import memory_aware_function_call_closure, tiling_call_closure
 from Deeploy.Targets.Snitch.CodeTransformationPasses import SnitchClusterTiling
 from Deeploy.Targets.Snitch.CodeTransformationPasses.SnitchClusterSynch import SnitchSynchCoresPass
 from Deeploy.Targets.Snitch.CodeTransformationPasses.SnitchCoreFilter import SnitchCoreFilterPass
@@ -41,7 +41,7 @@ from Deeploy.Targets.Snitch.CodeTransformationPasses.SnitchProfileExecutionBlock
 from Deeploy.Targets.Snitch.DMA.SnitchDma import SnitchDma
 from Deeploy.TilingExtension.CodeTransformationPasses.TilingVariableReplacement import TilingVariableReplacement, \
     TilingVariableReplacementUpdate
-from Deeploy.TilingExtension.TilerExtension import TilingReadyNodeBindings
+from Deeploy.TilingExtension.TilerExtension import tiling_ready_node_bindings
 
 
 @pytest.fixture(autouse = True)
@@ -124,93 +124,95 @@ def setup_dma_deployer(dma_type: str, input_shape: tuple, tile_shape: tuple, nod
     Returns:
         tuple: (deployer, test_inputs, test_outputs)
     """
-    _type = baseTypeFromName(data_type)
-    dtype = dtypeFromDeeployType(_type)
+    _type = base_type_from_name(data_type)
+    dtype = dtype_from_deeploy_type(_type)
 
     # Validate shapes
     assert len(input_shape) == len(tile_shape), \
         f'Input and tile shape must have same dimensionality: {len(input_shape)}D vs {len(tile_shape)}D'
-    assert all(tileDim <= inDim for inDim, tileDim in zip(input_shape, tile_shape)), \
+    assert all(tile_dim <= in_dim for in_dim, tile_dim in zip(input_shape, tile_shape)), \
         f'Tile shape {tile_shape} must be <= input shape {input_shape}'
 
     # DMA-specific configuration
     if dma_type == "MchanDma":
-        defaultMemory = "L2"
-        targetMemory = "L1"
+        default_memory = "L2"
+        target_memory = "L1"
         dma_obj = MchanDma()
     elif dma_type == "L3Dma":
-        defaultMemory = "L3"
-        targetMemory = "L2"
+        default_memory = "L3"
+        target_memory = "L2"
         dma_obj = L3Dma()
     elif dma_type == "SnitchDma":
-        defaultMemory = "L2"
-        targetMemory = "L1"
+        default_memory = "L2"
+        target_memory = "L1"
         dma_obj = SnitchDma()
     else:
         raise ValueError(f"Unknown DMA type: {dma_type}")
 
     # Generate graph and setup deployer
     graph = generate_graph(node_count, input_shape, dtype)
-    inputTypes = {"input_0": PointerClass(_type)}
-    _DEEPLOYSTATEDIR = os.path.join(gen_dir, "deeployStates")
+    input_types = {"input_0": pointer_class(_type)}
+    _deeploy_state_dir = os.path.join(gen_dir, "deeployStates")
 
     if dma_type == "SnitchDma":
-        deployer = setup_snitch_deployer(defaultMemory, targetMemory, graph, inputTypes, doublebuffer, _DEEPLOYSTATEDIR)
+        deployer = setup_snitch_deployer(default_memory, target_memory, graph, input_types, doublebuffer,
+                                         _deeploy_state_dir)
     else:
-        deployer = setup_pulp_deployer(defaultMemory, targetMemory, graph, inputTypes, doublebuffer, _DEEPLOYSTATEDIR)
+        deployer = setup_pulp_deployer(default_memory, target_memory, graph, input_types, doublebuffer,
+                                       _deeploy_state_dir)
 
     # Create transformer with DMA-specific passes
     if dma_type == "SnitchDma":
         transformer = CodeTransformation([
             SnitchCoreFilterPass("compute"),
             SnitchProfileExecutionBlockPass(),
-            TilingVariableReplacement(targetMemory),
-            TilingCallClosure(writeback = False),
+            TilingVariableReplacement(target_memory),
+            tiling_call_closure(writeback = False),
             SnitchSynchCoresPass(),
-            TilingVariableReplacementUpdate(targetMemory),
-            SnitchClusterTiling(defaultMemory, targetMemory, dma_obj),
+            TilingVariableReplacementUpdate(target_memory),
+            SnitchClusterTiling(default_memory, target_memory, dma_obj),
             ArgumentStructGeneration(),
-            MemoryManagementGeneration(targetMemory),
-            MemoryAwareFunctionCallClosure(writeback = False, generateStruct = True),
-            MemoryManagementGeneration(defaultMemory),
+            MemoryManagementGeneration(target_memory),
+            memory_aware_function_call_closure(writeback = False, generate_struct = True),
+            MemoryManagementGeneration(default_memory),
             MemoryManagementGeneration(),
         ])
     elif dma_type == "L3Dma":
         # L3Dma uses PULPL3Tiling and L3MemoryAwareFunctionCallClosure
         transformer = CodeTransformation([
-            TilingVariableReplacement(targetMemory),
-            PULPTilingCallClosure(writeback = False, generateStruct = True),
-            TilingVariableReplacementUpdate(targetMemory),
-            PULPL3Tiling("L3", "L2", l3DmaHack),
+            TilingVariableReplacement(target_memory),
+            PULPTilingCallClosure(writeback = False, generate_struct = True),
+            TilingVariableReplacementUpdate(target_memory),
+            PULPL3Tiling("L3", "L2", l3_dma_hack),
             ArgumentStructGeneration(),
-            L3MemoryAwareFunctionCallClosure(writeback = False),
+            l3_memory_aware_function_call_closure(writeback = False),
             MemoryManagementGeneration("L2"),
             MemoryManagementGeneration("L3.*"),
             MemoryManagementGeneration(),
         ])
     else:  # MchanDma
         transformer = CodeTransformation([
-            TilingVariableReplacement(targetMemory),
-            PULPTilingCallClosure(writeback = False, generateStruct = True),
-            TilingVariableReplacementUpdate(targetMemory),
-            PULPClusterTiling(defaultMemory, targetMemory, dma_obj),
+            TilingVariableReplacement(target_memory),
+            PULPTilingCallClosure(writeback = False, generate_struct = True),
+            TilingVariableReplacementUpdate(target_memory),
+            PULPClusterTiling(default_memory, target_memory, dma_obj),
             ArgumentStructGeneration(),
-            MemoryManagementGeneration(targetMemory),
-            TilingVariableReplacement(defaultMemory),
-            PULPMemoryAwareFunctionCallClosure(writeback = False, generateStruct = True),
-            MemoryManagementGeneration(defaultMemory),
+            MemoryManagementGeneration(target_memory),
+            TilingVariableReplacement(default_memory),
+            PULPMemoryAwareFunctionCallClosure(writeback = False, generate_struct = True),
+            MemoryManagementGeneration(default_memory),
             MemoryManagementGeneration(),
         ])
 
     # Set up bindings
-    binding = NodeBinding(MemcpyTypeChecker(), memcpyTemplate, transformer)
-    tilingReadyBindings = TilingReadyNodeBindings([binding], MemcpyTileConstraint())
-    memcpyMapper = NodeMapper(MemcpyParser(), tilingReadyBindings)
-    memcpyMapping = {"Memcpy": MemcpyLayer([memcpyMapper])}
-    deployer.Platform.engines[0].Mapping.update(memcpyMapping)
+    binding = NodeBinding(MemcpyTypeChecker(), memcpy_template, transformer)
+    tiling_ready_bindings = tiling_ready_node_bindings([binding], MemcpyTileConstraint())
+    memcpy_mapper = NodeMapper(MemcpyParser(), tiling_ready_bindings)
+    memcpy_mapping = {"Memcpy": MemcpyLayer([memcpy_mapper])}
+    deployer.platform.engines[0].mapping.update(memcpy_mapping)
 
     # Prepare custom tiling
-    prepare_deployer_with_custom_tiling(deployer, defaultMemory, targetMemory, tile_shape, doublebuffer)
+    prepare_deployer_with_custom_tiling(deployer, default_memory, target_memory, tile_shape, doublebuffer)
 
     # Generate test inputs/outputs
     if dtype == np.float32:
@@ -239,7 +241,7 @@ def test_mchan_dma(test_shape, doublebuffer, deeploy_test_dir, toolchain, toolch
     if not skipgen:
         deployer, test_inputs, test_outputs = setup_dma_deployer("MchanDma", input_shape, tile_shape, node_count,
                                                                  data_type, doublebuffer, gen_dir)
-        generateTestNetwork(deployer, [test_inputs], [test_outputs], gen_dir, _NoVerbosity)
+        generate_test_network(deployer, [test_inputs], [test_outputs], gen_dir, _no_verbosity)
 
     # Build and run
     worker_id = get_worker_id()
@@ -289,7 +291,7 @@ def test_l3_dma(test_shape, doublebuffer, deeploy_test_dir, toolchain, toolchain
     if not skipgen:
         deployer, test_inputs, test_outputs = setup_dma_deployer("L3Dma", input_shape, tile_shape, node_count,
                                                                  data_type, doublebuffer, gen_dir)
-        generateTestNetwork(deployer, [test_inputs], [test_outputs], gen_dir, _NoVerbosity)
+        generate_test_network(deployer, [test_inputs], [test_outputs], gen_dir, _no_verbosity)
 
     # Build and run
     worker_id = get_worker_id()
@@ -339,7 +341,7 @@ def test_snitch_dma(test_shape, doublebuffer, deeploy_test_dir, toolchain, toolc
     if not skipgen:
         deployer, test_inputs, test_outputs = setup_dma_deployer("SnitchDma", input_shape, tile_shape, node_count,
                                                                  data_type, doublebuffer, gen_dir)
-        generateTestNetwork(deployer, [test_inputs], [test_outputs], gen_dir, _NoVerbosity)
+        generate_test_network(deployer, [test_inputs], [test_outputs], gen_dir, _no_verbosity)
 
     # Build and run
     worker_id = get_worker_id()

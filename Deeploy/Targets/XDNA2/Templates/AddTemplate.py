@@ -46,16 +46,16 @@ class XDNA2AddTemplate(MLIRNodeTemplate):
     def __init__(self):
         super().__init__()
 
-    def emit(self, operatorRepresentation: OperatorRepresentation, **kwargs) -> None:
+    def emit(self, op_repr: OperatorRepresentation, **kwargs) -> None:
         """Emit a single ``func.call`` to the vectorised Add kernel."""
         i32 = ir.IntegerType.get_signless(32)
-        sizeVal = arith_d.constant(i32, int(np.asarray(operatorRepresentation['size']).item()))
+        size_val = arith_d.constant(i32, int(np.asarray(op_repr['size']).item()))
         func_d.call([], self.KERNEL_FN, [
-            operatorRepresentation['data_in_1'],
-            operatorRepresentation['data_in_2'],
-            operatorRepresentation['data_out'],
-            sizeVal,
+            op_repr['data_in_1'],
+            op_repr['data_in_2'],
+            op_repr['data_out'],
+            size_val,
         ])
 
 
-referenceTemplate = XDNA2AddTemplate()
+reference_template = XDNA2AddTemplate()

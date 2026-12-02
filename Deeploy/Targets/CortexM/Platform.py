@@ -4,19 +4,19 @@
 
 from Deeploy.DeeployTypes import ConstantBuffer, DeploymentEngine, DeploymentPlatform, NodeMapper, NodeTemplate, \
     StructBuffer, TopologyOptimizer, TransientBuffer, VariableBuffer
-from Deeploy.Targets.CortexM.Bindings import CMSISCLCABinding, CMSISConv1DBindings, CMSISConv2DBinding, \
-    CMSISDWConv1DBindings, CMSISDWConv2DBinding, CMSISGEMMBindings, CMSISLinearAttentionBinding, \
-    CMSISMaxPool2DBinding
+from Deeploy.Targets.CortexM.Bindings import cmsis_clca_binding, cmsis_conv1d_bindings, cmsis_conv2d_binding, \
+    cmsis_dw_conv1d_bindings, cmsis_dw_conv2d_binding, cmsis_gemm_bindings, cmsis_linear_attention_binding, \
+    cmsis_max_pool2d_binding
 from Deeploy.Targets.CortexM.Layers import CMSISRQSConvLayer, CMSISRQSGEMMLayer
 from Deeploy.Targets.CortexM.Parsers import CMSISCLCAParser, CMSISConv1DParser, CMSISConv2DParser, \
     CMSISDWConv1DParser, CMSISDWConv2DParser, CMSISGEMMParser, CMSISLinearAttentionParser, CMSISMaxPool2DParser
 from Deeploy.Targets.CortexM.TopologyOptimizationPasses.Passes import ConvRequantMergePass, GEMMRequantMergePass, \
     LinearAttentionAlignmentPass, MatMulRequantMergePass, MHSAAlignmentPass
-from Deeploy.Targets.Generic.Bindings import BasicAddBindings, BasicDebugPrintBindings, BasicDivBindings, \
-    BasicGatherBindings, BasicGELUBindings, BasicLayerNormBindings, BasicMatMulBindings, BasicMulBindings, \
-    BasicPad1DBindings, BasicPad2DBindings, BasicReduceMeanBindings, BasicReduceSumBindings, BasicReshapeBindings, \
-    BasicRQIntegerDivBinding, BasicRQSBindings, BasicRQSGELUBinding, BasicSliceBindings, BasicSoftmaxBindings, \
-    BasicTransposeBindings, DummyBinding
+from Deeploy.Targets.Generic.Bindings import basic_add_bindings, basic_debug_print_bindings, basic_div_bindings, \
+    basic_gather_bindings, basic_gelu_bindings, basic_layer_norm_bindings, basic_mat_mul_bindings, basic_mul_bindings, \
+    basic_pad1d_bindings, basic_pad2d_bindings, basic_reduce_mean_bindings, basic_reduce_sum_bindings, \
+    basic_reshape_bindings, basic_rq_integer_div_binding, basic_rqs_bindings, basic_rqs_gelu_binding, \
+    basic_slice_bindings, basic_softmax_bindings, basic_transpose_bindings, dummy_binding
 from Deeploy.Targets.Generic.Layers import AddLayer, CLCALayer, DebugPrintLayer, DivLayer, GatherLayer, GELULayer, \
     LayerNormLayer, LinearAttentionLayer, MatMulLayer, MaxPoolLayer, MulLayer, PadLayer, ReduceMeanLayer, \
     ReduceSumLayer, RequantShiftLayer, ReshapeLayer, RQIntegerDivLayer, RQSiGELULayer, SliceLayer, SoftmaxLayer, \
@@ -29,101 +29,101 @@ from Deeploy.Targets.Generic.Templates import AllocateTemplate, FreeTemplate
 from Deeploy.Targets.Generic.TopologyOptimizationPasses.Passes import IntegerDivRequantMergePass, \
     MergeConstAddAndRequantPass, iGELURequantMergePass
 
-AddMapper = NodeMapper(AddParser(), BasicAddBindings)
-CLCA_int8_Mapper = NodeMapper(CMSISCLCAParser(), [CMSISCLCABinding])
-Conv1D_Mapper = NodeMapper(CMSISConv1DParser(), CMSISConv1DBindings)
-Conv2D_int8_Mapper = NodeMapper(CMSISConv2DParser(), [CMSISConv2DBinding])
-DebugPrint_Mapper = NodeMapper(DebugParser(), BasicDebugPrintBindings)
-DWConv1D_Mapper = NodeMapper(CMSISDWConv1DParser(), CMSISDWConv1DBindings)
-DWConv2D_int8_Mapper = NodeMapper(CMSISDWConv2DParser(), [CMSISDWConv2DBinding])
-FlattenMapper = NodeMapper(FlattenParser(), BasicReshapeBindings)
-GatherMapper = NodeMapper(GatherParser(), BasicGatherBindings)
-GELU_int8_Mapper = NodeMapper(GELUParser(), BasicGELUBindings)
-GEMMMapper = NodeMapper(CMSISGEMMParser(), CMSISGEMMBindings)
-iLayerNorm_int8_Mapper = NodeMapper(iLayerNormParser(), BasicLayerNormBindings)
-IntegerDivMapper = NodeMapper(IntegerDivParser(), BasicDivBindings)
-LinearAttention_int16_Mapper = NodeMapper(CMSISLinearAttentionParser(), [CMSISLinearAttentionBinding])
-MatMulMapper = NodeMapper(MatMulParser(), BasicMatMulBindings)
-MaxPool2DMapper = NodeMapper(CMSISMaxPool2DParser(), [CMSISMaxPool2DBinding])
-MulMapper = NodeMapper(MulParser(), BasicMulBindings)
-Pad1DMapper = NodeMapper(Pad1DParser(), BasicPad1DBindings)
-Pad2DMapper = NodeMapper(Pad2DParser(), BasicPad2DBindings)
-ReduceMeanMapper = NodeMapper(ReduceMeanParser(), BasicReduceMeanBindings)
-ReduceSumMapper = NodeMapper(ReduceSumParser(), BasicReduceSumBindings)
-RequantShiftMapper = NodeMapper(RequantShiftParser(), BasicRQSBindings)
-ReshapeMapper = NodeMapper(ReshapeParser(), BasicReshapeBindings)
-RQGELU_int8_Mapper = NodeMapper(RQSiGELUParser(), [BasicRQSGELUBinding])
-RQIntegerDivMapper = NodeMapper(RQIntegerDivParser(), [BasicRQIntegerDivBinding])
-Softmax_int8_Mapper = NodeMapper(iSoftmaxParser(), BasicSoftmaxBindings)
-TransposeMapper = NodeMapper(TransposeParser(), BasicTransposeBindings)
-UnsqueezeMapper = NodeMapper(UnsqueezeParser(), BasicReshapeBindings)
+add_mapper = NodeMapper(AddParser(), basic_add_bindings)
+clca_int8_mapper = NodeMapper(CMSISCLCAParser(), [cmsis_clca_binding])
+conv1d_mapper = NodeMapper(CMSISConv1DParser(), cmsis_conv1d_bindings)
+conv2d_int8_mapper = NodeMapper(CMSISConv2DParser(), [cmsis_conv2d_binding])
+debug_print_mapper = NodeMapper(DebugParser(), basic_debug_print_bindings)
+dw_conv1d_mapper = NodeMapper(CMSISDWConv1DParser(), cmsis_dw_conv1d_bindings)
+dw_conv2d_int8_mapper = NodeMapper(CMSISDWConv2DParser(), [cmsis_dw_conv2d_binding])
+flatten_mapper = NodeMapper(FlattenParser(), basic_reshape_bindings)
+gather_mapper = NodeMapper(GatherParser(), basic_gather_bindings)
+gelu_int8_mapper = NodeMapper(GELUParser(), basic_gelu_bindings)
+gemm_mapper = NodeMapper(CMSISGEMMParser(), cmsis_gemm_bindings)
+i_layer_norm_int8_mapper = NodeMapper(iLayerNormParser(), basic_layer_norm_bindings)
+integer_div_mapper = NodeMapper(IntegerDivParser(), basic_div_bindings)
+linear_attention_int16_mapper = NodeMapper(CMSISLinearAttentionParser(), [cmsis_linear_attention_binding])
+mat_mul_mapper = NodeMapper(MatMulParser(), basic_mat_mul_bindings)
+max_pool2d_mapper = NodeMapper(CMSISMaxPool2DParser(), [cmsis_max_pool2d_binding])
+mul_mapper = NodeMapper(MulParser(), basic_mul_bindings)
+pad1d_mapper = NodeMapper(Pad1DParser(), basic_pad1d_bindings)
+pad2d_mapper = NodeMapper(Pad2DParser(), basic_pad2d_bindings)
+reduce_mean_mapper = NodeMapper(ReduceMeanParser(), basic_reduce_mean_bindings)
+reduce_sum_mapper = NodeMapper(ReduceSumParser(), basic_reduce_sum_bindings)
+requant_shift_mapper = NodeMapper(RequantShiftParser(), basic_rqs_bindings)
+reshape_mapper = NodeMapper(ReshapeParser(), basic_reshape_bindings)
+rq_gelu_int8_mapper = NodeMapper(RQSiGELUParser(), [basic_rqs_gelu_binding])
+rq_integer_div_mapper = NodeMapper(RQIntegerDivParser(), [basic_rq_integer_div_binding])
+softmax_int8_mapper = NodeMapper(iSoftmaxParser(), basic_softmax_bindings)
+transpose_mapper = NodeMapper(TransposeParser(), basic_transpose_bindings)
+unsqueeze_mapper = NodeMapper(UnsqueezeParser(), basic_reshape_bindings)
 
-SliceMapper = NodeMapper(SliceParser(), BasicSliceBindings)
+slice_mapper = NodeMapper(SliceParser(), basic_slice_bindings)
 
 # Dummy nodes are intended for development purposes only!
 # They should always generate compiler errors to not accidentally end up in production code
-DummyMapper = NodeMapper(DummyParser(), [DummyBinding])
+dummy_mapper = NodeMapper(DummyParser(), [dummy_binding])
 
-CMSISMapping = {
-    'Add': AddLayer([AddMapper]),
-    'CLCA': CLCALayer([CLCA_int8_Mapper]),
-    'DebugPrint': DebugPrintLayer([DebugPrint_Mapper]),
-    'Flatten': ReshapeLayer([FlattenMapper]),
-    'Gather': GatherLayer([GatherMapper]),
-    'iGELU': GELULayer([GELU_int8_Mapper]),
-    'iLayerNorm': LayerNormLayer([iLayerNorm_int8_Mapper]),
-    'IntegerDiv': DivLayer([IntegerDivMapper]),
-    'IntegerMean': ReduceMeanLayer([ReduceMeanMapper]),
-    'iSoftmax': SoftmaxLayer([Softmax_int8_Mapper]),
-    'LinearAttention': LinearAttentionLayer([LinearAttention_int16_Mapper]),
-    'MatMul': MatMulLayer([MatMulMapper]),
-    'MaxPool': MaxPoolLayer([MaxPool2DMapper]),
-    'Mul': MulLayer([MulMapper]),
-    'Pad': PadLayer([Pad1DMapper, Pad2DMapper]),
-    'ReduceMean': ReduceMeanLayer([ReduceMeanMapper]),
-    'ReduceSum': ReduceSumLayer([ReduceSumMapper]),
-    'RequantizedConv': CMSISRQSConvLayer([Conv2D_int8_Mapper, DWConv2D_int8_Mapper, Conv1D_Mapper, DWConv1D_Mapper]),
-    'RequantizedGemm': CMSISRQSGEMMLayer([GEMMMapper]),
-    'RequantizediGELU': RQSiGELULayer([RQGELU_int8_Mapper]),
-    'RequantShift': RequantShiftLayer([RequantShiftMapper]),
-    'Reshape': ReshapeLayer([ReshapeMapper]),
-    'RQIntegerDiv': RQIntegerDivLayer([RQIntegerDivMapper]),
-    'Transpose': TransposeLayer([TransposeMapper]),
-    'Unsqueeze': ReshapeLayer([UnsqueezeMapper]),
-    'Slice': SliceLayer([SliceMapper])
+cmsis_mapping = {
+    'Add': AddLayer([add_mapper]),
+    'CLCA': CLCALayer([clca_int8_mapper]),
+    'DebugPrint': DebugPrintLayer([debug_print_mapper]),
+    'Flatten': ReshapeLayer([flatten_mapper]),
+    'Gather': GatherLayer([gather_mapper]),
+    'iGELU': GELULayer([gelu_int8_mapper]),
+    'iLayerNorm': LayerNormLayer([i_layer_norm_int8_mapper]),
+    'IntegerDiv': DivLayer([integer_div_mapper]),
+    'IntegerMean': ReduceMeanLayer([reduce_mean_mapper]),
+    'iSoftmax': SoftmaxLayer([softmax_int8_mapper]),
+    'LinearAttention': LinearAttentionLayer([linear_attention_int16_mapper]),
+    'MatMul': MatMulLayer([mat_mul_mapper]),
+    'MaxPool': MaxPoolLayer([max_pool2d_mapper]),
+    'Mul': MulLayer([mul_mapper]),
+    'Pad': PadLayer([pad1d_mapper, pad2d_mapper]),
+    'ReduceMean': ReduceMeanLayer([reduce_mean_mapper]),
+    'ReduceSum': ReduceSumLayer([reduce_sum_mapper]),
+    'RequantizedConv': CMSISRQSConvLayer([conv2d_int8_mapper, dw_conv2d_int8_mapper, conv1d_mapper, dw_conv1d_mapper]),
+    'RequantizedGemm': CMSISRQSGEMMLayer([gemm_mapper]),
+    'RequantizediGELU': RQSiGELULayer([rq_gelu_int8_mapper]),
+    'RequantShift': RequantShiftLayer([requant_shift_mapper]),
+    'Reshape': ReshapeLayer([reshape_mapper]),
+    'RQIntegerDiv': RQIntegerDivLayer([rq_integer_div_mapper]),
+    'Transpose': TransposeLayer([transpose_mapper]),
+    'Unsqueeze': ReshapeLayer([unsqueeze_mapper]),
+    'Slice': SliceLayer([slice_mapper])
 }
 
 
 class CMSISVariableBuffer(VariableBuffer):
 
-    initTemplate = AllocateTemplate.referenceInitTemplate
-    allocTemplate = AllocateTemplate.referenceAllocateTemplate
-    deallocTemplate = FreeTemplate.referenceLocalTemplate
+    init_template = AllocateTemplate.reference_init_template
+    alloc_template = AllocateTemplate.reference_allocate_template
+    dealloc_template = FreeTemplate.reference_local_template
 
 
 class CMSISTransientBuffer(TransientBuffer):
 
-    initTemplate = AllocateTemplate.referenceInitTemplate
-    allocTemplate = AllocateTemplate.referenceAllocateTemplate
-    deallocTemplate = FreeTemplate.referenceLocalTemplate
+    init_template = AllocateTemplate.reference_init_template
+    alloc_template = AllocateTemplate.reference_allocate_template
+    dealloc_template = FreeTemplate.reference_local_template
 
 
 class CMSISConstantBuffer(ConstantBuffer):
 
-    initTemplate = AllocateTemplate.referenceGlobalInitTemplate
-    allocTemplate = AllocateTemplate.referenceGlobalAllocateTemplate
-    deallocTemplate = FreeTemplate.referenceGlobalTemplate
+    init_template = AllocateTemplate.reference_global_init_template
+    alloc_template = AllocateTemplate.reference_global_allocate_template
+    dealloc_template = FreeTemplate.reference_global_template
 
 
 class CMSISStructBuffer(StructBuffer):
 
-    initTemplate = AllocateTemplate.referenceStructInitTemplate
-    allocTemplate = AllocateTemplate.referenceStructAllocateTemplate
-    deallocTemplate = NodeTemplate("")
+    init_template = AllocateTemplate.reference_struct_init_template
+    alloc_template = AllocateTemplate.reference_struct_allocate_template
+    dealloc_template = NodeTemplate("")
 
 
 # ExtractPaddingFromConvPass(),ExtractPaddingFromPoolPass(),
-CMSISOptimizer = TopologyOptimizer(
+cmsis_optimizer = TopologyOptimizer(
     [
         IntegerDivRequantMergePass(),
         iGELURequantMergePass(),
@@ -138,23 +138,23 @@ CMSISOptimizer = TopologyOptimizer(
     ],
     name = "CMSISOptimizer")
 
-includeList = ["arm_nnfunctions.h", "DeeployMath.h"]
+include_list = ["arm_nnfunctions.h", "DeeployMath.h"]
 
 
 class CMSISEngine(DeploymentEngine):
 
-    def __init__(self, name: str, Mapping = CMSISMapping, initCode: str = "", includeList = includeList) -> None:
-        super().__init__(name, Mapping, initCode, includeList)
+    def __init__(self, name: str, mapping = cmsis_mapping, init_code: str = "", include_list = include_list) -> None:
+        super().__init__(name, mapping, init_code, include_list)
 
 
 class CMSISPlatform(DeploymentPlatform):
 
     def __init__(self,
                  engines = None,
-                 variableBuffer = CMSISVariableBuffer,
-                 constantBuffer = CMSISConstantBuffer,
-                 structBuffer = CMSISStructBuffer,
-                 transientBuffer = CMSISTransientBuffer):
+                 variable_buffer = CMSISVariableBuffer,
+                 constant_buffer = CMSISConstantBuffer,
+                 struct_buffer = CMSISStructBuffer,
+                 transient_buffer = CMSISTransientBuffer):
         if engines is None:
             engines = [CMSISEngine("cmsis")]
-        super().__init__(engines, variableBuffer, constantBuffer, structBuffer, transientBuffer)
+        super().__init__(engines, variable_buffer, constant_buffer, struct_buffer, transient_buffer)

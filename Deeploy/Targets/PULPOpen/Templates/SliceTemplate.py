@@ -22,9 +22,9 @@ class _TiledSliceTemplate(_SliceTemplate):
     ``[0, slice_in_dim_k - 1]`` for both step signs, so the flattened input index is never negative.
     """
 
-    def alignToContext(self, ctxt, operatorRepresentation):
-        ctxt, rep, buffers = super().alignToContext(ctxt, operatorRepresentation)
-        starts, steps = SliceTileConstraint.normalizedParameters(rep, ctxt)
+    def align_to_context(self, ctxt, op_repr):
+        ctxt, rep, buffers = super().align_to_context(ctxt, op_repr)
+        starts, steps = SliceTileConstraint.normalized_parameters(rep, ctxt)
         rank = len(starts)
         for axis in range(rank):
             rep[f'slice_in_dim_{axis}'] = rep['data_in_shape'][axis]
@@ -32,10 +32,10 @@ class _TiledSliceTemplate(_SliceTemplate):
             rep[f'slice_start_{axis}'] = starts[axis]
 
         last = rank - 1
-        lastStep = steps[last]
-        typeWidth = rep['data_out_type'].referencedType.typeWidth // 8
+        last_step = steps[last]
+        type_width = rep['data_out_type'].referenced_type.type_width // 8
 
-        def inIndex(axis):
+        def in_index(axis):
             return f"((int32_t) ${{slice_start_{axis}}} + (int32_t) i_{axis} * ({steps[axis]}))"
 
         code = [
@@ -61,18 +61,18 @@ class _TiledSliceTemplate(_SliceTemplate):
 
         code.append("while (slice_n < slice_end) {")
         # Input index of the current element, Horner form over the input buffer extents.
-        inExpr = inIndex(0)
+        in_expr = in_index(0)
         for axis in range(1, rank):
-            inExpr = f"({inExpr} * (int32_t) ${{slice_in_dim_{axis}}} + {inIndex(axis)})"
-        code.append(f"int32_t slice_in_idx = {inExpr};")
+            in_expr = f"({in_expr} * (int32_t) ${{slice_in_dim_{axis}}} + {in_index(axis)})"
+        code.append(f"int32_t slice_in_idx = {in_expr};")
         code.append(f"uint32_t slice_cnt = ${{slice_out_dim_{last}}} - i_{last};")
         code.append("if (slice_cnt > slice_end - slice_n) { slice_cnt = slice_end - slice_n; }")
-        if lastStep == 1:
-            code.append(f"memcpy(${{data_out}} + slice_n, ${{data_in}} + slice_in_idx, slice_cnt * {typeWidth});")
+        if last_step == 1:
+            code.append(f"memcpy(${{data_out}} + slice_n, ${{data_in}} + slice_in_idx, slice_cnt * {type_width});")
         else:
             code.append("for (uint32_t slice_j = 0; slice_j < slice_cnt; ++slice_j) {")
             code.append("${data_out}[slice_n + slice_j] = ${data_in}[slice_in_idx];")
-            code.append(f"slice_in_idx += ({lastStep});")
+            code.append(f"slice_in_idx += ({last_step});")
             code.append("}")
         code.append("slice_n += slice_cnt;")
         # Advance to the start of the next innermost row (odometer over the outer axes). Overflow of i_0 after
@@ -91,4 +91,4 @@ class _TiledSliceTemplate(_SliceTemplate):
         return ctxt, rep, buffers
 
 
-referenceTemplate = _TiledSliceTemplate("")
+reference_template = _TiledSliceTemplate("")

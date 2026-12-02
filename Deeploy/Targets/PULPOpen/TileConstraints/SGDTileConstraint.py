@@ -7,6 +7,6 @@ from Deeploy.Targets.Generic.TileConstraints.BOPTileConstraint import BOPTileCon
 
 class SGDTileConstraint(BOPTileConstraint):
 
-    dataIn1Name = 'weight'
-    dataIn2Name = 'grad'
-    dataOutName = 'weight_updated'
+    data_in1_name = 'weight'
+    data_in2_name = 'grad'
+    data_out_name = 'weight_updated'

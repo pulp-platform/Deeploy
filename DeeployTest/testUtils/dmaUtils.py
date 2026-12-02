@@ -7,8 +7,8 @@ import math
 import numpy.typing as npt
 import onnx_graphsurgeon as gs
 
-from Deeploy.AbstractDataTypes import BaseType, Pointer, PointerClass
-from Deeploy.CommonExtensions.DataTypes import minimalIntegerType
+from Deeploy.AbstractDataTypes import BaseType, Pointer, pointer_class
+from Deeploy.CommonExtensions.DataTypes import minimal_integer_type
 from Deeploy.DeeployTypes import NetworkContext, NetworkDeployer, NodeParser, NodeTemplate, NodeTypeChecker, \
     ONNXLayer, OperatorRepresentation, VariableBuffer
 from Deeploy.MemoryLevelExtension.MemoryLevels import MemoryHierarchy, MemoryLevel
@@ -17,9 +17,9 @@ from Deeploy.MemoryLevelExtension.NetworkDeployers.MemoryLevelDeployer import Me
 from Deeploy.MemoryLevelExtension.OptimizationPasses.MemoryLevelAnnotationPasses import AnnotateDefaultMemoryLevel, \
     AnnotateIOMemoryLevel
 from Deeploy.Targets.PULPOpen.Deployer import PULPDeployer
-from Deeploy.Targets.PULPOpen.Platform import MemoryPULPPlatform, PULPOptimizer
+from Deeploy.Targets.PULPOpen.Platform import MemoryPULPPlatform, pulp_optimizer
 from Deeploy.Targets.Snitch.Deployer import SnitchDeployer
-from Deeploy.Targets.Snitch.Platform import SnitchOptimizer, SnitchPlatform
+from Deeploy.Targets.Snitch.Platform import SnitchPlatform, snitch_optimizer
 from Deeploy.TilingExtension.MemoryConstraints import MemoryConstraint, NodeMemoryConstraint, \
     PatternMemoryConstraints, TensorMemoryConstraint
 from Deeploy.TilingExtension.MemoryScheduler import MemoryBlock
@@ -29,7 +29,7 @@ from Deeploy.TilingExtension.TilingCodegen import AbsoluteHyperRectangle, Tiling
 
 from .tilingUtils import DBOnlyL3Tiler, DBTiler, SBTiler
 
-memcpyTemplate = NodeTemplate("""
+memcpy_template = NodeTemplate("""
 memcpy((void *)${dest}, (void *)${src}, ${size});
 """)
 
@@ -41,17 +41,16 @@ class MemcpyTypeChecker(NodeTypeChecker):
     def __init__(self):
         super().__init__([], [])
 
-    def typeInferOutput(self, ctxt: NetworkContext, node: gs.Node,
-                        operatorRepresentation: OperatorRepresentation) -> NetworkContext:
+    def type_infer_output(self, ctxt: NetworkContext, node: gs.Node, op_repr: OperatorRepresentation) -> NetworkContext:
         assert len(node.inputs) == 1 and len(node.outputs) == 1
         buffer_in = ctxt.lookup(node.inputs[0].name)
-        ctxt.annotateType(node.outputs[0].name, buffer_in._type)
+        ctxt.annotate_type(node.outputs[0].name, buffer_in._type)
         return ctxt
 
-    def typeCheckNodeInputs(self, ctxt: NetworkContext, node: gs.Node) -> bool:
+    def type_check_node_inputs(self, ctxt: NetworkContext, node: gs.Node) -> bool:
         return True
 
-    def typeInferGlobalCtxt(self, ctxt: NetworkContext, node: gs.Node) -> NetworkContext:
+    def type_infer_global_ctxt(self, ctxt: NetworkContext, node: gs.Node) -> NetworkContext:
         # Whatever it has already annotated, it's good
         return ctxt
 
@@ -59,43 +58,43 @@ class MemcpyTypeChecker(NodeTypeChecker):
 class MemcpyTileConstraint(TileConstraint):
 
     @classmethod
-    def serializeTilingSolution(
-            cls, tilingSolution: NodeMemoryConstraint, absoluteOutputCubes: list[AbsoluteHyperRectangle],
-            targetMemLevel: str, ctxt: NetworkContext,
-            operatorRepresentation: OperatorRepresentation) -> tuple[VariableReplacementScheme, TilingSchedule]:
-        inputLoadSchedule = [{"src": absCube.rectangle} for absCube in absoluteOutputCubes]
-        outputLoadSchedule = [{"dest": absCube.rectangle} for absCube in absoluteOutputCubes]
-        inputOffsets, outputOffsets = cls.extractBaseAddr(tilingSolution, targetMemLevel, operatorRepresentation,
-                                                          ["src", "dest"])
+    def serialize_tiling_solution(cls, tiling_solution: NodeMemoryConstraint,
+                                  absolute_output_cubes: list[AbsoluteHyperRectangle], target_mem_level: str,
+                                  ctxt: NetworkContext,
+                                  op_repr: OperatorRepresentation) -> tuple[VariableReplacementScheme, TilingSchedule]:
+        input_load_schedule = [{"src": abs_cube.rectangle} for abs_cube in absolute_output_cubes]
+        output_load_schedule = [{"dest": abs_cube.rectangle} for abs_cube in absolute_output_cubes]
+        input_offsets, output_offsets = cls.extract_base_addr(tiling_solution, target_mem_level, op_repr,
+                                                              ["src", "dest"])
 
         def size(abs: AbsoluteHyperRectangle, buffer: VariableBuffer) -> int:
-            return math.prod(abs.rectangle.dims) * (buffer._type.referencedType.typeWidth // 8)
+            return math.prod(abs.rectangle.dims) * (buffer._type.referenced_type.type_width // 8)
 
-        buffer_src = ctxt.lookup(operatorRepresentation['src'])
+        buffer_src = ctxt.lookup(op_repr['src'])
         assert isinstance(buffer_src, VariableBuffer)
 
-        replacements: dict[str, list[int]] = {"size": [size(abs, buffer_src) for abs in absoluteOutputCubes]}
-        replacement_types = {key: PointerClass(minimalIntegerType(values)) for key, values in replacements.items()}
+        replacements: dict[str, list[int]] = {"size": [size(abs, buffer_src) for abs in absolute_output_cubes]}
+        replacement_types = {key: pointer_class(minimal_integer_type(values)) for key, values in replacements.items()}
 
         return VariableReplacementScheme(replacements,
-                                         replacement_types), TilingSchedule(inputOffsets, outputOffsets,
-                                                                            inputLoadSchedule, outputLoadSchedule)
+                                         replacement_types), TilingSchedule(input_offsets, output_offsets,
+                                                                            input_load_schedule, output_load_schedule)
 
 
 class MemcpyParser(NodeParser):
 
-    def parseNode(self, node: gs.Node) -> bool:
+    def parse_node(self, node: gs.Node) -> bool:
         return len(node.inputs) == 1 and len(node.outputs) == 1
 
-    def parseNodeCtxt(self,
-                      ctxt: NetworkContext,
-                      node: gs.Node,
-                      channels_first: bool = True) -> tuple[NetworkContext, bool]:
+    def parse_node_ctxt(self,
+                        ctxt: NetworkContext,
+                        node: gs.Node,
+                        channels_first: bool = True) -> tuple[NetworkContext, bool]:
         assert len(node.inputs) == 1 and len(node.outputs) == 1
         src = ctxt.lookup(node.inputs[0].name)
-        self.operatorRepresentation['src'] = src.name
-        self.operatorRepresentation['dest'] = ctxt.lookup(node.outputs[0].name).name
-        self.operatorRepresentation['size'] = math.prod(src.shape) * (src._type.referencedType.typeWidth // 8)
+        self.op_repr['src'] = src.name
+        self.op_repr['dest'] = ctxt.lookup(node.outputs[0].name).name
+        self.op_repr['size'] = math.prod(src.shape) * (src._type.referenced_type.type_width // 8)
         return ctxt, True
 
 
@@ -103,13 +102,13 @@ class MemcpyLayer(ONNXLayer):
     pass
 
 
-def generate_graph(nodeCount: int, shape: tuple[int, ...], dtype: npt.DTypeLike) -> gs.Graph:
-    assert nodeCount > 0
+def generate_graph(node_count: int, shape: tuple[int, ...], dtype: npt.DTypeLike) -> gs.Graph:
+    assert node_count > 0
 
     tensor_in = gs.Variable(name = "input_0", dtype = dtype, shape = shape)
 
     nodes = []
-    for i in range(nodeCount):
+    for i in range(node_count):
         tensor_out = gs.Variable(name = f"out_{i}", dtype = dtype, shape = shape)
         nodes.append(gs.Node("Memcpy", f"memcpy_{i}", {}, [tensor_in], [tensor_out]))
         tensor_in = tensor_out
@@ -117,198 +116,204 @@ def generate_graph(nodeCount: int, shape: tuple[int, ...], dtype: npt.DTypeLike)
     return gs.Graph(nodes, [nodes[0].inputs[0]], [nodes[-1].outputs[0]], "dma_test_graph")
 
 
-def generate_tiling(ctxt: NetworkContext, memoryStart: str, memoryOrder: list[str], memoryHierarchy: MemoryHierarchy,
-                    inputShape: tuple[int, ...], tileShape: tuple[int, ...], graph: gs.Graph, _type: BaseType,
+def generate_tiling(ctxt: NetworkContext, memory_start: str, memory_order: list[str], memory_hierarchy: MemoryHierarchy,
+                    input_shape: tuple[int, ...], tile_shape: tuple[int, ...], graph: gs.Graph, _type: BaseType,
                     doublebuffer: bool) -> tuple[TilingSolution, MemoryMap]:
-    assert memoryStart in memoryOrder
-    memoryStartIndex = memoryOrder.index(memoryStart)
+    assert memory_start in memory_order
+    memory_start_index = memory_order.index(memory_start)
 
-    if memoryStartIndex + 1 < len(memoryOrder):
-        memoryMultibuffer = memoryOrder[memoryOrder.index(memoryStart) + 1]
+    if memory_start_index + 1 < len(memory_order):
+        memory_multibuffer = memory_order[memory_order.index(memory_start) + 1]
     else:
-        memoryMultibuffer = None
+        memory_multibuffer = None
 
-    if memoryStartIndex + 2 < len(memoryOrder):
-        singleTileMemories = memoryOrder[memoryStartIndex + 2:]
+    if memory_start_index + 2 < len(memory_order):
+        single_tile_memories = memory_order[memory_start_index + 2:]
     else:
-        singleTileMemories = []
+        single_tile_memories = []
 
-    inputSize = math.prod(inputShape)
-    tileSize = math.prod(tileShape)
+    input_size = math.prod(input_shape)
+    tile_size = math.prod(tile_shape)
 
-    def assertFitsInMemory(size: int, memory: str) -> None:
-        memorySize = memoryHierarchy.memoryLevels[memory].size
-        assert size <= memorySize, f"The required tensor space is too big for the {memory} memory. Required space: {size}, memory space: {memorySize}"
+    def assert_fits_in_memory(size: int, memory: str) -> None:
+        memory_size = memory_hierarchy.memory_levels[memory].size
+        assert size <= memory_size, f"The required tensor space is too big for the {memory} memory. Required space: {size}, memory space: {memory_size}"
 
-    inputSizeInBytes = inputSize * (_type.typeWidth // 8)
-    assertFitsInMemory(2 * inputSizeInBytes, memoryStart)
+    input_size_in_bytes = input_size * (_type.type_width // 8)
+    assert_fits_in_memory(2 * input_size_in_bytes, memory_start)
 
-    tileSizeInBytes = tileSize * (_type.typeWidth // 8)
-    for memory in singleTileMemories:
-        assertFitsInMemory(2 * tileSizeInBytes, memory)
+    tile_size_in_bytes = tile_size * (_type.type_width // 8)
+    for memory in single_tile_memories:
+        assert_fits_in_memory(2 * tile_size_in_bytes, memory)
 
     if doublebuffer:
-        multiBufferCoefficient = 2
+        multi_buffer_coefficient = 2
     else:
-        multiBufferCoefficient = 1
+        multi_buffer_coefficient = 1
 
-    multibufferSizeInBytes = tileSizeInBytes * multiBufferCoefficient
-    if memoryMultibuffer is not None:
-        assertFitsInMemory(multibufferSizeInBytes + tileSizeInBytes, memoryMultibuffer)
+    multibuffer_size_in_bytes = tile_size_in_bytes * multi_buffer_coefficient
+    if memory_multibuffer is not None:
+        assert_fits_in_memory(multibuffer_size_in_bytes + tile_size_in_bytes, memory_multibuffer)
 
-    inputMultibufferAddrSpace = (0, multibufferSizeInBytes)
-    outputMultibufferAddrSpace = (multibufferSizeInBytes, 2 * multibufferSizeInBytes)
+    input_multibuffer_addr_space = (0, multibuffer_size_in_bytes)
+    output_multibuffer_addr_space = (multibuffer_size_in_bytes, 2 * multibuffer_size_in_bytes)
 
-    inputTileAddrSpace = (0, tileSizeInBytes)
-    outputTileAddrSpace = (tileSizeInBytes, 2 * tileSizeInBytes)
+    input_tile_addr_space = (0, tile_size_in_bytes)
+    output_tile_addr_space = (tile_size_in_bytes, 2 * tile_size_in_bytes)
 
     # Tiling Solution
 
-    tilingSolution = []
+    tiling_solution = []
 
-    def generateMemoryConstraint(memory: str, shape: tuple[int, ...], multiBufferCoefficient: int,
-                                 addrSpace: tuple[int, int] | None) -> MemoryConstraint:
+    def generate_memory_constraint(memory: str, shape: tuple[int, ...], multi_buffer_coefficient: int,
+                                   addr_space: tuple[int, int] | None) -> MemoryConstraint:
         size = math.prod(shape)
         mc = MemoryConstraint(memory, size)
         mc.shape = shape
-        mc.multiBufferCoefficient = multiBufferCoefficient
-        if addrSpace is not None:
-            mc.addrSpace = addrSpace
+        mc.multi_buffer_coefficient = multi_buffer_coefficient
+        if addr_space is not None:
+            mc.addr_space = addr_space
         return mc
 
     for node in graph.nodes:
-        inputMemoryConstraints = {}
-        outputMemoryConstraints = {}
-        for i, memory in enumerate(memoryOrder[memoryOrder.index(memoryStart):]):
+        input_memory_constraints = {}
+        output_memory_constraints = {}
+        for i, memory in enumerate(memory_order[memory_order.index(memory_start):]):
             if i == 0:
-                inputMc = generateMemoryConstraint(memory = memory,
-                                                   shape = inputShape,
-                                                   multiBufferCoefficient = 1,
-                                                   addrSpace = None)
-                outputMc = generateMemoryConstraint(memory = memory,
-                                                    shape = inputShape,
-                                                    multiBufferCoefficient = 1,
-                                                    addrSpace = None)
+                input_mc = generate_memory_constraint(memory = memory,
+                                                      shape = input_shape,
+                                                      multi_buffer_coefficient = 1,
+                                                      addr_space = None)
+                output_mc = generate_memory_constraint(memory = memory,
+                                                       shape = input_shape,
+                                                       multi_buffer_coefficient = 1,
+                                                       addr_space = None)
             elif i == 1:
-                inputMc = generateMemoryConstraint(memory = memory,
-                                                   shape = tileShape,
-                                                   multiBufferCoefficient = multiBufferCoefficient,
-                                                   addrSpace = inputMultibufferAddrSpace)
-                outputMc = generateMemoryConstraint(memory = memory,
-                                                    shape = tileShape,
-                                                    multiBufferCoefficient = multiBufferCoefficient,
-                                                    addrSpace = outputMultibufferAddrSpace)
+                input_mc = generate_memory_constraint(memory = memory,
+                                                      shape = tile_shape,
+                                                      multi_buffer_coefficient = multi_buffer_coefficient,
+                                                      addr_space = input_multibuffer_addr_space)
+                output_mc = generate_memory_constraint(memory = memory,
+                                                       shape = tile_shape,
+                                                       multi_buffer_coefficient = multi_buffer_coefficient,
+                                                       addr_space = output_multibuffer_addr_space)
             else:
-                inputMc = generateMemoryConstraint(memory = memory,
-                                                   shape = tileShape,
-                                                   multiBufferCoefficient = 1,
-                                                   addrSpace = inputTileAddrSpace)
-                outputMc = generateMemoryConstraint(memory = memory,
-                                                    shape = tileShape,
-                                                    multiBufferCoefficient = 1,
-                                                    addrSpace = outputTileAddrSpace)
-            inputMemoryConstraints[memory] = inputMc
-            outputMemoryConstraints[memory] = outputMc
+                input_mc = generate_memory_constraint(memory = memory,
+                                                      shape = tile_shape,
+                                                      multi_buffer_coefficient = 1,
+                                                      addr_space = input_tile_addr_space)
+                output_mc = generate_memory_constraint(memory = memory,
+                                                       shape = tile_shape,
+                                                       multi_buffer_coefficient = 1,
+                                                       addr_space = output_tile_addr_space)
+            input_memory_constraints[memory] = input_mc
+            output_memory_constraints[memory] = output_mc
 
-        inputTensorMemoryConstraint = TensorMemoryConstraint(tensorName = node.inputs[0].name,
-                                                             constraints = inputMemoryConstraints,
-                                                             ctxt = ctxt)
+        input_tensor_memory_constraint = TensorMemoryConstraint(tensor_name = node.inputs[0].name,
+                                                                constraints = input_memory_constraints,
+                                                                ctxt = ctxt)
 
-        outputTensorMemoryConstraint = TensorMemoryConstraint(tensorName = node.outputs[0].name,
-                                                              constraints = outputMemoryConstraints,
-                                                              ctxt = ctxt)
+        output_tensor_memory_constraint = TensorMemoryConstraint(tensor_name = node.outputs[0].name,
+                                                                 constraints = output_memory_constraints,
+                                                                 ctxt = ctxt)
 
-        nodeMemoryConstraint = NodeMemoryConstraint()
-        nodeMemoryConstraint.addTensorConstraint(inputTensorMemoryConstraint, 'input')
-        nodeMemoryConstraint.addTensorConstraint(outputTensorMemoryConstraint, 'output')
+        node_memory_constraint = NodeMemoryConstraint()
+        node_memory_constraint.add_tensor_constraint(input_tensor_memory_constraint, 'input')
+        node_memory_constraint.add_tensor_constraint(output_tensor_memory_constraint, 'output')
 
-        patternMemoryConstraints = PatternMemoryConstraints()
-        patternMemoryConstraints.addConstraint(nodeMemoryConstraint)
+        pattern_memory_constraints = PatternMemoryConstraints()
+        pattern_memory_constraints.add_constraint(node_memory_constraint)
 
-        tilingSolution.append(patternMemoryConstraints)
+        tiling_solution.append(pattern_memory_constraints)
 
     # Memory Map
 
     # Initialize an empty memory map
-    memoryMap = {memory: [[] for _ in range(len(graph.nodes) + 1)] for memory in memoryOrder}
+    memory_map = {memory: [[] for _ in range(len(graph.nodes) + 1)] for memory in memory_order}
 
     # Set memoryStart memory
 
-    def appendMemoryMapStart(tensorName: str, lifetime: tuple[int, int], addrSpace: tuple[int, int]) -> None:
-        memoryMap[memoryStart][-1].append(MemoryBlock(tensorName, memoryStart, lifetime, addrSpace))
+    def append_memory_map_start(tensor_name: str, lifetime: tuple[int, int], addr_space: tuple[int, int]) -> None:
+        memory_map[memory_start][-1].append(MemoryBlock(tensor_name, memory_start, lifetime, addr_space))
 
-    addrSpacePing = (0, inputSizeInBytes)
-    addrSpacePong = (inputSizeInBytes, 2 * inputSizeInBytes)
+    addr_space_ping = (0, input_size_in_bytes)
+    addr_space_pong = (input_size_in_bytes, 2 * input_size_in_bytes)
 
     ## First input tensor has a special lifetime (0, 0)
-    appendMemoryMapStart(graph.nodes[0].inputs[0].name, (0, 0), addrSpacePing)
+    append_memory_map_start(graph.nodes[0].inputs[0].name, (0, 0), addr_space_ping)
 
     for i, node in enumerate(graph.nodes):
         # Start with addrSpacePong because we used "Ping" for the first input tensor
-        appendMemoryMapStart(node.outputs[0].name, (i, i + 1), addrSpacePong if i % 2 == 0 else addrSpacePing)
+        append_memory_map_start(node.outputs[0].name, (i, i + 1), addr_space_pong if i % 2 == 0 else addr_space_ping)
 
     ## Set the rest
 
-    def setMemoryMapRest(memory: str, inputAddrSpace: tuple[int, int], outputAddrSpace: tuple[int, int]) -> None:
+    def set_memory_map_rest(memory: str, input_addr_space: tuple[int, int], output_addr_space: tuple[int, int]) -> None:
         for i, node in enumerate(graph.nodes):
             # Empirically concluded from looking at produced memory maps
             if i + 1 == len(graph.nodes):
-                endLifetime = i + 1
+                end_lifetime = i + 1
             else:
-                endLifetime = i
+                end_lifetime = i
 
-            memoryMap[memory][i].extend([
-                MemoryBlock(name = node.inputs[0].name, level = memory, lifetime = (i, i), addrSpace = inputAddrSpace),
+            memory_map[memory][i].extend([
+                MemoryBlock(name = node.inputs[0].name,
+                            level = memory,
+                            lifetime = (i, i),
+                            addr_space = input_addr_space),
                 MemoryBlock(name = node.outputs[0].name,
                             level = memory,
-                            lifetime = (i, endLifetime),
-                            addrSpace = outputAddrSpace),
+                            lifetime = (i, end_lifetime),
+                            addr_space = output_addr_space),
             ])
 
-    if memoryMultibuffer is not None:
-        setMemoryMapRest(memoryMultibuffer, inputMultibufferAddrSpace, outputMultibufferAddrSpace)
+    if memory_multibuffer is not None:
+        set_memory_map_rest(memory_multibuffer, input_multibuffer_addr_space, output_multibuffer_addr_space)
 
-    for memory in singleTileMemories:
-        setMemoryMapRest(memory, inputTileAddrSpace, outputTileAddrSpace)
+    for memory in single_tile_memories:
+        set_memory_map_rest(memory, input_tile_addr_space, output_tile_addr_space)
 
-    return tilingSolution, memoryMap
+    return tiling_solution, memory_map
 
 
-def defaultScheduler(graph: gs.Graph) -> list[list[gs.Node]]:
+def default_scheduler(graph: gs.Graph) -> list[list[gs.Node]]:
     return [[node] for node in graph.nodes]
 
 
-def setup_pulp_deployer(defaultMemory: str, targetMemory: str, graph: gs.Graph, inputTypes: dict[str, type[Pointer]],
-                        doublebuffer: bool, deeployStateDir: str) -> NetworkDeployer:
-    L3 = MemoryLevel(name = "L3", neighbourNames = ["L2"], size = 64000000)
-    L2 = MemoryLevel(name = "L2", neighbourNames = ["L3", "L1"], size = 1024000)
-    L1 = MemoryLevel(name = "L1", neighbourNames = ["L2"], size = 64000)
-    memoryLevels = [L3, L2, L1]
-    memoryLevelMap = {mem.name: mem for mem in memoryLevels}
+def setup_pulp_deployer(default_memory: str, target_memory: str, graph: gs.Graph, input_types: dict[str, type[Pointer]],
+                        doublebuffer: bool, deeploy_state_dir: str) -> NetworkDeployer:
+    l3 = MemoryLevel(name = "L3", neighbour_names = ["L2"], size = 64000000)
+    l2 = MemoryLevel(name = "L2", neighbour_names = ["L3", "L1"], size = 1024000)
+    l1 = MemoryLevel(name = "L1", neighbour_names = ["L2"], size = 64000)
+    memory_levels = [l3, l2, l1]
+    memory_level_map = {mem.name: mem for mem in memory_levels}
 
-    assert defaultMemory in memoryLevelMap, f"defaultMemory {defaultMemory} is not part of PULP's memory hierarchy {list(memoryLevelMap.keys())}"
-    assert targetMemory in memoryLevelMap, f"targetMemory {targetMemory} is not part of PULP's memory hierarchy {list(memoryLevelMap.keys())}"
+    assert default_memory in memory_level_map, f"defaultMemory {default_memory} is not part of PULP's memory hierarchy {list(memory_level_map.keys())}"
+    assert target_memory in memory_level_map, f"targetMemory {target_memory} is not part of PULP's memory hierarchy {list(memory_level_map.keys())}"
 
-    memoryHierarchy = MemoryHierarchy(memoryLevels)
-    memoryHierarchy.setDefaultMemoryLevel(defaultMemory)
+    memory_hierarchy = MemoryHierarchy(memory_levels)
+    memory_hierarchy.set_default_memory_level(default_memory)
 
-    platform = MemoryPULPPlatform(memoryHierarchy, memoryLevelMap[targetMemory])
+    platform = MemoryPULPPlatform(memory_hierarchy, memory_level_map[target_memory])
 
     deployer = PULPDeployer(graph,
                             platform,
-                            inputTypes,
-                            PULPOptimizer,
-                            defaultScheduler,
+                            input_types,
+                            pulp_optimizer,
+                            default_scheduler,
                             default_channels_first = True,
-                            deeployStateDir = deeployStateDir)
+                            deeploy_state_dir = deeploy_state_dir)
 
-    memoryLevelAnnotationPasses = [AnnotateIOMemoryLevel(defaultMemory), AnnotateDefaultMemoryLevel(memoryHierarchy)]
+    memory_level_annotation_passes = [
+        AnnotateIOMemoryLevel(default_memory),
+        AnnotateDefaultMemoryLevel(memory_hierarchy)
+    ]
     # Make the deployer memory-level aware
-    deployer = MemoryDeployerWrapper(deployer, memoryLevelAnnotationPasses)
+    deployer = MemoryDeployerWrapper(deployer, memory_level_annotation_passes)
 
     if doublebuffer:
-        assert defaultMemory in ["L3", "L2"]
-        if defaultMemory == "L3":
+        assert default_memory in ["L3", "L2"]
+        if default_memory == "L3":
             deployer = TilerDeployerWrapper(deployer, DBOnlyL3Tiler)
         else:
             deployer = TilerDeployerWrapper(deployer, DBTiler)
@@ -318,34 +323,38 @@ def setup_pulp_deployer(defaultMemory: str, targetMemory: str, graph: gs.Graph, 
     return deployer
 
 
-def setup_snitch_deployer(defaultMemory: str, targetMemory: str, graph: gs.Graph, inputTypes: dict[str, type[Pointer]],
-                          doublebuffer: bool, deeployStateDir: str) -> NetworkDeployer:
-    L3 = MemoryLevel(name = "L3", neighbourNames = ["L2"], size = 64000000)
-    L2 = MemoryLevel(name = "L2", neighbourNames = ["L3", "L1"], size = 1024000)
-    L1 = MemoryLevel(name = "L1", neighbourNames = ["L2"], size = 64000)
-    memoryLevels = [L3, L2, L1]
-    memoryLevelMap = {mem.name: mem for mem in memoryLevels}
+def setup_snitch_deployer(default_memory: str, target_memory: str, graph: gs.Graph, input_types: dict[str,
+                                                                                                      type[Pointer]],
+                          doublebuffer: bool, deeploy_state_dir: str) -> NetworkDeployer:
+    l3 = MemoryLevel(name = "L3", neighbour_names = ["L2"], size = 64000000)
+    l2 = MemoryLevel(name = "L2", neighbour_names = ["L3", "L1"], size = 1024000)
+    l1 = MemoryLevel(name = "L1", neighbour_names = ["L2"], size = 64000)
+    memory_levels = [l3, l2, l1]
+    memory_level_map = {mem.name: mem for mem in memory_levels}
 
-    assert defaultMemory in memoryLevelMap, f"defaultMemory {defaultMemory} is not part of PULP's memory hierarchy {list(memoryLevelMap.keys())}"
-    assert targetMemory in memoryLevelMap, f"targetMemory {targetMemory} is not part of PULP's memory hierarchy {list(memoryLevelMap.keys())}"
+    assert default_memory in memory_level_map, f"defaultMemory {default_memory} is not part of PULP's memory hierarchy {list(memory_level_map.keys())}"
+    assert target_memory in memory_level_map, f"targetMemory {target_memory} is not part of PULP's memory hierarchy {list(memory_level_map.keys())}"
 
-    memoryHierarchy = MemoryHierarchy(memoryLevels)
-    memoryHierarchy.setDefaultMemoryLevel(defaultMemory)
+    memory_hierarchy = MemoryHierarchy(memory_levels)
+    memory_hierarchy.set_default_memory_level(default_memory)
 
     platform = SnitchPlatform()
-    platform = MemoryPlatformWrapper(platform, memoryHierarchy, memoryLevelMap[targetMemory])
+    platform = MemoryPlatformWrapper(platform, memory_hierarchy, memory_level_map[target_memory])
 
     deployer = SnitchDeployer(graph,
                               platform,
-                              inputTypes,
-                              SnitchOptimizer,
-                              defaultScheduler,
-                              deeployStateDir = deeployStateDir)
-    memoryLevelAnnotationPasses = [AnnotateIOMemoryLevel(defaultMemory), AnnotateDefaultMemoryLevel(memoryHierarchy)]
+                              input_types,
+                              snitch_optimizer,
+                              default_scheduler,
+                              deeploy_state_dir = deeploy_state_dir)
+    memory_level_annotation_passes = [
+        AnnotateIOMemoryLevel(default_memory),
+        AnnotateDefaultMemoryLevel(memory_hierarchy)
+    ]
     # Make the deployer memory-level aware
-    deployer = MemoryDeployerWrapper(deployer, memoryLevelAnnotationPasses)
+    deployer = MemoryDeployerWrapper(deployer, memory_level_annotation_passes)
 
-    assert defaultMemory == "L2"
+    assert default_memory == "L2"
     if doublebuffer:
         deployer = TilerDeployerWrapper(deployer, DBTiler)
     else:
@@ -354,23 +363,23 @@ def setup_snitch_deployer(defaultMemory: str, targetMemory: str, graph: gs.Graph
     return deployer
 
 
-def prepare_deployer_with_custom_tiling(deployer: NetworkDeployer, defaultMemory: str, targetMemory: str,
-                                        tileShape: tuple[int, ...], doublebuffer: bool) -> None:
+def prepare_deployer_with_custom_tiling(deployer: NetworkDeployer, default_memory: str, target_memory: str,
+                                        tile_shape: tuple[int, ...], doublebuffer: bool) -> None:
     # Decomposed deployer.prepare() to enter a custom tiling solution
-    deployer.frontEnd()
+    deployer.front_end()
     super(TilerDeployerWrapper, deployer).bind()
 
-    tilingSolution, memoryMap = generate_tiling(
+    tiling_solution, memory_map = generate_tiling(
         ctxt = deployer.ctxt,
-        memoryStart = defaultMemory,
-        memoryOrder = [defaultMemory, targetMemory],
-        memoryHierarchy = deployer.Platform.memoryHierarchy,
-        inputShape = deployer.graph.inputs[0].shape,
-        tileShape = tileShape,
+        memory_start = default_memory,
+        memory_order = [default_memory, target_memory],
+        memory_hierarchy = deployer.platform.memory_hierarchy,
+        input_shape = deployer.graph.inputs[0].shape,
+        tile_shape = tile_shape,
         graph = deployer.graph,
-        _type = deployer.inputTypes['input_0'].referencedType,
+        _type = deployer.input_types['input_0'].referenced_type,
         doublebuffer = doublebuffer,
     )
-    deployer.tile(tilingSolution, memoryMap)
-    deployer.backEnd()
+    deployer.tile(tiling_solution, memory_map)
+    deployer.back_end()
     deployer.prepared = True

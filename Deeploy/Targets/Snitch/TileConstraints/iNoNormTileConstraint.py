@@ -4,7 +4,7 @@
 
 import numpy as np
 
-from Deeploy.AbstractDataTypes import PointerClass
+from Deeploy.AbstractDataTypes import pointer_class
 from Deeploy.CommonExtensions.DataTypes import uint32_t
 from Deeploy.DeeployTypes import NetworkContext, OperatorRepresentation
 from Deeploy.TilingExtension.MemoryConstraints import NodeMemoryConstraint
@@ -16,76 +16,78 @@ from Deeploy.TilingExtension.TilingCodegen import AbsoluteHyperRectangle, Tiling
 class iNoNormTileConstraint(TileConstraint):
 
     @staticmethod
-    def addGeometricalConstraint(tilerModel: TilerModel, parseDict: dict, ctxt: NetworkContext) -> TilerModel:
+    def add_geometrical_constraint(tiler_model: TilerModel, parse_dict: dict, ctxt: NetworkContext) -> TilerModel:
 
-        inputBufferName = parseDict['data_in']
-        weightsBufferName = parseDict['weights']
-        biasBufferName = parseDict['bias']
-        outputBufferName = parseDict['data_out']
+        input_buffer_name = parse_dict['data_in']
+        weights_buffer_name = parse_dict['weights']
+        bias_buffer_name = parse_dict['bias']
+        output_buffer_name = parse_dict['data_out']
 
         # Add I/O dimensions to the model as variables
-        for bufferName in [inputBufferName, weightsBufferName, biasBufferName, outputBufferName]:
-            tilerModel.addTensorDimToModel(ctxt, bufferName)
+        for buffer_name in [input_buffer_name, weights_buffer_name, bias_buffer_name, output_buffer_name]:
+            tiler_model.add_tensor_dim_to_model(ctxt, buffer_name)
 
-        inputShape = ctxt.lookup(inputBufferName).shape
+        input_shape = ctxt.lookup(input_buffer_name).shape
 
-        weigthsBufferShapeLen = len(ctxt.lookup(weightsBufferName).shape)
-        biasBufferShapeLen = len(ctxt.lookup(biasBufferName).shape)
+        weigths_buffer_shape_len = len(ctxt.lookup(weights_buffer_name).shape)
+        bias_buffer_shape_len = len(ctxt.lookup(bias_buffer_name).shape)
 
-        weightsLastDimVar = tilerModel.getTensorDimVar(tensorName = weightsBufferName,
-                                                       dimIdx = weigthsBufferShapeLen - 1)
-        biasLastDimVar = tilerModel.getTensorDimVar(tensorName = biasBufferName, dimIdx = biasBufferShapeLen - 1)
+        weights_last_dim_var = tiler_model.get_tensor_dim_var(tensor_name = weights_buffer_name,
+                                                              dim_idx = weigths_buffer_shape_len - 1)
+        bias_last_dim_var = tiler_model.get_tensor_dim_var(tensor_name = bias_buffer_name,
+                                                           dim_idx = bias_buffer_shape_len - 1)
 
-        tilerModel.addConstraint(biasLastDimVar == weightsLastDimVar)
+        tiler_model.add_constraint(bias_last_dim_var == weights_last_dim_var)
 
-        for dim in range(len(inputShape)):
-            inputDimVar = tilerModel.getTensorDimVar(tensorName = inputBufferName, dimIdx = dim)
-            weightDimVar = tilerModel.getTensorDimVar(tensorName = weightsBufferName, dimIdx = dim)
-            outputDimVar = tilerModel.getTensorDimVar(tensorName = outputBufferName, dimIdx = dim)
-            tilerModel.addConstraint(inputDimVar == outputDimVar)
-            tilerModel.addConstraint(weightDimVar == outputDimVar)
+        for dim in range(len(input_shape)):
+            input_dim_var = tiler_model.get_tensor_dim_var(tensor_name = input_buffer_name, dim_idx = dim)
+            weight_dim_var = tiler_model.get_tensor_dim_var(tensor_name = weights_buffer_name, dim_idx = dim)
+            output_dim_var = tiler_model.get_tensor_dim_var(tensor_name = output_buffer_name, dim_idx = dim)
+            tiler_model.add_constraint(input_dim_var == output_dim_var)
+            tiler_model.add_constraint(weight_dim_var == output_dim_var)
 
-        return tilerModel
+        return tiler_model
 
     @classmethod
-    def serializeTilingSolution(
-            cls, tilingSolution: NodeMemoryConstraint, absoluteOutputCubes: list[AbsoluteHyperRectangle],
-            targetMemLevel: str, ctxt: NetworkContext,
-            operatorRepresentation: OperatorRepresentation) -> tuple[VariableReplacementScheme, TilingSchedule]:
-        outputCubes = [cube.rectangle for cube in absoluteOutputCubes]
+    def serialize_tiling_solution(cls, tiling_solution: NodeMemoryConstraint,
+                                  absolute_output_cubes: list[AbsoluteHyperRectangle], target_mem_level: str,
+                                  ctxt: NetworkContext,
+                                  op_repr: OperatorRepresentation) -> tuple[VariableReplacementScheme, TilingSchedule]:
+        output_cubes = [cube.rectangle for cube in absolute_output_cubes]
 
-        addrNames = ['data_in', 'weights', 'bias', 'data_out']
-        inputBaseOffsets, outputBaseOffsets = cls.extractBaseAddr(tilingSolution, targetMemLevel,
-                                                                  operatorRepresentation, addrNames)
+        addr_names = ['data_in', 'weights', 'bias', 'data_out']
+        input_base_offsets, output_base_offsets = cls.extract_base_addr(tiling_solution, target_mem_level, op_repr,
+                                                                        addr_names)
 
         replacements = {"size": []}
-        replacementTypes = {"size": PointerClass(uint32_t)}
+        replacement_types = {"size": pointer_class(uint32_t)}
 
-        inputCubes = []
-        weightCubes = []
-        biasCubes = []
+        input_cubes = []
+        weight_cubes = []
+        bias_cubes = []
 
-        for outputCube in outputCubes:
+        for output_cube in output_cubes:
 
-            size = np.prod(outputCube.dims[1:])
-            lastDimLength = outputCube.dims[-1]
+            size = np.prod(output_cube.dims[1:])
+            last_dim_length = output_cube.dims[-1]
 
             replacements['size'].append(size)
 
-            inputCubes.append(outputCube)
-            weightCubes.append(outputCube)
-            biasCubes.append(outputCube)
+            input_cubes.append(output_cube)
+            weight_cubes.append(output_cube)
+            bias_cubes.append(output_cube)
 
-        inputLoadSchedule = []
-        outputLoadSchedule = []
+        input_load_schedule = []
+        output_load_schedule = []
 
-        for inp, w, b in zip(inputCubes, weightCubes, biasCubes):
-            inputLoadSchedule.append({"data_in": inp, "weights": w, "bias": b})
+        for inp, w, b in zip(input_cubes, weight_cubes, bias_cubes):
+            input_load_schedule.append({"data_in": inp, "weights": w, "bias": b})
 
-        for out in outputCubes:
-            outputLoadSchedule.append({"data_out": out})
+        for out in output_cubes:
+            output_load_schedule.append({"data_out": out})
 
-        tilingSchedule = TilingSchedule(inputBaseOffsets, outputBaseOffsets, inputLoadSchedule, outputLoadSchedule)
-        variableReplacementSchedule = VariableReplacementScheme(replacements, replacementTypes)
+        tiling_schedule = TilingSchedule(input_base_offsets, output_base_offsets, input_load_schedule,
+                                         output_load_schedule)
+        variable_replacement_schedule = VariableReplacementScheme(replacements, replacement_types)
 
-        return variableReplacementSchedule, tilingSchedule
+        return variable_replacement_schedule, tiling_schedule

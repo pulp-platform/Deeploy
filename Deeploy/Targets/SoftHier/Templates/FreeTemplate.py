@@ -4,13 +4,13 @@
 
 from Deeploy.DeeployTypes import NodeTemplate
 
-SoftHierLocalTemplate = NodeTemplate("""
+softhier_local_template = NodeTemplate("""
 if (core_id ==0) {
     simple_free(${name});
 }
 """)
 
-SoftHierGlobalTemplate = NodeTemplate("""
+softhier_global_template = NodeTemplate("""
 if (core_id ==0) {
     simple_free(${name});
 }

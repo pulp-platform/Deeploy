@@ -9,11 +9,11 @@ import os
 import numpy as np
 import onnx
 import onnx_graphsurgeon as gs
-from testUtils.platformMapping import mapDeployer, mapPlatform, setupMemoryPlatform
-from testUtils.typeMapping import inferTypeAndOffset
+from testUtils.platformMapping import map_deployer, map_platform, setup_memory_platform
+from testUtils.typeMapping import infer_type_and_offset
 
-from Deeploy.DeeployTypes import NetworkContext, StructBuffer, VariableBuffer, _backendPostBindingFilename, \
-    _middlewarePreLoweringFilename
+from Deeploy.DeeployTypes import NetworkContext, StructBuffer, VariableBuffer, _backend_post_binding_filename, \
+    _middleware_pre_lowering_filename
 from Deeploy.MemoryLevelExtension.MemoryLevels import MemoryHierarchy, MemoryLevel
 from Deeploy.MemoryLevelExtension.NetworkDeployers.MemoryLevelDeployer import MemoryDeployerWrapper
 
@@ -40,13 +40,13 @@ if __name__ == '__main__':
                         help = 'Choose the target Platform\n')
     args = parser.parse_args()
 
-    _DEEPLOYSTATEDIR = os.path.join("./TEST_STATE_EQUALITY_DeeployState", args.platform, args.dir)
+    _deeploy_state_dir = os.path.join("./TEST_STATE_EQUALITY_DeeployState", args.platform, args.dir)
 
     onnx_graph = onnx.load_model(f'./{args.dir}/network.onnx')
     graph = gs.import_onnx(onnx_graph)
 
-    inputTypes = {}
-    inputOffsets = {}
+    input_types = {}
+    input_offsets = {}
 
     inputs = np.load(f'./{args.dir}/inputs.npz')
     tensors = graph.tensors()
@@ -54,55 +54,61 @@ if __name__ == '__main__':
     # Load as int64 and infer types later
     test_inputs = [inputs[x].reshape(-1).astype(np.int64) for x in inputs.files]
 
-    platform, signProp = mapPlatform(args.platform)
+    platform, sign_prop = map_platform(args.platform)
 
     for index, num in enumerate(test_inputs):
-        _type, offset = inferTypeAndOffset(num, signProp)
-        inputTypes[f"input_{index}"] = _type
-        inputOffsets[f"input_{index}"] = offset
+        _type, offset = infer_type_and_offset(num, sign_prop)
+        input_types[f"input_{index}"] = _type
+        input_offsets[f"input_{index}"] = offset
 
-    deployer = mapDeployer(platform, graph, inputTypes, deeployStateDir = _DEEPLOYSTATEDIR, inputOffsets = inputOffsets)
+    deployer = map_deployer(platform,
+                            graph,
+                            input_types,
+                            deeploy_state_dir = _deeploy_state_dir,
+                            input_offsets = input_offsets)
 
     # Instantiate Classes Requried for Memory Level Annotation Extension
-    L3 = MemoryLevel(name = "L3", neighbourNames = ["L2"], size = 1024000)
-    L2 = MemoryLevel(name = "L2", neighbourNames = ["L3", "L1"], size = 512000)
-    L1 = MemoryLevel(name = "L1", neighbourNames = ["L2"], size = 128000)
+    l3 = MemoryLevel(name = "L3", neighbour_names = ["L2"], size = 1024000)
+    l2 = MemoryLevel(name = "L2", neighbour_names = ["L3", "L1"], size = 512000)
+    l1 = MemoryLevel(name = "L1", neighbour_names = ["L2"], size = 128000)
 
-    memoryHierarchy = MemoryHierarchy([L3, L2, L1])
-    memoryHierarchy.setDefaultMemoryLevel("L3")
+    memory_hierarchy = MemoryHierarchy([l3, l2, l1])
+    memory_hierarchy.set_default_memory_level("L3")
 
-    deployer.Platform = setupMemoryPlatform(deployer.Platform, memoryHierarchy, defaultTargetMemoryLevel = L1)
+    deployer.platform = setup_memory_platform(deployer.platform, memory_hierarchy, default_target_memory_level = l1)
     deployer = MemoryDeployerWrapper(deployer)
 
-    deployer.generateFunction()
+    deployer.generate_function()
 
-    ctxt_post_binding_imported = NetworkContext.importNetworkContext(_DEEPLOYSTATEDIR, _backendPostBindingFilename)
-    ctxt_pre_lowering_imported = NetworkContext.importNetworkContext(_DEEPLOYSTATEDIR, _middlewarePreLoweringFilename)
+    ctxt_post_binding_imported = NetworkContext.import_network_context(_deeploy_state_dir,
+                                                                       _backend_post_binding_filename)
+    ctxt_pre_lowering_imported = NetworkContext.import_network_context(_deeploy_state_dir,
+                                                                       _middleware_pre_lowering_filename)
 
-    memoryHierarchy = deployer.Platform.memoryHierarchy
-    defaultMemoryLevel = deployer.Platform.memoryHierarchy.getDefaultMemoryLevel()
+    memory_hierarchy = deployer.platform.memory_hierarchy
+    default_memory_level = deployer.platform.memory_hierarchy.get_default_memory_level()
 
-    for bufferName, buffer in ctxt_post_binding_imported.globalObjects.items():
+    for buffer_name, buffer in ctxt_post_binding_imported.global_objects.items():
         if isinstance(buffer, VariableBuffer) and not isinstance(buffer, StructBuffer):
-            assert buffer._memoryLevel == defaultMemoryLevel.name, f"Tensor {bufferName} in global scope is not annotated with the default memory level"
+            assert buffer._memoryLevel == default_memory_level.name, f"Tensor {buffer_name} in global scope is not annotated with the default memory level"
 
-    for bufferName, buffer in ctxt_post_binding_imported.localObjects.items():
+    for buffer_name, buffer in ctxt_post_binding_imported.local_objects.items():
         if isinstance(buffer, VariableBuffer) and not isinstance(buffer, StructBuffer):
-            assert buffer._memoryLevel == defaultMemoryLevel.name, f"Tensor {bufferName} in local scope is not annotated with the default memory level"
+            assert buffer._memoryLevel == default_memory_level.name, f"Tensor {buffer_name} in local scope is not annotated with the default memory level"
 
     assert not ctxt_pre_lowering_imported == deployer.ctxt, "Contexts are not supposed to be equal but are, test failed!"
     assert ctxt_post_binding_imported == deployer.ctxt, "Contexts are supposed to be equal but are not, test failed!"
 
     # Test if the equality fails correctly if we add a new buffer to the context
-    dummyBuffer = VariableBuffer('dummyBuffer')
-    alteredCtxt1 = copy.deepcopy(deployer.ctxt)
-    alteredCtxt1.globalObjects[dummyBuffer.name] = dummyBuffer
-    assert not ctxt_post_binding_imported == alteredCtxt1, "Contexts are not supposed to be equal but are, test failed!"
+    dummy_buffer = VariableBuffer('dummyBuffer')
+    altered_ctxt1 = copy.deepcopy(deployer.ctxt)
+    altered_ctxt1.global_objects[dummy_buffer.name] = dummy_buffer
+    assert not ctxt_post_binding_imported == altered_ctxt1, "Contexts are not supposed to be equal but are, test failed!"
 
     # Test if the equality fails correctly if we modify a buffer of the context
-    alteredCtxt2 = copy.deepcopy(deployer.ctxt)
-    bufferName = list(alteredCtxt2.globalObjects.keys())[0]
-    alteredCtxt2.globalObjects[bufferName].name = "meme"
-    assert not ctxt_post_binding_imported == alteredCtxt2, "Contexts are not supposed to be equal but are, test failed!"
+    altered_ctxt2 = copy.deepcopy(deployer.ctxt)
+    buffer_name = list(altered_ctxt2.global_objects.keys())[0]
+    altered_ctxt2.global_objects[buffer_name].name = "meme"
+    assert not ctxt_post_binding_imported == altered_ctxt2, "Contexts are not supposed to be equal but are, test failed!"
 
     print("Contexts equality test passed!")

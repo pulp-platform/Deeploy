@@ -35,29 +35,29 @@ if TYPE_CHECKING:
 MAX_TILE_SIZE = 1024
 
 
-def _deriveTileSize(numElements: int, patternMemoryConstraint) -> int:
+def _derive_tile_size(num_elements: int, pattern_memory_constraint) -> int:
     """Extract tile size from the tiling solution, or fall back to MAX_TILE_SIZE."""
-    tileSize = min(numElements, MAX_TILE_SIZE)
+    tile_size = min(num_elements, MAX_TILE_SIZE)
 
-    if patternMemoryConstraint is not None:
+    if pattern_memory_constraint is not None:
         try:
-            nodeConstraint = patternMemoryConstraint.nodeConstraints[0]
-            outputConstraints = nodeConstraint.outputTensorMemoryConstraints
-            if outputConstraints:
-                firstOutputName = list(outputConstraints.keys())[0]
-                tensorConstraint = outputConstraints[firstOutputName]
-                if "L1" in tensorConstraint.memoryConstraints:
-                    l1Constraint = tensorConstraint.memoryConstraints["L1"]
-                    if l1Constraint.shape is not None:
-                        tileSize = int(np.prod(l1Constraint.shape))
+            node_constraint = pattern_memory_constraint.node_constraints[0]
+            output_constraints = node_constraint.output_tensor_memory_constraints
+            if output_constraints:
+                first_output_name = list(output_constraints.keys())[0]
+                tensor_constraint = output_constraints[first_output_name]
+                if "L1" in tensor_constraint.memory_constraints:
+                    l1_constraint = tensor_constraint.memory_constraints["L1"]
+                    if l1_constraint.shape is not None:
+                        tile_size = int(np.prod(l1_constraint.shape))
         except (AttributeError, IndexError, KeyError):
             pass
 
     # Ensure tile_size evenly divides num_elements
-    if numElements % tileSize != 0:
-        tileSize = max(d for d in range(1, tileSize + 1) if numElements % d == 0)
+    if num_elements % tile_size != 0:
+        tile_size = max(d for d in range(1, tile_size + 1) if num_elements % d == 0)
 
-    return tileSize
+    return tile_size
 
 
 class MLIRObjectFifoPass(MLIRCodeTransformationPass):
@@ -84,57 +84,57 @@ class MLIRObjectFifoPass(MLIRCodeTransformationPass):
     """
 
     def __init__(self,
-                 inputTensorKeys: list,
-                 outputTensorKeys: list,
-                 kernelFuncName: str,
-                 kernelObjFile: str,
-                 kernelArgTypes = None,
-                 fifoDepth: int = 2) -> None:
-        self.inputTensorKeys = inputTensorKeys
-        self.outputTensorKeys = outputTensorKeys
-        self.kernelFuncName = kernelFuncName
-        self.kernelObjFile = kernelObjFile
-        self._kernelArgTypes = kernelArgTypes
-        self.fifoDepth = fifoDepth
+                 input_tensor_keys: list,
+                 output_tensor_keys: list,
+                 kernel_func_name: str,
+                 kernel_obj_file: str,
+                 kernel_arg_types = None,
+                 fifo_depth: int = 2) -> None:
+        self.input_tensor_keys = input_tensor_keys
+        self.output_tensor_keys = output_tensor_keys
+        self.kernel_func_name = kernel_func_name
+        self.kernel_obj_file = kernel_obj_file
+        self._kernel_arg_types = kernel_arg_types
+        self.fifo_depth = fifo_depth
 
-    def apply(self, ctxt: NetworkContext, mlirBlock: MLIRExecutionBlock,
+    def apply(self, ctxt: NetworkContext, mlir_block: MLIRExecutionBlock,
               name: str) -> tuple[NetworkContext, MLIRExecutionBlock]:
-        opRepr = mlirBlock.operatorRepresentation
-        numElements = int(opRepr['size'])
-        tileSize = _deriveTileSize(numElements, mlirBlock.patternMemoryConstraint)
-        numTiles = numElements // tileSize
+        op_repr = mlir_block.op_repr
+        num_elements = int(op_repr['size'])
+        tile_size = _derive_tile_size(num_elements, mlir_block.pattern_memory_constraint)
+        num_tiles = num_elements // tile_size
 
-        mlirBlock.tileSize = tileSize
-        mlirBlock.numTiles = numTiles
-        mlirBlock.numElements = numElements
-        mlirBlock.kernelFuncName = self.kernelFuncName
-        mlirBlock.kernelObjFile = self.kernelObjFile
+        mlir_block.tile_size = tile_size
+        mlir_block.num_tiles = num_tiles
+        mlir_block.num_elements = num_elements
+        mlir_block.kernel_func_name = self.kernel_func_name
+        mlir_block.kernel_obj_file = self.kernel_obj_file
 
-        tileTy = ir.MemRefType.get((tileSize,), ir.BF16Type.get())
-        computeTile = mlirBlock.computeTile
-        shimTile = mlirBlock.shimTile
+        tile_ty = ir.MemRefType.get((tile_size,), ir.BF16Type.get())
+        compute_tile = mlir_block.compute_tile
+        shim_tile = mlir_block.shim_tile
 
         # Create input ObjectFifos (shim → compute)
-        for idx, key in enumerate(self.inputTensorKeys):
-            fifoName = f"in{idx + 1}_0"
-            aie_d.object_fifo(fifoName, shimTile, [computeTile], self.fifoDepth, tileTy)
-            mlirBlock.fifoMap[key] = fifoName
-            mlirBlock.fifoTypes[key] = tileTy
+        for idx, key in enumerate(self.input_tensor_keys):
+            fifo_name = f"in{idx + 1}_0"
+            aie_d.object_fifo(fifo_name, shim_tile, [compute_tile], self.fifo_depth, tile_ty)
+            mlir_block.fifo_map[key] = fifo_name
+            mlir_block.fifo_types[key] = tile_ty
 
         # Create output ObjectFifos (compute → shim)
-        for idx, key in enumerate(self.outputTensorKeys):
-            fifoName = f"out_{idx}"
-            aie_d.object_fifo(fifoName, computeTile, [shimTile], self.fifoDepth, tileTy)
-            mlirBlock.fifoMap[key] = fifoName
-            mlirBlock.fifoTypes[key] = tileTy
+        for idx, key in enumerate(self.output_tensor_keys):
+            fifo_name = f"out_{idx}"
+            aie_d.object_fifo(fifo_name, compute_tile, [shim_tile], self.fifo_depth, tile_ty)
+            mlir_block.fifo_map[key] = fifo_name
+            mlir_block.fifo_types[key] = tile_ty
 
         # Declare external kernel
         i32 = ir.IntegerType.get_signless(32)
-        if self._kernelArgTypes is not None:
-            argTypes = self._kernelArgTypes(tileTy)
+        if self._kernel_arg_types is not None:
+            arg_types = self._kernel_arg_types(tile_ty)
         else:
             # Default: binary elementwise  (in1, in2, out, size)
-            argTypes = [tileTy, tileTy, tileTy, i32]
-        aie_d.external_func(self.kernelFuncName, argTypes, link_with = self.kernelObjFile)
+            arg_types = [tile_ty, tile_ty, tile_ty, i32]
+        aie_d.external_func(self.kernel_func_name, arg_types, link_with = self.kernel_obj_file)
 
-        return ctxt, mlirBlock
+        return ctxt, mlir_block

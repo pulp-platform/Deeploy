@@ -5,26 +5,26 @@
 from typing import Literal
 
 from Deeploy.DeeployTypes import CodeGenVerbosity, CodeTransformationPass, ExecutionBlock, NetworkContext, \
-    NodeTemplate, _NoVerbosity
+    NodeTemplate, _no_verbosity
 
 
 class SnitchCoreFilterPass(CodeTransformationPass):
 
-    def __init__(self, coreType: Literal["dm", "compute"]):
+    def __init__(self, core_type: Literal["dm", "compute"]):
         super().__init__()
-        self.coreType = coreType
+        self.core_type = core_type
 
     def apply(self,
               ctxt: NetworkContext,
-              executionBlock: ExecutionBlock,
+              execution_block: ExecutionBlock,
               name: str,
-              verbose: CodeGenVerbosity = _NoVerbosity) -> tuple[NetworkContext, ExecutionBlock]:
-        executionBlock.addLeft(NodeTemplate(f"if (snrt_is_{self.coreType}_core()) {{\n"), {})
-        if self.coreType == "compute":
+              verbose: CodeGenVerbosity = _no_verbosity) -> tuple[NetworkContext, ExecutionBlock]:
+        execution_block.add_left(NodeTemplate(f"if (snrt_is_{self.core_type}_core()) {{\n"), {})
+        if self.core_type == "compute":
             # The FPU is decoupled from the integer core: wait until all issued
             # FP instructions (e.g. a trailing fdiv + store) have completed, so
             # the following barrier / DMA transfer sees the final results.
-            executionBlock.addRight(NodeTemplate("snrt_fpu_fence();\n}\n"), {})
+            execution_block.add_right(NodeTemplate("snrt_fpu_fence();\n}\n"), {})
         else:
-            executionBlock.addRight(NodeTemplate("}\n"), {})
-        return ctxt, executionBlock
+            execution_block.add_right(NodeTemplate("}\n"), {})
+        return ctxt, execution_block
