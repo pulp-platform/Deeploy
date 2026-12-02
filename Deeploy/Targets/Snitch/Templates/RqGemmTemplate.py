@@ -4,6 +4,8 @@
 
 from typing import Dict, List, Tuple
 
+import numpy as np
+
 from Deeploy.DeeployTypes import NetworkContext, NodeTemplate, OperatorRepresentation
 
 
@@ -13,10 +15,10 @@ class SnitchRqGemmTemplate(NodeTemplate):
                        operatorRepresentation: OperatorRepresentation) -> Tuple[NetworkContext, Dict, List[str]]:
         if isinstance(operatorRepresentation['alpha'], float):
             assert operatorRepresentation['alpha'].is_integer()
-            operatorRepresentation['alpha'] = int(operatorRepresentation['alpha'])
+            operatorRepresentation['alpha'] = int(np.asarray(operatorRepresentation['alpha']).item())
         if isinstance(operatorRepresentation['beta'], float):
             assert operatorRepresentation['beta'].is_integer()
-            operatorRepresentation['beta'] = int(operatorRepresentation['beta'])
+            operatorRepresentation['beta'] = int(np.asarray(operatorRepresentation['beta']).item())
 
         #LMACAN: WARNING: Assumes rounding is expected
         add = ctxt.lookup(operatorRepresentation['add'])

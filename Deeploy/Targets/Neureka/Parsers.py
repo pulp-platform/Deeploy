@@ -31,7 +31,7 @@ class NeurekaConv2DBaseParser(Conv2DParser):
         self.operatorRepresentation['padding_x_left'] = int(self.operatorRepresentation['pads'][1])
         self.operatorRepresentation['padding_y_bottom'] = int(self.operatorRepresentation['pads'][2])
         self.operatorRepresentation['padding_x_right'] = int(self.operatorRepresentation['pads'][3])
-        self.operatorRepresentation['weight_offset'] = int(node.attrs["weight_offset"])
+        self.operatorRepresentation['weight_offset'] = int(self._unpack_const(node.attrs["weight_offset"]))
 
         return True
 

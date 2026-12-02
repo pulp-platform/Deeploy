@@ -181,7 +181,7 @@ class iRMSNormParser(NodeParser):
 
         if ret:
 
-            self.operatorRepresentation['n_levels'] = int(node.attrs['n_levels'])
+            self.operatorRepresentation['n_levels'] = int(self._unpack_const(node.attrs['n_levels']))
             self.operatorRepresentation['log2D'] = int(math.log2(node.attrs['D']))
 
             stash_type = node.attrs.get('stash_type', 1)
@@ -746,7 +746,7 @@ class ReduceParser(NodeParser):
                 self.operatorRepresentation['axes'] = [node.attrs['axes']]
             else:
                 self.operatorRepresentation['axes'] = node.attrs['axes']
-            self.operatorRepresentation['keepdims'] = int(node.attrs['keepdims'])
+            self.operatorRepresentation['keepdims'] = int(self._unpack_const(node.attrs['keepdims']))
 
         return ret
 
@@ -783,7 +783,7 @@ class ReduceMeanParser(ReduceParser):
             wellFormed = all(['keepdims' in node.attrs, 1 <= len(node.inputs) <= 2, len(node.outputs) == 1])
 
             if wellFormed:
-                self.operatorRepresentation['keepdims'] = int(node.attrs['keepdims'])
+                self.operatorRepresentation['keepdims'] = int(self._unpack_const(node.attrs['keepdims']))
         else:
             # Integer node, requiring 1 input (ONNX opset version < 18)
             wellFormed = super().parseNode(node)
@@ -999,7 +999,7 @@ class SoftmaxParser(NodeParser):
         self.operatorRepresentation['data_out'] = data_out.name
         self.operatorRepresentation['size'] = np.prod(data_in.shape)
         if 'axis' in node.attrs:
-            self.operatorRepresentation['axis'] = int(node.attrs['axis'])
+            self.operatorRepresentation['axis'] = int(self._unpack_const(node.attrs['axis']))
             axis = self.operatorRepresentation['axis']
             self.operatorRepresentation['lastDimLength'] = data_in.shape[axis]
         else:
@@ -1032,7 +1032,7 @@ class SoftmaxGradParser(NodeParser):
         self.operatorRepresentation['softmax_grad'] = softmax_grad.name
         self.operatorRepresentation['size'] = np.prod(upstream_grad.shape)
         if 'axis' in node.attrs:
-            self.operatorRepresentation['axis'] = int(node.attrs['axis'])
+            self.operatorRepresentation['axis'] = int(self._unpack_const(node.attrs['axis']))
             axis = self.operatorRepresentation['axis']
             self.operatorRepresentation['lastDimLength'] = upstream_grad.shape[axis]
         else:
@@ -1057,11 +1057,11 @@ class iSoftmaxParser(SoftmaxParser):
             ])
 
         if wellFormed:
-            self.operatorRepresentation['coeffA'] = int(node.attrs['coeffA'].values)
-            self.operatorRepresentation['coeffB'] = int(node.attrs['coeffB'].values)
-            self.operatorRepresentation['coeffC'] = int(node.attrs['coeffC'].values)
-            self.operatorRepresentation['log2'] = int(node.attrs['log2'].values)
-            self.operatorRepresentation['n_levels'] = int(node.attrs['n_levels'].values)
+            self.operatorRepresentation['coeffA'] = int(node.attrs['coeffA'].values.item())
+            self.operatorRepresentation['coeffB'] = int(node.attrs['coeffB'].values.item())
+            self.operatorRepresentation['coeffC'] = int(node.attrs['coeffC'].values.item())
+            self.operatorRepresentation['log2'] = int(node.attrs['log2'].values.item())
+            self.operatorRepresentation['n_levels'] = int(node.attrs['n_levels'].values.item())
 
         return wellFormed
 
@@ -1086,7 +1086,7 @@ class ITAMaxParser(SoftmaxParser):
         ret = all(['n_levels' in node.attrs])
 
         if ret and wellFormed:
-            self.operatorRepresentation['n_levels'] = int(node.attrs['n_levels'].values)
+            self.operatorRepresentation['n_levels'] = int(node.attrs['n_levels'].values.item())
             return True
 
         return False
@@ -1113,8 +1113,8 @@ class ITAPartialMaxParser(SoftmaxParser):
         ret = all(['group_width' in node.attrs, 'n_levels' in node.attrs])
 
         if ret and wellFormed:
-            self.operatorRepresentation['group_width'] = int(node.attrs['group_width'])
-            self.operatorRepresentation['n_levels'] = int(node.attrs['n_levels'].values)
+            self.operatorRepresentation['group_width'] = int(self._unpack_const(node.attrs['group_width']))
+            self.operatorRepresentation['n_levels'] = int(node.attrs['n_levels'].values.item())
             return True
 
         return False
@@ -1844,11 +1844,11 @@ class MHSAParser(NodeParser):
             self.operatorRepresentation['wk_requant_div'] = node.attrs['wk_requant_div']
             self.operatorRepresentation['wv_requant_mul'] = node.attrs['wv_requant_mul']
             self.operatorRepresentation['wv_requant_div'] = node.attrs['wv_requant_div']
-            self.operatorRepresentation['n_levels'] = int(node.attrs['n_levels'])
-            self.operatorRepresentation['dim'] = int(node.attrs['dim'])  # Sequence Length
-            self.operatorRepresentation['dim_head'] = int(node.attrs['dim_head'])  # Projection Size
-            self.operatorRepresentation['heads'] = int(node.attrs['heads'])
-            self.operatorRepresentation['signed'] = int(node.attrs['signed'])
+            self.operatorRepresentation['n_levels'] = int(self._unpack_const(node.attrs['n_levels']))
+            self.operatorRepresentation['dim'] = int(self._unpack_const(node.attrs['dim']))  # Sequence Length
+            self.operatorRepresentation['dim_head'] = int(self._unpack_const(node.attrs['dim_head']))  # Projection Size
+            self.operatorRepresentation['heads'] = int(self._unpack_const(node.attrs['heads']))
+            self.operatorRepresentation['signed'] = int(self._unpack_const(node.attrs['signed']))
 
         return ret
 
@@ -1896,37 +1896,45 @@ class LinearAttentionParser(NodeParser):
         ])
 
         if ret:
-            self.operatorRepresentation['preattn_requant_mul'] = int(node.attrs['preattn_requant_mul'].values)
-            self.operatorRepresentation['preattn_requant_shift'] = int(node.attrs['preattn_requant_shift'].values)
+            self.operatorRepresentation['preattn_requant_mul'] = int(node.attrs['preattn_requant_mul'].values.item())
+            self.operatorRepresentation['preattn_requant_shift'] = int(
+                node.attrs['preattn_requant_shift'].values.item())
             self.operatorRepresentation['preattn_requant_div'] = int(
-                math.log2(int(node.attrs['preattn_requant_div'].values)))
-            self.operatorRepresentation['normalizer_requant_mul'] = int(node.attrs['normalizer_requant_mul'].values)
-            self.operatorRepresentation['normalizer_requant_shift'] = int(node.attrs['normalizer_requant_shift'].values)
+                math.log2(int(node.attrs['preattn_requant_div'].values.item())))
+            self.operatorRepresentation['normalizer_requant_mul'] = int(
+                node.attrs['normalizer_requant_mul'].values.item())
+            self.operatorRepresentation['normalizer_requant_shift'] = int(
+                node.attrs['normalizer_requant_shift'].values.item())
             self.operatorRepresentation['normalizer_requant_div'] = int(
-                math.log2(int(node.attrs['normalizer_requant_div'].values)))
-            self.operatorRepresentation['postattn_requant_mul'] = int(node.attrs['postattn_requant_mul'].values)
-            self.operatorRepresentation['postattn_requant_shift'] = int(node.attrs['postattn_requant_shift'].values)
+                math.log2(int(node.attrs['normalizer_requant_div'].values.item())))
+            self.operatorRepresentation['postattn_requant_mul'] = int(node.attrs['postattn_requant_mul'].values.item())
+            self.operatorRepresentation['postattn_requant_shift'] = int(
+                node.attrs['postattn_requant_shift'].values.item())
             self.operatorRepresentation['postattn_requant_div'] = int(
-                math.log2(int(node.attrs['postattn_requant_div'].values)))
-            self.operatorRepresentation['wo_requant_mul'] = int(node.attrs['wo_requant_mul'].values)
-            self.operatorRepresentation['wo_requant_shift'] = int(node.attrs['wo_requant_shift'].values)
-            self.operatorRepresentation['wo_requant_div'] = int(math.log2(int(node.attrs['wo_requant_div'].values)))
-            self.operatorRepresentation['wq_requant_mul'] = int(node.attrs['wq_requant_mul'].values)
-            self.operatorRepresentation['wq_requant_shift'] = int(node.attrs['wq_requant_shift'].values)
-            self.operatorRepresentation['wq_requant_div'] = int(math.log2(int(node.attrs['wq_requant_div'].values)))
-            self.operatorRepresentation['wk_requant_mul'] = int(node.attrs['wk_requant_mul'].values)
-            self.operatorRepresentation['wk_requant_shift'] = int(node.attrs['wk_requant_shift'].values)
-            self.operatorRepresentation['wk_requant_div'] = int(math.log2(int(node.attrs['wk_requant_div'].values)))
-            self.operatorRepresentation['wv_requant_mul'] = int(node.attrs['wv_requant_mul'].values)
-            self.operatorRepresentation['wv_requant_shift'] = int(node.attrs['wv_requant_shift'].values)
-            self.operatorRepresentation['wv_requant_div'] = int(math.log2(int(node.attrs['wv_requant_div'].values)))
-            self.operatorRepresentation['Delta'] = int(node.attrs['Delta'])
-            self.operatorRepresentation['eps'] = int(node.attrs['eps'])
-            self.operatorRepresentation['act_type'] = int(node.attrs['act_type'])
-            self.operatorRepresentation['n_levels'] = int(node.attrs['n_levels'].values)
-            self.operatorRepresentation['dim'] = int(node.attrs['dim'].values)
-            self.operatorRepresentation['dim_head'] = int(node.attrs['dim_head'].values)
-            self.operatorRepresentation['heads'] = int(node.attrs['heads'].values)
+                math.log2(int(node.attrs['postattn_requant_div'].values.item())))
+            self.operatorRepresentation['wo_requant_mul'] = int(node.attrs['wo_requant_mul'].values.item())
+            self.operatorRepresentation['wo_requant_shift'] = int(node.attrs['wo_requant_shift'].values.item())
+            self.operatorRepresentation['wo_requant_div'] = int(
+                math.log2(int(node.attrs['wo_requant_div'].values.item())))
+            self.operatorRepresentation['wq_requant_mul'] = int(node.attrs['wq_requant_mul'].values.item())
+            self.operatorRepresentation['wq_requant_shift'] = int(node.attrs['wq_requant_shift'].values.item())
+            self.operatorRepresentation['wq_requant_div'] = int(
+                math.log2(int(node.attrs['wq_requant_div'].values.item())))
+            self.operatorRepresentation['wk_requant_mul'] = int(node.attrs['wk_requant_mul'].values.item())
+            self.operatorRepresentation['wk_requant_shift'] = int(node.attrs['wk_requant_shift'].values.item())
+            self.operatorRepresentation['wk_requant_div'] = int(
+                math.log2(int(node.attrs['wk_requant_div'].values.item())))
+            self.operatorRepresentation['wv_requant_mul'] = int(node.attrs['wv_requant_mul'].values.item())
+            self.operatorRepresentation['wv_requant_shift'] = int(node.attrs['wv_requant_shift'].values.item())
+            self.operatorRepresentation['wv_requant_div'] = int(
+                math.log2(int(node.attrs['wv_requant_div'].values.item())))
+            self.operatorRepresentation['Delta'] = int(self._unpack_const(node.attrs['Delta']))
+            self.operatorRepresentation['eps'] = int(self._unpack_const(node.attrs['eps']))
+            self.operatorRepresentation['act_type'] = int(self._unpack_const(node.attrs['act_type']))
+            self.operatorRepresentation['n_levels'] = int(node.attrs['n_levels'].values.item())
+            self.operatorRepresentation['dim'] = int(node.attrs['dim'].values.item())
+            self.operatorRepresentation['dim_head'] = int(node.attrs['dim_head'].values.item())
+            self.operatorRepresentation['heads'] = int(node.attrs['heads'].values.item())
 
         return ret
 
@@ -1968,15 +1976,15 @@ class CLCAParser(NodeParser):
         ])
 
         if ret:
-            self.operatorRepresentation['Delta'] = int(node.attrs['Delta'])
-            self.operatorRepresentation['eps'] = int(node.attrs['eps'])
-            self.operatorRepresentation['eta'] = int(node.attrs['eta'])
-            self.operatorRepresentation['act_type'] = int(node.attrs['act_type'])
-            self.operatorRepresentation['n_levels'] = int(node.attrs['n_levels'].values)
-            self.operatorRepresentation['dim'] = int(node.attrs['dim'].values)
-            self.operatorRepresentation['dim_head'] = int(node.attrs['dim_head'].values)
-            self.operatorRepresentation['out_dim'] = int(node.attrs['out_dim'].values)
-            self.operatorRepresentation['heads'] = int(node.attrs['heads'].values)
+            self.operatorRepresentation['Delta'] = int(self._unpack_const(node.attrs['Delta']))
+            self.operatorRepresentation['eps'] = int(self._unpack_const(node.attrs['eps']))
+            self.operatorRepresentation['eta'] = int(self._unpack_const(node.attrs['eta']))
+            self.operatorRepresentation['act_type'] = int(self._unpack_const(node.attrs['act_type']))
+            self.operatorRepresentation['n_levels'] = int(node.attrs['n_levels'].values.item())
+            self.operatorRepresentation['dim'] = int(node.attrs['dim'].values.item())
+            self.operatorRepresentation['dim_head'] = int(node.attrs['dim_head'].values.item())
+            self.operatorRepresentation['out_dim'] = int(node.attrs['out_dim'].values.item())
+            self.operatorRepresentation['heads'] = int(node.attrs['heads'].values.item())
 
         return ret
 
@@ -2852,30 +2860,30 @@ class RQAddParser(AddParser):
 
         if ret:
             if 'rqs1_n_levels' in node.attrs:
-                self.operatorRepresentation['rqs1_n_levels'] = int(node.attrs['rqs1_n_levels'].values)
+                self.operatorRepresentation['rqs1_n_levels'] = int(node.attrs['rqs1_n_levels'].values.item())
             else:
-                self.operatorRepresentation['rqs1_n_levels'] = int(node.attrs['rqs1_n_levels_out'].values)
-            self.operatorRepresentation['rqs1_mul'] = int(node.attrs['rqs1_mul'])
-            self.operatorRepresentation['rqs1_add'] = int(node.attrs['rqs1_add'])
-            self.operatorRepresentation['rqs1_signed'] = int(node.attrs['rqs1_signed'].values)
+                self.operatorRepresentation['rqs1_n_levels'] = int(node.attrs['rqs1_n_levels_out'].values.item())
+            self.operatorRepresentation['rqs1_mul'] = int(self._unpack_const(node.attrs['rqs1_mul']))
+            self.operatorRepresentation['rqs1_add'] = int(self._unpack_const(node.attrs['rqs1_add']))
+            self.operatorRepresentation['rqs1_signed'] = int(node.attrs['rqs1_signed'].values.item())
             self.operatorRepresentation['rqs1_log2D'] = int(math.log2(node.attrs['rqs1_div'].values))
 
             if 'rqs2_n_levels' in node.attrs:
-                self.operatorRepresentation['rqs2_n_levels'] = int(node.attrs['rqs2_n_levels'].values)
+                self.operatorRepresentation['rqs2_n_levels'] = int(node.attrs['rqs2_n_levels'].values.item())
             else:
-                self.operatorRepresentation['rqs2_n_levels'] = int(node.attrs['rqs2_n_levels_out'].values)
-            self.operatorRepresentation['rqs2_mul'] = int(node.attrs['rqs2_mul'])
-            self.operatorRepresentation['rqs2_add'] = int(node.attrs['rqs2_add'])
-            self.operatorRepresentation['rqs2_signed'] = int(node.attrs['rqs2_signed'].values)
+                self.operatorRepresentation['rqs2_n_levels'] = int(node.attrs['rqs2_n_levels_out'].values.item())
+            self.operatorRepresentation['rqs2_mul'] = int(self._unpack_const(node.attrs['rqs2_mul']))
+            self.operatorRepresentation['rqs2_add'] = int(self._unpack_const(node.attrs['rqs2_add']))
+            self.operatorRepresentation['rqs2_signed'] = int(node.attrs['rqs2_signed'].values.item())
             self.operatorRepresentation['rqs2_log2D'] = int(math.log2(node.attrs['rqs2_div'].values))
 
             if 'rqsOut_n_levels' in node.attrs:
-                self.operatorRepresentation['rqsOut_n_levels'] = int(node.attrs['rqsOut_n_levels'].values)
+                self.operatorRepresentation['rqsOut_n_levels'] = int(node.attrs['rqsOut_n_levels'].values.item())
             else:
-                self.operatorRepresentation['rqsOut_n_levels'] = int(node.attrs['rqsOut_n_levels_out'].values)
-            self.operatorRepresentation['rqsOut_mul'] = int(node.attrs['rqsOut_mul'])
-            self.operatorRepresentation['rqsOut_add'] = int(node.attrs['rqsOut_add'])
-            self.operatorRepresentation['rqsOut_signed'] = int(node.attrs['rqsOut_signed'].values)
+                self.operatorRepresentation['rqsOut_n_levels'] = int(node.attrs['rqsOut_n_levels_out'].values.item())
+            self.operatorRepresentation['rqsOut_mul'] = int(self._unpack_const(node.attrs['rqsOut_mul']))
+            self.operatorRepresentation['rqsOut_add'] = int(self._unpack_const(node.attrs['rqsOut_add']))
+            self.operatorRepresentation['rqsOut_signed'] = int(node.attrs['rqsOut_signed'].values.item())
             self.operatorRepresentation['rqsOut_log2D'] = int(math.log2(node.attrs['rqsOut_div'].values))
 
         return ret
@@ -2895,9 +2903,9 @@ class QuantParser(NodeParser):
         ])
 
         if ret:
-            self.operatorRepresentation['scale'] = float(node.attrs['scale'])
-            self.operatorRepresentation['zero_point'] = float(node.attrs['zero_point'])
-            self.operatorRepresentation['bit_width'] = int(node.attrs['bit_width'])
+            self.operatorRepresentation['scale'] = float(self._unpack_const(node.attrs['scale']))
+            self.operatorRepresentation['zero_point'] = float(self._unpack_const(node.attrs['zero_point']))
+            self.operatorRepresentation['bit_width'] = int(self._unpack_const(node.attrs['bit_width']))
 
             # Handle optional signed attribute
             if 'signed' in node.attrs:
@@ -2944,9 +2952,9 @@ class DequantParser(NodeParser):
         ])
 
         if ret:
-            self.operatorRepresentation['scale'] = float(node.attrs['scale'])
-            self.operatorRepresentation['zero_point'] = float(node.attrs['zero_point'])
-            self.operatorRepresentation['bit_width'] = int(node.attrs['bit_width'])
+            self.operatorRepresentation['scale'] = float(self._unpack_const(node.attrs['scale']))
+            self.operatorRepresentation['zero_point'] = float(self._unpack_const(node.attrs['zero_point']))
+            self.operatorRepresentation['bit_width'] = int(self._unpack_const(node.attrs['bit_width']))
 
             self.operatorRepresentation['signed'] = bool(node.attrs['signed'])
 
