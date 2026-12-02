@@ -34,6 +34,7 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - Small fixes [#233](https://github.com/pulp-platform/Deeploy/pull/233)
 - Fix/resize scales support [#234](https://github.com/pulp-platform/Deeploy/pull/234)
 - Move to numpy 2 [#226](https://github.com/pulp-platform/Deeploy/pull/226)
+- REFACTOR: PEP 8 rename and modern type hints [#227](https://github.com/pulp-platform/Deeploy/pull/227)
 
 ### Added
 - tests for Regular and DW Conv2D with 3x3 kernel
@@ -72,6 +73,7 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - `cmake/clang_resource_dir.cmake`: toolchain files find compiler-rt with `clang -print-resource-dir` instead of a hard-coded `lib/clang/15.0.0` path
 - `.dockerignore`: allow-list of the files the Dockerfiles copy, so local image builds match CI
 - `toolchain/softhier_gvsoc_core.patch` (temporary): replaces `pkg_resources`, which Python 3.12 environments no longer provide, with the standard library in the SoftHier GVSoC fork's `core/models/reggen`
+- `scripts/pep8_rename/`: inventory, reviewed rename map and LibCST codemod used for the PEP 8 rename; the codemod also migrates out-of-tree code that uses Deeploy's API
 
 ### Changed
 - Refactor the topology optimization pass `NeurekaReshapePointwiseConvolutionPass` and Neureka's Tile constraints
@@ -112,6 +114,7 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - LLVM toolchain files for clang 20 (chimera, cmsis, mempool, snitch, pulp): compiler-rt linked explicitly, `-nostartfiles` where the runtime provides the startup code, the MemPool scheduler option renamed in LLVM 19, and GlobalMerge disabled for MemPool
 - Pin the SoftHier GVSoC fork (`SOFTHIER_COMMIT_HASH`, previously unpinned) to the current `bowwang-dev/softhier-deeploy` head
 - Move to numpy 2 (`numpy>=2`, previously `numpy<2.0.0`), with explicit scalar conversions and type promotion so the generated code stays identical to numpy 1
+- **Breaking:** functions, methods, attributes, variables and parameters renamed to PEP 8 `snake_case` (e.g. `alignToContext` -> `align_to_context`, `operatorRepresentation` -> `op_repr`); class and module names unchanged. Type hints use the built-in generics and `X | None` syntax. Generated code is unchanged
 
 ### Fixed
 - Reject non-finite outputs in the PULPOpen/Siracusa floating-point test comparison.
