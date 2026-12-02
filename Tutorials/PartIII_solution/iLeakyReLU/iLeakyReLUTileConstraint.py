@@ -38,10 +38,10 @@ class iLeakyReLUTileConstraint(UnaryTileConstraint):
 
         # Force the tiled inner dimension to be a multiple of 16.
         #
-        # NOTE: this must be addTileSizeDivisibleConstraint, not
-        # addMinTileSizeConstraint. The latter only forces the *leftover*
+        # NOTE: this must be add_tile_size_divisible_constraint, not
+        # add_min_tile_size_constraint. The latter only forces the *leftover*
         # tile to be at least `modulo` elements
-        # Both read parseDict[varName] as the original axis size, so
+        # Both read parse_dict[var_name] as the original axis size, so
         # inject it here.
         if input_shape[last_dim] >= 16:
             dim_key = f'dim_{last_dim}'
