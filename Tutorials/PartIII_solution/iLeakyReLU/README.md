@@ -104,7 +104,7 @@ re-deploy from scratch.
 duplicated here, i.e. `deploy.sh` is the source of truth.
 
 - `Deeploy/Targets/Generic/Parsers.py`: appends `iLeakyReLUParser`
-- `Deeploy/Targets/PULPOpen/Bindings.py`: appends `PULPiLeakyReLUBindings`
-- `Deeploy/Targets/PULPOpen/Tiler.py`: appends `PULPiLeakyReLUTilingReadyBindings`
-- `Deeploy/Targets/PULPOpen/Platform.py`: adds parser/layer imports, mapper, and `PULPMapping` entry
+- `Deeploy/Targets/PULPOpen/Bindings.py`: appends `pulp_i_leaky_relu_bindings`
+- `Deeploy/Targets/PULPOpen/Tiler.py`: appends `pulp_i_leaky_relu_tiling_ready_bindings`
+- `Deeploy/Targets/PULPOpen/Platform.py`: adds parser/layer imports, mapper, and `pulp_mapping` entry
 - `TargetLibraries/PULPOpen/inc/DeeployPULPMath.h`: adds the kernel include

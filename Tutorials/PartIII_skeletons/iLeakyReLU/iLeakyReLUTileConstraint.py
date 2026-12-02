@@ -27,8 +27,8 @@ class iLeakyReLUTileConstraint(UnaryTileConstraint):
 
         # TODO(student, Step 6a): add a performance constraint so the
         # innermost tile dim is a multiple of 16. Helpful API:
-        #     tilerModel.addTileSizeDivisibleConstraint(parseDict, name,
-        #                                               tensorDimVar, modulo)
+        #     tiler_model.add_tile_size_divisible_constraint(parse_dict, name,
+        #                                                    tensor_dim_var, modulo)
         # See: Deeploy/Targets/PULPOpen/TileConstraints/GEMMTileConstraint.py
         # for a usage example.
 
