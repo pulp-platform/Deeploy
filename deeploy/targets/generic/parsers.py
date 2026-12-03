@@ -2785,13 +2785,13 @@ class GenericGEMMParser(GEMMParser):
                     return new_ctxt, False
             # Try to scale C offline if possible, else fail
             if not self.op_repr['beta'].is_integer():
-                nameC = self.op_repr.get('C')
-                if nameC is not None and new_ctxt.is_global(nameC) and isinstance(new_ctxt.lookup(nameC),
-                                                                                  ConstantBuffer):
-                    c = new_ctxt.lookup(nameC)
-                    npC = np.asarray(c.values).reshape(c.shape)
-                    newC = npC * self.op_repr['beta']
-                    new_ctxt.global_objects[nameC].values = newC
+                name_c = self.op_repr.get('C')
+                if name_c is not None and new_ctxt.is_global(name_c) and isinstance(new_ctxt.lookup(name_c),
+                                                                                    ConstantBuffer):
+                    c = new_ctxt.lookup(name_c)
+                    np_c = np.asarray(c.values).reshape(c.shape)
+                    new_c = np_c * self.op_repr['beta']
+                    new_ctxt.global_objects[name_c].values = new_c
                     self.op_repr['beta'] = 1.0
                 else:
                     return new_ctxt, False

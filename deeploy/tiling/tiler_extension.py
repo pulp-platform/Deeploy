@@ -19,7 +19,7 @@ import plotly.graph_objects as go
 import plotly.io as pio
 from ortools.constraint_solver.pywrapcp import IntVar, SolutionCollector
 
-import deeploy.common.data_types as BasicDataTypes
+import deeploy.common.data_types as basic_data_types
 from deeploy.abstract_data_types import pointer_class
 from deeploy.common.network_deployers.network_deployer_wrapper import NetworkDeployerWrapper
 from deeploy.deeploy_types import ConstantBuffer, NetworkContext, NodeBinding, NodeTemplate, ONNXLayer, Schedule, \
@@ -313,7 +313,7 @@ class Tiler():
             arena_name = f"{self.arena_name}_{level}"
 
             scratch_buffer = ctxt.variable_buffer_cls(arena_name, [addr_space])
-            scratch_buffer._type = pointer_class(BasicDataTypes.int8_t)
+            scratch_buffer._type = pointer_class(basic_data_types.int8_t)
             ctxt.add(scratch_buffer, "global")
             scratch_buffer._instance = scratch_buffer._type(arena_name, ctxt)
             scratch_buffer._memoryLevel = level

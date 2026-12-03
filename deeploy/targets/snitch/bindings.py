@@ -20,13 +20,9 @@ from deeploy.targets.generic.type_checkers import AddChecker, ConcatChecker, Div
 from deeploy.targets.snitch.code_transformation_passes import SnitchClusterTiling, SnitchCoreFilterPass, \
     SnitchSynchCoresPass
 from deeploy.targets.snitch.dma.snitch_dma import SnitchDma
-from deeploy.targets.snitch.templates import add_template, float_gemm_template, float_mat_mul_template, \
-    i_softmax_template, rq_add_template, transpose_template
-from deeploy.targets.snitch.templates.float_add_template import reference_template as FloatAddTemplate
-from deeploy.targets.snitch.templates.float_div_template import reference_template as FloatDivTemplate
-from deeploy.targets.snitch.templates.float_hard_swish_template import reference_template as FloatHardSwishTemplate
-from deeploy.targets.snitch.templates.float_mul_template import reference_template as FloatMulTemplate
-from deeploy.targets.snitch.templates.float_rms_norm_template import ssr_frep_template as FloatRMSNormTemplate
+from deeploy.targets.snitch.templates import add_template, float_add_template, float_div_template, \
+    float_gemm_template, float_hard_swish_template, float_mat_mul_template, float_mul_template, \
+    float_rms_norm_template, i_softmax_template, rq_add_template, transpose_template
 from deeploy.targets.snitch.templates.float_softmax_template import float_softmax_template
 from deeploy.targets.snitch.templates.gemm_template import snitch_gemm_template
 from deeploy.targets.snitch.templates.rq_gemm_template import snitch_rq_gemm_template
@@ -85,7 +81,7 @@ snitch_add_bindings = [
 ] + [
     # fp32 support
     NodeBinding(AddChecker([pointer_class(float32_t), pointer_class(float32_t)], [pointer_class(float32_t)]),
-                FloatAddTemplate, tiled_transformer)
+                float_add_template.reference_template, tiled_transformer)
 ]
 
 snitch_gemm_bindings = [
@@ -112,22 +108,22 @@ snitch_rq_gemm_bindings = [
 
 snitch_rms_norm_bindings = [
     NodeBinding(RMSNormChecker([pointer_class(float32_t), pointer_class(float32_t)], [pointer_class(float32_t)]),
-                FloatRMSNormTemplate, tiled_transformer)
+                float_rms_norm_template.ssr_frep_template, tiled_transformer)
 ]
 
 snitch_hard_swish_bindings = [
-    NodeBinding(HardswishChecker([pointer_class(float32_t)], [pointer_class(float32_t)]), FloatHardSwishTemplate,
-                tiled_transformer)
+    NodeBinding(HardswishChecker([pointer_class(float32_t)], [pointer_class(float32_t)]),
+                float_hard_swish_template.reference_template, tiled_transformer)
 ]
 
 snitch_div_bindings = [
     NodeBinding(DivChecker([pointer_class(float32_t), pointer_class(float32_t)], [pointer_class(float32_t)]),
-                FloatDivTemplate, tiled_transformer)
+                float_div_template.reference_template, tiled_transformer)
 ]
 
 snitch_mul_bindings = [
     NodeBinding(MulChecker([pointer_class(float32_t), pointer_class(float32_t)], [pointer_class(float32_t)]),
-                FloatMulTemplate, tiled_transformer)
+                float_mul_template.reference_template, tiled_transformer)
 ]
 
 # MatMul Bindings (Tiled)

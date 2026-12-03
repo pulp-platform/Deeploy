@@ -77,6 +77,7 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - `scripts/pep8_rename/`: inventory, reviewed rename map and LibCST codemod used for the PEP 8 rename; the codemod also migrates out-of-tree code that uses Deeploy's API
 - `scripts/pep8_rename/module_rename.py`: derives the PEP 8 module and package names and applies them; also migrates branches and out-of-tree code
 - `Deeploy.py` (deprecated, removed in the next release): keeps `import Deeploy.X.Y` working and warns once per old module with the new name
+- PEP 8 naming check in pre-commit (ruff `N` rules); the `i` prefix of integer variants and names that mirror C types are exempt
 
 ### Changed
 - Refactor the topology optimization pass `NeurekaReshapePointwiseConvolutionPass` and Neureka's Tile constraints

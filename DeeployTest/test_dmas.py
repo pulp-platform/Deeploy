@@ -27,8 +27,9 @@ from deeploy.common.code_transformation_passes.memory_allocation import Argument
     MemoryManagementGeneration
 from deeploy.deeploy_types import CodeTransformation, NodeBinding, NodeMapper, _no_verbosity
 from deeploy.targets.pulpopen.bindings import l3_memory_aware_function_call_closure
-from deeploy.targets.pulpopen.bindings import memory_aware_function_call_closure as PULPMemoryAwareFunctionCallClosure
-from deeploy.targets.pulpopen.bindings import tiling_call_closure as PULPTilingCallClosure
+from deeploy.targets.pulpopen.bindings import \
+    memory_aware_function_call_closure as pulp_memory_aware_function_call_closure
+from deeploy.targets.pulpopen.bindings import tiling_call_closure as pulp_tiling_call_closure
 from deeploy.targets.pulpopen.code_transformation_passes.pulp_cluster_tiling import PULPClusterTiling
 from deeploy.targets.pulpopen.code_transformation_passes.pulp_l3_tiling import PULPL3Tiling
 from deeploy.targets.pulpopen.dma.l3_dma import L3Dma, l3_dma_hack
@@ -53,30 +54,30 @@ def clear_deeploy_state():
     struct classes (like _memcpy_0_tiling_closure_args_t) persist and cause
     conflicts when tests with different configurations try to create new versions.
     """
-    import deeploy.abstract_data_types as ADT
+    import deeploy.abstract_data_types as adt
 
     # Get list of all attributes before test
     attrs_to_remove = []
-    for attr_name in dir(ADT):
+    for attr_name in dir(adt):
         # Remove dynamically generated struct classes (closure args, etc.)
         if attr_name.startswith('_') and ('closure_args' in attr_name or 'memcpy' in attr_name.lower()):
-            attr = getattr(ADT, attr_name, None)
+            attr = getattr(adt, attr_name, None)
             if isinstance(attr, type):
                 attrs_to_remove.append(attr_name)
 
     # Remove stale struct classes
     for attr_name in attrs_to_remove:
-        delattr(ADT, attr_name)
+        delattr(adt, attr_name)
 
     yield  # Run the test
 
     # Clean up after test as well
-    for attr_name in dir(ADT):
+    for attr_name in dir(adt):
         if attr_name.startswith('_') and ('closure_args' in attr_name or 'memcpy' in attr_name.lower()):
-            attr = getattr(ADT, attr_name, None)
+            attr = getattr(adt, attr_name, None)
             if isinstance(attr, type):
                 try:
-                    delattr(ADT, attr_name)
+                    delattr(adt, attr_name)
                 except AttributeError:
                     pass
 
@@ -182,7 +183,7 @@ def setup_dma_deployer(dma_type: str, input_shape: tuple, tile_shape: tuple, nod
         # L3Dma uses PULPL3Tiling and L3MemoryAwareFunctionCallClosure
         transformer = CodeTransformation([
             TilingVariableReplacement(target_memory),
-            PULPTilingCallClosure(writeback = False, generate_struct = True),
+            pulp_tiling_call_closure(writeback = False, generate_struct = True),
             TilingVariableReplacementUpdate(target_memory),
             PULPL3Tiling("L3", "L2", l3_dma_hack),
             ArgumentStructGeneration(),
@@ -194,13 +195,13 @@ def setup_dma_deployer(dma_type: str, input_shape: tuple, tile_shape: tuple, nod
     else:  # MchanDma
         transformer = CodeTransformation([
             TilingVariableReplacement(target_memory),
-            PULPTilingCallClosure(writeback = False, generate_struct = True),
+            pulp_tiling_call_closure(writeback = False, generate_struct = True),
             TilingVariableReplacementUpdate(target_memory),
             PULPClusterTiling(default_memory, target_memory, dma_obj),
             ArgumentStructGeneration(),
             MemoryManagementGeneration(target_memory),
             TilingVariableReplacement(default_memory),
-            PULPMemoryAwareFunctionCallClosure(writeback = False, generate_struct = True),
+            pulp_memory_aware_function_call_closure(writeback = False, generate_struct = True),
             MemoryManagementGeneration(default_memory),
             MemoryManagementGeneration(),
         ])

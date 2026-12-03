@@ -15,8 +15,8 @@ class PULPFloatGEMMTemplate(NodeTemplate):
     def align_to_context(self, ctxt: NetworkContext,
                          op_repr: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
 
-        hasC = op_repr.get('C') is not None
-        if op_repr['alpha'] != 1 or (hasC and op_repr['beta'] != 1):
+        has_c = op_repr.get('C') is not None
+        if op_repr['alpha'] != 1 or (has_c and op_repr['beta'] != 1):
             raise ValueError(f"Float GEMM {op_repr['nodeName']} supports only alpha = 1 and beta = 1, "
                              f"got alpha = {op_repr['alpha']}, beta = {op_repr['beta']}")
 

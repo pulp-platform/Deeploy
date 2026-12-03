@@ -38,7 +38,7 @@ from deeploy.targets.generic.parsers import AddParser, ConcatParser, DequantPars
     RQIntegerDivParser, RQSiGELUParser, RQSiHardswishParser, SGDParser, SliceParser, \
     SoftmaxCrossEntropyLossGradParser, SoftmaxCrossEntropyLossParser, SoftmaxGradParser, SoftmaxParser, \
     TransposeParser, UniformRequantShiftParser, UnsqueezeParser, iHardswishParser, iRMSNormParser, iSoftmaxParser
-from deeploy.targets.generic.templates import allocate_template as BasicAllocateTemplate
+from deeploy.targets.generic.templates import allocate_template as basic_allocate_template
 from deeploy.targets.pulpopen.bindings import basic_dequant_bindings, basic_quant_bindings, pulp_dma_slice_bindings, \
     pulp_dw_conv1d_binding, pulp_reduce_mean_bindings, pulp_rqs_conv1d_bindings, pulp_slice_bindings
 from deeploy.targets.pulpopen.layers import PULPRQSConvLayer, PULPRQSGEMMLayer
@@ -248,8 +248,8 @@ class GAP9ConstantBuffer(ConstantBuffer):
 
 class GAP9StructBuffer(StructBuffer):
 
-    init_template = BasicAllocateTemplate.reference_struct_init_template
-    alloc_template = BasicAllocateTemplate.reference_struct_allocate_template
+    init_template = basic_allocate_template.reference_struct_init_template
+    alloc_template = basic_allocate_template.reference_struct_allocate_template
     dealloc_template = NodeTemplate("")
 
 

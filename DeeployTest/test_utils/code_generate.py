@@ -294,7 +294,7 @@ def generate_test_network(deployer: NetworkDeployer, test_inputs: list[np.ndarra
     generate_l3_hex_dump(deployer, os.path.join(f'{dumpdir}', 'hex'), test_inputs, test_outputs)
 
     clang_format = "{BasedOnStyle: llvm, IndentWidth: 2, ColumnLimit: 160}"
-    for fileName in ("Network.c", "Network.h", "testoutputs.h", "testinputs.h"):
-        status = os.system(f'clang-format -i --style="{clang_format}" {dumpdir}/{fileName}')
+    for file_name in ("Network.c", "Network.h", "testoutputs.h", "testinputs.h"):
+        status = os.system(f'clang-format -i --style="{clang_format}" {dumpdir}/{file_name}')
         if status != 0:
-            log.warning(f"clang-format failed on {dumpdir}/{fileName} (status {status}); left unformatted")
+            log.warning(f"clang-format failed on {dumpdir}/{file_name} (status {status}); left unformatted")
