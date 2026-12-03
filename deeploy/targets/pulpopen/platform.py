@@ -25,7 +25,7 @@ from deeploy.targets.generic.parsers import AddParser, BatchNormParser, ConcatPa
     RQSiHardswishParser, SGDParser, SliceParser, SoftmaxCrossEntropyLossGradParser, SoftmaxCrossEntropyLossParser, \
     SoftmaxGradParser, SoftmaxParser, TransposeParser, UniformRequantShiftParser, UnsqueezeParser, iHardswishParser, \
     iRMSNormParser, iSoftmaxParser
-from deeploy.targets.generic.templates import allocate_template as BasicAllocateTemplate
+from deeploy.targets.generic.templates import allocate_template as basic_allocate_template
 from deeploy.targets.generic.topology_optimization_passes.passes import DequantPatternPass, \
     IntegerDivRequantMergePass, MergeConstAddAndRequantPass, MergeTrueIntegerDivRequantShiftPass, QuantPatternPass, \
     RQSSplitPass, SkipEmptyConcatPass, SkipUnityRequantPass, iGELURequantMergePass, iHardswishRequantMergePass
@@ -238,8 +238,8 @@ class PULPConstantBuffer(ConstantBuffer):
 
 class PULPStructBuffer(StructBuffer):
 
-    init_template = BasicAllocateTemplate.reference_struct_init_template
-    alloc_template = BasicAllocateTemplate.reference_struct_allocate_template
+    init_template = basic_allocate_template.reference_struct_init_template
+    alloc_template = basic_allocate_template.reference_struct_allocate_template
     dealloc_template = NodeTemplate("")
 
 

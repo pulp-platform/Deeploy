@@ -6,7 +6,7 @@ import copy
 
 import numpy as np
 
-from deeploy.common.data_types import integer_data_types as DataTypes
+from deeploy.common.data_types import integer_data_types
 from deeploy.deeploy_types import NetworkContext, NodeTemplate, OperatorRepresentation, VariableBuffer
 from deeploy.targets.generic.templates import reduce_mean_template, requant_shift_template, transpose_template
 
@@ -220,57 +220,57 @@ class _CLCATemplate(NodeTemplate):
                          op_repr: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
 
         q = VariableBuffer("Q", [op_repr['heads'], op_repr['dim_head'], op_repr['q_shape'][-1]], 256)
-        q._type = DataTypes.int8_t
+        q._type = integer_data_types.int8_t
         q._signed = False
         q._deploy = False
 
         qt = VariableBuffer("QT", [op_repr['heads'], op_repr['q_shape'][-1], op_repr['dim_head']], 256)
-        qt._type = DataTypes.int8_t
+        qt._type = integer_data_types.int8_t
         qt._signed = False
         qt._deploy = False
 
         k = VariableBuffer("K", [op_repr['heads'], op_repr['dim_head'], op_repr['kv_shape'][-1]], 256)
-        k._type = DataTypes.int8_t
+        k._type = integer_data_types.int8_t
         k._signed = False
         k._deploy = False
 
         rk = VariableBuffer("RK", [op_repr['heads'], op_repr['dim_head'], op_repr['kv_shape'][-1]], 256)
-        rk._type = DataTypes.int8_t
+        rk._type = integer_data_types.int8_t
         rk._signed = True
         rk._deploy = False
 
         v = VariableBuffer("V", [op_repr['heads'], op_repr['dim_head'], op_repr['kv_shape'][-1]], 256)
-        v._type = DataTypes.int8_t
+        v._type = integer_data_types.int8_t
         v._signed = True
         v._deploy = False
 
         vt = VariableBuffer("VT", [op_repr['heads'], op_repr['kv_shape'][-1], op_repr['dim_head']], 256)
-        vt._type = DataTypes.int8_t
+        vt._type = integer_data_types.int8_t
         vt._signed = True
         vt._deploy = False
 
         e = VariableBuffer("E", [op_repr['heads'], op_repr['dim_head'], 1], 256)
-        e._type = DataTypes.int8_t
+        e._type = integer_data_types.int8_t
         e._signed = False
         e._deploy = False
 
         a = VariableBuffer("A", [op_repr['heads'], op_repr['dim_head'], op_repr['dim_head']], 256)
-        a._type = DataTypes.int8_t
+        a._type = integer_data_types.int8_t
         a._signed = False
         a._deploy = False
 
         aa = VariableBuffer("AA", [op_repr['heads'], op_repr['dim_head'], op_repr['q_shape'][-1]], 2**32)
-        aa._type = DataTypes.int32_t
+        aa._type = integer_data_types.int32_t
         aa._signed = True
         aa._deploy = False
 
         b = VariableBuffer("B", [op_repr['heads'], op_repr['q_shape'][-1], 1], 2**32)
-        b._type = DataTypes.int32_t
+        b._type = integer_data_types.int32_t
         b._signed = True
         b._deploy = False
 
         o = VariableBuffer("O", [1, op_repr['heads'], op_repr['q_shape'][-1], op_repr['dim_head']], 256)
-        o._type = DataTypes.int8_t
+        o._type = integer_data_types.int8_t
         o._signed = True
         o._deploy = False
 
@@ -279,7 +279,7 @@ class _CLCATemplate(NodeTemplate):
             op_repr['heads'] * op_repr['dim_head'],
             op_repr['q_shape'][-1],
         ], 256)
-        ot._type = DataTypes.int8_t
+        ot._type = integer_data_types.int8_t
         ot._signed = True
         ot._deploy = False
 

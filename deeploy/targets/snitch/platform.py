@@ -15,7 +15,7 @@ from deeploy.targets.generic.layers import AddLayer, ConcatLayer, DivLayer, Gath
 from deeploy.targets.generic.parsers import ConcatParser, GatherParser, MatMulParser, Pad1DParser, Pad2DParser, \
     ReshapeParser, RQAddParser, RQIntegerDivParser, SoftmaxParser, TransposeParser, UnsqueezeParser, iLayerNormParser, \
     iNoNormParser, iSoftmaxParser
-from deeploy.targets.generic.templates import allocate_template as BasicAllocateTemplate
+from deeploy.targets.generic.templates import allocate_template as basic_allocate_template
 from deeploy.targets.generic.topology_optimization_passes.passes import AddRequantMergePass, GEMMRequantMergePass, \
     IntegerDivRequantMergePass, MergeConstAddAndRequantPass, MergeTrueIntegerDivRequantShiftPass, RQSSplitPass, \
     SkipEmptyConcatPass, SkipUnityRequantPass, iGELURequantMergePass, iHardswishRequantMergePass
@@ -145,8 +145,8 @@ class SnitchConstantBuffer(ConstantBuffer):
 
 class SnitchStructBuffer(StructBuffer):
 
-    init_template = BasicAllocateTemplate.reference_struct_init_template
-    alloc_template = BasicAllocateTemplate.reference_struct_allocate_template
+    init_template = basic_allocate_template.reference_struct_init_template
+    alloc_template = basic_allocate_template.reference_struct_allocate_template
     dealloc_template = NodeTemplate("")
 
 

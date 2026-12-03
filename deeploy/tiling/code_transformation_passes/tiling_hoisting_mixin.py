@@ -6,7 +6,7 @@ import math
 from collections.abc import Mapping, Sequence
 from typing import TypeVar
 
-import deeploy.common.data_types as BasicDataTypes
+import deeploy.common.data_types as basic_data_types
 from deeploy.abstract_data_types import BaseType, VoidType, pointer_class
 from deeploy.deeploy_types import ConstantBuffer, NetworkContext, NodeTemplate, OperatorRepresentation, \
     VariableBuffer, _ReferenceBuffer
@@ -63,7 +63,7 @@ class TilingHoistingMixIn:
         if override_type is not None:
             cb._type = pointer_class(override_type)
         else:
-            cb._type = pointer_class(BasicDataTypes.minimal_integer_type(values))
+            cb._type = pointer_class(basic_data_types.minimal_integer_type(values))
         cb._instance = cb._type(cb.name, ctxt)
         cb._memoryLevel = self.tile_control_table_memory_level or self.memory
         return cb

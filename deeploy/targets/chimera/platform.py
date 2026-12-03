@@ -5,11 +5,11 @@
 
 from deeploy.deeploy_types import ConstantBuffer, DeploymentEngine, DeploymentPlatform, NodeMapper, NodeTemplate, \
     StructBuffer, TopologyOptimizer, TransientBuffer, VariableBuffer
-from deeploy.targets.chimera.templates import allocate_template as ChimeraAllocateTemplate
+from deeploy.targets.chimera.templates import allocate_template as chimera_allocate_template
 from deeploy.targets.generic.bindings import basic_add_bindings
 from deeploy.targets.generic.layers import AddLayer
 from deeploy.targets.generic.parsers import AddParser
-from deeploy.targets.generic.templates import allocate_template as BasicAllocateTemplate
+from deeploy.targets.generic.templates import allocate_template as basic_allocate_template
 
 add_mapper = NodeMapper(AddParser(), basic_add_bindings)
 
@@ -20,29 +20,29 @@ chimera_mapping = {
 
 class ChimeraVariableBuffer(VariableBuffer):
 
-    init_template = BasicAllocateTemplate.reference_init_template
-    alloc_template = ChimeraAllocateTemplate.memory_island_allocate_template
-    dealloc_template = ChimeraAllocateTemplate.memory_island_free_template
+    init_template = basic_allocate_template.reference_init_template
+    alloc_template = chimera_allocate_template.memory_island_allocate_template
+    dealloc_template = chimera_allocate_template.memory_island_free_template
 
 
 class ChimeraTransientBuffer(TransientBuffer):
 
-    init_template = BasicAllocateTemplate.reference_init_template
-    alloc_template = ChimeraAllocateTemplate.memory_island_allocate_template
-    dealloc_template = ChimeraAllocateTemplate.memory_island_free_template
+    init_template = basic_allocate_template.reference_init_template
+    alloc_template = chimera_allocate_template.memory_island_allocate_template
+    dealloc_template = chimera_allocate_template.memory_island_free_template
 
 
 class ChimeraConstantBuffer(ConstantBuffer):
 
-    init_template = BasicAllocateTemplate.reference_global_init_template
-    alloc_template = BasicAllocateTemplate.reference_global_init_template
+    init_template = basic_allocate_template.reference_global_init_template
+    alloc_template = basic_allocate_template.reference_global_init_template
     dealloc_template = NodeTemplate("")
 
 
 class ChimeraStructBuffer(StructBuffer):
 
-    init_template = BasicAllocateTemplate.reference_struct_init_template
-    alloc_template = BasicAllocateTemplate.reference_struct_allocate_template
+    init_template = basic_allocate_template.reference_struct_init_template
+    alloc_template = basic_allocate_template.reference_struct_allocate_template
     dealloc_template = NodeTemplate("")
 
 
