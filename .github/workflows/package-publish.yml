@@ -39,10 +39,10 @@ jobs:
         run: uv build
 
       - name: Test wheel installation
-        run: uv run --isolated --no-project --with dist/*.whl python -c "import Deeploy"
+        run: uv run --isolated --no-project --with dist/*.whl python -c "import deeploy"
 
       - name: Test sdist installation
-        run: uv run --isolated --no-project --with dist/*.tar.gz python -c "import Deeploy"
+        run: uv run --isolated --no-project --with dist/*.tar.gz python -c "import deeploy"
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4

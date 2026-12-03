@@ -45,6 +45,9 @@ requires = [
 ]
 build-backend = "setuptools.build_meta"
 
+[tool.setuptools]
+py-modules = ["Deeploy"]  # deprecated alias, see Deeploy.py
+
 [tool.setuptools.packages.find]
-include = ["Deeploy*"]
+include = ["deeploy*"]
 exclude = ["DeeployTest*"]

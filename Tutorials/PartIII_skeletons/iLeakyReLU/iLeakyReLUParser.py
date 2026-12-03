@@ -2,7 +2,7 @@
 # File: iLeakyReLUParser.py  (SoCDAML Part III - Step 2 skeleton)
 #
 # Paste this class into:
-#   Deeploy/Targets/Generic/Parsers.py
+#   deeploy/targets/generic/parsers.py
 #
 # Imports already present in that file (math, numpy as np,
 # onnx_graphsurgeon as gs, NodeParser, NetworkContext).

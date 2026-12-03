@@ -2,13 +2,13 @@
 # File: iLeakyReLUTemplate.py  (SoCDAML Part III - Step 4 skeleton)
 #
 # Drop this file into:
-#   Deeploy/Targets/PULPOpen/Templates/iLeakyReLUTemplate.py
+#   deeploy/targets/pulpopen/templates/iLeakyReLUTemplate.py
 # ----------------------------------------------------------------------
 # SPDX-FileCopyrightText: 2026 ETH Zurich and University of Bologna
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from Deeploy.DeeployTypes import NodeTemplate
+from deeploy.deeploy_types import NodeTemplate
 
 
 class _iLeakyReLUTemplate(NodeTemplate):

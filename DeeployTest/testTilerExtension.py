@@ -9,16 +9,16 @@ import numpy as np
 import onnx
 import onnx_graphsurgeon as gs
 import pytest
-from testUtils.platformMapping import map_deployer, map_platform, setup_memory_platform
-from testUtils.testRunner import TestGeneratorArgumentParser
-from testUtils.typeMapping import infer_type_and_offset
+from test_utils.platform_mapping import map_deployer, map_platform, setup_memory_platform
+from test_utils.testRunner import TestGeneratorArgumentParser
+from test_utils.type_mapping import infer_type_and_offset
 
-from Deeploy.DeeployTypes import GlobalDefinition, NetworkDeployer, ONNXLayer, Schedule, TransientBuffer
-from Deeploy.MemoryLevelExtension.MemoryLevels import MemoryHierarchy, MemoryLevel
-from Deeploy.MemoryLevelExtension.NetworkDeployers.MemoryLevelDeployer import MemoryDeployerWrapper
-from Deeploy.MemoryLevelExtension.OptimizationPasses.MemoryLevelAnnotationPasses import AnnotateDefaultMemoryLevel, \
+from deeploy.deeploy_types import GlobalDefinition, NetworkDeployer, ONNXLayer, Schedule, TransientBuffer
+from deeploy.memory_hierarchy.memory_levels import MemoryHierarchy, MemoryLevel
+from deeploy.memory_hierarchy.network_deployers.memory_level_deployer import MemoryDeployerWrapper
+from deeploy.memory_hierarchy.optimization_passes.memory_level_annotation_passes import AnnotateDefaultMemoryLevel, \
     AnnotateIOMemoryLevel
-from Deeploy.TilingExtension.TilerExtension import TilerDeployerWrapper
+from deeploy.tiling.tiler_extension import TilerDeployerWrapper
 
 # Mock of the Global Scheduler's inteface
 # Returns a list of list of nodes instead of simply a list

@@ -5,7 +5,7 @@
 # Tiling + performance constraint for the iLeakyReLU op.
 #
 # Drop this file into:
-#   Deeploy/Targets/PULPOpen/TileConstraints/iLeakyReLUTileConstraint.py
+#   deeploy/targets/pulpopen/tile_constraints/iLeakyReLUTileConstraint.py
 # ----------------------------------------------------------------------
 # SPDX-FileCopyrightText: 2026 ETH Zurich and University of Bologna
 #
@@ -13,9 +13,9 @@
 
 from typing import Dict
 
-from Deeploy.DeeployTypes import NetworkContext
-from Deeploy.Targets.Generic.TileConstraints.UnaryTileConstraint import UnaryTileConstraint
-from Deeploy.TilingExtension.TilerModel import TilerModel
+from deeploy.deeploy_types import NetworkContext
+from deeploy.targets.generic.tile_constraints.unary_tile_constraint import UnaryTileConstraint
+from deeploy.tiling.tiler_model import TilerModel
 
 
 class iLeakyReLUTileConstraint(UnaryTileConstraint):

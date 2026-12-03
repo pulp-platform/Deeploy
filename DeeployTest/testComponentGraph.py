@@ -6,9 +6,9 @@ import os
 
 import onnx
 import onnx_graphsurgeon as gs
-from testUtils.graphColoring import graph_coloring
+from test_utils.graph_coloring import graph_coloring
 
-from Deeploy.ComponentGraph import extractComponentGraph, extractComponentsFromComponentGraph
+from deeploy.ComponentGraph import extractComponentGraph, extractComponentsFromComponentGraph
 
 if __name__ == "__main__":
     test_dir = "Tests/Models/WaveFormer"

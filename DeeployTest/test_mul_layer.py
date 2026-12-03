@@ -6,9 +6,9 @@ import numpy as np
 import onnx_graphsurgeon as gs
 import pytest
 
-from Deeploy.DeeployTypes import ConstantBuffer, NetworkContext, VariableBuffer
-from Deeploy.Targets.Generic.Layers import MulLayer
-from Deeploy.Targets.Generic.Parsers import MulParser
+from deeploy.deeploy_types import ConstantBuffer, NetworkContext, VariableBuffer
+from deeploy.targets.generic.layers import MulLayer
+from deeploy.targets.generic.parsers import MulParser
 
 # Mark all tests in this module as deeploy_internal
 pytestmark = pytest.mark.deeploy_internal
