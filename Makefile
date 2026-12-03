@@ -33,7 +33,6 @@ GAP_RISCV_GCC_INSTALL_DIR ?= ${GCC_INSTALL_DIR}/gap9
 CHIMERA_SDK_INSTALL_DIR ?= ${DEEPLOY_INSTALL_DIR}/chimera-sdk
 PULP_SDK_INSTALL_DIR ?= ${DEEPLOY_INSTALL_DIR}/pulp-sdk
 SNITCH_INSTALL_DIR ?= ${DEEPLOY_INSTALL_DIR}/snitch_cluster
-QEMU_INSTALL_DIR ?= ${DEEPLOY_INSTALL_DIR}/qemu
 BANSHEE_INSTALL_DIR ?= ${DEEPLOY_INSTALL_DIR}/banshee
 MEMPOOL_INSTALL_DIR ?= ${DEEPLOY_INSTALL_DIR}/mempool
 GVSOC_INSTALL_DIR ?= ${DEEPLOY_INSTALL_DIR}/gvsoc
@@ -106,7 +105,7 @@ echo-bash:
 	@echo "export LLVM_INSTALL_DIR=${LLVM_INSTALL_DIR}"
 	@echo "export MEMPOOL_HOME=${MEMPOOL_INSTALL_DIR}"
 	@echo "export CMAKE=$$(which cmake)"
-	@echo "export PATH=${QEMU_INSTALL_DIR}/bin:${BANSHEE_INSTALL_DIR}:\$$PATH"
+	@echo "export PATH=${BANSHEE_INSTALL_DIR}:\$$PATH"
 	@echo "export PATH=~/.cargo/bin:\$$PATH"
 	@echo ""
 	@echo "Additionally you need to source the following script:"
@@ -115,7 +114,7 @@ echo-bash:
 
 toolchain: llvm llvm-compiler-rt-riscv llvm-compiler-rt-arm picolibc-arm picolibc-riscv
 
-emulators: snitch_runtime pulp-sdk qemu banshee mempool
+emulators: snitch_runtime pulp-sdk banshee mempool
 
 ${TOOLCHAIN_DIR}/llvm-project:
 	cd ${TOOLCHAIN_DIR} && \
@@ -538,21 +537,6 @@ ${XTENSOR_INSTALL_DIR}: ${XTL_INSTALL_DIR}
 	make install
 
 xtensor: ${XTENSOR_INSTALL_DIR} ${XSIMD_INSTALL_DIR}
-
-${TOOLCHAIN_DIR}/qemu:
-	cd ${TOOLCHAIN_DIR} && \
-	git clone https://github.com/qemu/qemu.git --depth 1 -b stable-6.1
-
-${QEMU_INSTALL_DIR}: ${TOOLCHAIN_DIR}/qemu
-	cd ${TOOLCHAIN_DIR}/qemu/ && \
-	mkdir -p build && cd build && \
-	../configure --target-list=arm-softmmu,arm-linux-user,riscv32-softmmu,riscv32-linux-user \
-	--prefix=${QEMU_INSTALL_DIR} \
-	--disable-werror && \
-	make -j && \
-	make install
-
-qemu: ${QEMU_INSTALL_DIR}
 
 ${BANSHEE_INSTALL_DIR}:
 	export LLVM_SYS_150_PREFIX=${LLVM_INSTALL_DIR} && \

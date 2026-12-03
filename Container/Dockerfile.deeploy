@@ -30,11 +30,11 @@ COPY Makefile ./
 # WIESEP: We need to already clean up some space, otherwise the GitHub runners run out of disk space
 RUN --mount=type=cache,target=/ccache \
     ccache -z && \
-    make pulp-sdk chimera-sdk qemu mempool banshee xtensor && \
+    make pulp-sdk chimera-sdk mempool banshee xtensor && \
     make gvsoc && \
     cp -r toolchain/gvsoc/core/requirements.txt /app/core-requirements.txt && \
     cp -r toolchain/gvsoc/gapy/requirements.txt /app/gapy-requirements.txt && \
-    rm -rf toolchain/pulp-sdk toolchain/qemu toolchain/mempool toolchain/banshee toolchain/xtensor toolchain/xtl toolchain/xsimd toolchain/gvsoc && \
+    rm -rf toolchain/pulp-sdk toolchain/mempool toolchain/banshee toolchain/xtensor toolchain/xtl toolchain/xsimd toolchain/gvsoc && \
     ccache -s
 
 # Install SoftHier emulator and toolchain
@@ -91,11 +91,17 @@ ENV SOFTHIER_INSTALL_DIR=/app/install/softhier
 ENV MINIMALLOC_INSTALL_DIR=/app/install/minimalloc
 ENV MEMPOOL_HOME=/app/install/mempool
 ENV BENDER_INSTALL_DIR=/app/install/bender
-ENV PATH=/app/install/qemu/bin:/app/install/banshee:/app/install/bender:$PATH
+ENV PATH=/app/install/banshee:/app/install/bender:$PATH
 
 WORKDIR /app/build
 
 COPY pyproject.toml ./
+
+# Cortex-M emulation (QEMU-ARM tests);
+# recommends pull in GUI and firmware packages QEMU does not need here
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends qemu-system-arm && \
+    rm -rf /var/lib/apt/lists/*
 
 # Install dependencies
 RUN apt-get update && \

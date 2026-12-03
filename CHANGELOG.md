@@ -102,6 +102,7 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - `GAP9ClusterEngine` now subclasses `PULPClusterEngine`, so `PULPDeployer` no longer imports from the GAP9 target (removes the PULPOpen ↔ GAP9 import cycle)
 - Move `UntiledTileConstraint` from `Deeploy.Targets.Generic.TileConstraints` to `Deeploy.TilingExtension`, so core no longer imports from `Deeploy.Targets`
 - Docker images on Ubuntu 24.04 (toolchain, Deeploy, GAP9 and X-HEEP), with Bender's Ubuntu 24.04 build and `PIP_BREAK_SYSTEM_PACKAGES=1`
+- Cortex-M emulation uses Ubuntu's `qemu-system-arm` (QEMU 8.2) instead of a source build of QEMU 6.1
 - Python 3.12 is the minimum version (`requires-python >= 3.12`); CI lint and docs run on 3.12
 - LLVM toolchain: clang 15 → clang 20.1.8 (`albsposito/llvm-project` `port/20` @ `2dcfd2de`, from #216), selectable with `LLVM_REPO`, built with `LLVM_DISABLE_ASSEMBLY_FILES=ON`
 - LLVM toolchain files for clang 20 (chimera, cmsis, mempool, snitch, pulp): compiler-rt linked explicitly, `-nostartfiles` where the runtime provides the startup code, the MemPool scheduler option renamed in LLVM 19, and GlobalMerge disabled for MemPool
