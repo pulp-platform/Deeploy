@@ -7,6 +7,7 @@ from pathlib import Path
 
 import coloredlogs
 import pytest
+from test_utils.platform_tests import platform_tests
 
 from deeploy.logging import DEFAULT_FMT
 from deeploy.logging import DEFAULT_LOGGER as log
@@ -56,7 +57,9 @@ def pytest_configure(config: pytest.Config) -> None:
     """Native PyTest hook: configure pytest for Deeploy tests."""
     # Register custom markers
     config.addinivalue_line("markers", "generic: mark test as a Generic platform test")
-    config.addinivalue_line("markers", "cortexm: mark test as a Cortex-M (QEMU-ARM) platform test")
+    # Markers of the platforms that register a test manifest
+    for tests in platform_tests():
+        config.addinivalue_line("markers", f"{tests.marker}: mark test as a {tests.platform} platform test")
     config.addinivalue_line("markers", "mempool: mark test as a MemPool platform test")
     config.addinivalue_line("markers", "chimera: mark test as a Chimera platform test")
     config.addinivalue_line("markers", "softhier: mark test as a SoftHier platform test")

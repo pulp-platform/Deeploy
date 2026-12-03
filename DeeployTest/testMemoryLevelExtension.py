@@ -18,7 +18,7 @@ from deeploy.deeploy_types import StructBuffer, VariableBuffer
 from deeploy.memory.memory_levels import MemoryHierarchy, MemoryLevel
 from deeploy.memory.network_deployers.memory_level_deployer import MemoryDeployerWrapper, \
     MemoryLevelAwareSignPropDeployer
-from deeploy.targets.cortexm.platform import CMSISEngine, CMSISPlatform, cmsis_mapping, cmsis_optimizer
+from deeploy.plugins import get_platform_plugin
 from deeploy.targets.generic.platform import GenericEngine, GenericPlatform, generic_mapping, generic_optimizer
 from deeploy.targets.generic.topology_optimization_passes.passes import TransposeConstOptPass, TransposeMergePass
 from deeploy.targets.mempool.platform import MemPoolEngine, MemPoolPlatform, mempool_mapping, mempool_optimizer
@@ -77,28 +77,19 @@ if __name__ == '__main__':
                             deeploy_state_dir = _deeploy_state_dir,
                             input_offsets = input_offsets)
 
-    if args.platform == "QEMU-ARM":
-
-        mock_engine = CMSISEngine("MockCmsis", mapping = copy.copy(cmsis_mapping))
-        mock_platform = CMSISPlatform(engines = [mock_engine])
-        mock_platform = setup_memory_platform(mock_platform, memory_hierarchy, default_target_memory_level)
+    plugin = get_platform_plugin(args.platform)
+    if plugin is not None:
+        # Plugin platforms: the mock is built from the plugin.
+        mock_platform = setup_memory_platform(plugin.make_platform(), memory_hierarchy, default_target_memory_level)
 
         mock_deployer = MemoryLevelAwareSignPropDeployer(mock_graph,
                                                          mock_platform,
                                                          input_types,
-                                                         cmsis_optimizer,
+                                                         plugin.default_optimizer,
                                                          default_scheduler,
-                                                         name = "DeeployNetwork",
-                                                         deeploy_state_dir = _deeploy_state_dir,
-                                                         default_channels_first = False)
-
-        # # Manually add the necessary optimization passes to parse WaveFormer
-        mock_deployer.lowering_optimizer.passes += [
-            TransposeMatmulInputsPass(),
-            NCHWtoNHWCPass(deployer.default_channels_first),
-            TransposeMergePass(),
-            TransposeConstOptPass()
-        ]
+                                                         name = "DeeployNetworkMock",
+                                                         deeploy_state_dir = _DEEPLOYSTATEDIRMOCK,
+                                                         default_channels_first = plugin.default_channels_first)
 
     elif args.platform == "MemPool":
 

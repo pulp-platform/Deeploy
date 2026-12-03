@@ -41,6 +41,9 @@ Issues = "https://github.com/pulp-platform/Deeploy/issues"
 [project.entry-points."deeploy.platforms"]
 QEMU-ARM = "deeploy.targets.cortexm.plugin:PLATFORM"
 
+[project.entry-points."deeploy.platform_tests"]
+QEMU-ARM = "deeploy.targets.cortexm.tests:TESTS"
+
 [build-system]
 requires = [
 "setuptools>=42",
