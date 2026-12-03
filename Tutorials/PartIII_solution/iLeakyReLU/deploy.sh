@@ -37,7 +37,7 @@ undo)
 	echo "Undoing iLeakyReLU additions..."
 	# Three cases. Only the first two are safe to clean up after: if the patch
 	# is still (partly) in the tree we must keep the copied files, because
-	# Bindings.py imports the template, Tiler.py imports the tile constraint
+	# bindings.py imports the template, tiler.py imports the tile constraint
 	# and DeeployPULPMath.h includes the kernel header. Deleting them under a
 	# retained patch leaves a tree that cannot import or compile.
 	if git -C "$ROOT" apply --reverse --check "$PATCH" 2>/dev/null; then
@@ -72,8 +72,8 @@ undo)
 	rmdir "$TESTS_DIR" "$(dirname "$TESTS_DIR")" 2>/dev/null || true
 	rm -f "$KERNEL_SRC_DIR/iLeakyReLU.c"
 	rm -f "$KERNEL_INC_DIR/iLeakyReLU.h"
-	rm -f "$TEMPLATES_DIR/iLeakyReLUTemplate.py"
-	rm -f "$TILECONSTR_DIR/iLeakyReLUTileConstraint.py"
+	rm -f "$TEMPLATES_DIR/i_leaky_relu_template.py"
+	rm -f "$TILECONSTR_DIR/i_leaky_relu_tile_constraint.py"
 	echo "If the tree still isn't clean, check what is left with:"
 	echo "  git -C \"$ROOT\" diff -- $PATCHED_FILES"
 	exit 0
@@ -106,8 +106,8 @@ else
 fi
 
 echo "[4/5] Copy template + tile constraint"
-cp "$HERE/iLeakyReLUTemplate.py" "$TEMPLATES_DIR/iLeakyReLUTemplate.py"
-cp "$HERE/iLeakyReLUTileConstraint.py" "$TILECONSTR_DIR/iLeakyReLUTileConstraint.py"
+cp "$HERE/i_leaky_relu_template.py" "$TEMPLATES_DIR/i_leaky_relu_template.py"
+cp "$HERE/i_leaky_relu_tile_constraint.py" "$TILECONSTR_DIR/i_leaky_relu_tile_constraint.py"
 
 echo "[5/5] Apply the core-library patch"
 if git -C "$ROOT" apply --reverse --check "$PATCH" 2>/dev/null; then

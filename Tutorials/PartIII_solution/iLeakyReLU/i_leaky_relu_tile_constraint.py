@@ -1,11 +1,11 @@
 # ----------------------------------------------------------------------
-# File: iLeakyReLUTileConstraint.py
+# File: i_leaky_relu_tile_constraint.py
 #
 # SoCDAML Part III - TA reference solution.
 # Tiling + performance constraint for the iLeakyReLU op.
 #
 # Drop this file into:
-#   deeploy/targets/pulpopen/tile_constraints/iLeakyReLUTileConstraint.py
+#   deeploy/targets/pulpopen/tile_constraints/i_leaky_relu_tile_constraint.py
 # ----------------------------------------------------------------------
 # SPDX-FileCopyrightText: 2026 ETH Zurich and University of Bologna
 #

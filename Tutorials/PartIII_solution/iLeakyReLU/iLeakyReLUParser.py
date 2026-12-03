@@ -9,7 +9,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-# (in Generic/Parsers.py the following imports already exist:
+# (in generic/parsers.py the following imports already exist:
 #  import math; import numpy as np; import onnx_graphsurgeon as gs;
 #  from deeploy.deeploy_types import NodeParser, NetworkContext)
 
