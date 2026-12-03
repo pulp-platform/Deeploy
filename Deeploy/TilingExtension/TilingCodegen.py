@@ -125,24 +125,24 @@ class AbsoluteHyperRectangle:
     ----------
     rectangle : HyperRectangle
         The hyperrectangle defining the logical tensor region.
-    absoluteOffset : Tuple[int, ...]
+    absolute_offset : Tuple[int, ...]
         The absolute offset in memory space where this rectangle is located.
 
     Parameters
     ----------
     rectangle : HyperRectangle
         The hyperrectangle to associate with the absolute offset.
-    absoluteOffset : Tuple[int, ...]
+    absolute_offset : Tuple[int, ...]
         The absolute position in memory space.
 
     Raises
     ------
     AssertionError
-        If the absoluteOffset and rectangle.offset have mismatching dimensions.
+        If the absolute_offset and rectangle.offset have mismatching dimensions.
 
     Notes
     -----
-    The absoluteOffset must have the same dimensionality as the rectangle's
+    The absolute_offset must have the same dimensionality as the rectangle's
     offset to ensure consistent coordinate mapping between logical and physical
     memory spaces.
     """
@@ -157,13 +157,13 @@ class AbsoluteHyperRectangle:
         ----------
         rectangle : HyperRectangle
             The hyperrectangle defining the logical tensor region.
-        absoluteOffset : Tuple[int, ...]
+        absolute_offset : Tuple[int, ...]
             The absolute position in memory space.
 
         Raises
         ------
         AssertionError
-            If absoluteOffset and rectangle.offset have mismatching dimensions.
+            If absolute_offset and rectangle.offset have mismatching dimensions.
         """
         assert len(absolute_offset) == len(
             rectangle.offset
@@ -185,33 +185,33 @@ class TilingSchedule():
 
     Attributes
     ----------
-    inputBaseOffsets : Dict[str, List[int]]
+    input_base_offsets : Dict[str, List[int]]
         Dictionary mapping tensor names to lists of base memory offsets for
         input tiles. Each list should have length equal to the number of tiles.
-    outputBaseOffsets : Dict[str, List[int]]
+    output_base_offsets : Dict[str, List[int]]
         Dictionary mapping tensor names to lists of base memory offsets for
         output tiles. Each list should have length equal to the number of tiles.
-    inputLoadSchedule : List[Dict[str, HyperRectangle]]
+    input_load_schedule : List[Dict[str, HyperRectangle]]
         List of dictionaries, one per tile, mapping tensor names to the
         hyperrectangles that should be loaded as input for that tile.
-    outputLoadSchedule : List[Dict[str, HyperRectangle]]
+    output_load_schedule : List[Dict[str, HyperRectangle]]
         List of dictionaries, one per tile, mapping tensor names to the
         hyperrectangles that should be stored as output for that tile.
 
     Parameters
     ----------
-    inputBaseOffsets : Dict[str, List[int]]
+    input_base_offsets : Dict[str, List[int]]
         Input tensor base offsets for each tile.
-    outputBaseOffsets : Dict[str, List[int]]
+    output_base_offsets : Dict[str, List[int]]
         Output tensor base offsets for each tile.
-    inputLoadSchedule : List[Dict[str, HyperRectangle]]
+    input_load_schedule : List[Dict[str, HyperRectangle]]
         Input loading schedule for each tile.
-    outputLoadSchedule : List[Dict[str, HyperRectangle]]
+    output_load_schedule : List[Dict[str, HyperRectangle]]
         Output storing schedule for each tile.
 
     Notes
     -----
-    The lengths of inputLoadSchedule and outputLoadSchedule should typically
+    The lengths of input_load_schedule and output_load_schedule should typically
     be equal, representing the same number of tiles. Each schedule step
     corresponds to processing one tile of the operation.
     """
@@ -239,21 +239,21 @@ class TilingSchedule():
 
         Parameters
         ----------
-        inputBaseOffsets : Dict[str, List[int]]
+        input_base_offsets : Dict[str, List[int]]
             Input tensor base offsets for each tile.
-        outputBaseOffsets : Dict[str, List[int]]
+        output_base_offsets : Dict[str, List[int]]
             Output tensor base offsets for each tile.
-        inputLoadSchedule : List[Dict[str, HyperRectangle]]
+        input_load_schedule : List[Dict[str, HyperRectangle]]
             Input loading schedule for each tile.
-        outputLoadSchedule : List[Dict[str, HyperRectangle]]
+        output_load_schedule : List[Dict[str, HyperRectangle]]
             Output storing schedule for each tile.
 
         Raises
         ------
         AssertionError
-            If any key from inputBaseOffsets is missing from a schedule step
-            in inputLoadSchedule, or if any key from outputBaseOffsets is
-            missing from a schedule step in outputLoadSchedule.
+            If any key from input_base_offsets is missing from a schedule step
+            in input_load_schedule, or if any key from output_base_offsets is
+            missing from a schedule step in output_load_schedule.
         """
 
         # assert len(inputLoadSchedule) == len(outputLoadSchedule), "Didn't get equal amount of input and output tiles!"
@@ -342,25 +342,25 @@ class VariableReplacementScheme():
 
     Attributes
     ----------
-    perTileReplacements : Dict[str, List]
+    per_tile_replacements : Dict[str, List]
         Dictionary mapping variable names to lists of replacement values,
         one value per tile. Each list should have length equal to the
         number of tiles.
-    replacementTypes : Dict[str, Type[Pointer]]
+    replacement_types : Dict[str, Type[Pointer]]
         Dictionary mapping variable names to their corresponding pointer
         types for the replacement arrays.
 
     Parameters
     ----------
-    perTileReplacements : Dict[str, List]
+    per_tile_replacements : Dict[str, List]
         Per-tile replacement values for each variable.
-    replacementTypes : Dict[str, Type[Pointer]]
+    replacement_types : Dict[str, Type[Pointer]]
         Type information for each replacement variable.
 
     Raises
     ------
     AssertionError
-        If the keys in perTileReplacements and replacementTypes don't match
+        If the keys in per_tile_replacements and replacement_types don't match
         exactly, or if they have different numbers of entries.
 
     Notes
@@ -377,9 +377,9 @@ class VariableReplacementScheme():
 
         Parameters
         ----------
-        perTileReplacements : Dict[str, List]
+        per_tile_replacements : Dict[str, List]
             Per-tile replacement values for each variable.
-        replacementTypes : Dict[str, Type[Pointer]]
+        replacement_types : Dict[str, Type[Pointer]]
             Type information for each replacement variable.
 
         Raises
@@ -453,7 +453,7 @@ def minimize_variable_replacement(scheme: VariableReplacementScheme,
     ----------
     scheme : VariableReplacementScheme
         The original variable replacement scheme to optimize.
-    operatorRepresentation : OperatorRepresentation
+    op_repr : OperatorRepresentation
         The operator representation that will be updated with constant values.
 
     Returns
@@ -494,7 +494,7 @@ def minimize_rectangle(rect: HyperRectangle, reference_shape: Sequence[int]) -> 
     ----------
     rect : HyperRectangle
         The hyperrectangle to minimize.
-    referenceShape : Sequence[int]
+    reference_shape : Sequence[int]
         The shape of the reference tensor that the rectangle is within.
 
     Returns
@@ -519,10 +519,10 @@ def minimize_rectangle(rect: HyperRectangle, reference_shape: Sequence[int]) -> 
     Example
     -------
     >>> rect = HyperRectangle((0, 0), (2, 2))
-    >>> minimizeRectangle(rect, (4, 4))
+    >>> minimize_rectangle(rect, (4, 4))
         (HyperRectangle(offset=(0, 0), dims=(2, 2)), (2, 4))
     >>> rect = HyperRectangle((0, 0), (2, 2))
-    >>> minimizeRectangle(rect, (4, 2))
+    >>> minimize_rectangle(rect, (4, 2))
         (HyperRectangle(offset=(0,), dims=(4,)), (8,))
     """
     min_rect_shape: list[int] = []
@@ -577,9 +577,9 @@ def pad_shape(shape: tuple[int, ...], rank: int) -> tuple[int, ...]:
 
     Examples
     --------
-    >>> padShape((3, 4), 4)
+    >>> pad_shape((3, 4), 4)
     (1, 1, 3, 4)
-    >>> padShape((5,), 3)
+    >>> pad_shape((5,), 3)
     (1, 1, 5)
     """
     assert rank >= len(
@@ -616,9 +616,9 @@ def pad_offset(offset: tuple[int, ...], rank: int) -> tuple[int, ...]:
 
     Examples
     --------
-    >>> padOffset((2, 3), 4)
+    >>> pad_offset((2, 3), 4)
     (0, 0, 2, 3)
-    >>> padOffset((5,), 3)
+    >>> pad_offset((5,), 3)
     (0, 0, 5)
     """
     assert rank >= len(
@@ -642,7 +642,7 @@ def pad_stride(stride: tuple[int, ...], rank: int, padding_stride: int) -> tuple
         The original stride tuple to pad.
     rank : int
         The target rank (number of dimensions) for the padded stride.
-    paddingStride : int
+    padding_stride : int
         The stride value to use for padding (prepended dimensions).
 
     Returns
@@ -657,9 +657,9 @@ def pad_stride(stride: tuple[int, ...], rank: int, padding_stride: int) -> tuple
 
     Examples
     --------
-    >>> padStride((4, 1), 4, 16)
+    >>> pad_stride((4, 1), 4, 16)
     (16, 16, 4, 1)
-    >>> padStride((1,), 3, 8)
+    >>> pad_stride((1,), 3, 8)
     (8, 8, 1)
     """
     assert rank >= len(
@@ -695,9 +695,9 @@ def strides_from_shape(shape: Sequence[int]) -> tuple[int, ...]:
 
     Examples
     --------
-    >>> stridesFromShape([2, 3, 4])
+    >>> strides_from_shape([2, 3, 4])
     (12, 4, 1)
-    >>> stridesFromShape([5, 6])
+    >>> strides_from_shape([5, 6])
     (6, 1)
     """
     strides = [1] * len(shape)
@@ -738,9 +738,9 @@ def calculate_flat_offset(offsets: Sequence[int], strides: Sequence[int]) -> int
 
     Examples
     --------
-    >>> calculateFlatOffset([1, 2, 3], [12, 4, 1])
+    >>> calculate_flat_offset([1, 2, 3], [12, 4, 1])
     23
-    >>> calculateFlatOffset([0, 1], [6, 1])
+    >>> calculate_flat_offset([0, 1], [6, 1])
     1
     """
     assert len(offsets) == len(strides), \
@@ -760,7 +760,7 @@ def calculate_flat_offset_in_bytes(tile: HyperRectangle, reference_buffer: Varia
     ----------
     tile : HyperRectangle
         The hyperrectangle tile whose offset should be calculated.
-    referenceBuffer : VariableBuffer
+    reference_buffer : VariableBuffer
         The reference buffer containing the tile, used for shape and type info.
 
     Returns
@@ -789,7 +789,7 @@ def compute_tile_hyper_rectangles(memory_transfer: MemoryTransfer) -> list[Hyper
 
     Parameters
     ----------
-    memoryTransfer : MemoryTransfer
+    memory_transfer : MemoryTransfer
         The memory transfer operation defining source and destination constraints.
 
     Returns
@@ -833,7 +833,7 @@ def compute_tile_hyper_rectangles(memory_transfer: MemoryTransfer) -> list[Hyper
 
         Parameters
         ----------
-        tileIndexEnd : List[int]
+        tile_index_end : List[int]
             The end index for each dimension (exclusive).
 
         Yields

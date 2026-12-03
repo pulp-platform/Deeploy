@@ -4,7 +4,7 @@
 """Runtime-sequence pass that configures shim DMA for L3 ↔ L1 transfers.
 
 Given an :class:`MLIRExecutionBlock` whose device-phase passes have already
-populated ``fifoMap``, ``numElements``, and ``runtimeSequenceArgs``, this
+populated ``fifo_map``, ``num_elements``, and ``runtime_sequence_args``, this
 pass emits ``aiex_d.dma_configure_task_for`` / ``dma_start_task`` /
 ``dma_await_task`` / ``dma_free_task`` operations directly into the current
 ``@aiex_d.runtime_sequence`` insertion point.
@@ -33,9 +33,9 @@ class MLIRRuntimeSequencePass(MLIRCodeTransformationPass):
 
     Parameters
     ----------
-    inputTensorKeys : list of str
-        Keys in ``operatorRepresentation`` that name input tensors.
-    outputTensorKeys : list of str
+    input_tensor_keys : list of str
+        Keys in ``op_repr`` that name input tensors.
+    output_tensor_keys : list of str
         Keys that name output tensors.
     """
 

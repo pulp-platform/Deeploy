@@ -225,7 +225,7 @@ def test_pointer_type_equivalence():
 
 
 def test_dealias_buffer_uses_alias_of():
-    """Regression for #201: dealiasBuffer walks directed alias_of"""
+    """Regression for #201: dealias_buffer walks directed alias_of"""
     ctxt = NetworkContext(VariableBuffer, ConstantBuffer, StructBuffer, TransientBuffer)
 
     buffer_in = VariableBuffer("reshape_in", shape = [4, 4])

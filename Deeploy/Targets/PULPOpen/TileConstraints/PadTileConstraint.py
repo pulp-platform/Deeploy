@@ -96,18 +96,18 @@ class Pad2DTileConstraint(TileConstraint):
     @staticmethod
     def _compute_input_cube(output_cube: HyperRectangle, parse_dict: dict,
                             input_shape: tuple[int, ...]) -> tuple[HyperRectangle, int, int]:
-        """Return the input cube of ``outputCube`` and its tile-local top and bottom padding.
+        """Return the input cube of ``output_cube`` and its tile-local top and bottom padding.
 
-        ``outputCube.offset`` must be in full-output coordinates, and the returned cube is in full-input
-        coordinates. The input sizes come from ``inputShape`` (the full input tensor), not from ``parseDict``:
+        ``output_cube.offset`` must be in full-output coordinates, and the returned cube is in full-input
+        coordinates. The input sizes come from ``input_shape`` (the full input tensor), not from ``parse_dict``:
         ``TilingVariableReplacementUpdate`` serializes again after ``dim_im_in_*`` have been replaced by per-tile
         reference names.
 
-        The local padding is clamped so that ``localPadTop + localPadBottom <= outputHSize``; the kernel copies
-        ``outputHSize - localPadTop - localPadBottom`` input rows.
+        The local padding is clamped so that ``local_pad_top + local_pad_bottom <= output_h_size``; the kernel copies
+        ``output_h_size - local_pad_top - local_pad_bottom`` input rows.
 
         A tile that contains no input row (only the remainder tile of a parent can, and only in the bottom padding)
-        gets ``localPadTop + localPadBottom == outputHSize``, so the kernel copies nothing and only fills the pad
+        gets ``local_pad_top + local_pad_bottom == output_h_size``, so the kernel copies nothing and only fills the pad
         value. The DMA still needs a non-empty transfer, so its input cube is one row clamped into
         ``[0, dim_im_in_x)`` (the last input row for bottom padding). That row is never read by the kernel and fits
         the input buffer, whose height variable has a lower bound of 1.
@@ -152,7 +152,7 @@ class Pad2DTileConstraint(TileConstraint):
                                   op_repr: OperatorRepresentation) -> tuple[VariableReplacementScheme, TilingSchedule]:
         """Serialize the output tiles of one parent tile.
 
-        ``wrapTilingSolution`` calls this once per parent output tile with that parent's children.
+        ``wrap_tiling_solution`` calls this once per parent output tile with that parent's children.
         ``cube.rectangle.offset`` is relative to the parent output tile, ``cube.absoluteOffset`` to the full output
         tensor. The padding only depends on where a tile lies in the full output, so the tile-local padding and the
         input rows are always computed from the absolute offset (:meth:`_computeInputCube`). The input cube is then
@@ -163,8 +163,8 @@ class Pad2DTileConstraint(TileConstraint):
           tile, produced by this method one level up. The child cube is shifted by that cube's offset; it lies
           inside it because the input rows of a sub-range of the parent are a sub-range of the parent's rows (a
           padding-only child of a padding-only parent maps onto the same clamped dummy row).
-        * ``data_in`` is not transferred to ``targetMemLevel`` (e.g. ``TilingVariableReplacement("L2")`` when L2 is
-          the home level, where ``wrapTilingSolution`` serializes the L1 tiles): the global cube is kept, as at the
+        * ``data_in`` is not transferred to ``target_mem_level`` (e.g. ``TilingVariableReplacement("L2")`` when L2 is
+          the home level, where ``wrap_tiling_solution`` serializes the L1 tiles): the global cube is kept, as at the
           first level.
         """
         input_level_idx = cls.input_level_index(tiling_solution, target_mem_level, op_repr)

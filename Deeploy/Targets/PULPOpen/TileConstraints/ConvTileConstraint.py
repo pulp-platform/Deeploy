@@ -246,7 +246,7 @@ class Conv2DTileConstraint(TileConstraint):
 
         Future optimization: Currently uses worst-case memory allocation (kernel_size - 1
         on all sides). A more memory-efficient approach would compute exact
-        per-tile memory requirements during serializeTilingSolution based on actual tile
+        per-tile memory requirements during serialize_tiling_solution based on actual tile
         positions, but this requires more extensive framework changes.
         """
 

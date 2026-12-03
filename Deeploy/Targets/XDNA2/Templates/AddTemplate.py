@@ -6,7 +6,7 @@
 This template emits **only** a ``func_d.call`` to the vectorised
 ``eltwise_add_bf16_vector`` kernel.  It receives its operands (acquired
 ObjectFifo element memrefs) and tile size through
-``operatorRepresentation``, exactly like a C Mako template receives
+``op_repr``, exactly like a C Mako template receives
 buffer-name strings.
 
 All structural MLIR (``@aie_d.core``, loops, FIFO acquire/release,
@@ -34,7 +34,7 @@ class XDNA2AddTemplate(MLIRNodeTemplate):
 
     ``emit()`` is called by :class:`MLIRComputeCorePass` inside an
     already-open ``@aie_d.core`` + tiling-loop context, with
-    ``operatorRepresentation`` entries replaced by live MLIR values:
+    ``op_repr`` entries replaced by live MLIR values:
 
     * ``data_in_1``, ``data_in_2``, ``data_out`` — acquired memref
       elements (from ObjectFifo acquire).

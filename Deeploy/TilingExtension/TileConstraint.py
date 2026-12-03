@@ -74,13 +74,13 @@ class TileConstraint():
     @staticmethod
     def input_level_index(tiling_solution: NodeMemoryConstraint, target_mem_level: str,
                           op_repr: OperatorRepresentation) -> int:
-        """Position of ``targetMemLevel`` in the memory path of ``data_in`` (-1 if absent).
+        """Position of ``target_mem_level`` in the memory path of ``data_in`` (-1 if absent).
 
-        A tensor's ``memoryConstraints`` are ordered from its home level, which holds the full tensor, towards
-        the compute level, and ``data_in`` tiles at ``targetMemLevel`` are cut from the level just before it.
+        A tensor's ``memory_constraints`` are ordered from its home level, which holds the full tensor, towards
+        the compute level, and ``data_in`` tiles at ``target_mem_level`` are cut from the level just before it.
         Index 1 therefore means the parent buffer is the full tensor (first tiling level), index >= 2 means the
         parent is an input tile of the enclosing tiling level, and 0/-1 mean the input is not transferred into
-        ``targetMemLevel`` at all and is read in place.
+        ``target_mem_level`` at all and is read in place.
         """
         input_path = list(tiling_solution.tensor_memory_constraints[op_repr['data_in']].memory_constraints.keys())
         return input_path.index(target_mem_level) if target_mem_level in input_path else -1
@@ -200,18 +200,18 @@ class TileConstraint():
 
         Parameters
         ----------
-        tilingSolution : NodeMemoryConstraint
+        tiling_solution : NodeMemoryConstraint
             The final tiling solution computed in the midend
-        absoluteOutputCubes : List[AbsoluteHyperRectangle]
+        absolute_output_cubes : List[AbsoluteHyperRectangle]
             A list of HyperRectangles that represent tiles of the
             operator's outputs with absolute offsets
-        targetMemLevel : str
+        target_mem_level : str
             The name of the MemoryLevel registered within the
             Platform's MemoryHierarchy where tiles should be
             transferred into (e.g.: L2, L1,... )
         ctxt : NetworkContext
             The current NetworkContext
-        operatorRepresentation : Dict
+        op_repr : Dict
             The operator's node representation dictionary
 
         Returns

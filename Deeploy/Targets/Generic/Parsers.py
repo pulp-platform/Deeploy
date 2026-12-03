@@ -19,9 +19,9 @@ def resolve_channels_first(node: gs.Node | None, data_shape: Sequence[int], chan
     Meant for operators that the layout lowering passes do not rewrite (BatchNormalization, RequantShift): their
     layout is a property of the node, not of the platform default.
 
-    1. No per-channel parameters (`channelCount` is None) or axis 1 is the last axis: both layouts compute the same
-       result. Keep the node's `channels_first` attribute, else `defaultChannelsFirst`.
-    2. `channelCount` matches exactly one of `dataShape[1]` and `dataShape[-1]`: use that layout. An explicit
+    1. No per-channel parameters (`channel_count` is None) or axis 1 is the last axis: both layouts compute the same
+       result. Keep the node's `channels_first` attribute, else `default_channels_first`.
+    2. `channel_count` matches exactly one of `data_shape[1]` and `data_shape[-1]`: use that layout. An explicit
        `channels_first` attribute that contradicts it is an error, since under the attribute's layout the parameter
        length does not match the channel dimension.
     3. Otherwise (both or neither match): use the node's `channels_first` attribute, else channels-first, which is

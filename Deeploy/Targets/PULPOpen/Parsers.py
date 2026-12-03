@@ -68,7 +68,7 @@ class PULPPWConv2DParser(PULPConv2DParser):
 
     Rejecting here is the safety net: anything this turns down falls through to
     PULPConv2DParser, which keeps the channels-last output and its transpose.
-    The predicate has to match isPULPPointwise, which the lowering pass used to
+    The predicate has to match is_pulp_pointwise, which the lowering pass used to
     decide whether to emit that transpose at all.
     """
 
@@ -98,7 +98,7 @@ class PULPPWConv2DParser(PULPConv2DParser):
 
 
 class PULPStemConv2DParser(PULPConv2DParser):
-    """Gate for the channels-first stem kernel; matches isPULPStemConv, which the
+    """Gate for the channels-first stem kernel; matches is_pulp_stem_conv, which the
     lowering pass used to leave this node's layout alone."""
 
     def parse_node(self, node: gs.Node) -> (bool):
