@@ -211,7 +211,7 @@ def convertFlowState2NodeMemoryConstraint(tilerModel: TilerModel,
     _inputs = [item.tensorName for item in flowState.liveSet]
     _outputs = [item.tensorName for item in flowState.genSet]
 
-    for tensorName, memoryLevel in memoryOccupyingSet:
+    for tensorName, memoryLevel in sorted(memoryOccupyingSet):
 
         if tilerModel.existsCopyIdx(tensorName):
             tilerModel.addTensorNumOfEltToModel(ctxt, tensorName)

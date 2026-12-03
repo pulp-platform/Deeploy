@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 import math
-from typing import Dict, List, Set, Tuple
+from typing import Dict, List, Tuple
 
 from Deeploy.AbstractDataTypes import VoidType
 from Deeploy.DeeployTypes import CodeSnippet, ExecutionBlock, NetworkContext, NodeTemplate, OperatorRepresentation, \
@@ -103,10 +103,10 @@ class DoubleBufferingTilingCodeGeneration(TilingCodeGeneration):
         openLoopStatements: List[CodeSnippet] = [CodeSnippet(self._openTileLoopTemplate, {**operatorRepresentation})]
 
         ingressDMAStatements: List[CodeSnippet] = []
-        ingressFutures: Set[Future] = set()
+        ingressFutures: Dict[Future, None] = {}
 
         egressDMAStatements: List[CodeSnippet] = []
-        egressFutures: Set[Future] = set()
+        egressFutures: Dict[Future, None] = {}
 
         closeLoopStatements: List[CodeSnippet] = [CodeSnippet(self._closeTileLoopTemplate, {**operatorRepresentation})]
         teardownStatements: List[CodeSnippet] = []
@@ -219,7 +219,7 @@ class DoubleBufferingTilingCodeGeneration(TilingCodeGeneration):
             ingressDMAStatements.append(CodeSnippet(self._moveTileInCheckCloseStatement, {}))
 
             # Add future to the set to prevent double wait/allocation
-            ingressFutures.add(future)
+            ingressFutures[future] = None
 
         # 4.4) Output Data Transfers
         # -----------------------------------
@@ -279,7 +279,7 @@ class DoubleBufferingTilingCodeGeneration(TilingCodeGeneration):
                 egressDMAStatements.append(referenceUpdate)
 
             # Add future to the set to prevent double wait/allocation
-            egressFutures.add(future)
+            egressFutures[future] = None
 
         # 4.2.
         openLoopStatements += self._switch(buffer_choices, "TILING_I")

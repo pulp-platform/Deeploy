@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from typing import Dict, List, Set, Tuple
+from typing import Dict, List, Tuple
 
 from Deeploy.AbstractDataTypes import VoidType
 from Deeploy.DeeployTypes import CodeSnippet, ExecutionBlock, NetworkContext, OperatorRepresentation, VariableBuffer, \
@@ -26,9 +26,9 @@ class SingleBufferingTilingCodeGeneration(TilingCodeGeneration):
             self, ctxt: NetworkContext, operatorRepresentation: OperatorRepresentation,
             transferSchedule: List[Dict[str, HyperRectangle]], tensorMemoryConstraintDict: Dict[str,
                                                                                                 TensorMemoryConstraint],
-            tileIdxVar: str, direction: DmaDirection) -> Tuple[NetworkContext, List[CodeSnippet], Set[Future]]:
+            tileIdxVar: str, direction: DmaDirection) -> Tuple[NetworkContext, List[CodeSnippet], Dict[Future, None]]:
         callStack: List[CodeSnippet] = []
-        futures: Set[Future] = set()
+        futures: Dict[Future, None] = {}
         transferredRectangles: Dict[str, List[HyperRectangle]] = {}
 
         for tensorName, rectangles in dictOfArrays(transferSchedule).items():
@@ -80,7 +80,7 @@ class SingleBufferingTilingCodeGeneration(TilingCodeGeneration):
             if referenceUpdate is not None:
                 callStack.append(referenceUpdate)
 
-            futures.add(future)
+            futures[future] = None
 
         return ctxt, callStack, futures
 
