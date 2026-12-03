@@ -437,7 +437,7 @@ Drop the finished `.c` into `TargetLibraries/PULPOpen/src/`. Drop the header (`i
 
 Three small pieces wire the parser to the kernel.
 
-**1. Template.** Fill in the Mako body of `iLeakyReLUTemplate.py` so it emits a single call to your C kernel. Drop the finished file into `deeploy/targets/pulpopen/templates/`. Pattern to copy: `deeploy/targets/pulpopen/templates/i_softmax_template.py`.
+**1. Template.** Fill in the Mako body of `i_leaky_relu_template.py` so it emits a single call to your C kernel. Drop the finished file into `deeploy/targets/pulpopen/templates/`. Pattern to copy: `deeploy/targets/pulpopen/templates/i_softmax_template.py`.
 
 <details>
  <summary><span style="font-weight: bold; font-size: 1.3em;">Solution</span></summary>
@@ -459,14 +459,14 @@ Three small pieces wire the parser to the kernel.
 
  > Near the other `from deeploy.targets.pulpopen.templates import` line, add:
  > ```python
- > from deeploy.targets.pulpopen.templates import iLeakyReLUTemplate
+ > from deeploy.targets.pulpopen.templates import i_leaky_relu_template
  > ```
  > Then append the binding list:
  > ```python
  > pulp_i_leaky_relu_bindings = [
  >     NodeBinding(
  >         GELUChecker([pointer_class(int8_t)], [pointer_class(int8_t)]),
- >         iLeakyReLUTemplate.reference_template,
+ >         i_leaky_relu_template.reference_template,
  >         fork_transformer)
  > ]
  > ```
@@ -486,7 +486,7 @@ Three small pieces wire the parser to the kernel.
  > from deeploy.targets.pulpopen.bindings import pulp_i_leaky_relu_bindings  # add to the list
  > ```
  > ⚠️ All three imports are required. The parser import in particular is easy to
- > miss because `Platform.py` pulls the Generic parsers in via a single wrapped
+ > miss because `platform.py` pulls the Generic parsers in via a single wrapped
  > multi-line `from ... import` block: append `iLeakyReLUParser` inside that block
  > (or add a separate import line). Forgetting it fails at *import* time with
  > `NameError: name 'iLeakyReLUParser' is not defined`, which breaks **every** PULP
@@ -510,16 +510,16 @@ Do you observe any mismatches? How many cycles does the execution take?
 
 ### Step 5: Tiling constraint
 
-Open `iLeakyReLUTileConstraint.py`. It already subclasses `UnaryTileConstraint`, so the geometry (input dim == output dim per axis) and the schedule serializer come for free. Leave the body empty for now (the performance constraint comes in Step 6a).
+Open `i_leaky_relu_tile_constraint.py`. It already subclasses `UnaryTileConstraint`, so the geometry (input dim == output dim per axis) and the schedule serializer come for free. Leave the body empty for now (the performance constraint comes in Step 6a).
 
-Drop the file into `deeploy/targets/pulpopen/tile_constraints/`. Then **register the tiling-ready binding** in `deeploy/targets/pulpopen/tiler.py`: wrap your binding list with `tiling_ready_node_bindings(...)` so Deeploy knows which constraint to apply, and finally update the mapper in `Platform.py` to use the tiling-ready variant.
+Drop the file into `deeploy/targets/pulpopen/tile_constraints/`. Then **register the tiling-ready binding** in `deeploy/targets/pulpopen/tiler.py`: wrap your binding list with `tiling_ready_node_bindings(...)` so Deeploy knows which constraint to apply, and finally update the mapper in `platform.py` to use the tiling-ready variant.
 
 <details>
  <summary><span style="font-weight: bold; font-size: 1.3em;">Solution</span></summary>
 
- > In `Tiler.py`, add the imports near the other tile-constraint imports:
+ > In `tiler.py`, add the imports near the other tile-constraint imports:
  > ```python
- > from deeploy.targets.pulpopen.tile_constraints.iLeakyReLUTileConstraint \
+ > from deeploy.targets.pulpopen.tile_constraints.i_leaky_relu_tile_constraint \
  >     import iLeakyReLUTileConstraint
  > from deeploy.targets.pulpopen.bindings import pulp_i_leaky_relu_bindings
  > ```
@@ -529,7 +529,7 @@ Drop the file into `deeploy/targets/pulpopen/tile_constraints/`. Then **register
  >     node_bindings = pulp_i_leaky_relu_bindings,
  >     tile_constraint = iLeakyReLUTileConstraint())
  > ```
- > In `Platform.py`, swap the Step 4 binding import for the tiling-ready one and
+ > In `platform.py`, swap the Step 4 binding import for the tiling-ready one and
  > change the mapper:
  > ```python
  > from deeploy.targets.pulpopen.tiler import pulp_i_leaky_relu_tiling_ready_bindings  # add to the list
@@ -558,7 +558,7 @@ How long does the execution take, i.e. how many cycles? What do you observe? Did
 
 In this final step you'll add a tile-size constraint that aligns work with the SIMD width, then swap the plain-C kernel for a PULP-intrinsics version.
 
-**(a) Performance constraint.** Go back to `iLeakyReLUTileConstraint.py` and add the multiple-of-16 constraint. The API you want is `add_tile_size_divisible_constraint`, which forces the tile size along an axis to be an exact multiple of `modulo`. It looks up `parse_dict[var_name]` as the original axis size, so the parser must expose it; the easiest is to inject it from inside the constraint:
+**(a) Performance constraint.** Go back to `i_leaky_relu_tile_constraint.py` and add the multiple-of-16 constraint. The API you want is `add_tile_size_divisible_constraint`, which forces the tile size along an axis to be an exact multiple of `modulo`. It looks up `parse_dict[var_name]` as the original axis size, so the parser must expose it; the easiest is to inject it from inside the constraint:
 
 ```python
 input_shape = ctxt.lookup(parse_dict['data_in']).shape

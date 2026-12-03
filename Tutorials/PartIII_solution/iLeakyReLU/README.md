@@ -17,9 +17,9 @@ end-to-end, and unblock students who get stuck.
 | `iLeakyReLU.c` | Scalar baseline kernel (Step 3) |
 | `iLeakyReLU_simd.c` | XPULP SIMD kernel (Step 6b) |
 | `iLeakyReLUParser.py` | Full parser class for `deeploy/targets/generic/parsers.py` |
-| `iLeakyReLUTemplate.py` | Full Mako template for `deeploy/targets/pulpopen/templates/` |
-| `iLeakyReLUTileConstraint.py` | Full tile + perf constraint for `deeploy/targets/pulpopen/tile_constraints/` |
-| `iLeakyReLU-core.patch` | The edits that wire the op into `Parsers.py`, `Bindings.py`, `Tiler.py`, `Platform.py` and `DeeployPULPMath.h` |
+| `i_leaky_relu_template.py` | Full Mako template for `deeploy/targets/pulpopen/templates/` |
+| `i_leaky_relu_tile_constraint.py` | Full tile + perf constraint for `deeploy/targets/pulpopen/tile_constraints/` |
+| `iLeakyReLU-core.patch` | The edits that wire the op into `parsers.py`, `bindings.py`, `tiler.py`, `platform.py` and `DeeployPULPMath.h` |
 | `deploy.sh` | One-shot script that copies the kernel/template/constraint into the live tree and applies `iLeakyReLU-core.patch` with `git apply` |
 
 ## Quick start (TA workflow)

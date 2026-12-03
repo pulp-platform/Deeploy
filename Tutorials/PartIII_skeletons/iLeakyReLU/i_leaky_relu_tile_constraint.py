@@ -1,8 +1,8 @@
 # ----------------------------------------------------------------------
-# File: iLeakyReLUTileConstraint.py  (SoCDAML Part III - Step 5+6a skeleton)
+# File: i_leaky_relu_tile_constraint.py  (SoCDAML Part III - Step 5+6a skeleton)
 #
 # Drop this file into:
-#   deeploy/targets/pulpopen/tile_constraints/iLeakyReLUTileConstraint.py
+#   deeploy/targets/pulpopen/tile_constraints/i_leaky_relu_tile_constraint.py
 #
 # UnaryTileConstraint already implements the geometry and serializer
 # you need for an elementwise op. You only have to subclass it. In
