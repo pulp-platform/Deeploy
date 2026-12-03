@@ -19,7 +19,7 @@ from deeploy.common.data_types import integer_data_types
 from deeploy.common.optimization_passes.topology_optimization_passes.debug_passes import EmulateCMSISRequantPass
 from deeploy.deeploy_types import _no_verbosity
 from deeploy.logging import DEFAULT_LOGGER as log
-from deeploy.targets.cortexm.platform import CMSISPlatform
+from deeploy.plugins import find_platform_plugin
 from deeploy.targets.pulpopen.platform import PULPClusterEngine, PULPPlatform
 
 
@@ -141,9 +141,12 @@ def generate_network(args):
 
     log.debug(f"Deployer: {deployer}")
 
-    if not isinstance(
-            platform, CMSISPlatform
-    ) and not "CNN_Linear1" in args.dir and not "GEMM/Regular_RQPerRow" in args.dir and not "MatMul/Regular_RQ" in args.dir:
+    # Golden outputs follow CMSIS requantization, except on platforms
+    # that implement it natively and for a few tests.
+    plugin = find_platform_plugin(platform)
+    emulate_cmsis_requant = plugin.emulate_cmsis_requant if plugin is not None else True
+    exempt_tests = ("CNN_Linear1", "GEMM/Regular_RQPerRow", "MatMul/Regular_RQ")
+    if emulate_cmsis_requant and not any(test in args.dir for test in exempt_tests):
         deployer.lowering_optimizer.passes.insert(0, EmulateCMSISRequantPass())
 
     verbosity_cfg = _no_verbosity

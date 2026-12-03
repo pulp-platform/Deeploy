@@ -38,6 +38,9 @@ dependencies = [
 Homepage = "https://github.com/pulp-platform/Deeploy"
 Issues = "https://github.com/pulp-platform/Deeploy/issues"
 
+[project.entry-points."deeploy.platforms"]
+QEMU-ARM = "deeploy.targets.cortexm.plugin:PLATFORM"
+
 [build-system]
 requires = [
 "setuptools>=42",
