@@ -18,28 +18,28 @@ class _CLCATemplate(NodeTemplate):
     def __init__(self, template_str):
         super().__init__(template_str)
 
-        reduce_mean_template = ReduceMeanTemplate.reference_template
-        conv_template = ConvTemplate.cmsis2d_8_template
-        rqs_mm_template = GEMMTemplate.linear_8_template
-        rqs_template = RequantShiftTemplate.reference_template
-        transpose_template = TransposeTemplate.reference_template
+        reduce_mean = ReduceMeanTemplate.reference_template
+        conv = ConvTemplate.cmsis2d_8_template
+        rqs_mm = GEMMTemplate.linear_8_template
+        rqs = RequantShiftTemplate.reference_template
+        transpose = TransposeTemplate.reference_template
 
-        self.sub_templates["reduceMean"] = (reduce_mean_template, self.reduce_mean_generator)
+        self.sub_templates["reduceMean"] = (reduce_mean, self.reduce_mean_generator)
 
-        self.sub_templates["convQ"] = (conv_template, self.conv_q_generator)
-        self.sub_templates["convV"] = (conv_template, self.conv_v_generator)
-        self.sub_templates["convO"] = (conv_template, self.conv_o_generator)
+        self.sub_templates["convQ"] = (conv, self.conv_q_generator)
+        self.sub_templates["convV"] = (conv, self.conv_v_generator)
+        self.sub_templates["convO"] = (conv, self.conv_o_generator)
 
-        self.sub_templates["RQK"] = (rqs_template, self.rqs_k_generator)
-        self.sub_templates["RQDelta"] = (rqs_template, self.rqs_delta_generator)
+        self.sub_templates["RQK"] = (rqs, self.rqs_k_generator)
+        self.sub_templates["RQDelta"] = (rqs, self.rqs_delta_generator)
 
-        self.sub_templates["PreTransposeV"] = (transpose_template, self.trans_q_generator)
-        self.sub_templates["PostTransposeV"] = (transpose_template, self.trans_q_generator)
+        self.sub_templates["PreTransposeV"] = (transpose, self.trans_q_generator)
+        self.sub_templates["PostTransposeV"] = (transpose, self.trans_q_generator)
 
-        self.sub_templates["TransposeQ"] = (transpose_template, self.trans_q_generator)
-        self.sub_templates["TransposeO"] = (transpose_template, self.trans_o_generator)
+        self.sub_templates["TransposeQ"] = (transpose, self.trans_q_generator)
+        self.sub_templates["TransposeO"] = (transpose, self.trans_o_generator)
 
-        self.sub_templates["MMA"] = (rqs_mm_template, self.mma_generator)
+        self.sub_templates["MMA"] = (rqs_mm, self.mma_generator)
 
     def mma_generator(self, ctxt: NetworkContext, op_repr: OperatorRepresentation) -> tuple[NetworkContext, dict]:
 
