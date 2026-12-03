@@ -3,7 +3,7 @@
 #
 # SoCDAML Part III - TA reference solution.
 # Parser for the iLeakyReLU op. Appended to:
-#   Deeploy/Targets/Generic/Parsers.py
+#   deeploy/targets/generic/parsers.py
 # ----------------------------------------------------------------------
 # SPDX-FileCopyrightText: 2026 ETH Zurich and University of Bologna
 #
@@ -11,7 +11,7 @@
 
 # (in Generic/Parsers.py the following imports already exist:
 #  import math; import numpy as np; import onnx_graphsurgeon as gs;
-#  from Deeploy.DeeployTypes import NodeParser, NetworkContext)
+#  from deeploy.deeploy_types import NodeParser, NetworkContext)
 
 
 class iLeakyReLUParser(NodeParser):

@@ -203,7 +203,7 @@ int main(int argc, char **argv) {
     }
   }
 
-  // Output format required by testUtils/core/output_parser.py
+  // Output format required by test_utils/core/output_parser.py
   std::cout << "Errors: " << errors << " out of " << n_elem << "\n";
 
   return (errors == 0) ? 0 : 1;

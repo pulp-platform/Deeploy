@@ -7,12 +7,12 @@ import os
 import numpy as np
 import onnx
 import onnx_graphsurgeon as gs
-from testUtils.platformMapping import map_deployer, map_platform
-from testUtils.testRunner import TestGeneratorArgumentParser, get_paths
-from testUtils.typeMapping import infer_type_and_offset
+from test_utils.platform_mapping import map_deployer, map_platform
+from test_utils.testRunner import TestGeneratorArgumentParser, get_paths
+from test_utils.type_mapping import infer_type_and_offset
 
-from Deeploy.CommonExtensions.OptimizationPasses.TopologyOptimizationPasses.DebugPasses import DebugPrintPass
-from Deeploy.MemoryLevelExtension.MemoryLevels import MemoryHierarchy, MemoryLevel
+from deeploy.common.optimization_passes.topology_optimization_passes.debug_passes import DebugPrintPass
+from deeploy.memory.memory_levels import MemoryHierarchy, MemoryLevel
 
 if __name__ == "__main__":
 

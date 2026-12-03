@@ -9,13 +9,13 @@ import os
 import numpy as np
 import onnx
 import onnx_graphsurgeon as gs
-from testUtils.platformMapping import map_deployer, map_platform, setup_memory_platform
-from testUtils.typeMapping import infer_type_and_offset
+from test_utils.platform_mapping import map_deployer, map_platform, setup_memory_platform
+from test_utils.type_mapping import infer_type_and_offset
 
-from Deeploy.DeeployTypes import NetworkContext, StructBuffer, VariableBuffer, _backend_post_binding_filename, \
+from deeploy.deeploy_types import NetworkContext, StructBuffer, VariableBuffer, _backend_post_binding_filename, \
     _middleware_pre_lowering_filename
-from Deeploy.MemoryLevelExtension.MemoryLevels import MemoryHierarchy, MemoryLevel
-from Deeploy.MemoryLevelExtension.NetworkDeployers.MemoryLevelDeployer import MemoryDeployerWrapper
+from deeploy.memory.memory_levels import MemoryHierarchy, MemoryLevel
+from deeploy.memory.network_deployers.memory_level_deployer import MemoryDeployerWrapper
 
 if __name__ == '__main__':
 

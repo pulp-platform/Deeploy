@@ -12,23 +12,23 @@ import numpy as np
 import onnx
 import onnx_graphsurgeon as gs
 import pytest
-from testUtils.codeGenerate import generate_test_network
-from testUtils.graphDebug import generate_debug_config
-from testUtils.platformMapping import map_deployer, map_platform, setup_memory_platform
-from testUtils.testRunner import TestGeneratorArgumentParser
-from testUtils.tilingUtils import DBOnlyL3Tiler, DBTiler, SBTiler
-from testUtils.typeMapping import infer_type_and_offset
+from test_utils.code_generate import generate_test_network
+from test_utils.graph_debug import generate_debug_config
+from test_utils.platform_mapping import map_deployer, map_platform, setup_memory_platform
+from test_utils.testRunner import TestGeneratorArgumentParser
+from test_utils.tiling_utils import DBOnlyL3Tiler, DBTiler, SBTiler
+from test_utils.type_mapping import infer_type_and_offset
 
-from Deeploy.DeeployTypes import CodeGenVerbosity, NetworkDeployer, ONNXLayer
-from Deeploy.EngineExtension.NetworkDeployers.EngineColoringDeployer import EngineColoringDeployerWrapper
-from Deeploy.Logging import DEFAULT_LOGGER as log
-from Deeploy.MemoryLevelExtension.MemoryLevels import MemoryHierarchy, MemoryLevel
-from Deeploy.MemoryLevelExtension.NetworkDeployers.MemoryLevelDeployer import MemoryDeployerWrapper
-from Deeploy.MemoryLevelExtension.OptimizationPasses.MemoryLevelAnnotationPasses import AnnotateDefaultMemoryLevel, \
+from deeploy.deeploy_types import CodeGenVerbosity, NetworkDeployer, ONNXLayer
+from deeploy.engines.network_deployers.engine_coloring_deployer import EngineColoringDeployerWrapper
+from deeploy.logging import DEFAULT_LOGGER as log
+from deeploy.memory.memory_levels import MemoryHierarchy, MemoryLevel
+from deeploy.memory.network_deployers.memory_level_deployer import MemoryDeployerWrapper
+from deeploy.memory.optimization_passes.memory_level_annotation_passes import AnnotateDefaultMemoryLevel, \
     AnnotateIOMemoryLevel
-from Deeploy.Targets.Neureka.OptimizationPasses.MemoryLevelAnnotationPasses import AnnotateNeurekaWeightMemoryLevel
-from Deeploy.Targets.PULPOpen.Platform import PULPClusterEngine
-from Deeploy.TilingExtension.TilerExtension import TilerDeployerWrapper
+from deeploy.targets.neureka.optimization_passes.memory_level_annotation_passes import AnnotateNeurekaWeightMemoryLevel
+from deeploy.targets.pulpopen.platform import PULPClusterEngine
+from deeploy.tiling.tiler_extension import TilerDeployerWrapper
 
 
 # Mock of the Global Scheduler's inteface

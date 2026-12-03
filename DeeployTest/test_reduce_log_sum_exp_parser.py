@@ -6,7 +6,7 @@ import numpy as np
 import onnx_graphsurgeon as gs
 import pytest
 
-from Deeploy.Targets.Generic.Parsers import ReduceLogSumExpParser
+from deeploy.targets.generic.parsers import ReduceLogSumExpParser
 
 # Mark all tests in this module as deeploy_internal
 pytestmark = pytest.mark.deeploy_internal

@@ -9,17 +9,17 @@ import subprocess
 import numpy as np
 import onnx
 import onnx_graphsurgeon as gs
-from testUtils.codeGenerate import generate_test_network
-from testUtils.platformMapping import map_deployer, setup_memory_platform
-from testUtils.testRunner import escape_ansi
-from testUtils.typeMapping import infer_type_and_offset
+from test_utils.code_generate import generate_test_network
+from test_utils.platform_mapping import map_deployer, setup_memory_platform
+from test_utils.testRunner import escape_ansi
+from test_utils.type_mapping import infer_type_and_offset
 
-from Deeploy.DeeployTypes import _no_verbosity
-from Deeploy.MemoryLevelExtension.MemoryLevels import MemoryHierarchy, MemoryLevel
-from Deeploy.MemoryLevelExtension.NetworkDeployers.MemoryLevelDeployer import MemoryDeployerWrapper
-from Deeploy.Targets.PULPOpen.Platform import PULPPlatform
-from Deeploy.Targets.PULPOpen.Templates.AllocateTemplate import pulp_l1_allocate_template
-from Deeploy.Targets.PULPOpen.Templates.FreeTemplate import pulp_l1_free_template
+from deeploy.deeploy_types import _no_verbosity
+from deeploy.memory.memory_levels import MemoryHierarchy, MemoryLevel
+from deeploy.memory.network_deployers.memory_level_deployer import MemoryDeployerWrapper
+from deeploy.targets.pulpopen.platform import PULPPlatform
+from deeploy.targets.pulpopen.templates.allocate_template import pulp_l1_allocate_template
+from deeploy.targets.pulpopen.templates.free_template import pulp_l1_free_template
 
 if __name__ == "__main__":
 

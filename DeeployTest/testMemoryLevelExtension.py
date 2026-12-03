@@ -8,21 +8,21 @@ import os
 import numpy as np
 import onnx
 import onnx_graphsurgeon as gs
-from testUtils.platformMapping import default_scheduler, map_deployer, map_platform, setup_memory_platform
-from testUtils.testRunner import TestGeneratorArgumentParser, get_paths
-from testUtils.typeMapping import infer_type_and_offset
+from test_utils.platform_mapping import default_scheduler, map_deployer, map_platform, setup_memory_platform
+from test_utils.testRunner import TestGeneratorArgumentParser, get_paths
+from test_utils.type_mapping import infer_type_and_offset
 
-from Deeploy.CommonExtensions.OptimizationPasses.TopologyOptimizationPasses.LoweringOptimizationPasses import \
+from deeploy.common.optimization_passes.topology_optimization_passes.lowering_optimization_passes import \
     NCHWtoNHWCPass, TransposeMatmulInputsPass
-from Deeploy.DeeployTypes import StructBuffer, VariableBuffer
-from Deeploy.MemoryLevelExtension.MemoryLevels import MemoryHierarchy, MemoryLevel
-from Deeploy.MemoryLevelExtension.NetworkDeployers.MemoryLevelDeployer import MemoryDeployerWrapper, \
+from deeploy.deeploy_types import StructBuffer, VariableBuffer
+from deeploy.memory.memory_levels import MemoryHierarchy, MemoryLevel
+from deeploy.memory.network_deployers.memory_level_deployer import MemoryDeployerWrapper, \
     MemoryLevelAwareSignPropDeployer
-from Deeploy.Targets.CortexM.Platform import CMSISEngine, CMSISPlatform, cmsis_mapping, cmsis_optimizer
-from Deeploy.Targets.Generic.Platform import GenericEngine, GenericPlatform, generic_mapping, generic_optimizer
-from Deeploy.Targets.Generic.TopologyOptimizationPasses.Passes import TransposeConstOptPass, TransposeMergePass
-from Deeploy.Targets.MemPool.Platform import MemPoolEngine, MemPoolPlatform, mempool_mapping, mempool_optimizer
-from Deeploy.Targets.PULPOpen.Platform import PULPClusterEngine, PULPPlatform, pulp_mapping, pulp_optimizer
+from deeploy.targets.cortexm.platform import CMSISEngine, CMSISPlatform, cmsis_mapping, cmsis_optimizer
+from deeploy.targets.generic.platform import GenericEngine, GenericPlatform, generic_mapping, generic_optimizer
+from deeploy.targets.generic.topology_optimization_passes.passes import TransposeConstOptPass, TransposeMergePass
+from deeploy.targets.mempool.platform import MemPoolEngine, MemPoolPlatform, mempool_mapping, mempool_optimizer
+from deeploy.targets.pulpopen.platform import PULPClusterEngine, PULPPlatform, pulp_mapping, pulp_optimizer
 
 if __name__ == '__main__':
 

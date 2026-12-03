@@ -2,7 +2,7 @@
 # File: iLeakyReLUTileConstraint.py  (SoCDAML Part III - Step 5+6a skeleton)
 #
 # Drop this file into:
-#   Deeploy/Targets/PULPOpen/TileConstraints/iLeakyReLUTileConstraint.py
+#   deeploy/targets/pulpopen/tile_constraints/iLeakyReLUTileConstraint.py
 #
 # UnaryTileConstraint already implements the geometry and serializer
 # you need for an elementwise op. You only have to subclass it. In
@@ -14,9 +14,9 @@
 
 from typing import Dict
 
-from Deeploy.DeeployTypes import NetworkContext
-from Deeploy.Targets.Generic.TileConstraints.UnaryTileConstraint import UnaryTileConstraint
-from Deeploy.TilingExtension.TilerModel import TilerModel
+from deeploy.deeploy_types import NetworkContext
+from deeploy.targets.generic.tile_constraints.unary_tile_constraint import UnaryTileConstraint
+from deeploy.tiling.tiler_model import TilerModel
 
 
 class iLeakyReLUTileConstraint(UnaryTileConstraint):
@@ -29,7 +29,7 @@ class iLeakyReLUTileConstraint(UnaryTileConstraint):
         # innermost tile dim is a multiple of 16. Helpful API:
         #     tiler_model.add_tile_size_divisible_constraint(parse_dict, name,
         #                                                    tensor_dim_var, modulo)
-        # See: Deeploy/Targets/PULPOpen/TileConstraints/GEMMTileConstraint.py
+        # See: deeploy/targets/pulpopen/tile_constraints/gemm_tile_constraint.py
         # for a usage example.
 
         return tiler_model

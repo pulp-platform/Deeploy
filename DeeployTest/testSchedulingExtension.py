@@ -9,17 +9,17 @@ import numpy as np
 import onnx
 import onnx_graphsurgeon as gs
 import pytest
-from testUtils.platformMapping import map_deployer, map_platform, setup_memory_platform
-from testUtils.testRunner import TestGeneratorArgumentParser
-from testUtils.typeMapping import infer_type_and_offset
+from test_utils.platform_mapping import map_deployer, map_platform, setup_memory_platform
+from test_utils.testRunner import TestGeneratorArgumentParser
+from test_utils.type_mapping import infer_type_and_offset
 
-from Deeploy.DeeployTypes import NetworkContext, NetworkDeployer, ONNXLayer, Schedule, StructBuffer, TransientBuffer, \
+from deeploy.deeploy_types import NetworkContext, NetworkDeployer, ONNXLayer, Schedule, StructBuffer, TransientBuffer, \
     VariableBuffer
-from Deeploy.MemoryLevels import MemoryHierarchy, MemoryLevel
-from Deeploy.NetworkDeployers.MemoryLevelDeployer import MemoryDeployerWrapper
-from Deeploy.OptimizationPasses.MemoryLevelAnnotationPasses import AnnotateDefaultMemoryLevel, AnnotateIOMemoryLevel
-from Deeploy.TilingExtension.MemoryScheduler import MemoryBlock
-from Deeploy.TilingExtension.TilerExtension import TilerDeployerWrapper, TilingSolution
+from deeploy.MemoryLevels import MemoryHierarchy, MemoryLevel
+from deeploy.NetworkDeployers.MemoryLevelDeployer import MemoryDeployerWrapper
+from deeploy.OptimizationPasses.MemoryLevelAnnotationPasses import AnnotateDefaultMemoryLevel, AnnotateIOMemoryLevel
+from deeploy.tiling.memory_scheduler import MemoryBlock
+from deeploy.tiling.tiler_extension import TilerDeployerWrapper, TilingSolution
 
 
 # Mock of the Global Scheduler's inteface

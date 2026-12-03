@@ -6,19 +6,19 @@ import os
 
 import onnx
 import onnx_graphsurgeon as gs
-from testUtils.graphColoring import graph_coloring
-from testUtils.graphDebug import graph_diff
+from test_utils.graph_coloring import graph_coloring
+from test_utils.graph_debug import graph_diff
 
-from Deeploy.DeeployTypes import TopologyOptimizationPass, TopologyOptimizer
-from Deeploy.DeploymentEngine import EngineAwareOptimizerWrapper
-from Deeploy.OptimizationPasses.TopologyOptimizationPasses.BasicPasses import IntegerDivRequantMergePass, \
+from deeploy.deeploy_types import TopologyOptimizationPass, TopologyOptimizer
+from deeploy.DeploymentEngine import EngineAwareOptimizerWrapper
+from deeploy.OptimizationPasses.TopologyOptimizationPasses.BasicPasses import IntegerDivRequantMergePass, \
     MergeConstAddAndRequantPass, TransposeConstOptPass, TransposeMergePass, iGELURequantMergePass
-from Deeploy.OptimizationPasses.TopologyOptimizationPasses.CMSISPasses import ConvRequantMergePass, \
+from deeploy.OptimizationPasses.TopologyOptimizationPasses.CMSISPasses import ConvRequantMergePass, \
     GEMMRequantMergePass, LinearAttentionAlignmentPass, MatMulRequantMergePass, MHSAAlignmentPass
-from Deeploy.OptimizationPasses.TopologyOptimizationPasses.DebugPasses import DebugPrintMergePass
-from Deeploy.OptimizationPasses.TopologyOptimizationPasses.LoweringOptimizationPasses import NCHWtoNHWCPass, \
+from deeploy.OptimizationPasses.TopologyOptimizationPasses.DebugPasses import DebugPrintMergePass
+from deeploy.OptimizationPasses.TopologyOptimizationPasses.LoweringOptimizationPasses import NCHWtoNHWCPass, \
     TransposeMatmulInputsPass
-from Deeploy.OptimizationPasses.TopologyOptimizationPasses.PULPPasses import PULPConvRequantMergePass
+from deeploy.OptimizationPasses.TopologyOptimizationPasses.PULPPasses import PULPConvRequantMergePass
 
 
 def _test_partial_coloring():

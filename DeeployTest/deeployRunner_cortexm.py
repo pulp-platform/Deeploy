@@ -5,7 +5,7 @@
 
 import sys
 
-from testUtils.deeployRunner import main
+from test_utils.deeploy_runner import main
 
 if __name__ == "__main__":
     sys.exit(main(default_platform = "QEMU-ARM", default_simulator = "qemu", tiling_enabled = False))

@@ -6,7 +6,7 @@
 import argparse
 import sys
 
-from testUtils.deeployRunner import main
+from test_utils.deeploy_runner import main
 
 
 class CMakeCacheVariableAction(argparse.Action):

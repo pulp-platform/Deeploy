@@ -43,9 +43,9 @@ from test_snitch_tiled_config import L2_SINGLEBUFFER_MODELS as SNITCH_L2_SINGLEB
 from test_softhier_config import DEFAULT_NUM_CLUSTERS as SOFTHIER_DEFAULT_NUM_CLUSTERS
 from test_softhier_config import KERNEL_TESTS as SOFTHIER_KERNEL_TESTS
 from test_softhier_config import MODEL_TESTS as SOFTHIER_MODEL_TESTS
+from test_utils.pytest_runner import create_test_config, run_and_assert_test
 from test_xdna2_config import KERNEL_TESTS as XDNA2_KERNEL_TESTS
 from test_xheep_config import KERNEL_TESTS as XHEEP_KERNEL_TESTS
-from testUtils.pytestRunner import create_test_config, run_and_assert_test
 
 
 def generate_test_params(test_dict, config_name):

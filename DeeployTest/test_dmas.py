@@ -16,32 +16,33 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from testUtils.codeGenerate import generate_test_network
-from testUtils.dmaUtils import MemcpyLayer, MemcpyParser, MemcpyTileConstraint, MemcpyTypeChecker, generate_graph, \
+from test_utils.code_generate import generate_test_network
+from test_utils.dma_utils import MemcpyLayer, MemcpyParser, MemcpyTileConstraint, MemcpyTypeChecker, generate_graph, \
     memcpy_template, prepare_deployer_with_custom_tiling, setup_pulp_deployer, setup_snitch_deployer
-from testUtils.pytestRunner import build_binary, configure_cmake, get_test_paths, get_worker_id
-from testUtils.typeMapping import base_type_from_name, dtype_from_deeploy_type
+from test_utils.pytest_runner import build_binary, configure_cmake, get_test_paths, get_worker_id
+from test_utils.type_mapping import base_type_from_name, dtype_from_deeploy_type
 
-from Deeploy.AbstractDataTypes import pointer_class
-from Deeploy.CommonExtensions.CodeTransformationPasses.MemoryAllocation import ArgumentStructGeneration, \
+from deeploy.abstract_data_types import pointer_class
+from deeploy.common.code_transformation_passes.memory_allocation import ArgumentStructGeneration, \
     MemoryManagementGeneration
-from Deeploy.DeeployTypes import CodeTransformation, NodeBinding, NodeMapper, _no_verbosity
-from Deeploy.Targets.PULPOpen.Bindings import l3_memory_aware_function_call_closure
-from Deeploy.Targets.PULPOpen.Bindings import memory_aware_function_call_closure as PULPMemoryAwareFunctionCallClosure
-from Deeploy.Targets.PULPOpen.Bindings import tiling_call_closure as PULPTilingCallClosure
-from Deeploy.Targets.PULPOpen.CodeTransformationPasses.PULPClusterTiling import PULPClusterTiling
-from Deeploy.Targets.PULPOpen.CodeTransformationPasses.PULPL3Tiling import PULPL3Tiling
-from Deeploy.Targets.PULPOpen.DMA.L3Dma import L3Dma, l3_dma_hack
-from Deeploy.Targets.PULPOpen.DMA.MchanDma import MchanDma
-from Deeploy.Targets.Snitch.Bindings import memory_aware_function_call_closure, tiling_call_closure
-from Deeploy.Targets.Snitch.CodeTransformationPasses import SnitchClusterTiling
-from Deeploy.Targets.Snitch.CodeTransformationPasses.SnitchClusterSynch import SnitchSynchCoresPass
-from Deeploy.Targets.Snitch.CodeTransformationPasses.SnitchCoreFilter import SnitchCoreFilterPass
-from Deeploy.Targets.Snitch.CodeTransformationPasses.SnitchProfileExecutionBlock import SnitchProfileExecutionBlockPass
-from Deeploy.Targets.Snitch.DMA.SnitchDma import SnitchDma
-from Deeploy.TilingExtension.CodeTransformationPasses.TilingVariableReplacement import TilingVariableReplacement, \
+from deeploy.deeploy_types import CodeTransformation, NodeBinding, NodeMapper, _no_verbosity
+from deeploy.targets.pulpopen.bindings import l3_memory_aware_function_call_closure
+from deeploy.targets.pulpopen.bindings import memory_aware_function_call_closure as PULPMemoryAwareFunctionCallClosure
+from deeploy.targets.pulpopen.bindings import tiling_call_closure as PULPTilingCallClosure
+from deeploy.targets.pulpopen.code_transformation_passes.pulp_cluster_tiling import PULPClusterTiling
+from deeploy.targets.pulpopen.code_transformation_passes.pulp_l3_tiling import PULPL3Tiling
+from deeploy.targets.pulpopen.dma.l3_dma import L3Dma, l3_dma_hack
+from deeploy.targets.pulpopen.dma.mchan_dma import MchanDma
+from deeploy.targets.snitch.bindings import memory_aware_function_call_closure, tiling_call_closure
+from deeploy.targets.snitch.code_transformation_passes import SnitchClusterTiling
+from deeploy.targets.snitch.code_transformation_passes.snitch_cluster_synch import SnitchSynchCoresPass
+from deeploy.targets.snitch.code_transformation_passes.snitch_core_filter import SnitchCoreFilterPass
+from deeploy.targets.snitch.code_transformation_passes.snitch_profile_execution_block import \
+    SnitchProfileExecutionBlockPass
+from deeploy.targets.snitch.dma.snitch_dma import SnitchDma
+from deeploy.tiling.code_transformation_passes.tiling_variable_replacement import TilingVariableReplacement, \
     TilingVariableReplacementUpdate
-from Deeploy.TilingExtension.TilerExtension import tiling_ready_node_bindings
+from deeploy.tiling.tiler_extension import tiling_ready_node_bindings
 
 
 @pytest.fixture(autouse = True)
@@ -52,7 +53,7 @@ def clear_deeploy_state():
     struct classes (like _memcpy_0_tiling_closure_args_t) persist and cause
     conflicts when tests with different configurations try to create new versions.
     """
-    import Deeploy.AbstractDataTypes as ADT
+    import deeploy.abstract_data_types as ADT
 
     # Get list of all attributes before test
     attrs_to_remove = []
@@ -250,7 +251,7 @@ def test_mchan_dma(test_shape, doublebuffer, deeploy_test_dir, toolchain, toolch
     else:
         build_dir = str(Path(deeploy_test_dir) / f"TEST_{platform.upper()}" / f"build_{worker_id}")
 
-    from testUtils.pytestRunner import DeeployTestConfig
+    from test_utils.pytest_runner import DeeployTestConfig
     config = DeeployTestConfig(
         test_name = test_name_clean,
         test_dir = gen_dir,
@@ -268,7 +269,7 @@ def test_mchan_dma(test_shape, doublebuffer, deeploy_test_dir, toolchain, toolch
     build_binary(config)
 
     if not skipsim:
-        from testUtils.pytestRunner import run_simulation
+        from test_utils.pytest_runner import run_simulation
         result = run_simulation(config)
         assert result.success, f"MchanDma test failed with {result.error_count} errors"
         assert result.error_count == 0, f"Found {result.error_count} errors"
@@ -300,7 +301,7 @@ def test_l3_dma(test_shape, doublebuffer, deeploy_test_dir, toolchain, toolchain
     else:
         build_dir = str(Path(deeploy_test_dir) / f"TEST_{platform.upper()}" / f"build_{worker_id}")
 
-    from testUtils.pytestRunner import DeeployTestConfig
+    from test_utils.pytest_runner import DeeployTestConfig
     config = DeeployTestConfig(
         test_name = test_name_clean,
         test_dir = gen_dir,
@@ -318,7 +319,7 @@ def test_l3_dma(test_shape, doublebuffer, deeploy_test_dir, toolchain, toolchain
     build_binary(config)
 
     if not skipsim:
-        from testUtils.pytestRunner import run_simulation
+        from test_utils.pytest_runner import run_simulation
         result = run_simulation(config)
         assert result.success, f"L3Dma test failed with {result.error_count} errors"
         assert result.error_count == 0, f"Found {result.error_count} errors"
@@ -350,7 +351,7 @@ def test_snitch_dma(test_shape, doublebuffer, deeploy_test_dir, toolchain, toolc
     else:
         build_dir = str(Path(deeploy_test_dir) / f"TEST_{platform.upper()}" / f"build_{worker_id}")
 
-    from testUtils.pytestRunner import DeeployTestConfig
+    from test_utils.pytest_runner import DeeployTestConfig
     config = DeeployTestConfig(
         test_name = test_name_clean,
         test_dir = gen_dir,
@@ -368,7 +369,7 @@ def test_snitch_dma(test_shape, doublebuffer, deeploy_test_dir, toolchain, toolc
     build_binary(config)
 
     if not skipsim:
-        from testUtils.pytestRunner import run_simulation
+        from test_utils.pytest_runner import run_simulation
         result = run_simulation(config)
         assert result.success, f"SnitchDma test failed with {result.error_count} errors"
         assert result.error_count == 0, f"Found {result.error_count} errors"

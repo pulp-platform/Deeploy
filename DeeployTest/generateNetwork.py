@@ -8,19 +8,19 @@ import sys
 import numpy as np
 import onnx
 import onnx_graphsurgeon as gs
-from testUtils.codeGenerate import generate_test_network
-from testUtils.graphDebug import generate_debug_config
-from testUtils.platformMapping import map_deployer, map_platform
-from testUtils.testRunner import TestGeneratorArgumentParser
-from testUtils.typeMapping import infer_type_and_offset, parse_data_type
+from test_utils.code_generate import generate_test_network
+from test_utils.graph_debug import generate_debug_config
+from test_utils.platform_mapping import map_deployer, map_platform
+from test_utils.testRunner import TestGeneratorArgumentParser
+from test_utils.type_mapping import infer_type_and_offset, parse_data_type
 
-from Deeploy.AbstractDataTypes import pointer_class
-from Deeploy.CommonExtensions.DataTypes import integer_data_types
-from Deeploy.CommonExtensions.OptimizationPasses.TopologyOptimizationPasses.DebugPasses import EmulateCMSISRequantPass
-from Deeploy.DeeployTypes import _no_verbosity
-from Deeploy.Logging import DEFAULT_LOGGER as log
-from Deeploy.Targets.CortexM.Platform import CMSISPlatform
-from Deeploy.Targets.PULPOpen.Platform import PULPClusterEngine, PULPPlatform
+from deeploy.abstract_data_types import pointer_class
+from deeploy.common.data_types import integer_data_types
+from deeploy.common.optimization_passes.topology_optimization_passes.debug_passes import EmulateCMSISRequantPass
+from deeploy.deeploy_types import _no_verbosity
+from deeploy.logging import DEFAULT_LOGGER as log
+from deeploy.targets.cortexm.platform import CMSISPlatform
+from deeploy.targets.pulpopen.platform import PULPClusterEngine, PULPPlatform
 
 
 def generate_network(args):
