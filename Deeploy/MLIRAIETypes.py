@@ -13,7 +13,7 @@ This module provides:
 * :class:`MLIRCodeTransformationPass` — base class for MLIR code
   transformation passes that operate on an :class:`MLIRExecutionBlock`.
 * :class:`MLIRCodeTransformation` — two-phase pass container
-  (``devicePasses`` + ``runtimeSequencePasses``) that the deployer
+  (``device_passes`` + ``runtime_sequence_passes``) that the deployer
   orchestrates inside ``@aie_d.device`` and ``@aiex_d.runtime_sequence``
   regions respectively.
 
@@ -45,12 +45,12 @@ class MLIRExecutionBlock:
 
     Passes populate fields progressively:
 
-    1. The deployer sets ``computeTile``, ``shimTile``,
-       ``operatorRepresentation``, and ``patternMemoryConstraint``.
+    1. The deployer sets ``compute_tile``, ``shim_tile``,
+       ``op_repr``, and ``pattern_memory_constraint``.
     2. A device-phase pass (e.g. ``MLIRObjectFifoPass``) fills
-       ``fifoMap``, ``fifoTypes``, ``tileSize``, ``numTiles``,
-       ``kernelFuncName``, and ``kernelObjFile``.
-    3. The deployer sets ``runtimeSequenceArgs`` before the runtime-
+       ``fifo_map``, ``fifo_types``, ``tile_size``, ``num_tiles``,
+       ``kernel_func_name``, and ``kernel_obj_file``.
+    3. The deployer sets ``runtime_sequence_args`` before the runtime-
        sequence phase.
     4. A runtime-sequence pass (e.g. ``MLIRRuntimeSequencePass``) reads
        all of the above to emit DMA configuration.
@@ -108,14 +108,14 @@ class MLIRCodeTransformationPass:
 class MLIRCodeTransformation:
     """Two-phase pass container for MLIR code transformations.
 
-    *devicePasses* run inside an ``@aie_d.device(...)`` region (ObjectFifo
+    *device_passes* run inside an ``@aie_d.device(...)`` region (ObjectFifo
     creation, external-kernel declarations, …).
 
-    *runtimeSequencePasses* run inside an ``@aiex_d.runtime_sequence``
+    *runtime_sequence_passes* run inside an ``@aiex_d.runtime_sequence``
     block (DMA configuration, token await, …).
 
-    The deployer calls :meth:`applyDevicePasses` and
-    :meth:`applyRuntimeSequencePasses` at the appropriate points.
+    The deployer calls :meth:`apply_device_passes` and
+    :meth:`apply_runtime_sequence_passes` at the appropriate points.
     """
 
     def __init__(self,
@@ -150,7 +150,7 @@ class MLIRNodeTemplate(NodeTemplate):
 
     ``generate()`` is overridden as a convenience that constructs a
     standalone module, calls :meth:`emit`, and returns the MLIR text.
-    The base-class ``alignToContext`` / ``hoistTransientBuffers`` hooks are
+    The base-class ``align_to_context`` / ``hoist_transient_buffers`` hooks are
     retained and work unchanged.
     """
 
@@ -173,7 +173,7 @@ class MLIRNodeTemplate(NodeTemplate):
 
         Parameters
         ----------
-        operatorRepresentation : OperatorRepresentation
+        op_repr : OperatorRepresentation
             The parser's node representation (buffer names, sizes, types …).
         **kwargs
             Dialect-specific context provided by the deployer.

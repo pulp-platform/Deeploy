@@ -47,7 +47,7 @@ class NeurekaConvTileConstraint(TileConstraint):
     The serialization skeleton (input-cube computation, I/O strides, subtile counters, load
     schedules) is identical across the three; the parts that genuinely differ are exposed as hooks:
 
-    - ``_ConvTemplate``   : the template class providing ``getCounters`` for this variant.
+    - ``_ConvTemplate``   : the template class providing ``get_counters`` for this variant.
     - ``_adjustInputCube``: post-process the computed input cube (depthwise slices channels).
     - ``_addWeightSchedule``: emit the weight base offset / load schedule (packing differs per variant).
     """

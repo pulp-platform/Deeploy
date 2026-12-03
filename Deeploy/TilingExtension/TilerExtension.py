@@ -53,39 +53,39 @@ class Tiler():
 
     Parameters
     ----------
-    memoryHierarchy : MemoryHierarchy
+    memory_hierarchy : MemoryHierarchy
         The memory hierarchy specification defining available memory levels and their capacities.
 
     Attributes
     ----------
-    arenaName : str
+    arena_name : str
         Name prefix for memory arena buffers.
-    memorySchedulerClass : Type[MemoryScheduler]
+    memory_scheduler_class : Type[MemoryScheduler]
         Class type for memory scheduler instances.
-    memoryHierarchy : MemoryHierarchy
+    memory_hierarchy : MemoryHierarchy
         The memory hierarchy configuration.
-    tilerModel : Optional[TilerModel]
+    tiler_model : Optional[TilerModel]
         The constraint solver model for tiling optimization.
-    innerMemoryScheduler : MemoryScheduler
+    inner_memory_scheduler : MemoryScheduler
         Scheduler for inner memory level allocation.
-    outerMemoryScheduler : MemoryScheduler
+    outer_memory_scheduler : MemoryScheduler
         Scheduler for outer memory level allocation.
-    symbolicMemoryConstraints : Optional[List[PatternMemoryConstraints]]
+    symbolic_memory_constraints : Optional[List[PatternMemoryConstraints]]
         Symbolic memory constraints for the tiling problem.
-    visualizeMemoryAlloc : bool
+    visualize_memory_alloc : bool
         Flag to enable memory allocation visualization.
-    memoryAllocStrategy : {"TetrisRandom", "TetrisCo-Opt", "MiniMalloc"}
+    memory_alloc_strategy : {"TetrisRandom", "TetrisCo-Opt", "MiniMalloc"}
         Strategy for memory allocation.
-    searchStrategy : {"min", "max", "random-max"}
+    search_strategy : {"min", "max", "random-max"}
         Search strategy for constraint solving.
 
     Examples
     --------
-    >>> L3 = MemoryLevel(name = "L3", neighbourNames = ["L2"], size = 1024000)
-    >>> L2 = MemoryLevel(name = "L2", neighbourNames = ["L3", "L1"], size = 512000)
-    >>> L1 = MemoryLevel(name = "L1", neighbourNames = ["L2"], size = 128000)
-    >>> memoryHierarchy = MemoryHierarchy([L3, L2, L1])
-    >>> memoryHierarchy.setDefaultMemoryLevel("L3")
+    >>> L3 = MemoryLevel(name = "L3", neighbour_names = ["L2"], size = 1024000)
+    >>> L2 = MemoryLevel(name = "L2", neighbour_names = ["L3", "L1"], size = 512000)
+    >>> L1 = MemoryLevel(name = "L1", neighbour_names = ["L2"], size = 128000)
+    >>> memory_hierarchy = MemoryHierarchy([L3, L2, L1])
+    >>> memory_hierarchy.setDefaultMemoryLevel("L3")
     >>> tiler = Tiler(hierarchy)
     >>> tiler.memoryAllocStrategy = "MiniMalloc"
     >>> solution = tiler.computeTilingSchedule(context)
@@ -103,11 +103,11 @@ class Tiler():
 
         Parameters
         ----------
-        memoryHierarchy : MemoryHierarchy
+        memory_hierarchy : MemoryHierarchy
             The memory hierarchy specification defining available memory levels.
-        testName : Optional[str], optional
+        test_name : Optional[str], optional
             Optional name for the test case, used for file naming. Defaults to None.
-        workDir : Optional[str], optional
+        work_dir : Optional[str], optional
             Optional working directory for temporary files. Defaults to None.
         """
 
@@ -160,13 +160,13 @@ class Tiler():
 
         Parameters
         ----------
-        memoryMap : Dict[str, List[List[MemoryBlock]]]
+        memory_map : Dict[str, List[List[MemoryBlock]]]
             Memory allocation map containing blocks for each memory level and time step.
         ctxt : NetworkContext
             Network context containing buffer information.
-        deeployStateDir : str
+        deeploy_state_dir : str
             Directory path where the visualization HTML file will be saved.
-        memoryHierarchy : MemoryHierarchy
+        memory_hierarchy : MemoryHierarchy
             Memory hierarchy configuration for the visualization.
 
         Notes
@@ -273,7 +273,7 @@ class Tiler():
         ----------
         ctxt : NetworkContext
             The network context to be updated.
-        memoryMap : Dict[str, List[List[MemoryBlock]]]
+        memory_map : Dict[str, List[List[MemoryBlock]]]
             Memory allocation map containing blocks for each memory level.
 
         Returns
@@ -374,15 +374,15 @@ class Tiler():
 
         Parameters
         ----------
-        memoryMap : List[MemoryBlock]
+        memory_map : List[MemoryBlock]
             List of memory blocks to be allocated.
         ctxt : NetworkContext
             Network context containing buffer information.
-        nodeMemoryConstraint : Optional[NodeMemoryConstraint]
+        node_memory_constraint : Optional[NodeMemoryConstraint]
             Memory constraints for the current node, if available.
         capacity : int
             Total memory capacity available for allocation.
-        memoryLevel : str
+        memory_level : str
             Name of the memory level being allocated.
 
         Returns
@@ -482,7 +482,7 @@ class Tiler():
 
         Notes
         -----
-        This method requires that setupModel() has been called previously to
+        This method requires that setup_model() has been called previously to
         initialize the constraint model and symbolic memory constraints.
         """
         assert self.tiler_model is not None and self.symbolic_memory_constraints is not None, "Set up the model before trying to compute a schedule!"
@@ -505,7 +505,7 @@ class Tiler():
         ----------
         ctxt : NetworkContext
             Network context containing buffer information.
-        tilingSolution : TilingSolution
+        tiling_solution : TilingSolution
             The computed tiling solution.
 
         Returns
@@ -556,9 +556,9 @@ class Tiler():
         ----------
         ctxt : NetworkContext
             Network context containing buffer information.
-        tilingSolution : TilingSolution
+        tiling_solution : TilingSolution
             The tiling solution to be annotated.
-        memoryMap : Dict[str, List[List[MemoryBlock]]]
+        memory_map : Dict[str, List[List[MemoryBlock]]]
             Memory allocation map with assigned address spaces.
 
         Returns
@@ -609,9 +609,9 @@ class Tiler():
             Network context containing the computational graph.
         schedule : Schedule
             Execution schedule defining the order of operations.
-        layerBinding : OrderedDict[str, ONNXLayer]
+        layer_binding : OrderedDict[str, ONNXLayer]
             Mapping from node names to their layer implementations.
-        targetMemoryLevelMapping : TargetMemoryLevelMapping
+        target_memory_level_mapping : TargetMemoryLevelMapping
             Mapping defining which memory levels to use for each tensor.
 
         Returns
@@ -621,7 +621,7 @@ class Tiler():
 
         Notes
         -----
-        This method must be called before computeTilingSchedule() to initialize
+        This method must be called before compute_tiling_schedule() to initialize
         the constraint model and symbolic memory constraints.
         """
 
@@ -655,7 +655,7 @@ class Tiler():
 
         Parameters
         ----------
-        tilerModel : TilerModel, (unused)
+        tiler_model : TilerModel, (unused)
             The constraint solver model.
         ctxt : NetworkContext
             Network context containing buffer information.
@@ -665,7 +665,7 @@ class Tiler():
             Memory hierarchy path for the tensor.
         hop : str, (unused)
             Current memory level in the path.
-        tensorName : str
+        tensor_name : str
             Name of the tensor to analyze.
 
         Returns
@@ -715,7 +715,7 @@ class Tiler():
 
         Parameters
         ----------
-        tileConstraintPattern : PatternMemoryConstraints
+        tile_constraint_pattern : PatternMemoryConstraints
             Memory constraints for the tiling pattern.
         pattern : SubGraph
             The computation subgraph being tiled.
@@ -752,13 +752,13 @@ class Tiler():
 
         Parameters
         ----------
-        tilerModel : TilerModel
+        tiler_model : TilerModel
             The constraint solver model with the solution.
         ctxt : NetworkContext
             Network context containing buffer information.
         collector : SolutionCollector
             Solution collector from the constraint solver.
-        tensorConstraint : TensorMemoryConstraint
+        tensor_constraint : TensorMemoryConstraint
             Symbolic tensor memory constraint to resolve.
 
         Returns
@@ -818,13 +818,13 @@ class Tiler():
 
         Parameters
         ----------
-        tilerModel : TilerModel
+        tiler_model : TilerModel
             The solved constraint model.
         ctxt : NetworkContext
             Network context containing buffer information.
         collector : SolutionCollector
             Solution collector from the constraint solver.
-        allConstraints : List[PatternMemoryConstraints]
+        all_constraints : List[PatternMemoryConstraints]
             List of all symbolic pattern memory constraints.
 
         Returns
@@ -874,7 +874,7 @@ class Tiler():
 
         Parameters
         ----------
-        tilerModel : TilerModel
+        tiler_model : TilerModel
             The constraint model to update.
         ctxt : NetworkContext
             Network context containing buffer information.
@@ -912,13 +912,13 @@ class Tiler():
 
         Parameters
         ----------
-        tilerModel : TilerModel
+        tiler_model : TilerModel
             The constraint model to update.
         ctxt : NetworkContext
             Network context containing buffer information.
         schedule : List[SubGraph]
             List of computation patterns in the schedule.
-        layerBinding : OrderedDict[str, ONNXLayer]
+        layer_binding : OrderedDict[str, ONNXLayer]
             Mapping from node names to their layer implementations.
 
         Returns
@@ -930,7 +930,7 @@ class Tiler():
         -----
         Each pattern is treated as a decoupled sub-problem with respect to
         geometric constraints. Dimension variables are regenerated for each
-        tensor using the copyIdx mechanism.
+        tensor using the copy_idx mechanism.
         """
 
         # SCHEREMO: Each pattern is a decoupled sub-problem w.r.t the geometric constraints.
@@ -966,7 +966,7 @@ class Tiler():
 
         Parameters
         ----------
-        tilerModel : TilerModel
+        tiler_model : TilerModel
             The constraint model to update.
         ctxt : NetworkContext
             Network context containing buffer information.
@@ -1029,15 +1029,15 @@ class Tiler():
 
         Parameters
         ----------
-        tilerModel : TilerModel
+        tiler_model : TilerModel
             The constraint model to update.
         ctxt : NetworkContext
             Network context containing buffer information.
         schedule : List[SubGraph]
             List of computation patterns in the schedule.
-        layerBinding : OrderedDict[str, ONNXLayer]
+        layer_binding : OrderedDict[str, ONNXLayer]
             Mapping from node names to their layer implementations.
-        targetMemoryLevelMapping : TargetMemoryLevelMapping
+        target_memory_level_mapping : TargetMemoryLevelMapping
             Mapping defining which memory levels to use for each tensor.
 
         Returns
@@ -1099,15 +1099,15 @@ class Tiler():
 
         Parameters
         ----------
-        tilerModel : TilerModel
+        tiler_model : TilerModel
             The constraint model.
         ctxt : NetworkContext
             Network context containing buffer information.
         schedule : List[SubGraph]
             List of computation patterns in the schedule.
-        layerBinding : OrderedDict[str, ONNXLayer]
+        layer_binding : OrderedDict[str, ONNXLayer]
             Mapping from node names to their layer implementations.
-        targetMemoryLevelMapping : TargetMemoryLevelMapping
+        target_memory_level_mapping : TargetMemoryLevelMapping
             Mapping defining which memory levels to use for each tensor.
 
         Returns
@@ -1148,15 +1148,15 @@ class Tiler():
 
         Parameters
         ----------
-        tilerModel : TilerModel
+        tiler_model : TilerModel
             The constraint model.
         ctxt : NetworkContext
             Network context containing buffer information.
         schedule : List[SubGraph]
             List of computation patterns in the schedule.
-        layerBinding : OrderedDict[str, ONNXLayer]
+        layer_binding : OrderedDict[str, ONNXLayer]
             Mapping from node names to their layer implementations.
-        targetMemoryLevelMapping : TargetMemoryLevelMapping
+        target_memory_level_mapping : TargetMemoryLevelMapping
             Mapping defining which memory levels to use for each tensor.
 
         Returns
@@ -1243,11 +1243,11 @@ class Tiler():
 
         Parameters
         ----------
-        tilerModel : TilerModel
+        tiler_model : TilerModel
             The constraint model.
         ctxt : NetworkContext
             Network context containing buffer information.
-        tensorMemoryConstraint : TensorMemoryConstraint
+        tensor_memory_constraint : TensorMemoryConstraint
             Original tensor memory constraint with multiple levels.
         pattern : SubGraph
             The computation pattern using this tensor.
@@ -1308,13 +1308,13 @@ class Tiler():
 
         Parameters
         ----------
-        tilerModel : TilerModel
+        tiler_model : TilerModel
             The constraint model.
         ctxt : NetworkContext
             Network context containing buffer information.
-        sourceStep : NodeMemoryConstraint
+        source_step : NodeMemoryConstraint
             Memory constraints for the source step.
-        destinationStep : NodeMemoryConstraint
+        destination_step : NodeMemoryConstraint
             Memory constraints for the destination step.
         pattern : SubGraph
             The computation pattern being analyzed.
@@ -1355,13 +1355,13 @@ class Tiler():
 
         Parameters
         ----------
-        tilerModel : TilerModel
+        tiler_model : TilerModel
             The constraint model.
         ctxt : NetworkContext
             Network context containing buffer information.
-        sourceConstraints : List[PatternMemoryConstraints]
+        source_constraints : List[PatternMemoryConstraints]
             Source memory constraints for each pattern.
-        destinationConstraints : List[PatternMemoryConstraints]
+        destination_constraints : List[PatternMemoryConstraints]
             Destination memory constraints for each pattern.
         schedule : List[SubGraph]
             List of computation patterns in the schedule.
@@ -1460,15 +1460,15 @@ class Tiler():
 
         Parameters
         ----------
-        tilerModel : TilerModel
+        tiler_model : TilerModel
             The constraint model.
         ctxt : NetworkContext
             Network context containing buffer information.
         schedule : List[SubGraph]
             List of computation patterns in the schedule.
-        layerBinding : OrderedDict[str, ONNXLayer]
+        layer_binding : OrderedDict[str, ONNXLayer]
             Mapping from node names to their layer implementations.
-        targetMemoryLevelMapping : TargetMemoryLevelMapping
+        target_memory_level_mapping : TargetMemoryLevelMapping
             Mapping defining which memory levels to use for each tensor.
 
         Returns
@@ -1564,15 +1564,15 @@ class Tiler():
 
         Parameters
         ----------
-        tilerModel : TilerModel
+        tiler_model : TilerModel
             The constraint model.
         ctxt : NetworkContext
             Network context containing buffer information.
-        layerBinding : OrderedDict[str, ONNXLayer]
+        layer_binding : OrderedDict[str, ONNXLayer]
             Mapping from node names to their layer implementations.
         step : gs.Node
             The computation node being analyzed.
-        targetMemoryLevelMapping : TargetMemoryLevelMapping
+        target_memory_level_mapping : TargetMemoryLevelMapping
             Mapping defining which memory levels to use for each tensor.
 
         Returns
@@ -1651,7 +1651,7 @@ class Tiler():
         ----------
         ctxt : NetworkContext
             Network context containing buffer information.
-        defaultMemoryLevel : str
+        default_memory_level : str
             Name of the default memory level to check against.
 
         Returns
@@ -1677,7 +1677,7 @@ class Tiler():
 
         Parameters
         ----------
-        tilingSolution : TilingSolution
+        tiling_solution : TilingSolution
             The tiling solution to validate.
 
         Raises
@@ -1712,7 +1712,7 @@ class Tiler():
 
         Parameters
         ----------
-        memoryMap : Dict[str, List[List[MemoryBlock]]]
+        memory_map : Dict[str, List[List[MemoryBlock]]]
             The memory map to validate.
         graph : gs.Graph
             The computation graph.
@@ -1768,7 +1768,7 @@ class TilerDeployerWrapper(NetworkDeployerWrapper):
     ----------
     deployer : Union[MemoryLevelAwareDeployer, MemoryDeployerWrapper]
         The base deployer to wrap with tiling capabilities.
-    tilerCls : Type[Tiler], optional
+    tiler_cls : Type[Tiler], optional
         The tiler class to use, by default Tiler.
 
     Attributes
@@ -1798,11 +1798,11 @@ class TilerDeployerWrapper(NetworkDeployerWrapper):
         ----------
         deployer : Union[MemoryLevelAwareDeployer, MemoryDeployerWrapper]
             The base deployer to wrap.
-        tilerCls : Type[Tiler], optional
+        tiler_cls : Type[Tiler], optional
             The tiler class to instantiate, by default Tiler.
-        testName : Optional[str], optional
+        test_name : Optional[str], optional
             Optional name for the test case, used for file naming. Defaults to None.
-        workDir : Optional[str], optional
+        work_dir : Optional[str], optional
             Optional working directory for temporary files. Defaults to None.
         """
         super().__init__(deployer)
@@ -1838,17 +1838,17 @@ class TilerDeployerWrapper(NetworkDeployerWrapper):
 
         Parameters
         ----------
-        tilingSolution : Optional[TilingSolution], optional
+        tiling_solution : Optional[TilingSolution], optional
             Pre-computed tiling solution to use instead of computing one.
             If None, the solution will be computed automatically.
-        memoryMap : Optional[MemoryMap], optional
+        memory_map : Optional[MemoryMap], optional
             Pre-computed memory map to use instead of computing one.
             If None, the memory map will be computed automatically.
 
         Raises
         ------
         AssertionError
-            If only one of tilingSolution or memoryMap is provided,
+            If only one of tiling_solution or memory_map is provided,
             if MiniMalloc is used with non-layer-wise tiling,
             or if tensors are not uniformly allocated when using MiniMalloc.
 
@@ -1954,9 +1954,9 @@ def tiling_ready_node_bindings(node_bindings: list[NodeBinding], tile_constraint
 
     Parameters
     ----------
-    nodeBindings : List[NodeBinding]
+    node_bindings : List[NodeBinding]
         List of node bindings to make tiling-ready.
-    tileConstraint : TileConstraint
+    tile_constraint : TileConstraint
         The tile constraint to attach to each binding.
 
     Returns
@@ -1968,7 +1968,7 @@ def tiling_ready_node_bindings(node_bindings: list[NodeBinding], tile_constraint
     -----
     The function creates deep copies to avoid modifying the original
     node bindings. Each template in the copied bindings gets the
-    tileConstraint attribute set.
+    tile_constraint attribute set.
 
     Examples
     --------

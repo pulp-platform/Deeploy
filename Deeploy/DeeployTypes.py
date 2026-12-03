@@ -94,11 +94,11 @@ class NodeTemplate():
 
         Parameters
         ----------
-        templateStr : str
+        template_str : str
             Mako template string. If tiling is supposed to be
             supported, this template string may only contain direct
             expressions that get added by either the operator's parser
-            or the `alignToContext` method.
+            or the `align_to_context` method.
 
         """
         self.template = _Template(template_str, strict_undefined = True)
@@ -127,13 +127,13 @@ class NodeTemplate():
         ----------
         ctxt : NetworkContext
             Current NetworkContext. Modifying is allowed within this method.
-        operatorRepresentation : OperatorRepresentation
+        op_repr : OperatorRepresentation
             Current node representation. Modifying is allowed within this method.
 
         Returns
         -------
         Tuple[NetworkContext, OperatorRepresentation, List[str]]
-            Tuple of the updated NetworkContext, operatorRepresentation and a list of
+            Tuple of the updated NetworkContext, op_repr and a list of
             the names of hoisted transient buffers
 
 
@@ -149,7 +149,7 @@ class NodeTemplate():
         ----------
         ctxt : NetworkContext
             Current NetworkContext
-        operatorRepresentation : OperatorRepresentation
+        op_repr : OperatorRepresentation
             The parser's node representation
 
         Returns
@@ -172,7 +172,7 @@ class NodeTemplate():
         ----------
         ctxt : NetworkContext
             Current NetworkContext
-        operatorRepresentation : OperatorRepresentation
+        op_repr : OperatorRepresentation
             The parser's node representation
 
         Returns
@@ -201,7 +201,7 @@ class NodeTemplate():
 
         Parameters
         ----------
-        operatorRepresentation : The parser's node representation
+        op_repr : The parser's node representation
 
         Returns
         -------
@@ -213,7 +213,7 @@ class NodeTemplate():
         KeyError
             Raises an error whenever an expression in the
             `NodeTemplate`'s templateString is not matched against the
-            available expressions in the `operatorRepresentation`
+            available expressions in the `op_repr`
 
         """
         call_stack = ""
@@ -629,10 +629,10 @@ class NetworkContext():
 
         Parameters
         ----------
-        folderPath : str
+        folder_path : str
             Path to the location where this pickled context should be
             saved
-        fileName : str
+        file_name : str
             Name of the pickled context file
 
         Raises
@@ -652,13 +652,13 @@ class NetworkContext():
 
     @staticmethod
     def import_network_context(folder_path, file_name):
-        """Imports a pickled NetworkContext that was saved using exportNetworkContext
+        """Imports a pickled NetworkContext that was saved using export_network_context
 
         Parameters
         ----------
-        folderPath : str
+        folder_path : str
             Path to the location where the pickled context is stored
-        fileName : str
+        file_name : str
             Name of the pickled context file
 
         Raises
@@ -933,9 +933,9 @@ class NetworkContext():
 
         Parameters
         ----------
-        constBuf : ConstantBuffer
+        const_buf : ConstantBuffer
             ConstantBuffer to hoist
-        pointerType : Type[Pointer]
+        pointer_type : Type[Pointer]
             Pointer class to assign to the constant buffer
 
         Returns
@@ -990,7 +990,7 @@ class NetworkContext():
 
         A constant tensor may be consumed by multiple nodes: ``constant.outputs``
         lists its consumers, not separate tensor values. ``NodeParser.parseInputs``
-        registers the tensor once and records each consumer with ``addUser``.
+        registers the tensor once and records each consumer with ``add_user``.
 
         Parameters
         ----------
@@ -1095,7 +1095,7 @@ class NodeParser():
                         ctxt: NetworkContext,
                         node: gs.Node,
                         channels_first: bool = True) -> tuple[NetworkContext, bool]:
-        """Parses the node's input and output tensors, and adds them to its operatorRepresentation. May also be used to assert certain input- and output-level characteristics like correct dimensions.
+        """Parses the node's input and output tensors, and adds them to its op_repr. May also be used to assert certain input- and output-level characteristics like correct dimensions.
 
         Parameters
         ----------
@@ -1206,7 +1206,7 @@ class NodeParser():
             Node to be parsed
         default_channels_first : bool
             The default `channels_first` value if none is provided by the node's attributes
-        ioParse : bool
+        io_parse : bool
             Flag to indicate whether to go through IO parsing or not
 
         Returns
@@ -1269,8 +1269,8 @@ class NodeTypeChecker():
         inputs : List[VariableBuffer]
             Ordered list of operator inputs to be used for inferring
             the output type
-        operatorRepresentation : OperatorRepresentation
-            NodeParser's operatorRepresentation
+        op_repr : OperatorRepresentation
+            NodeParser's op_repr
 
         Returns
         -------
@@ -1290,8 +1290,8 @@ class NodeTypeChecker():
             Current NetworkContext
         node : gs.Node
             Node whose outputs should be annotated
-        operatorRepresentation : OperatorRepresentation
-            NodeParser's operatorRepresentation
+        op_repr : OperatorRepresentation
+            NodeParser's op_repr
 
         Returns
         -------
@@ -1377,8 +1377,8 @@ class NodeTypeChecker():
             Current NetworkContext
         node : gs.Node
             Operator whose inputs and outputs should be considered
-        operatorRepresentation : OperatorRepresentation
-            The NodeParser's operatorRepresentation
+        op_repr : OperatorRepresentation
+            The NodeParser's op_repr
 
         """
         env = [node.name for node in node.inputs + node.outputs]
@@ -1397,8 +1397,8 @@ class NodeTypeChecker():
             Current NetworkContext
         node : gs.Node
             Node that should be used for type inference
-        operatorRepresentation : OperatorRepresentation
-            The NodeParser's operatorRepresentation
+        op_repr : OperatorRepresentation
+            The NodeParser's op_repr
 
         Returns
         -------
@@ -1436,8 +1436,8 @@ class ExecutionBlock():
 
         Parameters
         ----------
-        codeSnippet : Optional[CodeSnippet]
-            NodeTemplate + operatorRepresentation combination that makes up this
+        code_snippet : Optional[CodeSnippet]
+            NodeTemplate + op_repr combination that makes up this
             ExecutionBlock
         """
         if operator_code_snippet is not None:
@@ -1456,7 +1456,7 @@ class ExecutionBlock():
         ----------
         template : NodeTemplate
             NodeTemplate that represents the code snippet to be added
-        operatorRepresentation : OperatorRepresentation
+        op_repr : OperatorRepresentation
             Dictionary that holds all expressions to generate code
             from the template
 
@@ -1471,7 +1471,7 @@ class ExecutionBlock():
         ----------
         template : NodeTemplate
             NodeTemplate that represents the code snippet to be added
-        operatorRepresentation : OperatorRepresentation
+        op_repr : OperatorRepresentation
             Dictionary that holds all expressions to generate code
             from the template
 
@@ -1480,7 +1480,7 @@ class ExecutionBlock():
         self.code_snippets.append(CodeSnippet(template, op_repr))
 
     def hoisting(self, ctxt: NetworkContext, **kwargs) -> tuple[NetworkContext, list[str]]:
-        """Helper function to run the underlying NodeTemplate's hooks to add TransientBuffers into the NetworkContext and call their alignToContext methods
+        """Helper function to run the underlying NodeTemplate's hooks to add TransientBuffers into the NetworkContext and call their align_to_context methods
 
         Parameters
         ----------
@@ -1582,7 +1582,7 @@ class NodeBinding():
         return self._node_name
 
     def early_binding(self, ctxt: NetworkContext, node: gs.Node, op_repr: OperatorRepresentation) -> NetworkContext:
-        """Initializes the executionBlock with the NodeTemplate
+        """Initializes the execution_block with the NodeTemplate
 
         Parameters
         ----------
@@ -1590,8 +1590,8 @@ class NodeBinding():
             Current NetworkContext
         node : gs.Node
             The operator this NodeBinding is associated with
-        operatorRepresentation : OperatorRepresentation
-            The NodeParser's operatorRepresentation
+        op_repr : OperatorRepresentation
+            The NodeParser's op_repr
 
         Returns
         -------
@@ -1613,8 +1613,8 @@ class NodeBinding():
             Current NetworkContext
         node : gs.Node
             The node to be typechecked
-        operatorRepresentation : OperatorRepresentation
-            The NodeParser's operatorRepresentation
+        op_repr : OperatorRepresentation
+            The NodeParser's op_repr
 
         Returns
         -------
@@ -1635,7 +1635,7 @@ class NodeBinding():
 
     def bind(self, ctxt: NetworkContext, node: gs.Node,
              op_repr: OperatorRepresentation) -> tuple[NetworkContext, list[str], bool]:
-        """Initializes the executionBlock and hoist all necessary transient buffers of the underlying NodeTemplate
+        """Initializes the execution_block and hoist all necessary transient buffers of the underlying NodeTemplate
 
         Parameters
         ----------
@@ -1643,8 +1643,8 @@ class NodeBinding():
             Current NetworkContext
         node : gs.Node
             The node that should be bound
-        operatorRepresentation : OperatorRepresentation
-            The NodeParser's operatorRepresentation
+        op_repr : OperatorRepresentation
+            The NodeParser's op_repr
         Returns
         -------
         Tuple[NetworkContext, List[str], bool]
@@ -1661,7 +1661,7 @@ class NodeBinding():
         return new_ctxt, [], True
 
     def code_transform(self, ctxt: NetworkContext, verbose: CodeGenVerbosity = _no_verbosity):
-        """Applies the CodeTransformer's passes on the executionBlock
+        """Applies the CodeTransformer's passes on the execution_block
 
         Parameters
         ----------
@@ -1676,7 +1676,7 @@ class NodeBinding():
         return ctxt
 
     def generate(self, ctxt: NetworkContext) -> list[str]:
-        """Generates C Code from the encapsulated executionBlock
+        """Generates C Code from the encapsulated execution_block
 
         Parameters
         ----------
@@ -1759,13 +1759,13 @@ class NodeMapper():
         self.bound = False
 
     def reset_discarded_bindings(self):
-        """Reset the discardedBindings set
+        """Reset the discarded_bindings set
 
         """
         self.discarded_bindings = set()
 
     def type_check(self, ctxt: NetworkContext, node: gs.Graph) -> tuple[NetworkContext, bool]:
-        """Tries to elect a binder object whose typeChecker allows the node configuration
+        """Tries to elect a binder object whose type_checker allows the node configuration
 
         Parameters
         ----------
@@ -1802,7 +1802,7 @@ class NodeMapper():
     # Don't override this. This should annotate the output node with the correct data type
     # SCHEREMO: Currently simply binds the first viable binding
     def bind(self, ctxt: NetworkContext, node: gs.Node) -> tuple[NetworkContext, list[str], bool]:
-        """Invokes the binder's bind method to setup the executionBlock and buffer hoisting
+        """Invokes the binder's bind method to setup the execution_block and buffer hoisting
 
         Parameters
         ----------
@@ -1884,12 +1884,12 @@ class ONNXLayer():
 
         Parameters
         ----------
-        inputShapes : Shape
+        input_shapes : Shape
             Graph-level input shape
-        outputShapes : Shape
+        output_shapes : Shape
             Graph-level output shapes
-        operatorRepresentation : OperatorRepresentation
-            The node's operatorRepresentation
+        op_repr : OperatorRepresentation
+            The node's op_repr
         channels_first : bool
             Whether this operator's data layout is in CxHxW (true) or
             HxWxC (false) layout
@@ -2070,7 +2070,7 @@ class ONNXLayer():
         return None
 
     def type_check(self, ctxt: NetworkContext) -> tuple[NetworkContext, bool]:
-        """Invokes the mapper's typeCheck method
+        """Invokes the mapper's type_check method
 
         Parameters
         ----------
@@ -2290,7 +2290,7 @@ class NetworkOptimizer(TopologyOptimizer):
 
 
 class CodeTransformationPass():
-    """Pass Object to update code generation; may either modify an executionBlock's existing code snippets or add new code snippets to an executionBlock
+    """Pass Object to update code generation; may either modify an execution_block's existing code snippets or add new code snippets to an execution_block
     """
 
     def __init__(self):
@@ -2307,7 +2307,7 @@ class CodeTransformationPass():
         ----------
         ctxt : NetworkContext
             Current NetworkContext
-        executionBlock : ExecutionBlock
+        execution_block : ExecutionBlock
             ExecutionBlock whose code you'd like to transform
         name : str
             Graph node name of the operator being targetted
@@ -2342,7 +2342,7 @@ class CodeTransformation():
         ----------
         ctxt : NetworkContext
             Current NetworkContext
-        executionBlock : ExecutionBlock
+        execution_block : ExecutionBlock
             ExecutionBlock whose code you'd like to transform
         name : str
             Graph node name of the operator being targetted
@@ -2376,11 +2376,11 @@ class DeploymentEngine():
         ----------
         name : str
             Name of this compute engine; must be unique per deployemnt
-        Mapping : Dict[str, Union[ONNXLayer, Callable[[gs.Node], Any]]]
+        mapping : Dict[str, Union[ONNXLayer, Callable[[gs.Node], Any]]]
             Mapping between operator names and ONNXLayer implementations
-        initCode : str
+        init_code : str
             Static initialization code for this engine
-        includeList : List[str]
+        include_list : List[str]
             List of header files to be included with `#include` directives
 
         """
@@ -2424,16 +2424,16 @@ class DeploymentPlatform():
         ----------
         engines : List[DeploymentEngine]
             List of all available non-host engines
-        variableBuffer : Type[VariableBuffer]
+        variable_buffer : Type[VariableBuffer]
             VariableBuffer subclass with correctly set allocation and
             deallocation templates
-        constantBuffer : Type[ConstantBuffer]
+        constant_buffer : Type[ConstantBuffer]
             ConstantBuffer subclass with correctly set allocation and
             deallocation templates
-        structBuffer : Type[StructBuffer]
+        struct_buffer : Type[StructBuffer]
             StructBuffer subclass with correctly set allocation and
             deallocation templates
-        transientBuffer : Type[TransientBuffer]
+        transient_buffer : Type[TransientBuffer]
             TransientBuffer subclass with correctly set allocation and
             deallocation templates
 
@@ -2476,14 +2476,14 @@ class NetworkContainer():
             Neural network graph to be deployed
         platform : DeploymentPlatform
             DeploymentPlatform being targetted
-        inputTypes : Dict[str, Type[Pointer]]
+        input_types : Dict[str, Type[Pointer]]
             DataType for each global network input
         scheduler : Callable[[gs.Graph], Schedule]
             Callable that ingests the graph and returns a list of
             operators to execute
         name : str
             Prefix to use in deployment to uniquify tensor names
-        deeployStateDir : str
+        deeploy_state_dir : str
             Path to a directory to dump intermediate outputs
 
 
@@ -3201,9 +3201,9 @@ class NetworkContainer():
 
         Parameters
         ----------
-        folderPath : str
+        folder_path : str
             path to directory where to save context and graph
-        fileName : str
+        file_name : str
             prefix to use when saving artifacts
 
         """
@@ -3228,9 +3228,9 @@ class NetworkContainer():
 
         Parameters
         ----------
-        folderPath : str
+        folder_path : str
             Path to the artifact directory
-        fileName : str
+        file_name : str
             prefix of the saved artifacts
 
         """
@@ -3258,11 +3258,11 @@ class NetworkDeployer(NetworkContainer):
         graph : gs.Graph
             The raw neural network graph to be deployed, e.g. an output
             from Quantlib
-        deploymentPlatform : DeploymentPlatform
+        deployment_platform : DeploymentPlatform
             The target deployment platform
-        inputTypes : Dict[str, Type[Pointer]]
+        input_types : Dict[str, Type[Pointer]]
             A mapping of global network inputs to Deeploy datatypes
-        loweringOptimizer : TopologyOptimizer
+        lowering_optimizer : TopologyOptimizer
             A topology optimizer used to transform the network into a
             representation that can be mapped to NodeMappers
         scheduler : Callable[[gs.Graph], Schedule]
@@ -3274,7 +3274,7 @@ class NetworkDeployer(NetworkContainer):
         default_channels_first : bool
             Whether data layout is CxHxW, i.e. channels are first, or
             HxWxC, i.e. channels are last
-        deeployStateDir : str
+        deeploy_state_dir : str
             Directory where intermediate states are saved
 
 

@@ -354,7 +354,7 @@ class MulLayer(SingleOperationPerElementLayer):
     """Mul with the subset of ONNX broadcasting that the Mul kernels implement.
 
     The kernels index each operand either element-wise (``X[i]`` for ``i < size``) or as a single scalar (``X[0]``),
-    so ``computeShapes`` never gives an operand a shape with more elements than it actually stores:
+    so ``compute_shapes`` never gives an operand a shape with more elements than it actually stores:
 
     - an operand with as many elements as the output is relabeled to the output shape (same data, same layout);
     - a single-element operand is relabeled to ``(1,)``;
@@ -705,9 +705,9 @@ class ConvTransposeLayer(ONNXLayer):
     def compute_shapes(self, input_shapes: Shape, output_shapes: Shape, op_repr, channels_first) -> tuple[Shape, Shape]:
         """
         Infers output shapes for ConvTranspose using only static info.
-        - inputShapes[0]: input tensor shape (e.g., [N, C_in, W] for 1D, [N, C_in, H, W] for 2D)
-        - inputShapes[1]: weight tensor shape (e.g., [C_in, C_out // group, kW] for 1D)
-        - outputShapes[0]: output tensor shape (to be updated)
+        - input_shapes[0]: input tensor shape (e.g., [N, C_in, W] for 1D, [N, C_in, H, W] for 2D)
+        - input_shapes[1]: weight tensor shape (e.g., [C_in, C_out // group, kW] for 1D)
+        - output_shapes[0]: output tensor shape (to be updated)
         """
         assert channels_first, "ConvTransposeLayer only supports channels_first (NCHW) layout: " \
             "there is no NHWC lowering pass for ConvTranspose, and ConvTransposeParser/computeOps assume NCHW indexing."

@@ -11,10 +11,10 @@ MLIR generation is split into two phases orchestrated by
 :class:`MLIRCodeTransformation`:
 
 1. **Device phase** — inside ``@aie_d.device(npu2)``: for each operator,
-   run ``devicePasses`` (ObjectFifo creation, external-kernel
+   run ``device_passes`` (ObjectFifo creation, external-kernel
    declaration) then call ``template.emit()`` (compute core only).
 2. **Runtime-sequence phase** — inside ``@aiex_d.runtime_sequence``:
-   for each operator, run ``runtimeSequencePasses`` (DMA configuration).
+   for each operator, run ``runtime_sequence_passes`` (DMA configuration).
 """
 
 from __future__ import annotations
@@ -86,7 +86,7 @@ class XDNA2Deployer(SignPropDeployer):
            declaration), then calls ``template.emit()`` (compute core).
         2. **Runtime-sequence phase** — opens an
            ``@aiex_d.runtime_sequence`` block, sets
-           ``runtimeSequenceArgs`` on each block, then runs
+           ``runtime_sequence_args`` on each block, then runs
            runtime-sequence passes (DMA configuration).
 
         Returns

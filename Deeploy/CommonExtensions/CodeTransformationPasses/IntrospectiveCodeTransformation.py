@@ -104,9 +104,9 @@ class IntrospectiveCodeTransformationMixIn():
 
         Parameters
         ----------
-        parseTree : TemplateNode
+        parse_tree : TemplateNode
             The parse tree to modify.
-        ptrName : str
+        ptr_name : str
             The name of the pointer to index.
         index : str
             The index to use.
@@ -140,7 +140,7 @@ class IntrospectiveCodeTransformationMixIn():
         ----------
         template : Template
             The template to modify.
-        varNames : List[str]
+        var_names : List[str]
             The variable names to index.
         index : str
             The index to use.
@@ -158,9 +158,9 @@ class IntrospectiveCodeTransformationMixIn():
 
         Parameters
         ----------
-        parseTree : TemplateNode
+        parse_tree : TemplateNode
             The parse tree to modify.
-        ptrName : str
+        ptr_name : str
             The name of the pointer to dereference.
 
         Returns
@@ -183,13 +183,13 @@ class IntrospectiveCodeTransformationMixIn():
         """Dereference the specified variables in the given template.
 
         This function modifies the provided template in place by dereferencing
-        the variables listed in `varNames`. The template is modified in place.
+        the variables listed in `var_names`. The template is modified in place.
 
         Parameters
         ----------
         template : Template
             The template object to be modified.
-        varNames : list of str
+        var_names : list of str
             List of variable names to dereference within the template.
         """
         if len(var_names) == 0:
@@ -210,11 +210,11 @@ class IntrospectiveCodeTransformationMixIn():
         ----------
         ctxt : NetworkContext
             The network context.
-        executionBlock : ExecutionBlock, optional
+        execution_block : ExecutionBlock, optional
             The execution block.
-        unrollStructs : bool, optional
+        unroll_structs : bool, optional
             Whether to unroll structs.
-        includeGlobalReferences : bool, optional
+        include_global_references : bool, optional
             Whether to include global references.
 
         Returns
@@ -245,7 +245,7 @@ class IntrospectiveCodeTransformationMixIn():
         ----------
         ctxt : NetworkContext
             The network context.
-        nameList : List[str]
+        name_list : List[str]
             The list of context names to order.
 
         Returns
@@ -270,13 +270,13 @@ class IntrospectiveCodeTransformationMixIn():
         ----------
         ctxt : NetworkContext
             The network context.
-        operatorRepresentation : OperatorRepresentation
+        op_repr : OperatorRepresentation
             The operator representation mapping expressions to their representations.
         template : Template
             The template to extract expressions from.
-        unrollStructs : bool, optional
+        unroll_structs : bool, optional
             Whether to recursively unroll struct references. Defaults to False.
-        includeGlobalReferences : bool, optional
+        include_global_references : bool, optional
             Whether to include global references in the result. Defaults to False.
 
         Returns

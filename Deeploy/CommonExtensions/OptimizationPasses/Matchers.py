@@ -85,9 +85,9 @@ class SubgraphMatcher:
 
         Parameters
         ----------
-        patternNode : gs.Node
+        pattern_node : gs.Node
             The pattern node whose operation type serves as the match criterion.
-        graphNode : gs.Node
+        graph_node : gs.Node
             The target graph node to check for a match.
 
         Returns

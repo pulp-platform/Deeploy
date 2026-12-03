@@ -50,7 +50,7 @@ class ProfilingCodeGeneration(CodeTransformationPass):
         ctxt : NetworkContext
             The network context for code generation. This parameter is passed
             through unchanged as cycle measurement doesn't modify the context.
-        executionBlock : ExecutionBlock
+        execution_block : ExecutionBlock
             The execution block to instrument with cycle measurement code.
             The original block remains unchanged, with profiling code added
             around it.

@@ -75,7 +75,7 @@ class SnitchRQGEMMParser(RQGEMMParser):
 
 
 class SnitchRMSNormParser(iRMSNormParser):
-    """FP32 RMSNorm parser. Inherits parseNodeCtxt from iRMSNormParser."""
+    """FP32 RMSNorm parser. Inherits parse_node_ctxt from iRMSNormParser."""
 
     def parse_node(self, node: gs.Node) -> bool:
         if node.op != 'RMSNorm':
@@ -94,7 +94,7 @@ class SnitchRMSNormParser(iRMSNormParser):
 
 
 class SnitchHardSwishParser(iHardswishParser):
-    """FP32 HardSwish parser. Inherits parseNodeCtxt from iHardswishParser."""
+    """FP32 HardSwish parser. Inherits parse_node_ctxt from iHardswishParser."""
 
     def parse_node(self, node: gs.Node) -> bool:
         if node.op != 'HardSwish':

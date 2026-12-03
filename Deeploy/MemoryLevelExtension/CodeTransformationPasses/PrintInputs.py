@@ -20,7 +20,7 @@ class _MemoryAwareGeneration():
 
     Parameters
     ----------
-    memoryHierarchyRegex : str, optional
+    memory_hierarchy_regex : str, optional
         A regular expression pattern to match against buffer memory levels.
         If None, only buffers without memory level annotations are included.
 
@@ -48,7 +48,7 @@ class _MemoryAwareGeneration():
 
         Parameters
         ----------
-        memoryHierarchyRegex : str, optional
+        memory_hierarchy_regex : str, optional
             A regular expression pattern to match against buffer memory levels.
             If None, only buffers without memory level annotations are included.
         """
@@ -135,7 +135,7 @@ class MemoryAwarePrintInputGeneration(_MemoryAwareGeneration, PrintInputGenerati
         ----------
         ctxt : NetworkContext
             The network context containing buffer and type information.
-        executionBlock : ExecutionBlock
+        execution_block : ExecutionBlock
             The execution block to instrument with filtered input printing code.
         name : str
             The name of the operation being instrumented.
@@ -209,7 +209,7 @@ class MemoryAwarePrintOutputGeneration(_MemoryAwareGeneration, PrintOutputGenera
         ----------
         ctxt : NetworkContext
             The network context containing buffer and type information.
-        executionBlock : ExecutionBlock
+        execution_block : ExecutionBlock
             The execution block to instrument with filtered output printing code.
         name : str
             The name of the operation being instrumented.
@@ -289,7 +289,7 @@ class MemoryAwarePrintConstantGeneration(_MemoryAwareGeneration, PrintConstantGe
         ----------
         ctxt : NetworkContext
             The network context containing buffer and type information.
-        executionBlock : ExecutionBlock
+        execution_block : ExecutionBlock
             The execution block to instrument with filtered constant printing code.
         name : str
             The name of the operation being instrumented.

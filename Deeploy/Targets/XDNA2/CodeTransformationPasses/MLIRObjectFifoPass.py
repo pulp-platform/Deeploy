@@ -3,11 +3,11 @@
 # SPDX-License-Identifier: Apache-2.0
 """Device-phase pass that creates ObjectFifos and declares external kernels.
 
-Given an :class:`MLIRExecutionBlock` with ``computeTile``, ``shimTile``,
-``operatorRepresentation``, and (optionally) ``patternMemoryConstraint``,
+Given an :class:`MLIRExecutionBlock` with ``compute_tile``, ``shim_tile``,
+``op_repr``, and (optionally) ``pattern_memory_constraint``,
 this pass:
 
-1. Derives ``tileSize`` and ``numTiles`` (from tiling solver or fallback).
+1. Derives ``tile_size`` and ``num_tiles`` (from tiling solver or fallback).
 2. Creates one ``aie_d.object_fifo`` per input tensor (shim → compute)
    and one per output tensor (compute → shim), all with depth 2
    (double-buffering).
@@ -65,21 +65,21 @@ class MLIRObjectFifoPass(MLIRCodeTransformationPass):
 
     Parameters
     ----------
-    inputTensorKeys : list of str
-        Keys in ``operatorRepresentation`` that name input tensors
+    input_tensor_keys : list of str
+        Keys in ``op_repr`` that name input tensors
         (e.g. ``['data_in_1', 'data_in_2']``).
-    outputTensorKeys : list of str
+    output_tensor_keys : list of str
         Keys that name output tensors (e.g. ``['data_out']``).
-    kernelFuncName : str
+    kernel_func_name : str
         Symbol name of the external AIE kernel function.
-    kernelObjFile : str
+    kernel_obj_file : str
         Object file to link with the AIE core (e.g. ``"add.o"``).
-    kernelArgTypes : callable, optional
+    kernel_arg_types : callable, optional
         A callable ``(tile_memref_type) -> list[ir.Type]`` that returns
         the kernel's argument types.  Defaults to
         ``[tile_ty, tile_ty, tile_ty, i32]`` (suitable for binary
         elementwise ops).
-    fifoDepth : int
+    fifo_depth : int
         ObjectFifo depth (default 2 for double-buffering).
     """
 

@@ -80,10 +80,10 @@ class PrintInputGeneration(CodeTransformationPass, IntrospectiveCodeTransformati
         dict or None
             A dictionary containing template variables if the tensor should
             be printed, None otherwise. The dictionary includes:
-            - bufferName: The name of the buffer reference
+            - buffer_name: The name of the buffer reference
             - bufferType: The data type of the buffer
             - bufferShape: The shape/dimensions of the buffer
-            - nodeName: The operation name
+            - node_name: The operation name
 
         Notes
         -----
@@ -120,7 +120,7 @@ class PrintInputGeneration(CodeTransformationPass, IntrospectiveCodeTransformati
         ----------
         ctxt : NetworkContext
             The network context containing buffer and type information.
-        executionBlock : ExecutionBlock
+        execution_block : ExecutionBlock
             The execution block to instrument with input printing code.
         name : str
             The name of the operation being instrumented, used for filtering
@@ -202,10 +202,10 @@ class PrintOutputGeneration(CodeTransformationPass, IntrospectiveCodeTransformat
         dict or None
             A dictionary containing template variables if the tensor should
             be printed, None otherwise. The dictionary includes:
-            - bufferName: The name of the buffer reference
+            - buffer_name: The name of the buffer reference
             - bufferType: The data type of the buffer
             - bufferShape: The shape/dimensions of the buffer
-            - nodeName: The operation name
+            - node_name: The operation name
 
         Notes
         -----
@@ -246,7 +246,7 @@ class PrintOutputGeneration(CodeTransformationPass, IntrospectiveCodeTransformat
         ----------
         ctxt : NetworkContext
             The network context containing buffer and type information.
-        executionBlock : ExecutionBlock
+        execution_block : ExecutionBlock
             The execution block to instrument with output printing code.
         name : str
             The name of the operation being instrumented, used for filtering
@@ -328,10 +328,10 @@ class PrintConstantGeneration(CodeTransformationPass, IntrospectiveCodeTransform
         dict or None
             A dictionary containing template variables if the tensor should
             be printed, None otherwise. The dictionary includes:
-            - bufferName: The name of the buffer reference
+            - buffer_name: The name of the buffer reference
             - bufferType: The data type of the buffer
             - bufferShape: The shape/dimensions of the buffer
-            - nodeName: The operation name
+            - node_name: The operation name
 
         Notes
         -----
@@ -365,7 +365,7 @@ class PrintConstantGeneration(CodeTransformationPass, IntrospectiveCodeTransform
         ----------
         ctxt : NetworkContext
             The network context containing buffer and type information.
-        executionBlock : ExecutionBlock
+        execution_block : ExecutionBlock
             The execution block to instrument with constant printing code.
         name : str
             The name of the operation being instrumented.

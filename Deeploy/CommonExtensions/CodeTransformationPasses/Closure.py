@@ -71,9 +71,9 @@ class ClosureExecutionBlock(ExecutionBlock):
 
         Parameters
         ----------
-        nodeTemplate : NodeTemplate, optional
+        node_template : NodeTemplate, optional
             The node template for this execution block. Default is None.
-        closureBlock : ExecutionBlock, optional
+        closure_block : ExecutionBlock, optional
             The execution block to be wrapped in a closure. Default is None.
         """
         super().__init__(node_template)
@@ -95,7 +95,7 @@ class ClosureExecutionBlock(ExecutionBlock):
         Notes
         -----
         This property handles nested closures by recursively calling
-        baseBlock until a non-ClosureExecutionBlock is found.
+        base_block until a non-ClosureExecutionBlock is found.
         """
         if isinstance(self.closure_block, ClosureExecutionBlock):
             return self.closure_block.base_block
@@ -135,15 +135,15 @@ class ClosureGeneration(CodeTransformationPass, IntrospectiveCodeTransformationM
 
         Parameters
         ----------
-        closureCallTemplate : NodeTemplate, optional
+        closure_call_template : NodeTemplate, optional
             Template for generating closure function calls. Default is the
             global _closureCallTemplate.
-        closureSuffix : str, optional
+        closure_suffix : str, optional
             Suffix to append to closure function names. Default is "_closure".
         writeback : bool, optional
             Whether to generate writeback code for closure arguments.
             Default is True.
-        generateStruct : bool, optional
+        generate_struct : bool, optional
             Whether to generate argument structure definitions. Default is True.
         """
         super().__init__()
@@ -168,14 +168,14 @@ class ClosureGeneration(CodeTransformationPass, IntrospectiveCodeTransformationM
         ----------
         ctxt : NetworkContext
             The network context containing buffer information.
-        executionBlock : ExecutionBlock
+        execution_block : ExecutionBlock
             The execution block to analyze for dynamic references.
 
         Notes
         -----
         This method populates the following instance attributes:
-        - closureStructArgType: The struct class type for closure arguments
-        - closureStructArgs: The struct instance with argument mappings
+        - closure_struct_arg_type: The struct class type for closure arguments
+        - closure_struct_args: The struct instance with argument mappings
 
         The method handles different buffer types:
         - TransientBuffer: Mapped to void pointers
@@ -215,7 +215,7 @@ class ClosureGeneration(CodeTransformationPass, IntrospectiveCodeTransformationM
         ----------
         ctxt : NetworkContext
             The network context to modify with global definitions.
-        nodeName : str
+        node_name : str
             The name of the node for tracking dependencies.
 
         Returns
@@ -265,9 +265,9 @@ class ClosureGeneration(CodeTransformationPass, IntrospectiveCodeTransformationM
         ----------
         ctxt : NetworkContext
             The network context for code generation.
-        executionBlock : ExecutionBlock
+        execution_block : ExecutionBlock
             The original execution block to wrap with closure calls.
-        nodeName : str
+        node_name : str
             The name of the node for struct generation.
 
         Returns
@@ -320,7 +320,7 @@ class ClosureGeneration(CodeTransformationPass, IntrospectiveCodeTransformationM
         ----------
         ctxt : NetworkContext
             The network context containing buffer and type information.
-        executionBlock : ExecutionBlock
+        execution_block : ExecutionBlock
             The execution block to transform into a closure pattern.
         name : str
             The base name for generating closure-related identifiers.

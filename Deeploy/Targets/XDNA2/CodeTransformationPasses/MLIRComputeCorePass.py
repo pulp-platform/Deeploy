@@ -7,15 +7,15 @@ This pass constructs the structural MLIR around the compute kernel:
 
 1. Opens an ``@aie_d.core`` block linked to the kernel object file.
 2. Opens an infinite outer ``scf.for`` loop (streaming).
-3. Opens an inner ``scf.for`` tiling loop (``numTiles`` iterations).
+3. Opens an inner ``scf.for`` tiling loop (``num_tiles`` iterations).
 4. Acquires input/output ObjectFifo elements.
-5. Builds a modified ``operatorRepresentation`` where tensor keys
+5. Builds a modified ``op_repr`` where tensor keys
    (e.g. ``data_in_1``) are replaced with the acquired MLIR memref
    values and ``size`` is replaced with the tile size — mirroring
    how ``TilingVariableReplacement`` rewrites buffer names for C
    backends.
-6. Calls ``template.emit(modifiedOpRepr)`` — the template only emits
-   its ``func_d.call`` using values from ``operatorRepresentation``.
+6. Calls ``template.emit(modified_op_repr)`` — the template only emits
+   its ``func_d.call`` using values from ``op_repr``.
 7. Releases all FIFO elements and closes loops.
 
 The pass is operator-agnostic: it only needs the tensor key lists and
@@ -39,16 +39,16 @@ if TYPE_CHECKING:
 class MLIRComputeCorePass(MLIRCodeTransformationPass):
     """Emit ``@aie_d.core`` with tiling loops and FIFO acquire/release.
 
-    The template stored on ``mlirBlock.template`` is called inside the
-    inner loop with a *modified* ``operatorRepresentation`` whose tensor
+    The template stored on ``mlir_block.template`` is called inside the
+    inner loop with a *modified* ``op_repr`` whose tensor
     entries point to acquired MLIR memref values instead of buffer name
     strings.
 
     Parameters
     ----------
-    inputTensorKeys : list of str
-        Keys in ``operatorRepresentation`` that name input tensors.
-    outputTensorKeys : list of str
+    input_tensor_keys : list of str
+        Keys in ``op_repr`` that name input tensors.
+    output_tensor_keys : list of str
         Keys that name output tensors.
     """
 

@@ -138,18 +138,18 @@ class Immediate(BaseType[_PythonType, _ImmediateType]):
 
     @classmethod
     def partial_order_upcast(cls, other_cls: type[Immediate]) -> bool:
-        """This method checks whether a data type (cls) can be used to represent any value that can be represented by another data type (otherCls). For more information on partial order sets and type conversion, check:https://en.wikipedia.org/wiki/Partially_ordered_set https://en.wikipedia.org/wiki/Type_conversion
+        """This method checks whether a data type (cls) can be used to represent any value that can be represented by another data type (other_cls). For more information on partial order sets and type conversion, check:https://en.wikipedia.org/wiki/Partially_ordered_set https://en.wikipedia.org/wiki/Type_conversion
 
         Parameters
         ----------
-        otherCls : Type[Immediate]
+        other_cls : Type[Immediate]
             The class you want to upcast an immediate of this cls to
 
         Returns
         -------
         bool
             Returns true if this cls can be statically promoted to
-            otherCls
+            other_cls
 
         """
         return False
@@ -453,7 +453,7 @@ class Struct(BaseType[Union[str, dict[str, _DeeployType]], _StructType]):
 
         Parameters
         ----------
-        structDict : Union[str, Struct, Dict[str, BaseType]]
+        struct_dict : Union[str, Struct, Dict[str, BaseType]]
             Either an initialized Deeploy-type struct, a string name
             refering to an intialized struct registered in the
             NetworkContext, or a full definition of the struct
@@ -464,8 +464,8 @@ class Struct(BaseType[Union[str, dict[str, _DeeployType]], _StructType]):
         Raises
         ------
         Exception
-            Raises an Exception if structDict cannot be assigned to a
-            struct of layout structTypeDict
+            Raises an Exception if struct_dict cannot be assigned to a
+            struct of layout struct_type_dict
 
         """
 
@@ -506,13 +506,13 @@ class Struct(BaseType[Union[str, dict[str, _DeeployType]], _StructType]):
 
 
 def struct_class(type_name: str, _struct_type_dict: dict[str, type[BaseType]]) -> type[Struct]:  # type: ignore
-    """Helper function to dynamically generate a Struct class from a structTypeDict definition. Used in Closure Generation to capture a closure's arguments.
+    """Helper function to dynamically generate a Struct class from a struct_type_dict definition. Used in Closure Generation to capture a closure's arguments.
 
     Parameters
     ----------
-    typeName : str
+    type_name : str
         Name of the Struct class that is being created
-    _structTypeDict : Dict[str, Type[BaseType]]
+    _struct_type_dict : Dict[str, Type[BaseType]]
         Layout of the Struct class that is being created
 
     Returns
@@ -540,8 +540,8 @@ def pointer_class(deeploy_type: _DeeployType) -> type[Pointer[BaseType]]:  # typ
 
     Parameters
     ----------
-    DeeployType : _DeeployType
-        Type of the underlying referencedType
+    deeploy_type : _DeeployType
+        Type of the underlying referenced_type
 
     Returns
     -------

@@ -12,7 +12,7 @@ class _TiledSliceTemplate(_SliceTemplate):
 
     For every axis ``k`` the kernel uses ``slice_in_dim_k`` (extent of the input buffer it reads),
     ``slice_out_dim_k`` (extent of the output tile) and ``slice_start_k`` (index of the first selected input
-    element inside that buffer). Untiled, ``alignToContext`` sets them to the full shapes and the normalized
+    element inside that buffer). Untiled, ``align_to_context`` sets them to the full shapes and the normalized
     starts; tiled, ``SliceTileConstraint`` replaces them per tile. Steps are constants and emitted as literals.
 
     The output elements are enumerated in row-major order with one linear index, which is split into

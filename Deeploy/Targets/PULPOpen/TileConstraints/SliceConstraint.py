@@ -88,9 +88,9 @@ class SliceTileConstraint(TileConstraint):
 
     @staticmethod
     def compute_input_cube_from_output_cube(output_cube: HyperRectangle, parse_dict: dict) -> HyperRectangle:
-        """Return the input bounding box of ``outputCube`` in **full-tensor** coordinates.
+        """Return the input bounding box of ``output_cube`` in **full-tensor** coordinates.
 
-        ``outputCube.offset`` must be expressed in full output coordinates. For every axis the selected
+        ``output_cube.offset`` must be expressed in full output coordinates. For every axis the selected
         input elements are ``first, first + step, ..., last`` with ``first = start + offset * step`` and
         ``last = first + (size - 1) * step``; the box spans ``min(first, last)`` and ``|last - first| + 1``.
         """
@@ -106,11 +106,11 @@ class SliceTileConstraint(TileConstraint):
     @staticmethod
     def compute_local_input_cube_from_output_cube(output_cube: HyperRectangle, parent_output_dims: tuple[int, ...],
                                                   parse_dict: dict) -> HyperRectangle:
-        """Return the input bounding box of ``outputCube`` relative to its parent **input tile**.
+        """Return the input bounding box of ``output_cube`` relative to its parent **input tile**.
 
-        ``outputCube.offset`` is relative to a parent output tile of extent ``parentOutputDims``, and the
+        ``output_cube.offset`` is relative to a parent output tile of extent ``parent_output_dims``, and the
         parent input buffer holds exactly the bounding box of that parent output tile (it was produced by
-        :meth:`computeInputCubeFromOutputCube` or by this method one level up). The slice start is therefore
+        :meth:`compute_input_cube_from_output_cube` or by this method one level up). The slice start is therefore
         already contained in the parent buffer and must not be applied again:
 
         * ``step > 0``: the parent box starts at the parent's first selected element, so the local offset is
@@ -138,8 +138,8 @@ class SliceTileConstraint(TileConstraint):
                                   op_repr: OperatorRepresentation) -> tuple[VariableReplacementScheme, TilingSchedule]:
         """Serialize the output tiles of one parent tile.
 
-        ``wrapTilingSolution`` calls this once per parent output tile, with that parent's children in
-        ``absoluteOutputCubes``. ``cube.rectangle.offset`` is relative to the parent output tile and
+        ``wrap_tiling_solution`` calls this once per parent output tile, with that parent's children in
+        ``absolute_output_cubes``. ``cube.rectangle.offset`` is relative to the parent output tile and
         ``cube.absoluteOffset`` is relative to the full output tensor. Two cases:
 
         * The parent ``data_in`` buffer is the full input tensor (first tiling level): the input cube is the
@@ -147,7 +147,7 @@ class SliceTileConstraint(TileConstraint):
         * The parent ``data_in`` buffer is itself a tile (nested tiling, e.g. L3 -> L2 -> L1): it is the
           bounding box of the parent output tile, so the input cube is computed relative to it and the start
           is not added again. The parent output extent per axis is ``max(offset + dims)`` over the children,
-          since they partition the parent (``computeTileHyperRectangles``), including partial edge tiles.
+          since they partition the parent (``compute_tile_hyper_rectangles``), including partial edge tiles.
 
         In both cases ``slice_start_k`` is local to the transferred input tile: ``0`` for ``step > 0`` (the
         box starts at the first selected element) and ``dims - 1`` for ``step < 0`` (it ends there). If the

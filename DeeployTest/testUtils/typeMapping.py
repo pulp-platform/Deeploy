@@ -83,7 +83,7 @@ def infer_type_and_offset(values: np.ndarray,
     values : np.ndarray
         The input array for which to infer the data type.
 
-    signProp : bool
+    sign_prop : bool
         Whether to consider signedness when inferring the data type.
 
     original_dtype : np.dtype, optional

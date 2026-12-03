@@ -19,9 +19,9 @@ class _ArgStructAllocateTemplate(NodeTemplate):
 
         Parameters
         ----------
-        templateStr : str
+        template_str : str
             The template string.
-        bufferName : str
+        buffer_name : str
             The name of the buffer.
         """
         super().__init__(template_str)
@@ -53,7 +53,7 @@ class ArgumentStructGeneration(CodeTransformationPass, IntrospectiveCodeTransfor
         ----------
         ctxt : NetworkContext
             The network context.
-        executionBlock : ExecutionBlock
+        execution_block : ExecutionBlock
             The execution block.
         name : str
             The name of the argument.
@@ -96,7 +96,7 @@ class MemoryManagementGeneration(CodeTransformationPass, IntrospectiveCodeTransf
 
         Parameters
         ----------
-        memoryLevelRegex : str, optional
+        memory_level_regex : str, optional
             A regular expression to match memory levels.
         """
         super().__init__()
@@ -131,7 +131,7 @@ class MemoryManagementGeneration(CodeTransformationPass, IntrospectiveCodeTransf
         ----------
         buffer : VariableBuffer
             The buffer to check.
-        nodeName : str
+        node_name : str
             The name of the node to check against.
 
         Returns
@@ -157,7 +157,7 @@ class MemoryManagementGeneration(CodeTransformationPass, IntrospectiveCodeTransf
         ----------
         buffer : VariableBuffer
             The buffer to check.
-        nodeName : str
+        node_name : str
             The name of the node to check against.
 
         Returns
@@ -229,7 +229,7 @@ class MemoryManagementGeneration(CodeTransformationPass, IntrospectiveCodeTransf
         ----------
         ctxt : NetworkContext
             The network context to use.
-        executionBlock : ExecutionBlock
+        execution_block : ExecutionBlock
             The execution block to analyze.
         name : str
             The name of the node to check against.
@@ -301,7 +301,7 @@ class MemoryPassthroughGeneration(MemoryManagementGeneration):
         """Initialize the memory management passthrough pass.
 
         Args:
-            memoryHierarchyRegex (Optional[str], optional): A regex pattern to match memory hierarchy.
+            memory_hierarchy_regex (Optional[str], optional): A regex pattern to match memory hierarchy.
             Defaults to None.
         """
         super().__init__(memory_hierarchy_regex)
@@ -320,7 +320,7 @@ class MemoryPassthroughGeneration(MemoryManagementGeneration):
         ----------
         ctxt : NetworkContext
             The network context.
-        executionBlock : ExecutionBlock
+        execution_block : ExecutionBlock
             The execution block.
         name : str
             The name of the buffer.

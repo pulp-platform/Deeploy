@@ -38,19 +38,19 @@ class MemoryAwareClosureGeneration(ClosureGeneration):
 
         Parameters
         ----------
-        closureCallTemplate : NodeTemplate, optional
+        closure_call_template : NodeTemplate, optional
             Template for generating closure function calls. Default is the
             global _closureCallTemplate.
-        closureSuffix : str, optional
+        closure_suffix : str, optional
             Suffix to append to closure function names. Default is "_closure".
         writeback : bool, optional
             Whether to generate writeback code for closure arguments.
             Default is True.
-        generateStruct : bool, optional
+        generate_struct : bool, optional
             Whether to generate argument structure definitions. Default is True.
-        startRegion : str, optional
+        start_region : str, optional
             The starting memory region to include in closures. Default is "L2".
-        endRegion : str, optional
+        end_region : str, optional
             The ending memory region to include in closures. Default is "L1".
         """
         super().__init__(closure_call_template, closure_suffix, writeback, generate_struct)
@@ -70,7 +70,7 @@ class MemoryAwareClosureGeneration(ClosureGeneration):
         ----------
         ctxt : NetworkContext
             The network context containing buffer information.
-        executionBlock : ExecutionBlock
+        execution_block : ExecutionBlock
             The execution block to analyze for dynamic references.
 
         Notes

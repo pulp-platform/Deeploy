@@ -26,9 +26,9 @@ def _weight_encode(weight: npt.NDArray[np.uint8], bits: int, depthwise: bool = F
 
     Expected weight shape is (cout, cin, H, W).
     The produced memory layout depends on the weight kernel shape:
-      - 3x3: (cout, cinMajor, Bits, H x W x cinMinor_3x3 packed into Weight Bandwidth bits),
-      - 1x1: (cout, cinMajor, Bits x H x W x cinMinor_1x1 packed into Weight Bandwidth bits),
-    where cinMajor is the ceil(cin / cin subtile <mode>) and cinMinor has to be padded with 0 to cin subtile <mode>.
+      - 3x3: (cout, cin_major, Bits, H x W x cinMinor_3x3 packed into Weight Bandwidth bits),
+      - 1x1: (cout, cin_major, Bits x H x W x cinMinor_1x1 packed into Weight Bandwidth bits),
+    where cin_major is the ceil(cin / cin subtile <mode>) and cinMinor has to be padded with 0 to cin subtile <mode>.
     """
     _neureka_weight_bandwidth = 256
     _neureka_cin_subtile_1x1 = 32
