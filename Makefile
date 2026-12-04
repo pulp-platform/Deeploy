@@ -11,8 +11,6 @@ DEEPLOY_INSTALL_DIR           ?= ${ROOT_DIR}/${INSTALL_PREFIX}
 TOOLCHAIN_DIR         := ${ROOT_DIR}/toolchain
 
 LLVM_INSTALL_DIR      ?= ${DEEPLOY_INSTALL_DIR}/llvm
-# clang resource directory, where compiler-rt is installed. Must match
-# `clang -print-resource-dir` of the LLVM version below (clang >= 16: major only).
 LLVM_CLANG_RT_DIR ?= ${LLVM_INSTALL_DIR}/lib/clang/20
 LLVM_CLANG_RT_ARM             ?= ${LLVM_CLANG_RT_DIR}/lib/baremetal/libclang_rt.builtins-armv7m.a
 LLVM_CLANG_RT_RISCV_RV32IMAFD ?= ${LLVM_CLANG_RT_DIR}/lib/baremetal/rv32imafd/libclang_rt.builtins-riscv32.a

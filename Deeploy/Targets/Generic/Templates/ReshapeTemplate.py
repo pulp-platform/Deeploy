@@ -39,8 +39,6 @@ class _ReshapeTemplate(NodeTemplate):
         return ctxt, operatorRepresentation, []
 
 
-# Executed by every core: ${data_out} can be a local of the per-core RunNetwork,
-# so a SINGLE_CORE assignment would leave it uninitialized on the other cores.
 referenceTemplate = _ReshapeTemplate("""
 // Reshape (Name: ${nodeName}, Op: ${nodeOp})
 ${data_out} = ${data_in};

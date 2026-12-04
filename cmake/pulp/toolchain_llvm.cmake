@@ -51,8 +51,6 @@ add_link_options(
   -fno-builtin-memset
 )
 
-# clang >= 19 links compiler-rt by an absolute per-target path that ignores -L,
-# so link it explicitly to select the ISA-specific build.
 link_libraries(
   -lm
   -lc

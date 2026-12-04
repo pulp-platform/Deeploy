@@ -7,8 +7,6 @@ FROM ubuntu:24.04 AS toolchain
 
 ARG TARGETPLATFORM
 ENV DEBIAN_FRONTEND=noninteractive
-# Ubuntu 24.04 marks the system Python as externally managed (PEP 668); this image is single-purpose,
-# so pip keeps installing into it directly.
 ENV PIP_BREAK_SYSTEM_PACKAGES=1
 
 ENV TZ=Etc/UTC

@@ -71,8 +71,6 @@ FROM ubuntu:24.04 AS deeploy
 
 ARG TARGETPLATFORM
 ARG DEBIAN_FRONTEND=noninteractive
-# Ubuntu 24.04 marks the system Python as externally managed (PEP 668); this image is single-purpose,
-# so pip (including `pip install -e .` in CI) keeps installing into it directly.
 ENV PIP_BREAK_SYSTEM_PACKAGES=1
 ENV TZ=Etc/UTC
 ENV LANG=C.UTF-8
@@ -97,8 +95,6 @@ WORKDIR /app/build
 
 COPY pyproject.toml ./
 
-# Cortex-M emulation (QEMU-ARM tests);
-# recommends pull in GUI and firmware packages QEMU does not need here
 RUN apt-get update && \
     apt-get install -y --no-install-recommends qemu-system-arm && \
     rm -rf /var/lib/apt/lists/*

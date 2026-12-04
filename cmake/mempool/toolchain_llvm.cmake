@@ -32,7 +32,6 @@ add_compile_options(
   -mabi=ilp32
   -mcmodel=medany
   -mcpu=mempool-rv32
-  # LLVM 19 replaced -misched-topdown with -misched-prera-direction=topdown
   "SHELL:-mllvm $<IF:$<VERSION_LESS:$<C_COMPILER_VERSION>,19>,-misched-topdown,-misched-prera-direction=topdown>"
   # Banshee corrupts the trailing bytes of an ELF load segment whose size is not
   # a multiple of 4. GlobalMerge (on for RISC-V in recent LLVM) reorders the
@@ -88,8 +87,6 @@ add_link_options(
   -L${CLANG_RESOURCE_DIR}/lib/baremetal/rv32ima/
 )
 
-# clang >= 19 links compiler-rt by an absolute per-target path that ignores -L,
-# so link it explicitly to select the ISA-specific build.
 link_libraries(
   -lm
   -lc
