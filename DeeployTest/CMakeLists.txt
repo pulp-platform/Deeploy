@@ -9,7 +9,11 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 add_library(network OBJECT ${GENERATED_SOURCE}/Network.c)
 target_link_libraries(network PUBLIC deeploylib)
 
-if(platform STREQUAL MemPool)
+if(DEFINED DEEPLOY_PLATFORM_TEST_DIR)
+  # Test application of a plugin platform, set by its platform.cmake
+  add_subdirectory(${DEEPLOY_PLATFORM_TEST_DIR} ${CMAKE_CURRENT_BINARY_DIR}/Platforms/${platform})
+
+elseif(platform STREQUAL MemPool)
   add_subdirectory(Platforms/MemPool)
 
 elseif(platform STREQUAL SoftHier)
@@ -17,11 +21,6 @@ elseif(platform STREQUAL SoftHier)
 
 elseif(platform STREQUAL Generic)
   add_subdirectory(Platforms/Generic)
-
-elseif(DEEPLOY_ARCH STREQUAL CMSIS)
-  if(platform STREQUAL QEMU-ARM)
-    add_subdirectory(Platforms/QEMU_ARM)
-  endif()
 
 elseif(DEEPLOY_ARCH STREQUAL PULP)
   file(GLOB_RECURSE HEXLIST

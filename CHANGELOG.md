@@ -30,6 +30,10 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - REFACTOR: Break PULPOpen ↔ GAP9 cycle and core → Generic import [#224](https://github.com/pulp-platform/Deeploy/pull/224)
 - Make tiled code generation deterministic [#228](https://github.com/pulp-platform/Deeploy/pull/228)
 - Ubuntu 24.04, Python 3.12 and clang 20 toolchain [#225](https://github.com/pulp-platform/Deeploy/pull/225)
+- Move to numpy 2 [#226](https://github.com/pulp-platform/Deeploy/pull/226)
+- REFACTOR: PEP 8 rename and modern type hints [#227](https://github.com/pulp-platform/Deeploy/pull/227)
+- REFACTOR: PEP 8 module and package names, PyPI name `deeploy-core` [#229](https://github.com/pulp-platform/Deeploy/pull/229)
+- Platform plugin interface: Cortex-M pilot [#230](https://github.com/pulp-platform/Deeploy/pull/230)
 
 ### Added
 - tests for Regular and DW Conv2D with 3x3 kernel
@@ -68,6 +72,12 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - `cmake/clang_resource_dir.cmake`: toolchain files find compiler-rt with `clang -print-resource-dir` instead of a hard-coded `lib/clang/15.0.0` path
 - `.dockerignore`: allow-list of the files the Dockerfiles copy, so local image builds match CI
 - `toolchain/softhier_gvsoc_core.patch` (temporary): replaces `pkg_resources`, which Python 3.12 environments no longer provide, with the standard library in the SoftHier GVSoC fork's `core/models/reggen`
+- `scripts/pep8_rename/`: inventory, reviewed rename map and LibCST codemod used for the PEP 8 rename; the codemod also migrates out-of-tree code that uses Deeploy's API
+- `scripts/pep8_rename/module_rename.py`: derives the PEP 8 module and package names and applies them; also migrates branches and out-of-tree code
+- `Deeploy.py` (deprecated, removed in the next release): keeps `import Deeploy.X.Y` working and warns once per old module with the new name
+- PEP 8 naming check in pre-commit (ruff `N` rules); the `i` prefix of integer variants and names that mirror C types are exempt
+- Platform plugins: `deeploy/plugins.py` (`PlatformPlugin`, API version 1) discovers platforms through the `deeploy.platforms` entry points and imports only the selected one; test lists come from the `deeploy.platform_tests` entry points
+- import-linter check in pre-commit: only Cortex-M imports `deeploy.targets.cortexm`
 
 ### Changed
 - Refactor the topology optimization pass `NeurekaReshapePointwiseConvolutionPass` and Neureka's Tile constraints
@@ -107,6 +117,13 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - LLVM toolchain: clang 15 → clang 20.1.8 (`albsposito/llvm-project` `port/20` @ `2dcfd2de`, from #216), selectable with `LLVM_REPO`, built with `LLVM_DISABLE_ASSEMBLY_FILES=ON`
 - LLVM toolchain files for clang 20 (chimera, cmsis, mempool, snitch, pulp): compiler-rt linked explicitly, `-nostartfiles` where the runtime provides the startup code, the MemPool scheduler option renamed in LLVM 19, and GlobalMerge disabled for MemPool
 - Pin the SoftHier GVSoC fork (`SOFTHIER_COMMIT_HASH`, previously unpinned) to the current `bowwang-dev/softhier-deeploy` head
+- Move to numpy 2 (`numpy>=2`, previously `numpy<2.0.0`), with explicit scalar conversions and type promotion so the generated code stays identical to numpy 1
+- **Breaking:** functions, methods, attributes, variables and parameters renamed to PEP 8 `snake_case` (e.g. `alignToContext` -> `align_to_context`, `operatorRepresentation` -> `op_repr`); class and module names unchanged. Type hints use the built-in generics and `X | None` syntax. Generated code is unchanged
+- **Breaking:** the package is `deeploy` and its modules and packages are `snake_case` (e.g. `Deeploy.DeeployTypes` -> `deeploy.deeploy_types`); the extension packages are `deeploy.common`, `engines`, `futures`, `memory` and `tiling`. Old import paths still work for one release through `Deeploy.py`. Generated code is unchanged
+- PyPI distribution renamed from `deeploy-pulp` to `deeploy-core`
+- Part III lab: the template and tile constraint files are `i_leaky_relu_template.py` and `i_leaky_relu_tile_constraint.py`
+- Cortex-M (`QEMU-ARM`) is a platform plugin: core and the test harness no longer name it, and its CMake files, C library, QEMU test app and the CMSIS-NN submodule moved into `deeploy/targets/cortexm/`.
+- The top-level `CMakeLists.txt` includes a plugin's `platform.cmake` from `-DDEEPLOY_PLATFORM_CMAKE_DIR`, configuring CMake by hand for `QEMU-ARM` now needs that flag
 
 ### Fixed
 - Reject non-finite outputs in the PULPOpen/Siracusa floating-point test comparison.
@@ -145,11 +162,13 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - Tiled code generation is now reproducible, independent of `PYTHONHASHSEED`: the DMA futures are kept in insertion order and the live tensors are sorted by name.
 - Code that clang 20 rejects or miscompiles: missing prototypes and includes (Snitch, Chimera, Siracusa), `volatile` completion flag in the MemPool test harness, Snitch timer arrays no longer placed in the undefined `.l1` section, Reshape assignment executed on all cores, Snitch FPU fence at the end of compute-core code
 - Image builds on Ubuntu 24.04 / Python 3.12: QEMU built with `--disable-werror` (GCC 13 warnings), `torch==2.1` dropped from the Snitch requirements (no Python 3.12 build, unused by Deeploy), pip's own `packaging` installed over the apt copy, and `numpy<2`/`pandas<3` kept in the GVSoC requirements install (pandas 3 needs numpy 2)
+- Invalid `\%` escapes in the Cortex-M CLCA template (a `SyntaxWarning` since Python 3.12, an error under pytest)
 
 ### Removed
 - removed experimental `enable3x3` flag, from Neureka Engine. Now, 3x3 mode is enabled by default.
 - `testDMA.py` was an old test; we now have `test_dmas.py` instead.
 - Legacy `_alias` workaround in Generic/PULPOpen `ReshapeTemplate` (tiling now uses `alias_of`)
+- `test_cortexm_config.py` (Cortex-M tests come from its manifest), the unused `Apollo3`/`Apollo4` platform names, and the never-run `testEngineAwareOptimizerWrapper.py`, `testComponentGraph.py` and `test_utils/graph_coloring.py`
 
 ## Release v0.2.1 (2026-02-05) [#158](https://github.com/pulp-platform/Deeploy/pull/158)
 

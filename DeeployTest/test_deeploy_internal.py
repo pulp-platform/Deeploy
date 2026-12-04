@@ -7,11 +7,16 @@ from pathlib import Path
 
 import pytest
 
+from deeploy.plugins import available_platforms
+
 # Mark all tests in this module as deeploy_internal
 pytestmark = pytest.mark.deeploy_internal
 
+# Every plugin platform, plus the platforms not yet turned into plugins.
+_PLATFORMS = [*available_platforms(), "Siracusa", "MemPool", "Generic"]
 
-@pytest.mark.parametrize("platform", ["QEMU-ARM", "Siracusa", "MemPool", "Generic"])
+
+@pytest.mark.parametrize("platform", _PLATFORMS)
 def test_deeploy_state_serialization(platform):
     """Test that Deeploy state can be serialized and deserialized correctly."""
     script_dir = Path(__file__).parent
@@ -30,7 +35,7 @@ def test_deeploy_state_serialization(platform):
                                     f"stderr: {result.stderr}")
 
 
-@pytest.mark.parametrize("platform", ["QEMU-ARM", "Siracusa", "MemPool", "Generic"])
+@pytest.mark.parametrize("platform", _PLATFORMS)
 def test_memory_level_extension(platform):
     """Test memory level extension functionality."""
     script_dir = Path(__file__).parent

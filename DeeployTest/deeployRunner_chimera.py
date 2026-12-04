@@ -6,7 +6,7 @@
 
 import sys
 
-from testUtils.deeployRunner import main
+from test_utils.deeploy_runner import main
 
 if __name__ == "__main__":
 

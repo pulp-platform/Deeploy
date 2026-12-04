@@ -7,8 +7,8 @@ import os
 import onnx
 import onnx_graphsurgeon as gs
 
-from Deeploy.DeeployTypes import TopologyOptimizer
-from Deeploy.OptimizationPasses.TopologyOptimizationPasses.PULPPasses import PULPConvRequantMergePass
+from deeploy.deeploy_types import TopologyOptimizer
+from deeploy.OptimizationPasses.TopologyOptimizationPasses.PULPPasses import PULPConvRequantMergePass
 
 if __name__ == "__main__":
     test_dir = "Tests/Models/CNN_Linear2"
