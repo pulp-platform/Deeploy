@@ -12,8 +12,7 @@ from deeploy.plugins import PlatformPlugin
 from deeploy.targets.cortexm.deployer import CMSISDeployer
 from deeploy.targets.cortexm.platform import CMSISPlatform, cmsis_optimizer
 
-# CMake files stay at the repository root until the files move together.
-_CMAKE_DIR = Path(__file__).resolve().parents[3] / "cmake" / "cmsis"
+_CMAKE_DIR = Path(__file__).resolve().parent / "cmake"
 
 
 def _make_deployer(*, graph, platform, input_types, lowering_optimizer, scheduler, name, default_channels_first,

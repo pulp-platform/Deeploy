@@ -9,5 +9,5 @@
 	path = TargetLibraries/third_party/pulp-nnx
 	url = https://github.com/pulp-platform/pulp-nnx.git
 [submodule "CMSIS-NN"]
-	path = TargetLibraries/CMSIS/third_party/CMSIS-NN
+	path = deeploy/targets/cortexm/third_party/CMSIS-NN
 	url = https://github.com/ARM-software/CMSIS-NN.git
