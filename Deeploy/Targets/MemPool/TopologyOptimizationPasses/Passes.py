@@ -181,13 +181,16 @@ def _fuse_mhsa_fun(graph: gs.Graph, match: Match, name: str, batchedMatMul = Fal
             return get_constant_input(n)
 
     # Transform from MUL-DIV-ADD to MUL-ADD-DIV
-    attrs['wq_requant_add'] = np.broadcast_to(RequantShift_Pq.inputs[2].values.item() // attrs['wq_requant_div'], [H])
-    attrs['wk_requant_add'] = np.broadcast_to(RequantShift_Pk.inputs[2].values.item() // attrs['wk_requant_div'], [H])
-    attrs['wv_requant_add'] = np.broadcast_to(RequantShift_Pv.inputs[2].values.item() // attrs['wv_requant_div'], [H])
+    attrs['wq_requant_add'] = np.broadcast_to(RequantShift_Pq.inputs[2].values.reshape(-1) // attrs['wq_requant_div'],
+                                              [H])
+    attrs['wk_requant_add'] = np.broadcast_to(RequantShift_Pk.inputs[2].values.reshape(-1) // attrs['wk_requant_div'],
+                                              [H])
+    attrs['wv_requant_add'] = np.broadcast_to(RequantShift_Pv.inputs[2].values.reshape(-1) // attrs['wv_requant_div'],
+                                              [H])
     attrs['preattn_requant_add'] = np.broadcast_to(
-        RequantShift_a.inputs[2].values.item() // attrs['preattn_requant_div'], [H])
+        RequantShift_a.inputs[2].values.reshape(-1) // attrs['preattn_requant_div'], [H])
     attrs['postattn_requant_add'] = np.broadcast_to(
-        RequantShift_o.inputs[2].values.item() // attrs['postattn_requant_div'], [H])
+        RequantShift_o.inputs[2].values.reshape(-1) // attrs['postattn_requant_div'], [H])
 
     _inputs += [
         gs.Constant(name = name + '_wq_weight',
