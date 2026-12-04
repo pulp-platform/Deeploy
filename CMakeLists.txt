@@ -20,13 +20,14 @@ if(TOOLCHAIN STREQUAL GCC)
   set(CMAKE_INTERPROCEDURAL_OPTIMIZATION TRUE)
 endif()
 
-set(platform MemPool CACHE STRING "Platform (MemPool, SoftHier, QEMU, Siracusa, Siracusa_w_neureka, PULP-Open, GAP9, Generic, Snitch, Xheep)")
-set_property(CACHE platform PROPERTY STRINGS MemPool SoftHier QEMU Siracusa Siracusa_w_neureka PULP-Open GAP9 Generic Snitc Xheep)
+set(platform MemPool CACHE STRING "Platform (MemPool, SoftHier, Siracusa, Siracusa_w_neureka, PULP-Open, GAP9, Generic, Snitch, Xheep, or a plugin platform)")
+set_property(CACHE platform PROPERTY STRINGS MemPool SoftHier Siracusa Siracusa_w_neureka PULP-Open GAP9 Generic Snitc Xheep)
 
-if(platform STREQUAL MemPool)
+# Plugin platforms pass the directory of their platform.cmake
+if(DEFINED DEEPLOY_PLATFORM_CMAKE_DIR)
+  message(STATUS "Building for plugin platform '${platform}' from ${DEEPLOY_PLATFORM_CMAKE_DIR}")
+elseif(platform STREQUAL MemPool)
   message(STATUS "Building for platform 'MemPool'")
-elseif(platform STREQUAL QEMU-ARM)
-  message(STATUS "Building for platform 'QEMU-ARM'")
 elseif(platform STREQUAL Siracusa)
   message(STATUS "Building for platform 'Siracusa'")
 elseif(platform STREQUAL Siracusa_w_neureka)
@@ -60,7 +61,7 @@ elseif(platform STREQUAL XDNA2)
 elseif(platform STREQUAL Xheep)
   message(STATUS "Building for platform 'X-HEEP'")
 else()
-  message(FATAL_ERROR "Invalid platform '${platform}' specified!")
+  message(FATAL_ERROR "Invalid platform '${platform}' specified! Plugin platforms also need -DDEEPLOY_PLATFORM_CMAKE_DIR.")
 endif()
 
 # Import useful functions / macros
@@ -172,33 +173,9 @@ if(platform STREQUAL Generic)
 
 endif()
 
-if(platform STREQUAL QEMU-ARM)
-
-  if(TOOLCHAIN STREQUAL LLVM)
-    set(CMAKE_TOOLCHAIN_FILE ${CMAKE_CURRENT_LIST_DIR}/cmake/cmsis/toolchain_llvm.cmake)
-  else()
-    set(CMAKE_TOOLCHAIN_FILE ${CMAKE_CURRENT_LIST_DIR}/cmake/cmsis/toolchain_gcc.cmake)
-  endif()
-
-  include(${CMAKE_CURRENT_LIST_DIR}/cmake/cmsis/cmsis.cmake)
-  include(${CMAKE_CURRENT_LIST_DIR}/cmake/cmsis/qemu.cmake)
-
-  project(deeploy LANGUAGES C ASM)
-
-  message(STATUS "============================= QEMU Configuration ============================")
-  message(STATUS "[cMake  ]   CPU                    = " ${CPU})
-  message(STATUS "[cMake  ]   FABI                   = " ${FABI})
-  message(STATUS "[cMake  ]   FPU                    = " ${FPU})
-  message(STATUS "================================================================================")
-  message(STATUS "")
-
-  add_subdirectory(deeploy/stdlib/lib)
-  add_subdirectory(TargetLibraries/CMSIS)
-  add_subdirectory(DeeployTest)
-
-  target_include_directories(deeploycmsis PUBLIC deeploy/stdlib/lib/inc)
-  target_link_libraries(deeploylib INTERFACE deeploystdlib deeploycmsis)
-
+if(DEFINED DEEPLOY_PLATFORM_CMAKE_DIR)
+  # Plugin platforms own their build: toolchain, project(), libraries
+  include(${DEEPLOY_PLATFORM_CMAKE_DIR}/platform.cmake)
 endif()
 
 if(platform STREQUAL Siracusa OR platform STREQUAL Siracusa_w_neureka OR platform STREQUAL PULPOpen)

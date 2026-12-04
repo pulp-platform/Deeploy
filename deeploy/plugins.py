@@ -9,6 +9,7 @@ harness builds its platform and deployer without naming its classes.
 
 from collections.abc import Callable
 from dataclasses import dataclass
+from pathlib import Path
 
 from deeploy.ir.deployment import DeploymentPlatform, NetworkDeployer
 from deeploy.ir.optimizers import TopologyOptimizer
@@ -51,6 +52,11 @@ class PlatformPlugin:
         Whether tests must emulate CMSIS requantization to match the
         golden outputs. False only for platforms that implement it
         natively.
+    cmake_dir : Path | None
+        Directory holding the platform's ``platform.cmake``, which the
+        top-level ``CMakeLists.txt`` includes to set the toolchain,
+        call ``project()`` and add the platform's libraries. It may set
+        ``DEEPLOY_PLATFORM_TEST_DIR`` to the test application.
     """
 
     name: str
@@ -61,6 +67,7 @@ class PlatformPlugin:
     default_channels_first: bool
     sign_prop: bool
     emulate_cmsis_requant: bool = True
+    cmake_dir: Path | None = None
 
     def handles(self, platform: DeploymentPlatform) -> bool:
         """Return whether ``platform`` is one of this plugin's types."""
