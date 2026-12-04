@@ -144,12 +144,12 @@ class _MHSATemplate(NodeTemplate):
         nameList += [requant_mult.name]
 
         requant_shift_data = np.array([
-            int(np.log2(operatorRepresentation['wq_requant_div'])),
-            int(np.log2(operatorRepresentation['wk_requant_div'])),
-            int(np.log2(operatorRepresentation['preattn_requant_div'])),
-            int(np.log2(operatorRepresentation['wv_requant_div'])),
-            int(np.log2(operatorRepresentation['postattn_requant_div'])),
-            int(np.log2(operatorRepresentation['wo_requant_div'])),
+            int(np.log2(np.asarray(operatorRepresentation['wq_requant_div']).item())),
+            int(np.log2(np.asarray(operatorRepresentation['wk_requant_div']).item())),
+            int(np.log2(np.asarray(operatorRepresentation['preattn_requant_div']).item())),
+            int(np.log2(np.asarray(operatorRepresentation['wv_requant_div']).item())),
+            int(np.log2(np.asarray(operatorRepresentation['postattn_requant_div']).item())),
+            int(np.log2(np.asarray(operatorRepresentation['wo_requant_div']).item())),
             0,
             0,
         ])

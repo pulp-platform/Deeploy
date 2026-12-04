@@ -16,7 +16,10 @@ def _merge_conv_rq_fun(graph: gs.Graph, match: Match, name: str):
 
     totalShift = 31 - np.log2(rqs.attrs['div'].values)
 
-    rqs.inputs[-1].values = np.round(rqs.inputs[-1].values / (rqs.inputs[-2].values + 1e-3))  # normalize add
+    add, mul = rqs.inputs[-1].values, rqs.inputs[-2].values
+    if add.ndim == 0 and mul.ndim == 0:
+        add, mul = add.astype(np.float64), mul.astype(np.float64)
+    rqs.inputs[-1].values = np.round(add / (mul + 1e-3))  # normalize add
 
     # Reweight multiplicators:
     # Get maximum:
@@ -65,7 +68,10 @@ def _merge_gemm_rq_fun(graph: gs.Graph, match: Match, name: str):
 
     totalShift = 31 - np.log2(rqs.attrs['div'].values)
 
-    rqs.inputs[-1].values = np.round(rqs.inputs[-1].values / (rqs.inputs[-2].values + 1e-3))  # normalize add
+    add, mul = rqs.inputs[-1].values, rqs.inputs[-2].values
+    if add.ndim == 0 and mul.ndim == 0:
+        add, mul = add.astype(np.float64), mul.astype(np.float64)
+    rqs.inputs[-1].values = np.round(add / (mul + 1e-3))  # normalize add
 
     # Reweight multiplicators:
     # Get maximum shift possible:
@@ -81,7 +87,14 @@ def _merge_gemm_rq_fun(graph: gs.Graph, match: Match, name: str):
     # GEMM has add
     if len(list(gemm.inputs)) == 3:
 
-        gemm.inputs[2].values = gemm.inputs[2].values + np.round(rqs.inputs[2].values / (rqs.inputs[1].values + 1e-3))
+        add, mul = rqs.inputs[2].values, rqs.inputs[1].values
+        if add.ndim == 0 and mul.ndim == 0:
+            add, mul = add.astype(np.float64), mul.astype(np.float64)
+        offset = np.round(add / (mul + 1e-3))
+        bias = gemm.inputs[2].values
+        if offset.ndim == 0 and bias.ndim > 0 and np.issubdtype(bias.dtype, np.floating):
+            offset = offset.astype(bias.dtype)  # numpy 1 kept a float array's type when adding a scalar
+        gemm.inputs[2].values = bias + offset
 
         # Keep input, weight from GEMM
         # Take mul from RQS

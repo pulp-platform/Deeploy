@@ -30,6 +30,7 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - REFACTOR: Break PULPOpen ↔ GAP9 cycle and core → Generic import [#224](https://github.com/pulp-platform/Deeploy/pull/224)
 - Make tiled code generation deterministic [#228](https://github.com/pulp-platform/Deeploy/pull/228)
 - Ubuntu 24.04, Python 3.12 and clang 20 toolchain [#225](https://github.com/pulp-platform/Deeploy/pull/225)
+- Move to numpy 2 [#226](https://github.com/pulp-platform/Deeploy/pull/226)
 
 ### Added
 - tests for Regular and DW Conv2D with 3x3 kernel
@@ -107,6 +108,7 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - LLVM toolchain: clang 15 → clang 20.1.8 (`albsposito/llvm-project` `port/20` @ `2dcfd2de`, from #216), selectable with `LLVM_REPO`, built with `LLVM_DISABLE_ASSEMBLY_FILES=ON`
 - LLVM toolchain files for clang 20 (chimera, cmsis, mempool, snitch, pulp): compiler-rt linked explicitly, `-nostartfiles` where the runtime provides the startup code, the MemPool scheduler option renamed in LLVM 19, and GlobalMerge disabled for MemPool
 - Pin the SoftHier GVSoC fork (`SOFTHIER_COMMIT_HASH`, previously unpinned) to the current `bowwang-dev/softhier-deeploy` head
+- Move to numpy 2 (`numpy>=2`, previously `numpy<2.0.0`), with explicit scalar conversions and type promotion so the generated code stays identical to numpy 1
 
 ### Fixed
 - Reject non-finite outputs in the PULPOpen/Siracusa floating-point test comparison.
