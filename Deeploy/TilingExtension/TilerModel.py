@@ -5,7 +5,7 @@
 import logging
 from dataclasses import dataclass
 from pprint import pformat
-from typing import Dict, List, Literal, Optional, Tuple, Union
+from typing import Literal
 
 import numpy as np
 from ortools.constraint_solver.pywrapcp import IntExpr, IntVar, SolutionCollector, Solver
@@ -34,24 +34,24 @@ class PerformanceHint(AddConstraintStrategy):
 class TilerModel():
 
     def __init__(self,
-                 copyIdxSuffix: Optional[str] = None,
-                 searchStrategy: Literal['min', 'max', 'random-max'] = 'random-max'):
+                 copy_idx_suffix: str | None = None,
+                 search_strategy: Literal['min', 'max', 'random-max'] = 'random-max'):
 
         self._model: Solver = Solver('CPSimple')
-        self._objectives: List[Tuple[IntVar, bool]] = []
-        self._constraints: List[IntExpr] = []
-        self._memoryConstraints: List[Tuple[MemoryLevel, IntExpr]] = []
-        self._performanceConstraints: List[Tuple[int, IntExpr]] = []
-        self._performanceMemoryConstraints: List[Tuple[int, Tuple[MemoryLevel, IntExpr]]] = []
-        self._variables: Dict[str, IntVar] = {}
+        self._objectives: list[tuple[IntVar, bool]] = []
+        self._constraints: list[IntExpr] = []
+        self._memory_constraints: list[tuple[MemoryLevel, IntExpr]] = []
+        self._performance_constraints: list[tuple[int, IntExpr]] = []
+        self._performance_memory_constraints: list[tuple[int, tuple[MemoryLevel, IntExpr]]] = []
+        self._variables: dict[str, IntVar] = {}
 
-        self.copyIdx: int = 0
-        self._copyIdxSuffix: str = copyIdxSuffix if copyIdxSuffix is not None else _COPYIDXSUFFIX
-        self._collector: Optional[SolutionCollector] = None
+        self.copy_idx: int = 0
+        self._copy_idx_suffix: str = copy_idx_suffix if copy_idx_suffix is not None else _COPYIDXSUFFIX
+        self._collector: SolutionCollector | None = None
 
-        self.searchStrategy: Literal['min', 'max', 'random-max'] = searchStrategy
+        self.search_strategy: Literal['min', 'max', 'random-max'] = search_strategy
 
-    def _resolveVariable(self, var) -> int:
+    def _resolve_variable(self, var) -> int:
         if isinstance(var, int):
             return var
 
@@ -60,289 +60,289 @@ class TilerModel():
 
         return self._collector.Value(self._collector.SolutionCount() - 1, var)
 
-    def _addVariable(self, name: str, lowerBound: int, upperBound: int) -> IntVar:
+    def _add_variable(self, name: str, lower_bound: int, upper_bound: int) -> IntVar:
 
         assert name not in self._variables.keys(), \
             f"Error while adding {name} variable in {self}, variable already exists."
 
-        self._variables[name] = self._model.IntVar(int(lowerBound), int(upperBound), name)
+        self._variables[name] = self._model.IntVar(int(lower_bound), int(upper_bound), name)
         return self._variables[name]
 
-    def _getSuffix(self, copyIdx: Optional[int]) -> str:
-        if copyIdx is not None:
-            varName = f"{self._copyIdxSuffix}{copyIdx}"
+    def _get_suffix(self, copy_idx: int | None) -> str:
+        if copy_idx is not None:
+            var_name = f"{self._copy_idx_suffix}{copy_idx}"
         else:
-            varName = f"{self._copyIdxSuffix}{self.copyIdx}"
-        return varName
+            var_name = f"{self._copy_idx_suffix}{self.copy_idx}"
+        return var_name
 
-    def getNameCopyIdx(self, variableName: str) -> Tuple[str, int]:
-        splitList = variableName.split(self._copyIdxSuffix)
-        varName = splitList[0]
-        copyIdx = splitList[1]
+    def get_name_copy_idx(self, variable_name: str) -> tuple[str, int]:
+        split_list = variable_name.split(self._copy_idx_suffix)
+        var_name = split_list[0]
+        copy_idx = split_list[1]
 
-        return (varName, int(copyIdx))
+        return (var_name, int(copy_idx))
 
-    def existsCopyIdx(self, name: str, copyIdx: Optional[int] = None) -> bool:
+    def exists_copy_idx(self, name: str, copy_idx: int | None = None) -> bool:
 
-        if copyIdx is None:
-            _copyIdx = self.copyIdx
+        if copy_idx is None:
+            _copy_idx = self.copy_idx
         else:
-            _copyIdx = copyIdx
+            _copy_idx = copy_idx
 
-        varName1 = name + "_num_elements" + self._getSuffix(_copyIdx)
-        varName2 = name + "_dim_0" + self._getSuffix(_copyIdx)
-        ret = (varName1 in self._variables) or (varName2 in self._variables)
+        var_name1 = name + "_num_elements" + self._get_suffix(_copy_idx)
+        var_name2 = name + "_dim_0" + self._get_suffix(_copy_idx)
+        ret = (var_name1 in self._variables) or (var_name2 in self._variables)
         return ret
 
-    def addObjective(self, objective: IntVar, objectiveType: Union[Literal['maximize'], Literal['minimize']]):
-        if objectiveType == 'maximize':
+    def add_objective(self, objective: IntVar, objective_type: Literal['maximize'] | Literal['minimize']):
+        if objective_type == 'maximize':
             self._objectives.append((objective, False))
         else:
             self._objectives.append((objective, True))
 
-    def addConstraint(self,
-                      constraintExpression: IntExpr,
-                      memoryLevel: Optional[MemoryLevel] = None,
-                      strategy: Optional[AddConstraintStrategy] = None):
+    def add_constraint(self,
+                       constraint_expression: IntExpr,
+                       memory_level: MemoryLevel | None = None,
+                       strategy: AddConstraintStrategy | None = None):
         # Skip TrueConstraints
-        if constraintExpression.DebugString() == "TrueConstraint()":
+        if constraint_expression.DebugString() == "TrueConstraint()":
             return
 
         if isinstance(strategy, PerformanceHint):
-            if memoryLevel is None:
-                self._performanceConstraints.append((strategy.priority, constraintExpression))
+            if memory_level is None:
+                self._performance_constraints.append((strategy.priority, constraint_expression))
             else:
-                self._performanceMemoryConstraints.append((strategy.priority, (memoryLevel, constraintExpression)))
+                self._performance_memory_constraints.append((strategy.priority, (memory_level, constraint_expression)))
         else:
-            if memoryLevel is None:
-                self._constraints.append(constraintExpression)
+            if memory_level is None:
+                self._constraints.append(constraint_expression)
             else:
-                self._memoryConstraints.append((memoryLevel, constraintExpression))
+                self._memory_constraints.append((memory_level, constraint_expression))
 
-    def addVariable(self, name: str, lowerBound: int, upperBound: int, copyIdx: Optional[int] = None) -> IntVar:
+    def add_variable(self, name: str, lower_bound: int, upper_bound: int, copy_idx: int | None = None) -> IntVar:
 
-        varName = name + self._getSuffix(copyIdx)
-        return self._addVariable(varName, lowerBound, upperBound)
+        var_name = name + self._get_suffix(copy_idx)
+        return self._add_variable(var_name, lower_bound, upper_bound)
 
-    def getVariable(self, name: str, copyIdx: Optional[int] = None) -> IntVar:
-        varName = name + self._getSuffix(copyIdx)
-        return self._variables[varName]
+    def get_variable(self, name: str, copy_idx: int | None = None) -> IntVar:
+        var_name = name + self._get_suffix(copy_idx)
+        return self._variables[var_name]
 
-    def getTensorDimVar(self, tensorName: str, dimIdx: int, copyIdx: Optional[int] = None):
+    def get_tensor_dim_var(self, tensor_name: str, dim_idx: int, copy_idx: int | None = None):
 
-        varName = f"{tensorName}_dim_{dimIdx}" + self._getSuffix(copyIdx)
+        var_name = f"{tensor_name}_dim_{dim_idx}" + self._get_suffix(copy_idx)
 
-        return self._variables[varName]
+        return self._variables[var_name]
 
-    def getTensorNumberOfEltVar(self, tensorName: str, copyIdx: Optional[int] = None):
+    def get_tensor_number_of_elt_var(self, tensor_name: str, copy_idx: int | None = None):
 
-        varName = f"{tensorName}_num_elements" + self._getSuffix(copyIdx)
+        var_name = f"{tensor_name}_num_elements" + self._get_suffix(copy_idx)
 
-        return self._variables[varName]
+        return self._variables[var_name]
 
-    def addTensorDimToModel(self, ctxt: NetworkContext, tensorName: str, copyIdx: Optional[int] = None):
+    def add_tensor_dim_to_model(self, ctxt: NetworkContext, tensor_name: str, copy_idx: int | None = None):
         '''
         Add every dimensions of an unseen tensors in the given list as Integer Variable of the Model and the context.
         Namespace of added variables is: f"{tensor.name}_dim_{idx}".
         '''
-        tensor = ctxt.lookup(tensorName)
+        tensor = ctxt.lookup(tensor_name)
 
         for idx, dim in enumerate([
                 tensor.shape,
         ] if isinstance(tensor.shape, int) else tensor.shape):
 
-            varName = f"{tensor.name}_dim_{idx}" + self._getSuffix(copyIdx)
+            var_name = f"{tensor.name}_dim_{idx}" + self._get_suffix(copy_idx)
 
-            if varName in self._variables:
+            if var_name in self._variables:
                 continue
 
-            self._addVariable(name = varName, lowerBound = 1, upperBound = dim)
+            self._add_variable(name = var_name, lower_bound = 1, upper_bound = dim)
 
-    def addTensorNumOfEltToModel(self, ctxt: NetworkContext, tensorName: str, copyIdx: Optional[int] = None):
+    def add_tensor_num_of_elt_to_model(self, ctxt: NetworkContext, tensor_name: str, copy_idx: int | None = None):
         '''
         For each tensor in the given list, add a variable equal to the product of dimension variables of this tensor.
         Namespace of those new variables are f"{tensor.name}_num_elements".
         '''
 
-        varNameNumElt = f"{tensorName}_num_elements" + self._getSuffix(copyIdx)
-        if varNameNumElt in self._variables:
+        var_name_num_elt = f"{tensor_name}_num_elements" + self._get_suffix(copy_idx)
+        if var_name_num_elt in self._variables:
             return
 
-        tensor = ctxt.lookup(tensorName)
+        tensor = ctxt.lookup(tensor_name)
 
-        tensorDimProductExpr = 1
+        tensor_dim_product_expr = 1
 
         for idx, _ in enumerate([
                 tensor.shape,
         ] if isinstance(tensor.shape, int) else tensor.shape):
 
-            varNameIdx = f"{tensor.name}_dim_{idx}" + self._getSuffix(copyIdx)
-            tensorDimProductExpr *= self._variables[varNameIdx]
+            var_name_idx = f"{tensor.name}_dim_{idx}" + self._get_suffix(copy_idx)
+            tensor_dim_product_expr *= self._variables[var_name_idx]
 
-        tensorDimProductVar = self._addVariable(name = varNameNumElt,
-                                                lowerBound = 1,
-                                                upperBound = np.prod(tensor.shape))
+        tensor_dim_product_var = self._add_variable(name = var_name_num_elt,
+                                                    lower_bound = 1,
+                                                    upper_bound = np.prod(tensor.shape))
 
-        self._model.Add(tensorDimProductVar == tensorDimProductExpr)
+        self._model.Add(tensor_dim_product_var == tensor_dim_product_expr)
 
-    def addTransientBufferSizeToModel(self, tensorName: str, memorySizeExpr: Union[IntExpr, IntVar, int]) -> IntVar:
+    def add_transient_buffer_size_to_model(self, tensor_name: str, memory_size_expr: IntExpr | IntVar | int) -> IntVar:
 
-        transientName = tensorName
+        transient_name = tensor_name
 
-        if isinstance(memorySizeExpr, int):
-            lowerBound = memorySizeExpr
-            upperBound = memorySizeExpr
+        if isinstance(memory_size_expr, int):
+            lower_bound = memory_size_expr
+            upper_bound = memory_size_expr
         else:
-            lowerBound = memorySizeExpr.Min()
-            upperBound = memorySizeExpr.Max()
+            lower_bound = memory_size_expr.Min()
+            upper_bound = memory_size_expr.Max()
 
-        transientSize = self._addVariable(name = transientName, lowerBound = lowerBound, upperBound = upperBound)
-        self._model.Add(transientSize == memorySizeExpr)
+        transient_size = self._add_variable(name = transient_name, lower_bound = lower_bound, upper_bound = upper_bound)
+        self._model.Add(transient_size == memory_size_expr)
 
-        return transientSize
+        return transient_size
 
-    def addMinTileSizeConstraint(self,
-                                 operatorRepresentation: OperatorRepresentation,
-                                 variableName: str,
-                                 intvar: IntVar,
-                                 modulo: int,
-                                 prefix: str = "",
-                                 strategy: Optional[AddConstraintStrategy] = None) -> IntVar:
+    def add_min_tile_size_constraint(self,
+                                     op_repr: OperatorRepresentation,
+                                     variable_name: str,
+                                     intvar: IntVar,
+                                     modulo: int,
+                                     prefix: str = "",
+                                     strategy: AddConstraintStrategy | None = None) -> IntVar:
 
-        tileSizeVar = self.addVariable(prefix + operatorRepresentation["nodeName"] + f"_{variableName}" + "_tileSize",
-                                       1, operatorRepresentation[variableName])
-        mulVar = self.addVariable(prefix + operatorRepresentation["nodeName"] + f"_{variableName}" + "_mul", 1,
-                                  operatorRepresentation[variableName])
-        addVar = self.addVariable(prefix + operatorRepresentation["nodeName"] + f"_{variableName}" + "_add", 0,
-                                  operatorRepresentation[variableName])
-        self.addConstraint(addVar <= tileSizeVar, strategy = strategy)
-        self.addConstraint(addVar >= (modulo * (tileSizeVar < intvar.Max())), strategy = strategy)
-        self.addConstraint(operatorRepresentation[variableName] == mulVar * tileSizeVar + addVar, strategy = strategy)
-        self.addConstraint(intvar == tileSizeVar, strategy = strategy)
+        tile_size_var = self.add_variable(prefix + op_repr["nodeName"] + f"_{variable_name}" + "_tileSize", 1,
+                                          op_repr[variable_name])
+        mul_var = self.add_variable(prefix + op_repr["nodeName"] + f"_{variable_name}" + "_mul", 1,
+                                    op_repr[variable_name])
+        add_var = self.add_variable(prefix + op_repr["nodeName"] + f"_{variable_name}" + "_add", 0,
+                                    op_repr[variable_name])
+        self.add_constraint(add_var <= tile_size_var, strategy = strategy)
+        self.add_constraint(add_var >= (modulo * (tile_size_var < intvar.Max())), strategy = strategy)
+        self.add_constraint(op_repr[variable_name] == mul_var * tile_size_var + add_var, strategy = strategy)
+        self.add_constraint(intvar == tile_size_var, strategy = strategy)
 
-        return addVar
+        return add_var
 
-    def addTileSizeDivisibleConstraint(self,
-                                       operatorRepresentation: OperatorRepresentation,
-                                       variableName: str,
-                                       intvar: IntVar,
-                                       modulo: int,
-                                       prefix: str = "",
-                                       strategy: Optional[AddConstraintStrategy] = None) -> IntVar:
+    def add_tile_size_divisible_constraint(self,
+                                           op_repr: OperatorRepresentation,
+                                           variable_name: str,
+                                           intvar: IntVar,
+                                           modulo: int,
+                                           prefix: str = "",
+                                           strategy: AddConstraintStrategy | None = None) -> IntVar:
 
-        tileSizeVar = self.addVariable(prefix + operatorRepresentation["nodeName"] + f"_{variableName}" + "_tileSize",
-                                       1, operatorRepresentation[variableName])
-        mulVar = self.addVariable(prefix + operatorRepresentation["nodeName"] + f"_{variableName}" + "_mul", 1,
-                                  operatorRepresentation[variableName])
+        tile_size_var = self.add_variable(prefix + op_repr["nodeName"] + f"_{variable_name}" + "_tileSize", 1,
+                                          op_repr[variable_name])
+        mul_var = self.add_variable(prefix + op_repr["nodeName"] + f"_{variable_name}" + "_mul", 1,
+                                    op_repr[variable_name])
 
-        mulMulVar = self.addVariable(prefix + operatorRepresentation["nodeName"] + f"_{variableName}" + "_mulmul", 1,
-                                     operatorRepresentation[variableName])
+        mul_mul_var = self.add_variable(prefix + op_repr["nodeName"] + f"_{variable_name}" + "_mulmul", 1,
+                                        op_repr[variable_name])
 
-        addVar = self.addVariable(prefix + operatorRepresentation["nodeName"] + f"_{variableName}" + "_add", 0,
-                                  operatorRepresentation[variableName])
+        add_var = self.add_variable(prefix + op_repr["nodeName"] + f"_{variable_name}" + "_add", 0,
+                                    op_repr[variable_name])
 
-        self.addConstraint(addVar <= tileSizeVar,
-                           strategy = strategy)  # Reminder tile has to be smaller than the regular tile
-        self.addConstraint(tileSizeVar == mulMulVar * modulo, strategy = strategy)
-        self.addConstraint(operatorRepresentation[variableName] == mulVar * tileSizeVar + addVar, strategy = strategy)
-        self.addConstraint(intvar == tileSizeVar, strategy = strategy)
+        self.add_constraint(add_var <= tile_size_var,
+                            strategy = strategy)  # Reminder tile has to be smaller than the regular tile
+        self.add_constraint(tile_size_var == mul_mul_var * modulo, strategy = strategy)
+        self.add_constraint(op_repr[variable_name] == mul_var * tile_size_var + add_var, strategy = strategy)
+        self.add_constraint(intvar == tile_size_var, strategy = strategy)
 
-        return addVar
+        return add_var
 
-    def debugConstraints(self) -> bool:
+    def debug_constraints(self) -> bool:
 
-        offendingGeometricalConstraints: List[IntExpr] = []
-        offendingMemoryConstraints: List[Tuple[MemoryLevel, IntVar, IntExpr]] = []
+        offending_geometrical_constraints: list[IntExpr] = []
+        offending_memory_constraints: list[tuple[MemoryLevel, IntVar, IntExpr]] = []
 
         for constraint in self._constraints:
             if self._model.CheckConstraint(constraint):
                 self._model.Add(constraint)
                 continue
 
-            offendingGeometricalConstraints.append(constraint)
+            offending_geometrical_constraints.append(constraint)
 
-        if offendingGeometricalConstraints != []:
+        if offending_geometrical_constraints != []:
 
-            errorMsg = [""]
-            errorMsg += ["ERROR: Some geometrical constraints are infeasible. A minimal set is this one:"]
-            errorMsg += [pformat(offendingGeometricalConstraints, indent = 2)]
-            raise RuntimeError(("\n").join(errorMsg))
+            error_msg = [""]
+            error_msg += ["ERROR: Some geometrical constraints are infeasible. A minimal set is this one:"]
+            error_msg += [pformat(offending_geometrical_constraints, indent = 2)]
+            raise RuntimeError(("\n").join(error_msg))
 
-        self.copyIdx = 0
+        self.copy_idx = 0
 
-        for idx, (memoryLevel, constraint) in enumerate(self._memoryConstraints):
-            constrExpr = constraint <= memoryLevel.size
+        for idx, (memory_level, constraint) in enumerate(self._memory_constraints):
+            constr_expr = constraint <= memory_level.size
 
-            if self._model.CheckConstraint(constrExpr):
-                self._model.Add(constrExpr)
+            if self._model.CheckConstraint(constr_expr):
+                self._model.Add(constr_expr)
                 continue
 
-            self.copyIdx += 1
+            self.copy_idx += 1
 
-            offendingConstraint = self.addVariable(name = f"constraint", lowerBound = 0, upperBound = 2**63 - 1)
-            self._model.Add(offendingConstraint == constraint)
+            offending_constraint = self.add_variable(name = f"constraint", lower_bound = 0, upper_bound = 2**63 - 1)
+            self._model.Add(offending_constraint == constraint)
 
-            offendingMemoryConstraints.append((memoryLevel, offendingConstraint, constraint))
+            offending_memory_constraints.append((memory_level, offending_constraint, constraint))
 
-        collector = self._solveModel('min')
+        collector = self._solve_model('min')
 
-        minimumRequirement: Dict[str, int] = {}
-        for memLevel, memRequirement, _ in offendingMemoryConstraints:
-            value = collector.Value(collector.SolutionCount() - 1, memRequirement)
+        minimum_requirement: dict[str, int] = {}
+        for mem_level, mem_requirement, _ in offending_memory_constraints:
+            value = collector.Value(collector.SolutionCount() - 1, mem_requirement)
 
-            if memLevel.name in minimumRequirement.keys():
-                minimumRequirement[memLevel.name] = max(minimumRequirement[memLevel.name], value)
+            if mem_level.name in minimum_requirement.keys():
+                minimum_requirement[mem_level.name] = max(minimum_requirement[mem_level.name], value)
             else:
-                minimumRequirement[memLevel.name] = value
+                minimum_requirement[mem_level.name] = value
 
-        errorMsg = [""]
+        error_msg = [""]
 
-        for key, val in minimumRequirement.items():
-            levelError = ""
-            levelError += f"ERROR: minimal memory requirement violated, please increase {key} to at least {val} or change constraints"
-            errorMsg.append(levelError)
+        for key, val in minimum_requirement.items():
+            level_error = ""
+            level_error += f"ERROR: minimal memory requirement violated, please increase {key} to at least {val} or change constraints"
+            error_msg.append(level_error)
 
-        errorMsg.append(f"Offending constraints were")
-        for memLevel, _, constr in offendingMemoryConstraints:
-            errorMsg.append(f"{memLevel.size} >= {str(constr)}")
+        error_msg.append(f"Offending constraints were")
+        for mem_level, _, constr in offending_memory_constraints:
+            error_msg.append(f"{mem_level.size} >= {str(constr)}")
 
-        if len(errorMsg) > 1:
-            raise RuntimeError(("\n").join(errorMsg))
+        if len(error_msg) > 1:
+            raise RuntimeError(("\n").join(error_msg))
 
         return True
 
-    def _trySetupConstraints(self,) -> bool:
+    def _try_setup_constraints(self,) -> bool:
         for constraint in self._constraints:
             self._model.Add(constraint)
 
-        for memLevel, constraint in self._memoryConstraints:
-            constrExpr = constraint <= memLevel.size
-            self._model.Add(constrExpr)
+        for mem_level, constraint in self._memory_constraints:
+            constr_expr = constraint <= mem_level.size
+            self._model.Add(constr_expr)
 
-        for _, performanceConstraint in sorted(self._performanceConstraints, reverse = True):
-            if self._model.CheckConstraint(performanceConstraint):
-                self._model.Add(performanceConstraint)
+        for _, performance_constraint in sorted(self._performance_constraints, reverse = True):
+            if self._model.CheckConstraint(performance_constraint):
+                self._model.Add(performance_constraint)
 
-        for _, (memLevel, performanceConstraint) in sorted(self._performanceMemoryConstraints, reverse = True):
-            constrExpr = performanceConstraint <= memLevel.size
-            if self._model.CheckConstraint(constrExpr):
-                self._model.Add(constrExpr)
+        for _, (mem_level, performance_constraint) in sorted(self._performance_memory_constraints, reverse = True):
+            constr_expr = performance_constraint <= mem_level.size
+            if self._model.CheckConstraint(constr_expr):
+                self._model.Add(constr_expr)
 
         return self._model.CheckConstraint(self._model.TrueConstraint())
 
-    def _setupObjective(self, patternIdx: Optional[int] = None):
+    def _setup_objective(self, pattern_idx: int | None = None):
 
-        _patternIdx: int
+        _pattern_idx: int
 
-        if patternIdx is None:
-            _patternIdx = 0
+        if pattern_idx is None:
+            _pattern_idx = 0
         else:
-            _patternIdx = patternIdx
+            _pattern_idx = pattern_idx
 
-        assert _patternIdx <= len(
-            self._objectives), f"patternIdx {_patternIdx} is larger than list of _objectives, {len(self._objectives)}"
+        assert _pattern_idx <= len(
+            self._objectives), f"patternIdx {_pattern_idx} is larger than list of _objectives, {len(self._objectives)}"
 
-        _objective = self._objectives[_patternIdx]
+        _objective = self._objectives[_pattern_idx]
 
         if _objective[1] == False:
             objective = self._model.Maximize(_objective[0], step = 1)
@@ -351,54 +351,54 @@ class TilerModel():
 
         return objective
 
-    def trySolveModel(self):
+    def try_solve_model(self):
 
-        solvable: bool = self._trySetupConstraints()
+        solvable: bool = self._try_setup_constraints()
         if not solvable:
-            self.debugConstraints()
+            self.debug_constraints()
 
-        return self._solveModel(self.searchStrategy)
+        return self._solve_model(self.search_strategy)
 
-    def _solveModel(
-        self,
-        searchStrategy: Union[Literal['min'], Literal['max'],
-                              Literal['random-max']] = 'random-max') -> SolutionCollector:
-        variablesList = [var for varName, var in self._variables.items()]
+    def _solve_model(
+            self,
+            search_strategy: Literal['min'] | Literal['max'] | Literal['random-max'] = 'random-max'
+    ) -> SolutionCollector:
+        variables_list = [var for var_name, var in self._variables.items()]
 
-        if searchStrategy == 'random-max':
+        if search_strategy == 'random-max':
 
-            nonPermutationVariables = [var for var in variablesList if 'permutationIdx' not in var.Name()]
-            permutationVariables = [var for var in variablesList if 'permutationIdx' in var.Name()]
+            non_permutation_variables = [var for var in variables_list if 'permutationIdx' not in var.Name()]
+            permutation_variables = [var for var in variables_list if 'permutationIdx' in var.Name()]
 
-            decisionBuilderOtherVar = self._model.Phase(nonPermutationVariables, self._model.CHOOSE_FIRST_UNBOUND,
-                                                        self._model.ASSIGN_MAX_VALUE)
-            decisionBuilderPermVar = self._model.Phase(permutationVariables, self._model.CHOOSE_FIRST_UNBOUND,
-                                                       self._model.ASSIGN_RANDOM_VALUE)
-            decisionBuilder = self._model.Compose([decisionBuilderPermVar, decisionBuilderOtherVar])
+            decision_builder_other_var = self._model.Phase(non_permutation_variables, self._model.CHOOSE_FIRST_UNBOUND,
+                                                           self._model.ASSIGN_MAX_VALUE)
+            decision_builder_perm_var = self._model.Phase(permutation_variables, self._model.CHOOSE_FIRST_UNBOUND,
+                                                          self._model.ASSIGN_RANDOM_VALUE)
+            decision_builder = self._model.Compose([decision_builder_perm_var, decision_builder_other_var])
 
-        elif searchStrategy == 'max':
-            decisionBuilder = self._model.Phase(variablesList, self._model.CHOOSE_FIRST_UNBOUND,
-                                                self._model.ASSIGN_MAX_VALUE)
+        elif search_strategy == 'max':
+            decision_builder = self._model.Phase(variables_list, self._model.CHOOSE_FIRST_UNBOUND,
+                                                 self._model.ASSIGN_MAX_VALUE)
         else:
-            decisionBuilder = self._model.Phase(variablesList, self._model.CHOOSE_FIRST_UNBOUND,
-                                                self._model.ASSIGN_MIN_VALUE)
+            decision_builder = self._model.Phase(variables_list, self._model.CHOOSE_FIRST_UNBOUND,
+                                                 self._model.ASSIGN_MIN_VALUE)
 
         collector = self._model.LastSolutionCollector()
 
-        for var in variablesList:
+        for var in variables_list:
             collector.Add(var)
 
-        objective = self._setupObjective()
+        objective = self._setup_objective()
 
-        timeLimit = self._model.TimeLimit(_SOLVERTIMEOUT)
+        time_limit = self._model.TimeLimit(_SOLVERTIMEOUT)
 
         log.debug(" - Solve Constraint Model")
 
         if log.getEffectiveLevel() <= logging.DEBUG:
-            searchLog = self._model.SearchLog(1000000)
-            _ = self._model.Solve(decisionBuilder, [objective, collector, searchLog, timeLimit])
+            search_log = self._model.SearchLog(1000000)
+            _ = self._model.Solve(decision_builder, [objective, collector, search_log, time_limit])
         else:
-            _ = self._model.Solve(decisionBuilder, [objective, collector, None, timeLimit])
+            _ = self._model.Solve(decision_builder, [objective, collector, None, time_limit])
 
         assert collector.SolutionCount() > 0, "Error in Tiler: No solution found"
 

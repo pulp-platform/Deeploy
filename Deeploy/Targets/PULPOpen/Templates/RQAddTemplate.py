@@ -4,7 +4,7 @@
 
 from Deeploy.Targets.Generic.Templates.RQAddTemplate import RQAddTemplate
 
-referenceTemplate = RQAddTemplate("""
+reference_template = RQAddTemplate("""
 
 <%
 signatureString = ''

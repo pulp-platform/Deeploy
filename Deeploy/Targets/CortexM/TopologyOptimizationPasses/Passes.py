@@ -14,31 +14,34 @@ def _merge_conv_rq_fun(graph: gs.Graph, match: Match, name: str):
     conv = matched_nodes[0]
     rqs = matched_nodes[1]
 
-    totalShift = 31 - np.log2(rqs.attrs['div'].values)
+    total_shift = 31 - np.log2(rqs.attrs['div'].values)
 
-    rqs.inputs[-1].values = np.round(rqs.inputs[-1].values / (rqs.inputs[-2].values + 1e-3))  # normalize add
+    add, mul = rqs.inputs[-1].values, rqs.inputs[-2].values
+    if add.ndim == 0 and mul.ndim == 0:
+        add, mul = add.astype(np.float64), mul.astype(np.float64)
+    rqs.inputs[-1].values = np.round(add / (mul + 1e-3))  # normalize add
 
     # Reweight multiplicators:
     # Get maximum:
-    maxMult = rqs.inputs[1].values.max()
+    max_mult = rqs.inputs[1].values.max()
     # Get maximum shift possible:
-    MultShift = min(totalShift, np.floor(32 - np.log2(maxMult)))
+    mult_shift = min(total_shift, np.floor(32 - np.log2(max_mult)))
     # get remaining shift:
-    remainingShift = totalShift - MultShift
+    remaining_shift = total_shift - mult_shift
 
     # shift mult:
-    rqs.inputs[1].values = rqs.inputs[1].values * 2**MultShift
-    shiftNode = gs.Constant(f'{conv.name}_shift', np.array(remainingShift))
+    rqs.inputs[1].values = rqs.inputs[1].values * 2**mult_shift
+    shift_node = gs.Constant(f'{conv.name}_shift', np.array(remaining_shift))
     # rqs.inputs[-1].values = np.round(rqs.inputs[-1].values / rqs.inputs[-2].values) # normalize add
     # shiftNode = gs.Constant(f'{conv.name}_shift', np.array((31-np.log2(rqs.attrs['div'].values),)))
 
-    shiftNode = gs.Constant(f'{conv.name}_shift', np.array(remainingShift))
-    _inputs = list(conv.inputs) + list(rqs.inputs[1:]) + [shiftNode]
+    shift_node = gs.Constant(f'{conv.name}_shift', np.array(remaining_shift))
+    _inputs = list(conv.inputs) + list(rqs.inputs[1:]) + [shift_node]
 
     _outputs = rqs.outputs
 
-    rqsConv = gs.Node(op = 'RequantizedConv', name = name, attrs = {**conv.attrs, **rqs.attrs})
-    graph.replaceInsertNode(_inputs, _outputs, rqsConv)
+    rqs_conv = gs.Node(op = 'RequantizedConv', name = name, attrs = {**conv.attrs, **rqs.attrs})
+    graph.replace_insert_node(_inputs, _outputs, rqs_conv)
 
     return graph
 
@@ -63,25 +66,35 @@ def _merge_gemm_rq_fun(graph: gs.Graph, match: Match, name: str):
     gemm = matched_nodes[0]
     rqs = matched_nodes[1]
 
-    totalShift = 31 - np.log2(rqs.attrs['div'].values)
+    total_shift = 31 - np.log2(rqs.attrs['div'].values)
 
-    rqs.inputs[-1].values = np.round(rqs.inputs[-1].values / (rqs.inputs[-2].values + 1e-3))  # normalize add
+    add, mul = rqs.inputs[-1].values, rqs.inputs[-2].values
+    if add.ndim == 0 and mul.ndim == 0:
+        add, mul = add.astype(np.float64), mul.astype(np.float64)
+    rqs.inputs[-1].values = np.round(add / (mul + 1e-3))  # normalize add
 
     # Reweight multiplicators:
     # Get maximum shift possible:
-    MultShift = min(totalShift, np.floor(np.log2(2**31 - rqs.inputs[1].values.max())))
+    mult_shift = min(total_shift, np.floor(np.log2(2**31 - rqs.inputs[1].values.max())))
     # get remaining shift:
-    remainingShift = totalShift - MultShift
+    remaining_shift = total_shift - mult_shift
 
     # shift mult:
-    rqs.inputs[1].values = rqs.inputs[1].values * 2**MultShift
+    rqs.inputs[1].values = rqs.inputs[1].values * 2**mult_shift
     # rqs.inputs[-1].values = np.round(rqs.inputs[-1].values / rqs.inputs[-2].values) # normalize add
     # shiftNode = gs.Constant(f'{gemm.name}_shift', np.array((31-np.log2(rqs.attrs['div'].values),)))
 
     # GEMM has add
     if len(list(gemm.inputs)) == 3:
 
-        gemm.inputs[2].values = gemm.inputs[2].values + np.round(rqs.inputs[2].values / (rqs.inputs[1].values + 1e-3))
+        add, mul = rqs.inputs[2].values, rqs.inputs[1].values
+        if add.ndim == 0 and mul.ndim == 0:
+            add, mul = add.astype(np.float64), mul.astype(np.float64)
+        offset = np.round(add / (mul + 1e-3))
+        bias = gemm.inputs[2].values
+        if offset.ndim == 0 and bias.ndim > 0 and np.issubdtype(bias.dtype, np.floating):
+            offset = offset.astype(bias.dtype)  # numpy 1 kept a float array's type when adding a scalar
+        gemm.inputs[2].values = bias + offset
 
         # Keep input, weight from GEMM
         # Take mul from RQS
@@ -90,10 +103,10 @@ def _merge_gemm_rq_fun(graph: gs.Graph, match: Match, name: str):
         _inputs = list(gemm.inputs) + list(rqs.inputs[2:]) + list(rqs.inputs[1:2])
     _outputs = rqs.outputs
     attrs = {**gemm.attrs, **rqs.attrs}
-    attrs['shift'] = gs.Constant(name = 'shift', values = np.array(remainingShift))
+    attrs['shift'] = gs.Constant(name = 'shift', values = np.array(remaining_shift))
     #attrs['mul']=gs.Constant(name='mul',values = np.array(rqs.inputs[1].values))
-    rqsGemm = gs.Node(op = 'RequantizedGemm', name = name, attrs = attrs)
-    graph.replaceInsertNode(_inputs, _outputs, rqsGemm)
+    rqs_gemm = gs.Node(op = 'RequantizedGemm', name = name, attrs = attrs)
+    graph.replace_insert_node(_inputs, _outputs, rqs_gemm)
 
     return graph
 
@@ -133,19 +146,19 @@ def _align_mhsa_fun(graph: gs.Graph, match: Match, name: str):
     mhsa = matched_nodes[0]
 
     for idx, name in enumerate(["wq", "wk", "wv", "wo", "postattn", "preattn"]):
-        totalShift = 31 - np.log2(mhsa.attrs[f'{name}_requant_div'].values)
+        total_shift = 31 - np.log2(mhsa.attrs[f'{name}_requant_div'].values)
         # Reweight multiplicators:
         # Get maximum:
-        maxMult = mhsa.attrs[f'{name}_requant_mul'].values.max()
+        max_mult = mhsa.attrs[f'{name}_requant_mul'].values.max()
         # Get maximum shift possible:
-        MultShift = min(totalShift, np.floor(np.log2(2**31 / maxMult)))
+        mult_shift = min(total_shift, np.floor(np.log2(2**31 / max_mult)))
         # get remaining shift:
-        remainingShift = totalShift - MultShift
+        remaining_shift = total_shift - mult_shift
 
         # shift mult:
-        mhsa.attrs[f'{name}_requant_mul'].values = mhsa.attrs[f'{name}_requant_mul'].values * 2**MultShift
+        mhsa.attrs[f'{name}_requant_mul'].values = mhsa.attrs[f'{name}_requant_mul'].values * 2**mult_shift
         mhsa.attrs[f'{name}_requant_shift'] = gs.Constant(name = f'{name}_requant_shift',
-                                                          values = np.array(remainingShift))
+                                                          values = np.array(remaining_shift))
 
     return graph
 
@@ -170,21 +183,21 @@ def _align_linear_attention_fun(graph: gs.Graph, match: Match, name: str):
 
     for idx, name in enumerate(["wq", "wk", "wv", "wo", "postattn", "preattn", 'normalizer']):
 
-        totalShift = 31 - np.log2(linearattn.attrs[f'{name}_requant_div'].values)
+        total_shift = 31 - np.log2(linearattn.attrs[f'{name}_requant_div'].values)
         # Reweight multiplicators:
         # Get maximum:
-        maxMult = linearattn.attrs[f'{name}_requant_mul'].values.max()
+        max_mult = linearattn.attrs[f'{name}_requant_mul'].values.max()
         # Get maximum shift possible:
-        assert maxMult < 2**31, "{linearattn.name} requant mul is too large!"
-        MultShift = min(totalShift, np.floor(np.log2(2**31 / maxMult)))
+        assert max_mult < 2**31, "{linearattn.name} requant mul is too large!"
+        mult_shift = min(total_shift, np.floor(np.log2(2**31 / max_mult)))
 
         # get remaining shift:
-        remainingShift = totalShift - MultShift
+        remaining_shift = total_shift - mult_shift
 
         # shift mult:
-        linearattn.attrs[f'{name}_requant_mul'].values = linearattn.attrs[f'{name}_requant_mul'].values * 2**MultShift
+        linearattn.attrs[f'{name}_requant_mul'].values = linearattn.attrs[f'{name}_requant_mul'].values * 2**mult_shift
         linearattn.attrs[f'{name}_requant_shift'] = gs.Constant(name = f'{name}_requant_shift',
-                                                                values = np.array(remainingShift))
+                                                                values = np.array(remaining_shift))
 
     return graph
 

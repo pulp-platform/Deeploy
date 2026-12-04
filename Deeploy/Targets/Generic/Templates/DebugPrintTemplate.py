@@ -2,33 +2,31 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from typing import Dict, List, Tuple
-
 from Deeploy.DeeployTypes import NetworkContext, NodeTemplate, OperatorRepresentation
 
 
 class _DebugPrintTemplate(NodeTemplate):
 
-    def __init__(self, templateStr):
-        super().__init__(templateStr)
+    def __init__(self, template_str):
+        super().__init__(template_str)
 
-    def alignToContext(self, ctxt: NetworkContext,
-                       operatorRepresentation: OperatorRepresentation) -> Tuple[NetworkContext, Dict, List[str]]:
+    def align_to_context(self, ctxt: NetworkContext,
+                         op_repr: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
 
-        data_in = ctxt.lookup(operatorRepresentation['data_in'])
-        data_out = ctxt.lookup(operatorRepresentation['data_out'])
+        data_in = ctxt.lookup(op_repr['data_in'])
+        data_out = ctxt.lookup(op_repr['data_out'])
 
         data_out._type = data_in._type
 
-        operatorRepresentation['data_in_signed'] = data_in._signed
-        operatorRepresentation['offset'] = (data_in._signed == 0) * int(data_in.nLevels / 2)
+        op_repr['data_in_signed'] = data_in._signed
+        op_repr['offset'] = (data_in._signed == 0) * int(data_in.n_levels / 2)
 
-        operatorRepresentation['output_name'] = data_out.name
+        op_repr['output_name'] = data_out.name
 
-        return ctxt, operatorRepresentation, []
+        return ctxt, op_repr, []
 
 
-referenceTemplate = _DebugPrintTemplate("""
+reference_template = _DebugPrintTemplate("""
 <%
 tensor_type = "Input" if "input" in nodeName else "Output"
 tensor_name = nodeName.replace("_input", "").replace("_output", "")
@@ -44,15 +42,15 @@ BEGIN_SINGLE_CORE
 
     %if channels_first:
     %if data_in_signed:
-        PrintMatrix_s${data_in_type.referencedType.typeWidth}_NCHW(${data_in}, ${batch}, ${dim_im_in_ch}, ${dim_im_in_x}, ${dim_im_in_y}, ${offset});
+        PrintMatrix_s${data_in_type.referenced_type.type_width}_NCHW(${data_in}, ${batch}, ${dim_im_in_ch}, ${dim_im_in_x}, ${dim_im_in_y}, ${offset});
     %else:
-        PrintMatrix_u${data_in_type.referencedType.typeWidth}_NCHW((uint${data_in_type.referencedType.typeWidth}_t *) ${data_in}, ${batch}, ${dim_im_in_ch}, ${dim_im_in_x}, ${dim_im_in_y}, ${offset});
+        PrintMatrix_u${data_in_type.referenced_type.type_width}_NCHW((uint${data_in_type.referenced_type.type_width}_t *) ${data_in}, ${batch}, ${dim_im_in_ch}, ${dim_im_in_x}, ${dim_im_in_y}, ${offset});
     %endif
     %else:
     %if data_in_signed:
-        PrintMatrix_s${data_in_type.referencedType.typeWidth}_NHWC(${data_in}, ${batch}, ${dim_im_in_ch}, ${dim_im_in_x}, ${dim_im_in_y}, ${offset});
+        PrintMatrix_s${data_in_type.referenced_type.type_width}_NHWC(${data_in}, ${batch}, ${dim_im_in_ch}, ${dim_im_in_x}, ${dim_im_in_y}, ${offset});
     %else:
-        PrintMatrix_u${data_in_type.referencedType.typeWidth}_NHWC((uint${data_in_type.referencedType.typeWidth}_t *) ${data_in}, ${batch}, ${dim_im_in_ch}, ${dim_im_in_x}, ${dim_im_in_y}, ${offset});
+        PrintMatrix_u${data_in_type.referenced_type.type_width}_NHWC((uint${data_in_type.referenced_type.type_width}_t *) ${data_in}, ${batch}, ${dim_im_in_ch}, ${dim_im_in_x}, ${dim_im_in_y}, ${offset});
     %endif
     %endif
 END_SINGLE_CORE

@@ -3,7 +3,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
 import math
-from typing import Dict, Tuple
 
 from Deeploy.DeeployTypes import NetworkContext, NodeTemplate, OperatorRepresentation, VariableBuffer
 from Deeploy.TilingExtension.AsyncDma import AsyncDma, DirectionWaitingStrategy, DmaDirection, Future
@@ -11,13 +10,13 @@ from Deeploy.TilingExtension.AsyncDma import AsyncDma, DirectionWaitingStrategy,
 
 class MchanChannelFuture(Future):
 
-    _initTemplate = NodeTemplate("uint32_t ${name} = (uint32_t) -1;")
+    _init_template = NodeTemplate("uint32_t ${name} = (uint32_t) -1;")
 
-    _deinitTemplate = NodeTemplate("")
+    _deinit_template = NodeTemplate("")
 
-    _allocTemplate = NodeTemplate("${name} = mchan_channel_alloc();")
+    _alloc_template = NodeTemplate("${name} = mchan_channel_alloc();")
 
-    _waitTemplate = NodeTemplate("""
+    _wait_template = NodeTemplate("""
 if (${name} <= MCHAN_CHANNEL_ID_MAX) {
     mchan_channel_wait(${name});
     mchan_channel_free(${name});
@@ -27,53 +26,53 @@ if (${name} <= MCHAN_CHANNEL_ID_MAX) {
 
 class MchanDma(AsyncDma):
 
-    _transferTemplates = {
+    _transfer_templates = {
         1: NodeTemplate("mchan_transfer_1d(${cmd}, ${loc}, ${ext});"),
         2: NodeTemplate("mchan_transfer_2d_ext_strided(${cmd}, ${loc}, ${ext}, ${size_1d}, ${stride_2d});"),
     }
-    _waitingStrategy = DirectionWaitingStrategy(MchanChannelFuture, "channel")
+    _waiting_strategy = DirectionWaitingStrategy(MchanChannelFuture, "channel")
 
-    def __init__(self, transferTemplates: Dict[int, NodeTemplate] = _transferTemplates) -> None:
-        super().__init__(transferTemplates)
+    def __init__(self, transfer_templates: dict[int, NodeTemplate] = _transfer_templates) -> None:
+        super().__init__(transfer_templates)
 
-    def checkTransfer(self, ctxt: NetworkContext, externalBuffer: VariableBuffer, localBuffer: VariableBuffer,
-                      shape: Tuple[int, ...], strideExt: Tuple[int, ...], strideLoc: Tuple[int, ...],
-                      direction: DmaDirection) -> None:
-        super().checkTransfer(ctxt, externalBuffer, localBuffer, shape, strideExt, strideLoc, direction)
+    def check_transfer(self, ctxt: NetworkContext, external_buffer: VariableBuffer, local_buffer: VariableBuffer,
+                       shape: tuple[int, ...], stride_ext: tuple[int, ...], stride_loc: tuple[int, ...],
+                       direction: DmaDirection) -> None:
+        super().check_transfer(ctxt, external_buffer, local_buffer, shape, stride_ext, stride_loc, direction)
 
-        transferRank = len(shape)
-        assert strideExt[
+        transfer_rank = len(shape)
+        assert stride_ext[
             -1] == 1, "Mchan supports only contigous transfers of the innermost dimension for external memory"
-        if transferRank == 1:
-            assert strideLoc[0] == 1, "Mchan supports only contigous transfers for local memory"
+        if transfer_rank == 1:
+            assert stride_loc[0] == 1, "Mchan supports only contigous transfers for local memory"
         else:
-            assert strideLoc[0] == shape[1] and strideLoc[
+            assert stride_loc[0] == shape[1] and stride_loc[
                 1] == 1, "Mchan supports only contigous transfers for local memory"
 
-    def transferOpRepr(self, externalBuffer: VariableBuffer, localBuffer: VariableBuffer, shape: Tuple[int, ...],
-                       strideExt: Tuple[int, ...], strideLoc: Tuple[int, ...], direction: DmaDirection,
-                       future: Future) -> OperatorRepresentation:
-        operatorRepresentation = super().transferOpRepr(externalBuffer, localBuffer, shape, strideExt, strideLoc,
-                                                        direction, future)
+    def transfer_op_repr(self, external_buffer: VariableBuffer, local_buffer: VariableBuffer, shape: tuple[int, ...],
+                         stride_ext: tuple[int, ...], stride_loc: tuple[int, ...], direction: DmaDirection,
+                         future: Future) -> OperatorRepresentation:
+        op_repr = super().transfer_op_repr(external_buffer, local_buffer, shape, stride_ext, stride_loc, direction,
+                                           future)
 
-        transferRank = len(shape)
+        transfer_rank = len(shape)
 
-        mchanFlags = 0
-        mchanFlags += (1 << 0) if direction == "ExternalToLocal" else 0  # direction
-        mchanFlags += (1 << 1)  # increment addresses
-        mchanFlags += (1 << 2) if transferRank == 2 else 0  # 2d transfer
-        mchanFlags += (1 << 3)  # event enable
+        mchan_flags = 0
+        mchan_flags += (1 << 0) if direction == "ExternalToLocal" else 0  # direction
+        mchan_flags += (1 << 1)  # increment addresses
+        mchan_flags += (1 << 2) if transfer_rank == 2 else 0  # 2d transfer
+        mchan_flags += (1 << 3)  # event enable
 
-        mchanTransferSize = math.prod(shape)
-        mchanTransferSizeBits = math.ceil(math.log2(mchanTransferSize))
-        assert mchanTransferSizeBits <= 17, (
+        mchan_transfer_size = math.prod(shape)
+        mchan_transfer_size_bits = math.ceil(math.log2(mchan_transfer_size))
+        assert mchan_transfer_size_bits <= 17, (
             "The transfer size is not representable with 17 bits. "
-            f"Received transfer size {mchanTransferSize} that requires {mchanTransferSizeBits}")
+            f"Received transfer size {mchan_transfer_size} that requires {mchan_transfer_size_bits}")
 
-        operatorRepresentation["cmd"] = (mchanFlags << 17) + mchanTransferSize
+        op_repr["cmd"] = (mchan_flags << 17) + mchan_transfer_size
 
-        if transferRank == 2:
-            operatorRepresentation["size_1d"] = shape[1]
-            operatorRepresentation["stride_2d"] = strideExt[0]
+        if transfer_rank == 2:
+            op_repr["size_1d"] = shape[1]
+            op_repr["stride_2d"] = stride_ext[0]
 
-        return operatorRepresentation
+        return op_repr

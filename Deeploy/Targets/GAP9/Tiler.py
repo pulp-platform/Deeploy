@@ -10,14 +10,15 @@ instead of the low-level MCHAN API.
 
 import copy
 
-from Deeploy.Targets.GAP9.Bindings import GAP9AddBindings, GAP9ConcatBindings, GAP9FloatConv2DBindings, \
-    GAP9FloatDWConv2DBindings, GAP9FloatGELUBinding, GAP9FloatGEMMBindings, GAP9GatherBindings, \
-    GAP9iHardswishBindings, GAP9iRMSNormBindings, GAP9iRQSGELUBindings, GAP9LayernormBinding, GAP9MatMulBindings, \
-    GAP9MaxPool2DBindings, GAP9MulBindings, GAP9ReduceSumBindings, GAP9ReluBinding, GAP9ReshapeBindings, \
-    GAP9RQAddBindings, GAP9RQSBindings, GAP9RQSConv2DBindings, GAP9RQSDWConv2DBindings, GAP9RQSGEMMBindings, \
-    GAP9RQSiHardswishBindings, GAP9RQSMatrixVecBindings, GAP9RQSPWConv2DBindings, GAP9RQSStemConv2DBindings, \
-    GAP9RQSTallGEMMBindings, GAP9SGDBindings, GAP9SoftmaxBindings, GAP9SoftmaxCrossEntropyLossBindings, \
-    GAP9SoftmaxCrossEntropyLossGradBindings, GAP9SoftmaxGradBindings, GAP9TransposeBindings, GAP9UniformRQSBindings
+from Deeploy.Targets.GAP9.Bindings import gap9_add_bindings, gap9_concat_bindings, gap9_float_conv2d_bindings, \
+    gap9_float_dw_conv2d_bindings, gap9_float_gelu_binding, gap9_float_gemm_bindings, gap9_gather_bindings, \
+    gap9_layernorm_binding, gap9_mat_mul_bindings, gap9_max_pool2d_bindings, gap9_mul_bindings, \
+    gap9_reduce_sum_bindings, gap9_relu_binding, gap9_reshape_bindings, gap9_rq_add_bindings, gap9_rqs_bindings, \
+    gap9_rqs_conv2d_bindings, gap9_rqs_dw_conv2d_bindings, gap9_rqs_gemm_bindings, gap9_rqs_i_hardswish_bindings, \
+    gap9_rqs_matrix_vec_bindings, gap9_rqs_pw_conv2d_bindings, gap9_rqs_stem_conv2d_bindings, \
+    gap9_rqs_tall_gemm_bindings, gap9_sgd_bindings, gap9_softmax_bindings, gap9_softmax_cross_entropy_loss_bindings, \
+    gap9_softmax_cross_entropy_loss_grad_bindings, gap9_softmax_grad_bindings, gap9_transpose_bindings, \
+    gap9_uniform_rqs_bindings, gap9i_hardswish_bindings, gap9i_rms_norm_bindings, gap9i_rqs_gelu_bindings
 from Deeploy.Targets.Generic.TileConstraints.AddTileConstraint import AddTileConstraint
 from Deeploy.Targets.Generic.TileConstraints.ConcatTileConstraint import ConcatTileConstraint
 from Deeploy.Targets.Generic.TileConstraints.iHardswishTileConstraint import iHardswishTileConstraint
@@ -43,110 +44,111 @@ from Deeploy.Targets.PULPOpen.TileConstraints.SGDTileConstraint import SGDTileCo
 from Deeploy.Targets.PULPOpen.TileConstraints.SoftmaxCrossEntropyTileConstraint import \
     SoftmaxCrossEntropyGradTileConstraint, SoftmaxCrossEntropyTileConstraint
 from Deeploy.Targets.PULPOpen.TileConstraints.StemConvTileConstraint import RQStemConv2DTileConstraint
-from Deeploy.TilingExtension.TilerExtension import TilingReadyNodeBindings
+from Deeploy.TilingExtension.TilerExtension import tiling_ready_node_bindings
 from Deeploy.TilingExtension.UntiledTileConstraint import UntiledTileConstraint
 
 # GAP9-specific tiling ready bindings using ClDma
-GAP9RQSConv2DTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = GAP9RQSConv2DBindings,
-                                                           tileConstraint = RQConv2DTileConstraint())
+gap9_rqs_conv2d_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = gap9_rqs_conv2d_bindings,
+                                                                   tile_constraint = RQConv2DTileConstraint())
 
-GAP9RQSPWConv2DTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = GAP9RQSPWConv2DBindings,
-                                                             tileConstraint = RQPWConv2DTileConstraint())
+gap9_rqs_pw_conv2d_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = gap9_rqs_pw_conv2d_bindings,
+                                                                      tile_constraint = RQPWConv2DTileConstraint())
 
-GAP9RQSStemConv2DTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = GAP9RQSStemConv2DBindings,
-                                                               tileConstraint = RQStemConv2DTileConstraint())
+gap9_rqs_stem_conv2d_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = gap9_rqs_stem_conv2d_bindings,
+                                                                        tile_constraint = RQStemConv2DTileConstraint())
 
-GAP9RQSDWConv2DTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = GAP9RQSDWConv2DBindings,
-                                                             tileConstraint = RQDWConv2DTileConstraint())
+gap9_rqs_dw_conv2d_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = gap9_rqs_dw_conv2d_bindings,
+                                                                      tile_constraint = RQDWConv2DTileConstraint())
 
-GAP9Conv2DTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = GAP9FloatConv2DBindings,
-                                                        tileConstraint = Conv2DTileConstraint())
+gap9_conv2d_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = gap9_float_conv2d_bindings,
+                                                               tile_constraint = Conv2DTileConstraint())
 
-GAP9DWConv2DTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = GAP9FloatDWConv2DBindings,
-                                                          tileConstraint = DWConv2DTileConstraint())
+gap9_dw_conv2d_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = gap9_float_dw_conv2d_bindings,
+                                                                  tile_constraint = DWConv2DTileConstraint())
 
-GAP9RQSGEMMTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = GAP9RQSGEMMBindings,
-                                                         tileConstraint = GEMMTileConstraint())
+gap9_rqs_gemm_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = gap9_rqs_gemm_bindings,
+                                                                 tile_constraint = GEMMTileConstraint())
 
-GAP9FPGEMMTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = GAP9FloatGEMMBindings,
-                                                        tileConstraint = FloatGEMMTileConstraint())
+gap9_fp_gemm_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = gap9_float_gemm_bindings,
+                                                                tile_constraint = FloatGEMMTileConstraint())
 
-GAP9RQSMatrixVecTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = GAP9RQSMatrixVecBindings,
-                                                              tileConstraint = GEMMTileConstraint())
+gap9_rqs_matrix_vec_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = gap9_rqs_matrix_vec_bindings,
+                                                                       tile_constraint = GEMMTileConstraint())
 
-GAP9RQSTallGEMMTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = GAP9RQSTallGEMMBindings,
-                                                             tileConstraint = GEMMTileConstraint())
+gap9_rqs_tall_gemm_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = gap9_rqs_tall_gemm_bindings,
+                                                                      tile_constraint = GEMMTileConstraint())
 
-GAP9MatMulTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = GAP9MatMulBindings,
-                                                        tileConstraint = MatMulTileConstraint())
+gap9_mat_mul_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = gap9_mat_mul_bindings,
+                                                                tile_constraint = MatMulTileConstraint())
 
-GAP9RQAddTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = GAP9RQAddBindings,
-                                                       tileConstraint = AddTileConstraint())
+gap9_rq_add_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = gap9_rq_add_bindings,
+                                                               tile_constraint = AddTileConstraint())
 
-GAP9iHardswishTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = GAP9iHardswishBindings,
-                                                            tileConstraint = iHardswishTileConstraint())
+gap9i_hardswish_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = gap9i_hardswish_bindings,
+                                                                   tile_constraint = iHardswishTileConstraint())
 
-GAP9RQSiHardswishTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = GAP9RQSiHardswishBindings,
-                                                               tileConstraint = RQSiHardswishTileConstraint())
+gap9_rqs_i_hardswish_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = gap9_rqs_i_hardswish_bindings,
+                                                                        tile_constraint = RQSiHardswishTileConstraint())
 
-_GAP9FlattenBindings = copy.deepcopy(GAP9ReshapeBindings)
+_gap9_flatten_bindings = copy.deepcopy(gap9_reshape_bindings)
 
-GAP9FlattenTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = _GAP9FlattenBindings,
-                                                         tileConstraint = NOPTileConstraint())
+gap9_flatten_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = _gap9_flatten_bindings,
+                                                                tile_constraint = NOPTileConstraint())
 
-GAP9MaxPool2DTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = GAP9MaxPool2DBindings,
-                                                           tileConstraint = MaxPoolCTileConstraint())
+gap9_max_pool2d_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = gap9_max_pool2d_bindings,
+                                                                   tile_constraint = MaxPoolCTileConstraint())
 
-GAP9RQSTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = GAP9RQSBindings,
-                                                     tileConstraint = RequantShiftTileConstraint())
+gap9_rqs_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = gap9_rqs_bindings,
+                                                            tile_constraint = RequantShiftTileConstraint())
 
-GAP9UniformRQSTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = GAP9UniformRQSBindings,
-                                                            tileConstraint = UnaryTileConstraint())
+gap9_uniform_rqs_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = gap9_uniform_rqs_bindings,
+                                                                    tile_constraint = UnaryTileConstraint())
 
-GAP9TransposeTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = GAP9TransposeBindings,
-                                                           tileConstraint = TransposeTileConstraint())
+gap9_transpose_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = gap9_transpose_bindings,
+                                                                  tile_constraint = TransposeTileConstraint())
 
-GAP9AddTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = GAP9AddBindings,
-                                                     tileConstraint = AddTileConstraint())
+gap9_add_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = gap9_add_bindings,
+                                                            tile_constraint = AddTileConstraint())
 
-GAP9SoftmaxTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = GAP9SoftmaxBindings,
-                                                         tileConstraint = iSoftmaxTileConstraint())
+gap9_softmax_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = gap9_softmax_bindings,
+                                                                tile_constraint = iSoftmaxTileConstraint())
 
-GAP9ConcatTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = GAP9ConcatBindings,
-                                                        tileConstraint = ConcatTileConstraint())
+gap9_concat_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = gap9_concat_bindings,
+                                                               tile_constraint = ConcatTileConstraint())
 
-GAP9iRMSNormTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = GAP9iRMSNormBindings,
-                                                          tileConstraint = iRMSNormTileConstraint())
+gap9i_rms_norm_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = gap9i_rms_norm_bindings,
+                                                                  tile_constraint = iRMSNormTileConstraint())
 
-GAP9iRQSGELUTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = GAP9iRQSGELUBindings,
-                                                          tileConstraint = RQSiGELUTileConstraint())
+gap9i_rqs_gelu_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = gap9i_rqs_gelu_bindings,
+                                                                  tile_constraint = RQSiGELUTileConstraint())
 
-GAP9MulTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = GAP9MulBindings,
-                                                     tileConstraint = MulTileConstraint())
+gap9_mul_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = gap9_mul_bindings,
+                                                            tile_constraint = MulTileConstraint())
 
-GAP9ReluTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = [GAP9ReluBinding],
-                                                      tileConstraint = UnaryTileConstraint())
+gap9_relu_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = [gap9_relu_binding],
+                                                             tile_constraint = UnaryTileConstraint())
 
-GAP9LayernormTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = [GAP9LayernormBinding],
-                                                           tileConstraint = LayernormTileConstraint())
+gap9_layernorm_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = [gap9_layernorm_binding],
+                                                                  tile_constraint = LayernormTileConstraint())
 
-GAP9FPGELUTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = [GAP9FloatGELUBinding],
-                                                        tileConstraint = UnaryTileConstraint())
+gap9_fp_gelu_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = [gap9_float_gelu_binding],
+                                                                tile_constraint = UnaryTileConstraint())
 
-GAP9GatherTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = GAP9GatherBindings,
-                                                        tileConstraint = GatherTileConstraint())
+gap9_gather_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = gap9_gather_bindings,
+                                                               tile_constraint = GatherTileConstraint())
 
-GAP9SoftmaxCrossEntropyTilingReadyBindings = TilingReadyNodeBindings(
-    nodeBindings = GAP9SoftmaxCrossEntropyLossBindings, tileConstraint = SoftmaxCrossEntropyTileConstraint())
+gap9_softmax_cross_entropy_tiling_ready_bindings = tiling_ready_node_bindings(
+    node_bindings = gap9_softmax_cross_entropy_loss_bindings, tile_constraint = SoftmaxCrossEntropyTileConstraint())
 
-GAP9SoftmaxCrossEntropyGradTilingReadyBindings = TilingReadyNodeBindings(
-    nodeBindings = GAP9SoftmaxCrossEntropyLossGradBindings, tileConstraint = SoftmaxCrossEntropyGradTileConstraint())
+gap9_softmax_cross_entropy_grad_tiling_ready_bindings = tiling_ready_node_bindings(
+    node_bindings = gap9_softmax_cross_entropy_loss_grad_bindings,
+    tile_constraint = SoftmaxCrossEntropyGradTileConstraint())
 
-GAP9SoftmaxGradTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = GAP9SoftmaxGradBindings,
-                                                             tileConstraint = UntiledTileConstraint())
+gap9_softmax_grad_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = gap9_softmax_grad_bindings,
+                                                                     tile_constraint = UntiledTileConstraint())
 
-GAP9ReduceSumTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = GAP9ReduceSumBindings,
-                                                           tileConstraint = UntiledTileConstraint())
+gap9_reduce_sum_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = gap9_reduce_sum_bindings,
+                                                                   tile_constraint = UntiledTileConstraint())
 
-GAP9SGDTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = GAP9SGDBindings,
-                                                     tileConstraint = SGDTileConstraint())
+gap9_sgd_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = gap9_sgd_bindings,
+                                                            tile_constraint = SGDTileConstraint())

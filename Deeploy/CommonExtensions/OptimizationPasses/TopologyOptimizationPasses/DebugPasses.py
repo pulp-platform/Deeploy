@@ -2,7 +2,6 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-import copy
 from functools import partial
 from typing import Literal
 
@@ -37,8 +36,12 @@ def _convert_requant_to_cmsis_fun(graph: gs.Graph, match: Match, name: str):
 
     # WIESEP: Because CMSIS performs add-multiply-divide and we normally do multiply-add-divide
     #         we can emulate the same behavior by rounding the MUL value
-    rqs.inputs[-1].values = np.round(copy.deepcopy(rqs.inputs[-1].values) /
-                                     (rqs.inputs[-2].values + 1e-3)) * rqs.inputs[-2].values
+    add, mul = rqs.inputs[-1].values, rqs.inputs[-2].values
+    # Compute 0-d values in float64 and arrays in their own type, as numpy 1 did; this keeps the generated test
+    # constants unchanged (numpy 2 would keep 0-d float32 values in float32)
+    if add.ndim == 0 and mul.ndim == 0:
+        add, mul = add.astype(np.float64), mul.astype(np.float64)
+    rqs.inputs[-1].values = np.round(add / (mul + 1e-3)) * mul
     rqs.attrs['emulate_CMSIS_requantShift'] = True
 
     return graph
@@ -53,27 +56,27 @@ def _print_fun(graph: gs.Graph, match: Match, name: str, position: Literal["befo
     name += '_' + node.name
 
     if position == 'before' and "PRINT" not in node.inputs[0].name:
-        newNodeInput = gs.Variable(name + '_input', dtype = np.float32, shape = node.inputs[0].shape)
-        newPrintNode = gs.Node(op = 'DebugPrint',
-                               name = 'DebugPrint_' + node.name + '_input',
-                               inputs = [node.inputs[0]],
-                               outputs = [newNodeInput])
+        new_node_input = gs.Variable(name + '_input', dtype = np.float32, shape = node.inputs[0].shape)
+        new_print_node = gs.Node(op = 'DebugPrint',
+                                 name = 'DebugPrint_' + node.name + '_input',
+                                 inputs = [node.inputs[0]],
+                                 outputs = [new_node_input])
 
-        node.inputs[0] = newNodeInput
+        node.inputs[0] = new_node_input
 
-        graph.nodes.append(newPrintNode)
+        graph.nodes.append(new_print_node)
         graph.cleanup().toposort()
 
     if position == 'after' and "PRINT" not in node.outputs[0].name:
-        newNodeOutput = gs.Variable(name + '_output', dtype = np.float32, shape = node.outputs[0].shape)
-        newPrintNode = gs.Node(op = 'DebugPrint',
-                               name = 'DebugPrint_' + node.name + '_output',
-                               inputs = [newNodeOutput],
-                               outputs = [node.outputs[0]])
+        new_node_output = gs.Variable(name + '_output', dtype = np.float32, shape = node.outputs[0].shape)
+        new_print_node = gs.Node(op = 'DebugPrint',
+                                 name = 'DebugPrint_' + node.name + '_output',
+                                 inputs = [new_node_output],
+                                 outputs = [node.outputs[0]])
 
-        node.outputs[0] = newNodeOutput
+        node.outputs[0] = new_node_output
 
-        graph.nodes.append(newPrintNode)
+        graph.nodes.append(new_print_node)
         graph.cleanup().toposort()
 
     return graph
@@ -107,8 +110,8 @@ def _merge_print_fun(graph: gs.Graph, match: Match, name: str):
     _inputs = list(d1.inputs)
     _outputs = list(d2.outputs)
 
-    newPrintNode = gs.Node(op = 'DebugPrint', name = name)
-    graph.replaceInsertNode(_inputs, _outputs, newPrintNode)
+    new_print_node = gs.Node(op = 'DebugPrint', name = name)
+    graph.replace_insert_node(_inputs, _outputs, new_print_node)
 
     graph.cleanup().toposort()
     return graph

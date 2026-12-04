@@ -11,20 +11,22 @@ from Deeploy.MemoryLevelExtension.MemoryLevels import MemoryHierarchy, MemoryLev
 from Deeploy.MemoryLevelExtension.NetworkDeployers.MemoryLevelDeployer import MemoryPlatform, MemoryPlatformWrapper
 from Deeploy.Targets.GAP9.Templates import AllocateTemplate, FreeTemplate
 # Import GAP9-specific tiler bindings
-from Deeploy.Targets.GAP9.Tiler import GAP9AddTilingReadyBindings, GAP9ConcatTilingReadyBindings, \
-    GAP9Conv2DTilingReadyBindings, GAP9DWConv2DTilingReadyBindings, GAP9FlattenTilingReadyBindings, \
-    GAP9FPGELUTilingReadyBindings, GAP9FPGEMMTilingReadyBindings, GAP9GatherTilingReadyBindings, \
-    GAP9iHardswishTilingReadyBindings, GAP9iRMSNormTilingReadyBindings, GAP9iRQSGELUTilingReadyBindings, \
-    GAP9LayernormTilingReadyBindings, GAP9MatMulTilingReadyBindings, GAP9MaxPool2DTilingReadyBindings, \
-    GAP9MulTilingReadyBindings, GAP9ReduceSumTilingReadyBindings, GAP9ReluTilingReadyBindings, \
-    GAP9RQAddTilingReadyBindings, GAP9RQSConv2DTilingReadyBindings, GAP9RQSDWConv2DTilingReadyBindings, \
-    GAP9RQSGEMMTilingReadyBindings, GAP9RQSiHardswishTilingReadyBindings, GAP9RQSMatrixVecTilingReadyBindings, \
-    GAP9RQSPWConv2DTilingReadyBindings, GAP9RQSStemConv2DTilingReadyBindings, GAP9RQSTallGEMMTilingReadyBindings, \
-    GAP9RQSTilingReadyBindings, GAP9SGDTilingReadyBindings, GAP9SoftmaxCrossEntropyGradTilingReadyBindings, \
-    GAP9SoftmaxCrossEntropyTilingReadyBindings, GAP9SoftmaxGradTilingReadyBindings, GAP9SoftmaxTilingReadyBindings, \
-    GAP9TransposeTilingReadyBindings, GAP9UniformRQSTilingReadyBindings
-from Deeploy.Targets.Generic.Bindings import BasicGEMMBindings, BasicPad1DBindings, BasicPad2DBindings, \
-    BasicRQIntegerDivBinding
+from Deeploy.Targets.GAP9.Tiler import gap9_add_tiling_ready_bindings, gap9_concat_tiling_ready_bindings, \
+    gap9_conv2d_tiling_ready_bindings, gap9_dw_conv2d_tiling_ready_bindings, gap9_flatten_tiling_ready_bindings, \
+    gap9_fp_gelu_tiling_ready_bindings, gap9_fp_gemm_tiling_ready_bindings, gap9_gather_tiling_ready_bindings, \
+    gap9_layernorm_tiling_ready_bindings, gap9_mat_mul_tiling_ready_bindings, gap9_max_pool2d_tiling_ready_bindings, \
+    gap9_mul_tiling_ready_bindings, gap9_reduce_sum_tiling_ready_bindings, gap9_relu_tiling_ready_bindings, \
+    gap9_rq_add_tiling_ready_bindings, gap9_rqs_conv2d_tiling_ready_bindings, \
+    gap9_rqs_dw_conv2d_tiling_ready_bindings, gap9_rqs_gemm_tiling_ready_bindings, \
+    gap9_rqs_i_hardswish_tiling_ready_bindings, gap9_rqs_matrix_vec_tiling_ready_bindings, \
+    gap9_rqs_pw_conv2d_tiling_ready_bindings, gap9_rqs_stem_conv2d_tiling_ready_bindings, \
+    gap9_rqs_tall_gemm_tiling_ready_bindings, gap9_rqs_tiling_ready_bindings, gap9_sgd_tiling_ready_bindings, \
+    gap9_softmax_cross_entropy_grad_tiling_ready_bindings, gap9_softmax_cross_entropy_tiling_ready_bindings, \
+    gap9_softmax_grad_tiling_ready_bindings, gap9_softmax_tiling_ready_bindings, gap9_transpose_tiling_ready_bindings, \
+    gap9_uniform_rqs_tiling_ready_bindings, gap9i_hardswish_tiling_ready_bindings, \
+    gap9i_rms_norm_tiling_ready_bindings, gap9i_rqs_gelu_tiling_ready_bindings
+from Deeploy.Targets.Generic.Bindings import basic_gemm_bindings, basic_pad1d_bindings, basic_pad2d_bindings, \
+    basic_rq_integer_div_binding
 from Deeploy.Targets.Generic.Layers import AddLayer, ConcatLayer, ConvLayer, GatherLayer, GELULayer, GEMMLayer, \
     LayerNormLayer, MatMulLayer, MaxPoolLayer, MulLayer, PadLayer, QuantLayer, ReduceMeanLayer, ReduceSumLayer, \
     ReluLayer, RequantShiftLayer, ReshapeLayer, RQIntegerDivLayer, RQSiGELULayer, RQSiHardswishLayer, SGDLayer, \
@@ -37,8 +39,8 @@ from Deeploy.Targets.Generic.Parsers import AddParser, ConcatParser, DequantPars
     SoftmaxCrossEntropyLossGradParser, SoftmaxCrossEntropyLossParser, SoftmaxGradParser, SoftmaxParser, \
     TransposeParser, UniformRequantShiftParser, UnsqueezeParser, iHardswishParser, iRMSNormParser, iSoftmaxParser
 from Deeploy.Targets.Generic.Templates import AllocateTemplate as BasicAllocateTemplate
-from Deeploy.Targets.PULPOpen.Bindings import BasicDequantBindings, BasicQuantBindings, PULPDMASliceBindings, \
-    PULPDWConv1DBinding, PULPReduceMeanBindings, PULPRQSConv1DBindings, PULPSliceBindings
+from Deeploy.Targets.PULPOpen.Bindings import basic_dequant_bindings, basic_quant_bindings, pulp_dma_slice_bindings, \
+    pulp_dw_conv1d_binding, pulp_reduce_mean_bindings, pulp_rqs_conv1d_bindings, pulp_slice_bindings
 from Deeploy.Targets.PULPOpen.Layers import PULPRQSConvLayer, PULPRQSGEMMLayer
 from Deeploy.Targets.PULPOpen.Parsers import PULPConv1DParser, PULPConv2DParser, PULPDWConv1DParser, \
     PULPDWConv2DParser, PULPFPConv2DParser, PULPFPDWConv2DParser, PULPGEMMParser, PULPMatrixVecParser, \
@@ -46,267 +48,268 @@ from Deeploy.Targets.PULPOpen.Parsers import PULPConv1DParser, PULPConv2DParser,
 from Deeploy.Targets.PULPOpen.Platform import PULPClusterEngine
 
 # Create GAP9-specific NodeMappers
-GAP9_RQAddMapper = NodeMapper(RQAddParser(), GAP9RQAddTilingReadyBindings)
-GAP9_AddMapper = NodeMapper(AddParser(), GAP9AddTilingReadyBindings)
-GAP9_FlattenMapper = NodeMapper(FlattenParser(), GAP9FlattenTilingReadyBindings)
-GAP9_GELUMapper = NodeMapper(GELUParser(), GAP9FPGELUTilingReadyBindings)
-GAP9_GatherMapper = NodeMapper(GatherParser(), GAP9GatherTilingReadyBindings)
-GAP9_MulMapper = NodeMapper(MulParser(), GAP9MulTilingReadyBindings)
-GAP9_Pad1DMapper = NodeMapper(Pad1DParser(), BasicPad1DBindings)
-GAP9_Pad2DMapper = NodeMapper(Pad2DParser(), BasicPad2DBindings)
-GAP9_ReshapeMapper = NodeMapper(ReshapeParser(), GAP9FlattenTilingReadyBindings)
-GAP9_TransposeMapper = NodeMapper(TransposeParser(), GAP9TransposeTilingReadyBindings)
-GAP9_UnsqueezeMapper = NodeMapper(UnsqueezeParser(), GAP9FlattenTilingReadyBindings)
-GAP9_RequantShiftMapper = NodeMapper(RequantShiftParser(), GAP9RQSTilingReadyBindings)
-GAP9_UniformRequantShiftMapper = NodeMapper(UniformRequantShiftParser(), GAP9UniformRQSTilingReadyBindings)
-GAP9_ReduceMeanMapper = NodeMapper(ReduceMeanParser(), PULPReduceMeanBindings)
-GAP9_ReduceSumMapper = NodeMapper(ReduceSumParser(), GAP9ReduceSumTilingReadyBindings)
-GAP9_MatMulMapper = NodeMapper(MatMulParser(), GAP9MatMulTilingReadyBindings)
-GAP9_RQIntegerDivMapper = NodeMapper(RQIntegerDivParser(), [BasicRQIntegerDivBinding])
-GAP9_RQGELU_int8_Mapper = NodeMapper(RQSiGELUParser(), GAP9iRQSGELUTilingReadyBindings)
-GAP9_Conv1DMapper = NodeMapper(PULPConv1DParser(), PULPRQSConv1DBindings)
-GAP9_DWConv1DMapper = NodeMapper(PULPDWConv1DParser(), [PULPDWConv1DBinding])
-GAP9_FPConv2DMapper = NodeMapper(PULPFPConv2DParser(), GAP9Conv2DTilingReadyBindings)
-GAP9_Conv2DMapper = NodeMapper(PULPConv2DParser(), GAP9RQSConv2DTilingReadyBindings)
+gap9_rq_add_mapper = NodeMapper(RQAddParser(), gap9_rq_add_tiling_ready_bindings)
+gap9_add_mapper = NodeMapper(AddParser(), gap9_add_tiling_ready_bindings)
+gap9_flatten_mapper = NodeMapper(FlattenParser(), gap9_flatten_tiling_ready_bindings)
+gap9_gelu_mapper = NodeMapper(GELUParser(), gap9_fp_gelu_tiling_ready_bindings)
+gap9_gather_mapper = NodeMapper(GatherParser(), gap9_gather_tiling_ready_bindings)
+gap9_mul_mapper = NodeMapper(MulParser(), gap9_mul_tiling_ready_bindings)
+gap9_pad1d_mapper = NodeMapper(Pad1DParser(), basic_pad1d_bindings)
+gap9_pad2d_mapper = NodeMapper(Pad2DParser(), basic_pad2d_bindings)
+gap9_reshape_mapper = NodeMapper(ReshapeParser(), gap9_flatten_tiling_ready_bindings)
+gap9_transpose_mapper = NodeMapper(TransposeParser(), gap9_transpose_tiling_ready_bindings)
+gap9_unsqueeze_mapper = NodeMapper(UnsqueezeParser(), gap9_flatten_tiling_ready_bindings)
+gap9_requant_shift_mapper = NodeMapper(RequantShiftParser(), gap9_rqs_tiling_ready_bindings)
+gap9_uniform_requant_shift_mapper = NodeMapper(UniformRequantShiftParser(), gap9_uniform_rqs_tiling_ready_bindings)
+gap9_reduce_mean_mapper = NodeMapper(ReduceMeanParser(), pulp_reduce_mean_bindings)
+gap9_reduce_sum_mapper = NodeMapper(ReduceSumParser(), gap9_reduce_sum_tiling_ready_bindings)
+gap9_mat_mul_mapper = NodeMapper(MatMulParser(), gap9_mat_mul_tiling_ready_bindings)
+gap9_rq_integer_div_mapper = NodeMapper(RQIntegerDivParser(), [basic_rq_integer_div_binding])
+gap9_rq_gelu_int8_mapper = NodeMapper(RQSiGELUParser(), gap9i_rqs_gelu_tiling_ready_bindings)
+gap9_conv1d_mapper = NodeMapper(PULPConv1DParser(), pulp_rqs_conv1d_bindings)
+gap9_dw_conv1d_mapper = NodeMapper(PULPDWConv1DParser(), [pulp_dw_conv1d_binding])
+gap9_fp_conv2d_mapper = NodeMapper(PULPFPConv2DParser(), gap9_conv2d_tiling_ready_bindings)
+gap9_conv2d_mapper = NodeMapper(PULPConv2DParser(), gap9_rqs_conv2d_tiling_ready_bindings)
 # the stem and pointwise gates are narrower, so both are tried before the dense one
-GAP9_PWConv2DMapper = NodeMapper(PULPPWConv2DParser(), GAP9RQSPWConv2DTilingReadyBindings)
-GAP9_StemConv2DMapper = NodeMapper(PULPStemConv2DParser(), GAP9RQSStemConv2DTilingReadyBindings)
-GAP9_FPDWConv2DMapper = NodeMapper(PULPFPDWConv2DParser(), GAP9DWConv2DTilingReadyBindings)
-GAP9_DWConv2DMapper = NodeMapper(PULPDWConv2DParser(), GAP9RQSDWConv2DTilingReadyBindings)
-GAP9_GEMMMapper = NodeMapper(PULPGEMMParser(), GAP9RQSGEMMTilingReadyBindings)
-GAP9_FloatGEMMMapper = NodeMapper(GEMMParser(), GAP9FPGEMMTilingReadyBindings)
-GAP9_MatrixVecMapper = NodeMapper(PULPMatrixVecParser(), GAP9RQSMatrixVecTilingReadyBindings)
-GAP9_TallGEMMMapper = NodeMapper(PULPTallGEMMParser(), GAP9RQSTallGEMMTilingReadyBindings)
-GAP9_MaxPool2DMapper = NodeMapper(MaxPool2DParser(), GAP9MaxPool2DTilingReadyBindings)
-GAP9_LayerNormMapper = NodeMapper(LayerNormParser(), GAP9LayernormTilingReadyBindings)
-GAP9_ReluMapper = NodeMapper(ReluParser(), GAP9ReluTilingReadyBindings)
-GAP9_SoftmaxMapper = NodeMapper(SoftmaxParser(), GAP9SoftmaxTilingReadyBindings)
-GAP9_SoftmaxGradMapper = NodeMapper(SoftmaxGradParser(), GAP9SoftmaxGradTilingReadyBindings)
-GAP9_Softmax_int8_Mapper = NodeMapper(iSoftmaxParser(), GAP9SoftmaxTilingReadyBindings)
-GAP9_ConcatMapper = NodeMapper(ConcatParser(), GAP9ConcatTilingReadyBindings)
-GAP9_DMASliceMapper = NodeMapper(SliceParser(), PULPDMASliceBindings)
-GAP9_SliceMapper = NodeMapper(SliceParser(), PULPSliceBindings)
-GAP9_iRMSNormMapper = NodeMapper(iRMSNormParser(), GAP9iRMSNormTilingReadyBindings)
-GAP9_iHardswishMapper = NodeMapper(iHardswishParser(), GAP9iHardswishTilingReadyBindings)
-GAP9_RQSiHardswishMapper = NodeMapper(RQSiHardswishParser(), GAP9RQSiHardswishTilingReadyBindings)
-GAP9_SoftmaxCrossEntropyLossMapper = NodeMapper(SoftmaxCrossEntropyLossParser(),
-                                                GAP9SoftmaxCrossEntropyTilingReadyBindings)
-GAP9_SoftmaxCrossEntropyLossGradMapper = NodeMapper(SoftmaxCrossEntropyLossGradParser(),
-                                                    GAP9SoftmaxCrossEntropyGradTilingReadyBindings)
-GAP9_SGDMapper = NodeMapper(SGDParser(), GAP9SGDTilingReadyBindings)
-GAP9_QuantMapper = NodeMapper(QuantParser(), BasicQuantBindings)
-GAP9_DequantMapper = NodeMapper(DequantParser(), BasicDequantBindings)
-GAP9_GEMMDequantMapper = NodeMapper(PULPGEMMParser(), BasicGEMMBindings)
+gap9_pw_conv2d_mapper = NodeMapper(PULPPWConv2DParser(), gap9_rqs_pw_conv2d_tiling_ready_bindings)
+gap9_stem_conv2d_mapper = NodeMapper(PULPStemConv2DParser(), gap9_rqs_stem_conv2d_tiling_ready_bindings)
+gap9_fp_dw_conv2d_mapper = NodeMapper(PULPFPDWConv2DParser(), gap9_dw_conv2d_tiling_ready_bindings)
+gap9_dw_conv2d_mapper = NodeMapper(PULPDWConv2DParser(), gap9_rqs_dw_conv2d_tiling_ready_bindings)
+gap9_gemm_mapper = NodeMapper(PULPGEMMParser(), gap9_rqs_gemm_tiling_ready_bindings)
+gap9_float_gemm_mapper = NodeMapper(GEMMParser(), gap9_fp_gemm_tiling_ready_bindings)
+gap9_matrix_vec_mapper = NodeMapper(PULPMatrixVecParser(), gap9_rqs_matrix_vec_tiling_ready_bindings)
+gap9_tall_gemm_mapper = NodeMapper(PULPTallGEMMParser(), gap9_rqs_tall_gemm_tiling_ready_bindings)
+gap9_max_pool2d_mapper = NodeMapper(MaxPool2DParser(), gap9_max_pool2d_tiling_ready_bindings)
+gap9_layer_norm_mapper = NodeMapper(LayerNormParser(), gap9_layernorm_tiling_ready_bindings)
+gap9_relu_mapper = NodeMapper(ReluParser(), gap9_relu_tiling_ready_bindings)
+gap9_softmax_mapper = NodeMapper(SoftmaxParser(), gap9_softmax_tiling_ready_bindings)
+gap9_softmax_grad_mapper = NodeMapper(SoftmaxGradParser(), gap9_softmax_grad_tiling_ready_bindings)
+gap9_softmax_int8_mapper = NodeMapper(iSoftmaxParser(), gap9_softmax_tiling_ready_bindings)
+gap9_concat_mapper = NodeMapper(ConcatParser(), gap9_concat_tiling_ready_bindings)
+gap9_dma_slice_mapper = NodeMapper(SliceParser(), pulp_dma_slice_bindings)
+gap9_slice_mapper = NodeMapper(SliceParser(), pulp_slice_bindings)
+gap9i_rms_norm_mapper = NodeMapper(iRMSNormParser(), gap9i_rms_norm_tiling_ready_bindings)
+gap9i_hardswish_mapper = NodeMapper(iHardswishParser(), gap9i_hardswish_tiling_ready_bindings)
+gap9_rqs_i_hardswish_mapper = NodeMapper(RQSiHardswishParser(), gap9_rqs_i_hardswish_tiling_ready_bindings)
+gap9_softmax_cross_entropy_loss_mapper = NodeMapper(SoftmaxCrossEntropyLossParser(),
+                                                    gap9_softmax_cross_entropy_tiling_ready_bindings)
+gap9_softmax_cross_entropy_loss_grad_mapper = NodeMapper(SoftmaxCrossEntropyLossGradParser(),
+                                                         gap9_softmax_cross_entropy_grad_tiling_ready_bindings)
+gap9_sgd_mapper = NodeMapper(SGDParser(), gap9_sgd_tiling_ready_bindings)
+gap9_quant_mapper = NodeMapper(QuantParser(), basic_quant_bindings)
+gap9_dequant_mapper = NodeMapper(DequantParser(), basic_dequant_bindings)
+gap9_gemm_dequant_mapper = NodeMapper(PULPGEMMParser(), basic_gemm_bindings)
 
 # GAP9-specific mapping using ClDma
-GAP9Mapping = {
+gap9_mapping = {
     'Conv':
-        ConvLayer([GAP9_FPConv2DMapper, GAP9_FPDWConv2DMapper]),
+        ConvLayer([gap9_fp_conv2d_mapper, gap9_fp_dw_conv2d_mapper]),
     'RequantizedConv':
         PULPRQSConvLayer([
-            GAP9_StemConv2DMapper, GAP9_PWConv2DMapper, GAP9_Conv2DMapper, GAP9_DWConv2DMapper, GAP9_Conv1DMapper,
-            GAP9_DWConv1DMapper
+            gap9_stem_conv2d_mapper, gap9_pw_conv2d_mapper, gap9_conv2d_mapper, gap9_dw_conv2d_mapper,
+            gap9_conv1d_mapper, gap9_dw_conv1d_mapper
         ]),
     'RequantizedGemm':
-        PULPRQSGEMMLayer([GAP9_MatrixVecMapper, GAP9_TallGEMMMapper, GAP9_GEMMMapper]),
+        PULPRQSGEMMLayer([gap9_matrix_vec_mapper, gap9_tall_gemm_mapper, gap9_gemm_mapper]),
     'Gemm':
-        GEMMLayer([GAP9_FloatGEMMMapper, GAP9_GEMMDequantMapper]),
+        GEMMLayer([gap9_float_gemm_mapper, gap9_gemm_dequant_mapper]),
     'Gelu':
-        GELULayer([GAP9_GELUMapper]),
+        GELULayer([gap9_gelu_mapper]),
     'LayerNormalization':
-        LayerNormLayer([GAP9_LayerNormMapper]),
+        LayerNormLayer([gap9_layer_norm_mapper]),
     'MaxPool':
-        MaxPoolLayer([GAP9_MaxPool2DMapper]),
+        MaxPoolLayer([gap9_max_pool2d_mapper]),
     'RequantizediGELU':
-        RQSiGELULayer([GAP9_RQGELU_int8_Mapper]),
+        RQSiGELULayer([gap9_rq_gelu_int8_mapper]),
     'RQIntegerDiv':
-        RQIntegerDivLayer([GAP9_RQIntegerDivMapper]),
+        RQIntegerDivLayer([gap9_rq_integer_div_mapper]),
     'MatMul':
-        MatMulLayer([GAP9_MatMulMapper]),
+        MatMulLayer([gap9_mat_mul_mapper]),
     'IntegerMean':
-        ReduceMeanLayer([GAP9_ReduceMeanMapper]),
+        ReduceMeanLayer([gap9_reduce_mean_mapper]),
     'iSoftmax':
-        SoftmaxLayer([GAP9_Softmax_int8_Mapper]),
+        SoftmaxLayer([gap9_softmax_int8_mapper]),
     'Softmax':
-        SoftmaxLayer([GAP9_SoftmaxMapper]),
+        SoftmaxLayer([gap9_softmax_mapper]),
     'ReduceMean':
-        ReduceMeanLayer([GAP9_ReduceMeanMapper]),
+        ReduceMeanLayer([gap9_reduce_mean_mapper]),
     'ReduceSum':
-        ReduceSumLayer([GAP9_ReduceSumMapper]),
+        ReduceSumLayer([gap9_reduce_sum_mapper]),
     'RequantShift':
-        RequantShiftLayer([GAP9_UniformRequantShiftMapper, GAP9_RequantShiftMapper]),
+        RequantShiftLayer([gap9_uniform_requant_shift_mapper, gap9_requant_shift_mapper]),
     'Add':
-        AddLayer([GAP9_AddMapper]),
+        AddLayer([gap9_add_mapper]),
     'Flatten':
-        ReshapeLayer([GAP9_FlattenMapper]),
+        ReshapeLayer([gap9_flatten_mapper]),
     'Gather':
-        GatherLayer([GAP9_GatherMapper]),
+        GatherLayer([gap9_gather_mapper]),
     'Mul':
-        MulLayer([GAP9_MulMapper]),
+        MulLayer([gap9_mul_mapper]),
     'Pad':
-        PadLayer([GAP9_Pad1DMapper, GAP9_Pad2DMapper]),
+        PadLayer([gap9_pad1d_mapper, gap9_pad2d_mapper]),
     'Relu':
-        ReluLayer([GAP9_ReluMapper]),
+        ReluLayer([gap9_relu_mapper]),
     'Reshape':
-        ReshapeLayer([GAP9_ReshapeMapper]),
+        ReshapeLayer([gap9_reshape_mapper]),
     'Squeeze':
-        ReshapeLayer([GAP9_UnsqueezeMapper]),
+        ReshapeLayer([gap9_unsqueeze_mapper]),
     'Transpose':
-        TransposeLayer([GAP9_TransposeMapper]),
+        TransposeLayer([gap9_transpose_mapper]),
     'Unsqueeze':
-        ReshapeLayer([GAP9_UnsqueezeMapper]),
+        ReshapeLayer([gap9_unsqueeze_mapper]),
     'Slice':
-        SliceLayer([GAP9_SliceMapper, GAP9_DMASliceMapper]),
+        SliceLayer([gap9_slice_mapper, gap9_dma_slice_mapper]),
     'RequantizedAdd':
-        AddLayer([GAP9_RQAddMapper]),
+        AddLayer([gap9_rq_add_mapper]),
     'Concat':
-        ConcatLayer([GAP9_ConcatMapper]),
+        ConcatLayer([gap9_concat_mapper]),
     'iRMSNorm':
-        iRMSNormLayer([GAP9_iRMSNormMapper]),
+        iRMSNormLayer([gap9i_rms_norm_mapper]),
     'iHardswish':
-        iHardswishLayer([GAP9_iHardswishMapper]),
+        iHardswishLayer([gap9i_hardswish_mapper]),
     'RequantizediHardswish':
-        RQSiHardswishLayer([GAP9_RQSiHardswishMapper]),
+        RQSiHardswishLayer([gap9_rqs_i_hardswish_mapper]),
     'Quant':
-        QuantLayer([GAP9_QuantMapper]),
+        QuantLayer([gap9_quant_mapper]),
     'Dequant':
-        QuantLayer([GAP9_DequantMapper]),
+        QuantLayer([gap9_dequant_mapper]),
     'SoftmaxGrad':
-        SoftmaxGradLayer([GAP9_SoftmaxGradMapper]),
+        SoftmaxGradLayer([gap9_softmax_grad_mapper]),
     'SoftmaxCrossEntropyLoss':
-        SoftmaxCrossEntropyLossLayer([GAP9_SoftmaxCrossEntropyLossMapper]),
+        SoftmaxCrossEntropyLossLayer([gap9_softmax_cross_entropy_loss_mapper]),
     'SoftmaxCrossEntropyLossGrad':
-        SoftmaxCrossEntropyLossGradLayer([GAP9_SoftmaxCrossEntropyLossGradMapper]),
+        SoftmaxCrossEntropyLossGradLayer([gap9_softmax_cross_entropy_loss_grad_mapper]),
     'SGD':
-        SGDLayer([GAP9_SGDMapper])
+        SGDLayer([gap9_sgd_mapper])
 }
 
 
 class GAP9VariableBuffer(VariableBuffer):
 
-    initTemplate = AllocateTemplate.gap9L2InitTemplate
+    init_template = AllocateTemplate.gap9_l2_init_template
     # allocTemplate = AllocateTemplate.gap9L2AllocateTemplate
     # deallocTemplate = FreeTemplate.gap9L2LocalTemplate
 
-    allocTemplate = AllocateTemplate.gap9GenericAllocate
-    deallocTemplate = FreeTemplate.gap9GenericFree
+    alloc_template = AllocateTemplate.gap9_generic_allocate
+    dealloc_template = FreeTemplate.gap9_generic_free
 
-    def _bufferRepresentation(self):
+    def _buffer_representation(self):
 
         if hasattr(self, "_memoryLevel"):
-            memoryLevel = self._memoryLevel
+            memory_level = self._memoryLevel
         else:
-            memoryLevel = None
+            memory_level = None
 
         return {
             "type": self._instance,
             "name": self.name,
             "size": int(np.prod(self.shape)),
-            "_memoryLevel": memoryLevel
+            "_memoryLevel": memory_level
         }
 
 
 class GAP9TransientBuffer(TransientBuffer):
 
-    initTemplate = AllocateTemplate.gap9L2InitTemplate
-    allocTemplate = AllocateTemplate.gap9GenericAllocate
-    deallocTemplate = FreeTemplate.gap9GenericFree
+    init_template = AllocateTemplate.gap9_l2_init_template
+    alloc_template = AllocateTemplate.gap9_generic_allocate
+    dealloc_template = FreeTemplate.gap9_generic_free
 
     # allocTemplate = AllocateTemplate.gap9L2AllocateTemplate
     # deallocTemplate = FreeTemplate.gap9L2GlobalTemplate
 
-    def _bufferRepresentation(self):
+    def _buffer_representation(self):
 
         if hasattr(self, "_memoryLevel"):
-            memoryLevel = self._memoryLevel
+            memory_level = self._memoryLevel
         else:
-            memoryLevel = None
+            memory_level = None
 
-        return {"type": self._type, "name": self.name, "size": self.size, "_memoryLevel": memoryLevel}
+        return {"type": self._type, "name": self.name, "size": self.size, "_memoryLevel": memory_level}
 
 
 class GAP9ConstantBuffer(ConstantBuffer):
 
-    initTemplate = AllocateTemplate.gap9GenericGlobalInitTemplate
-    allocTemplate = AllocateTemplate.gap9L2GlobalAllocateTemplate
-    deallocTemplate = FreeTemplate.gap9L2GlobalTemplate
+    init_template = AllocateTemplate.gap9_generic_global_init_template
+    alloc_template = AllocateTemplate.gap9_l2_global_allocate_template
+    dealloc_template = FreeTemplate.gap9_l2_global_template
 
-    def _bufferRepresentation(self):
-        operatorRepresentation = super()._bufferRepresentation()
+    def _buffer_representation(self):
+        op_repr = super()._buffer_representation()
 
         if hasattr(self, "_memoryLevel"):
-            memoryLevel = self._memoryLevel
+            memory_level = self._memoryLevel
         else:
-            memoryLevel = None
+            memory_level = None
 
-        operatorRepresentation["_memoryLevel"] = memoryLevel
+        op_repr["_memoryLevel"] = memory_level
 
-        return operatorRepresentation
+        return op_repr
 
 
 class GAP9StructBuffer(StructBuffer):
 
-    initTemplate = BasicAllocateTemplate.referenceStructInitTemplate
-    allocTemplate = BasicAllocateTemplate.referenceStructAllocateTemplate
-    deallocTemplate = NodeTemplate("")
+    init_template = BasicAllocateTemplate.reference_struct_init_template
+    alloc_template = BasicAllocateTemplate.reference_struct_allocate_template
+    dealloc_template = NodeTemplate("")
 
 
-_includeList = ["pmsis.h", "DeeployGAP9Math.h", "pulp_nn_kernels.h", "DeeployMchan.h"]
+_include_list = ["pmsis.h", "DeeployGAP9Math.h", "pulp_nn_kernels.h", "DeeployMchan.h"]
 
 
 class GAP9ClusterEngine(PULPClusterEngine):
 
     def __init__(self,
                  name: str,
-                 Mapping = GAP9Mapping,
-                 initCode = "",
-                 includeList = _includeList,
+                 mapping = gap9_mapping,
+                 init_code = "",
+                 include_list = _include_list,
                  n_cores: int = 8) -> None:
-        super().__init__(name, Mapping, initCode, includeList, n_cores)
+        super().__init__(name, mapping, init_code, include_list, n_cores)
 
 
 class GAP9Platform(DeploymentPlatform):
 
     def __init__(self,
                  engines = [GAP9ClusterEngine("GAP9Cluster")],
-                 variableBuffer = GAP9VariableBuffer,
-                 constantBuffer = GAP9ConstantBuffer,
-                 structBuffer = GAP9StructBuffer,
-                 transientBuffer = GAP9TransientBuffer) -> None:
-        super().__init__(engines, variableBuffer, constantBuffer, structBuffer, transientBuffer)
+                 variable_buffer = GAP9VariableBuffer,
+                 constant_buffer = GAP9ConstantBuffer,
+                 struct_buffer = GAP9StructBuffer,
+                 transient_buffer = GAP9TransientBuffer) -> None:
+        super().__init__(engines, variable_buffer, constant_buffer, struct_buffer, transient_buffer)
 
 
 class MemoryGAP9Platform(MemoryPlatform):
 
-    untiledOps = ["add"]
+    untiled_ops = ["add"]
 
     def __init__(self,
-                 memoryHierarchy: MemoryHierarchy,
-                 defaultTargetMemoryLevel: MemoryLevel,
+                 memory_hierarchy: MemoryHierarchy,
+                 default_target_memory_level: MemoryLevel,
                  engines = [GAP9ClusterEngine("GAP9Cluster")],
-                 variableBuffer = GAP9VariableBuffer,
-                 constantBuffer = GAP9ConstantBuffer,
-                 structBuffer = GAP9StructBuffer,
-                 transientBuffer = GAP9TransientBuffer) -> None:
-        super().__init__(memoryHierarchy, defaultTargetMemoryLevel, engines, variableBuffer, constantBuffer,
-                         structBuffer, transientBuffer)
+                 variable_buffer = GAP9VariableBuffer,
+                 constant_buffer = GAP9ConstantBuffer,
+                 struct_buffer = GAP9StructBuffer,
+                 transient_buffer = GAP9TransientBuffer) -> None:
+        super().__init__(memory_hierarchy, default_target_memory_level, engines, variable_buffer, constant_buffer,
+                         struct_buffer, transient_buffer)
 
-    def getTargetMemoryLevel(self, node: gs.Node, tensorName: str, ctxt: NetworkContext) -> str:
-        if node.op in self.untiledOps:
-            return ctxt.lookup(tensorName)._memoryLevel
-        return super().getTargetMemoryLevel(node, tensorName, ctxt)
+    def get_target_memory_level(self, node: gs.Node, tensor_name: str, ctxt: NetworkContext) -> str:
+        if node.op in self.untiled_ops:
+            return ctxt.lookup(tensor_name)._memoryLevel
+        return super().get_target_memory_level(node, tensor_name, ctxt)
 
 
 class MemoryGAP9PlatformWrapper(MemoryPlatformWrapper):
 
-    untiledOps = []
+    untiled_ops = []
 
-    def __init__(self, platform: GAP9Platform, memoryHierarchy: MemoryHierarchy, defaultTargetMemoryLevel: MemoryLevel):
+    def __init__(self, platform: GAP9Platform, memory_hierarchy: MemoryHierarchy,
+                 default_target_memory_level: MemoryLevel):
         assert isinstance(platform, GAP9Platform), \
         f"Given platform is not an instance of GAP9Platform. Platform type: {type(platform).__name__}"
-        super().__init__(platform, memoryHierarchy, defaultTargetMemoryLevel)
+        super().__init__(platform, memory_hierarchy, default_target_memory_level)
 
-    def getTargetMemoryLevel(self, node: gs.Node, tensorName: str, ctxt: NetworkContext) -> str:
-        if node.op in self.untiledOps:
-            return ctxt.lookup(tensorName)._memoryLevel
-        return super().getTargetMemoryLevel(node, tensorName, ctxt)
+    def get_target_memory_level(self, node: gs.Node, tensor_name: str, ctxt: NetworkContext) -> str:
+        if node.op in self.untiled_ops:
+            return ctxt.lookup(tensor_name)._memoryLevel
+        return super().get_target_memory_level(node, tensor_name, ctxt)

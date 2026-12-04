@@ -7,7 +7,7 @@ import os
 import onnx
 import onnx_graphsurgeon as gs
 from testUtils.graphColoring import graph_coloring
-from testUtils.graphDebug import graphDiff
+from testUtils.graphDebug import graph_diff
 
 from Deeploy.DeeployTypes import TopologyOptimizationPass, TopologyOptimizer
 from Deeploy.DeploymentEngine import EngineAwareOptimizerWrapper
@@ -30,7 +30,7 @@ def _test_partial_coloring():
     graph = graph_coloring(graph, ["mockedEngine0", "mockedEngine1"], frequency = [3, 20], color_attr = "engine")
 
     original_optimizer = TopologyOptimizer([])
-    optimizer = EngineAwareOptimizerWrapper(original_optimizer, engineName = "mockedEngine0")
+    optimizer = EngineAwareOptimizerWrapper(original_optimizer, engine_name = "mockedEngine0")
 
     assert id(original_optimizer.passes) == id(
         optimizer.passes), "The wrapped optimizer does not expose original optimizers passes attribute."
@@ -53,29 +53,29 @@ def _test_partial_coloring():
             1].op == "RequantShift", f"Nodes outside of the subgraph shouldn't have been optimized. Failed on nodes {i}:{graph.nodes[i].op} and {i+1}:{graph.nodes[i+1].op}"
 
 
-def _test_pass(_pass: TopologyOptimizationPass, graph: gs.Graph, engineName: str) -> gs.Graph:
+def _test_pass(_pass: TopologyOptimizationPass, graph: gs.Graph, engine_name: str) -> gs.Graph:
     # Mock Engine
-    engineName = "mockEngine"
+    engine_name = "mockEngine"
 
     # Mock coloring
     for node in graph.nodes:
-        node.attrs["engine"] = engineName
+        node.attrs["engine"] = engine_name
 
-    topologyOptimizer = TopologyOptimizer([_pass])
-    engineOptimizer = EngineAwareOptimizerWrapper(topologyOptimizer, engineName)
+    topology_optimizer = TopologyOptimizer([_pass])
+    engine_optimizer = EngineAwareOptimizerWrapper(topology_optimizer, engine_name)
 
-    topologyOptimizedGraph = topologyOptimizer.optimize(graph.copy())
+    topology_optimized_graph = topology_optimizer.optimize(graph.copy())
 
     # Mock recoloring
-    for node in topologyOptimizedGraph.nodes:
-        node.attrs["engine"] = engineName
+    for node in topology_optimized_graph.nodes:
+        node.attrs["engine"] = engine_name
 
-    engineOptimizedGraph = engineOptimizer.optimize(graph.copy())
+    engine_optimized_graph = engine_optimizer.optimize(graph.copy())
 
-    diffTree = graphDiff(topologyOptimizedGraph, engineOptimizedGraph)
-    assert diffTree.root is None, f"Failed at pass {type(_pass).__name__}\n{diffTree.message}"
+    diff_tree = graph_diff(topology_optimized_graph, engine_optimized_graph)
+    assert diff_tree.root is None, f"Failed at pass {type(_pass).__name__}\n{diff_tree.message}"
 
-    return topologyOptimizedGraph
+    return topology_optimized_graph
 
 
 def _test_passes():

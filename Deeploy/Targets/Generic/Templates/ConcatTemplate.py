@@ -2,8 +2,6 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from typing import Dict, Tuple
-
 import numpy as np
 
 from Deeploy.DeeployTypes import NetworkContext, NodeTemplate, OperatorRepresentation
@@ -11,37 +9,36 @@ from Deeploy.DeeployTypes import NetworkContext, NodeTemplate, OperatorRepresent
 
 class _ConcatTemplate(NodeTemplate):
 
-    def __init__(self, templateStr):
-        super().__init__(templateStr)
+    def __init__(self, template_str):
+        super().__init__(template_str)
 
-    def alignToContext(self, ctxt: NetworkContext,
-                       operatorRepresentation: OperatorRepresentation) -> Tuple[NetworkContext, Dict]:
+    def align_to_context(self, ctxt: NetworkContext, op_repr: OperatorRepresentation) -> tuple[NetworkContext, dict]:
 
-        dataIn1 = ctxt.lookup(operatorRepresentation['data_in_1'])
-        dataIn2 = ctxt.lookup(operatorRepresentation['data_in_2'])
+        data_in1 = ctxt.lookup(op_repr['data_in_1'])
+        data_in2 = ctxt.lookup(op_repr['data_in_2'])
 
-        assert "data_in_3" not in operatorRepresentation.keys(), "Concat with more than two inputs not implemented!"
+        assert "data_in_3" not in op_repr.keys(), "Concat with more than two inputs not implemented!"
 
-        dataIn1Shape = dataIn1.shape
-        dataIn2Shape = dataIn2.shape
+        data_in1_shape = data_in1.shape
+        data_in2_shape = data_in2.shape
 
-        axis = operatorRepresentation['axis']
-        in1TransferLength = np.prod(dataIn1Shape[axis:]) * (dataIn1._type.referencedType.typeWidth // 8)
-        in2TransferLength = np.prod(dataIn2Shape[axis:]) * (dataIn2._type.referencedType.typeWidth // 8)
+        axis = op_repr['axis']
+        in1_transfer_length = np.prod(data_in1_shape[axis:]) * (data_in1._type.referenced_type.type_width // 8)
+        in2_transfer_length = np.prod(data_in2_shape[axis:]) * (data_in2._type.referenced_type.type_width // 8)
 
-        iterations1 = np.prod(dataIn1Shape[:axis])
-        iterations2 = np.prod(dataIn2Shape[:axis])
+        iterations1 = np.prod(data_in1_shape[:axis])
+        iterations2 = np.prod(data_in2_shape[:axis])
 
         assert iterations1 == iterations2, f"iterations1 {iterations1} is not iterations2 {iterations2}; concat can't be applied!"
 
-        operatorRepresentation['iterations'] = iterations1
-        operatorRepresentation['in1TransferLength'] = in1TransferLength
-        operatorRepresentation['in2TransferLength'] = in2TransferLength
+        op_repr['iterations'] = iterations1
+        op_repr['in1TransferLength'] = in1_transfer_length
+        op_repr['in2TransferLength'] = in2_transfer_length
 
-        return ctxt, operatorRepresentation, []
+        return ctxt, op_repr, []
 
 
-referenceTemplate = _ConcatTemplate("""
+reference_template = _ConcatTemplate("""
 
 char* ${data_in_1}_tf = (char*) ${data_in_1};
 char* ${data_in_2}_tf = (char*) ${data_in_2};

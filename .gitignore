@@ -38,6 +38,7 @@ docs/_build
 *.html
 !docs/_templates/*
 *.csv
+!scripts/pep8_rename/rename_map.csv
 
 # DeeployTest
 DeeployTest/TestFiles/

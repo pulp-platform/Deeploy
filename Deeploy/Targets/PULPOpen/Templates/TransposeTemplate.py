@@ -2,11 +2,9 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from typing import Dict, List, Tuple
-
 from Deeploy.DeeployTypes import NetworkContext, NodeTemplate, OperatorRepresentation, _Template
 
-_tileHeader = NodeTemplate("""
+_tile_header = NodeTemplate("""
 const uint32_t coreId = pi_core_id();
 
 % for i in range(numDims):
@@ -14,7 +12,7 @@ uint16_t dimLen_${i} = <%text>${</%text>${dimLenPtr[i]}<%text>}</%text>;\n
 % endfor
 """)
 
-_tileForLoop = NodeTemplate("""
+_tile_for_loop = NodeTemplate("""
 const uint32_t baseChunk = dimLen_${i} / NUM_CORES;
 const uint32_t leftover = dimLen_${i} - baseChunk * NUM_CORES;
 const uint32_t offset = baseChunk * coreId + (coreId < leftover ? coreId : leftover);
@@ -22,50 +20,50 @@ const uint32_t chunk = coreId < leftover ? baseChunk + 1 : baseChunk;
 for(uint32_t i_${i} = offset; i_${i} < offset + chunk; i_${i}++ ) {
 """)
 
-_forLoop = NodeTemplate("""
+_for_loop = NodeTemplate("""
 for(uint32_t i_${i} = 0; i_${i} < dimLen_${i} ; i_${i}++){
 """)
 
 
 class PULPTransposeTemplate(NodeTemplate):
 
-    def __init__(self, templateStr: str):
-        self._indirectTemplate = _Template(templateStr)
-        self.subTemplates = {}
-        self.subTemplateGenerators = {}
+    def __init__(self, template_str: str):
+        self._indirect_template = _Template(template_str)
+        self.sub_templates = {}
+        self.sub_template_generators = {}
 
-    def alignToContext(self, ctxt: NetworkContext,
-                       operatorRepresentation: OperatorRepresentation) -> Tuple[NetworkContext, Dict, List[str]]:
+    def align_to_context(self, ctxt: NetworkContext,
+                         op_repr: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
         # Layout (index strings + parallelDim) is computed in TransposeParser.
         # Here we only emit the per-dim loops and the tiling header.
-        perm = operatorRepresentation['perm']
-        parallelDim = operatorRepresentation['parallelDim']
+        perm = op_repr['perm']
+        parallel_dim = op_repr['parallelDim']
 
-        fRep = operatorRepresentation.copy()
+        f_rep = op_repr.copy()
 
-        forLoops = []
-        dimLenPtrs = []
+        for_loops = []
+        dim_len_ptrs = []
         for idx, i in enumerate(perm):
-            dimLenPtrs.append(f"dimLen_{idx}")
-            if idx != parallelDim:
-                forLoops.append(_forLoop.generate({"i": i, "dimLenPtr": f"dimLen_{i}"}))
+            dim_len_ptrs.append(f"dimLen_{idx}")
+            if idx != parallel_dim:
+                for_loops.append(_for_loop.generate({"i": i, "dimLenPtr": f"dimLen_{i}"}))
             else:
-                forLoops.append(_tileForLoop.generate({"i": i, "dimLenPtr": f"dimLen_{i}"}))
+                for_loops.append(_tile_for_loop.generate({"i": i, "dimLenPtr": f"dimLen_{i}"}))
 
-        fRep['forLoops'] = forLoops
-        fRep['tileHeader'] = _tileHeader.generate({"numDims": len(perm), "dimLenPtr": dimLenPtrs})
+        f_rep['forLoops'] = for_loops
+        f_rep['tileHeader'] = _tile_header.generate({"numDims": len(perm), "dimLenPtr": dim_len_ptrs})
 
-        self.template = _Template(self._indirectTemplate.render(**fRep))
+        self.template = _Template(self._indirect_template.render(**f_rep))
 
-        return ctxt, operatorRepresentation, []
+        return ctxt, op_repr, []
 
 
-referenceTemplate = PULPTransposeTemplate("""
+reference_template = PULPTransposeTemplate("""
 // Transpose ${data_in_shape} -> ${data_out_shape} (Name: ${nodeName}, Op: ${nodeOp})
 ${tileHeader}
 // RW: GCC Segmentation fault
-${data_in_type.referencedType.typeName} (*src)${shapeStr} = (${data_in_type.referencedType.typeName} (*)${shapeStr})<%text>${data_in}</%text>;
-${data_in_type.referencedType.typeName} (*dst)${outShapeStr} = (${data_in_type.referencedType.typeName} (*)${outShapeStr})<%text>${data_out}</%text>;
+${data_in_type.referenced_type.type_name} (*src)${shapeStr} = (${data_in_type.referenced_type.type_name} (*)${shapeStr})<%text>${data_in}</%text>;
+${data_in_type.referenced_type.type_name} (*dst)${outShapeStr} = (${data_in_type.referenced_type.type_name} (*)${outShapeStr})<%text>${data_out}</%text>;
 % for idx, i in enumerate(perm):
 ${forLoops[idx]}
 % endfor

@@ -13,48 +13,50 @@ from Deeploy.Logging import DEFAULT_LOGGER as log
 class AutoFutureBinding(FutureBinding):
 
     def __init__(self,
-                 typeChecker: NodeTypeChecker,
+                 type_checker: NodeTypeChecker,
                  template: NodeTemplate,
-                 codeTransformer: CodeTransformation,
-                 stateReferenceType: Optional = None):
-        super().__init__(typeChecker, template, codeTransformer)
+                 code_transformer: CodeTransformation,
+                 state_reference_type: Optional = None):
+        super().__init__(type_checker, template, code_transformer)
 
-        futureOutputs = [idx for idx, output in enumerate(self.typeChecker.output_types) if issubclass(output, Future)]
+        future_outputs = [
+            idx for idx, output in enumerate(self.type_checker.output_types) if issubclass(output, Future)
+        ]
 
-        if len(futureOutputs) > 1:
+        if len(future_outputs) > 1:
             raise ValueError(f"{self} assigns more than one future output!")
 
-        if len(futureOutputs) == 1:
-            self.stateReferenceType = self.typeChecker.output_types[futureOutputs[0]].stateReferenceType
+        if len(future_outputs) == 1:
+            self.state_reference_type = self.type_checker.output_types[future_outputs[0]].state_reference_type
 
-        self.futureOutputs = futureOutputs
+        self.future_outputs = future_outputs
 
-    def assignStateReferenceElement(self, ctxt) -> NetworkContext:
+    def assign_state_reference_element(self, ctxt) -> NetworkContext:
 
-        if len(self.futureOutputs) > 1:
+        if len(self.future_outputs) > 1:
             raise ValueError(f"{self} assigns more than one future output!")
 
-        if len(self.futureOutputs) == 0:
+        if len(self.future_outputs) == 0:
             return ctxt
 
-        for codeSnippet in self.executionBlock.codeSnippets:
-            operatorRepresentation = codeSnippet.operatorRepresentation
+        for code_snippet in self.execution_block.code_snippets:
+            op_repr = code_snippet.op_repr
 
-            stateElementCandidates = []
-            for key, value in operatorRepresentation.items():
+            state_element_candidates = []
+            for key, value in op_repr.items():
                 if type(value) == str and (ctxt.is_local(value) or ctxt.is_global(value)):
                     reference = ctxt.lookup(value)
                     if isinstance(reference._instance,
-                                  self.stateReferenceType) and reference not in stateElementCandidates:
-                        stateElementCandidates.append(reference)
+                                  self.state_reference_type) and reference not in state_element_candidates:
+                        state_element_candidates.append(reference)
 
-            if len(stateElementCandidates) == 1:
+            if len(state_element_candidates) == 1:
                 log.warning(f"Automagically assigning state Element of {self}")
-                for key, value in operatorRepresentation.items():
+                for key, value in op_repr.items():
                     if type(value) == str and (ctxt.is_local(value) or ctxt.is_global(value)):
                         reference = ctxt.lookup(value)
-                        if issubclass(reference._type, Future) and not hasattr(reference._instance, "stateReference"):
-                            reference._instance.assignStateReference(stateElementCandidates[0], ctxt)
+                        if issubclass(reference._type, Future) and not hasattr(reference._instance, "state_reference"):
+                            reference._instance.assign_state_reference(state_element_candidates[0], ctxt)
 
             else:
                 raise ValueError(f"Can't assign a unique state element to {self} automagically!")

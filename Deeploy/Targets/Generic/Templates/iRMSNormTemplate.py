@@ -2,26 +2,24 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from typing import Dict, List, Tuple
-
 from Deeploy.DeeployTypes import NetworkContext, NodeTemplate, OperatorRepresentation
 
 
 class _iRMSNormTemplate(NodeTemplate):
 
-    def __init__(self, templateStr):
-        super().__init__(templateStr)
+    def __init__(self, template_str):
+        super().__init__(template_str)
 
-    def alignToContext(self, ctxt: NetworkContext,
-                       operatorRepresentation: OperatorRepresentation) -> Tuple[NetworkContext, Dict, List[str]]:
+    def align_to_context(self, ctxt: NetworkContext,
+                         op_repr: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
 
-        data_in = ctxt.lookup(operatorRepresentation['data_in'])
-        operatorRepresentation['input_offset'] = (data_in._signed == 0) * int(data_in.nLevels / 2)
+        data_in = ctxt.lookup(op_repr['data_in'])
+        op_repr['input_offset'] = (data_in._signed == 0) * int(data_in.n_levels / 2)
 
-        return ctxt, operatorRepresentation, []
+        return ctxt, op_repr, []
 
 
-referenceTemplate = _iRMSNormTemplate("""
+reference_template = _iRMSNormTemplate("""
 // iRMSnorm (Name: ${nodeName}, Op: ${nodeOp})
-SINGLE_CORE iRMSnorm_s${data_in_type.referencedType.typeWidth}_s${data_out_type.referencedType.typeWidth}(${data_in}, ${data_out}, ${weight}, ${input_offset}, ${inputSize}, ${NormalizedAxesSize}, ${log2D});
+SINGLE_CORE iRMSnorm_s${data_in_type.referenced_type.type_width}_s${data_out_type.referenced_type.type_width}(${data_in}, ${data_out}, ${weight}, ${input_offset}, ${inputSize}, ${NormalizedAxesSize}, ${log2D});
 """)

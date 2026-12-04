@@ -5,12 +5,12 @@
 import itertools
 from functools import partial
 
-from Deeploy.AbstractDataTypes import PointerClass
+from Deeploy.AbstractDataTypes import pointer_class
 from Deeploy.CommonExtensions.CodeTransformationPasses.Closure import ClosureGeneration
 from Deeploy.CommonExtensions.CodeTransformationPasses.MemoryAllocation import ArgumentStructGeneration, \
     MemoryManagementGeneration, MemoryPassthroughGeneration
-from Deeploy.CommonExtensions.DataTypes import FloatDataTypes, IntegerDataTypes, SignedIntegerDataTypes, float32_t, \
-    int8_t, int32_t, int64_t, uint8_t
+from Deeploy.CommonExtensions.DataTypes import float32_t, float_data_types, int8_t, int32_t, int64_t, \
+    integer_data_types, signed_integer_data_types, uint8_t
 from Deeploy.DeeployTypes import CodeTransformation, NodeBinding, NodeTemplate
 from Deeploy.FutureExtension.Bindings.AutoFutureBinding import AutoFutureBinding
 from Deeploy.FutureExtension.CodeTransformationPasses.FutureCodeTransformation import FutureGeneration
@@ -19,17 +19,17 @@ from Deeploy.Targets.Generic.Templates import AddTemplate, BatchNormalizationTem
     DequantTemplate, FloatPadTemplate, FloatReduceLogSumExpTemplate, FloatReduceSumTemplate, GatherTemplate, \
     PadTemplate, QuantTemplate, RQSiGELUTemplate, iHardswishTemplate
 from Deeploy.Targets.Generic.TypeCheckers import AddChecker, BatchNormChecker, ConcatChecker, ConvChecker, \
-    DequantChecker, GatherChecker, GELUChecker, GEMMChecker, HardswishChecker, LayerNormChecker, MatMulChecker, \
-    MulChecker, PadChecker, QuantChecker, ReduceLogSumExpChecker, ReduceMeanChecker, ReluChecker, ReshapeChecker, \
-    RQAddChecker, RQHardswishChecker, SGDChecker, SliceChecker, SoftmaxChecker, SoftmaxCrossEntropyLossChecker, \
-    TransposeChecker
+    DequantChecker, GELUChecker, GEMMChecker, HardswishChecker, LayerNormChecker, MatMulChecker, MulChecker, \
+    QuantChecker, ReduceLogSumExpChecker, ReduceMeanChecker, ReluChecker, RQAddChecker, RQHardswishChecker, \
+    SGDChecker, SoftmaxChecker, SoftmaxCrossEntropyLossChecker, gather_checker, pad_checker, reshape_checker, \
+    slice_checker, transpose_checker
 from Deeploy.Targets.PULPOpen.CodeTransformationPasses.PULPClusterSynch import PULPSynchCoresPass
 from Deeploy.Targets.PULPOpen.CodeTransformationPasses.PULPClusterTiling import PULPClusterTiling
 from Deeploy.Targets.PULPOpen.CodeTransformationPasses.PULPL3Tiling import PULPL3Tiling
 from Deeploy.Targets.PULPOpen.CodeTransformationPasses.PULPMicrobenchmark import PULPMicrobenchmark
 from Deeploy.Targets.PULPOpen.CodeTransformationPasses.PULPProfileUntiled import PULPProfileUntiled
-from Deeploy.Targets.PULPOpen.DataTypes import PULPDMAFuture
-from Deeploy.Targets.PULPOpen.DMA.L3Dma import l3DmaHack
+from Deeploy.Targets.PULPOpen.DataTypes import pulp_dma_future
+from Deeploy.Targets.PULPOpen.DMA.L3Dma import l3_dma_hack
 from Deeploy.Targets.PULPOpen.DMA.MchanDma import MchanDma
 from Deeploy.Targets.PULPOpen.Templates import ConvTemplate, ConvTransposeTemplate, DMASliceTemplate, \
     FloatAddTemplate, FloatConvTemplate, FloatGELUTemplate, FloatGemmTemplate, FloatLayernormTemplate, \
@@ -43,7 +43,7 @@ from Deeploy.Targets.PULPOpen.TypeCheckers import PULPConvChecker, PULPLinearChe
 from Deeploy.TilingExtension.CodeTransformationPasses.TilingVariableReplacement import TilingVariableReplacement, \
     TilingVariableReplacementUpdate
 
-_clusterEntryClosureCallTemplate = NodeTemplate("""
+_cluster_entry_closure_call_template = NodeTemplate("""
 // ${closureName} CLOSURE CALL
 static struct pi_cluster_task cluster_task;
 
@@ -54,490 +54,499 @@ pi_cluster_send_task_to_cl(&cluster_dev, &cluster_task);
 //pi_cluster_close(&cluster_dev);
 """)
 
-_clusterForkClosureCallTemplate = NodeTemplate("""
+_cluster_fork_closure_call_template = NodeTemplate("""
 pi_cl_team_fork(NUM_CORES, (void*)${closureName}, &${closureStructArgName});
 """)
 
-SkipTransformer = CodeTransformation(
+skip_transformer = CodeTransformation(
     [ArgumentStructGeneration(),
      MemoryPassthroughGeneration("L.*"),
      MemoryPassthroughGeneration(),
      FutureGeneration()])
 
-FunctionCallClosure = partial(ClosureGeneration, closureSuffix = "_closure")
-ClusterClosure = partial(ClosureGeneration,
-                         closureSuffix = "_cluster_entry",
-                         closureCallTemplate = _clusterEntryClosureCallTemplate)
-ForkClosure = partial(ClosureGeneration,
-                      closureSuffix = "_cluster_fork",
-                      closureCallTemplate = _clusterForkClosureCallTemplate)
+function_call_closure = partial(ClosureGeneration, closure_suffix = "_closure")
+cluster_closure = partial(ClosureGeneration,
+                          closure_suffix = "_cluster_entry",
+                          closure_call_template = _cluster_entry_closure_call_template)
+fork_closure = partial(ClosureGeneration,
+                       closure_suffix = "_cluster_fork",
+                       closure_call_template = _cluster_fork_closure_call_template)
 
-TilingCallClosure = partial(ClosureGeneration, closureSuffix = "_tiling_closure")
-FunctionCallClosure = partial(ClosureGeneration, closureSuffix = "_closure")
-ForkClosure = partial(ClosureGeneration,
-                      closureSuffix = "_cluster_fork",
-                      closureCallTemplate = _clusterForkClosureCallTemplate)
+tiling_call_closure = partial(ClosureGeneration, closure_suffix = "_tiling_closure")
+function_call_closure = partial(ClosureGeneration, closure_suffix = "_closure")
+fork_closure = partial(ClosureGeneration,
+                       closure_suffix = "_cluster_fork",
+                       closure_call_template = _cluster_fork_closure_call_template)
 
-MemoryAwareClusterClosure = partial(MemoryAwareClosureGeneration,
-                                    closureSuffix = "_cluster_entry",
-                                    closureCallTemplate = _clusterEntryClosureCallTemplate,
-                                    startRegion = "L2",
-                                    endRegion = "L1")
-MemoryAwareFunctionCallClosure = partial(MemoryAwareClosureGeneration,
-                                         closureSuffix = "_closure",
-                                         startRegion = "L2",
-                                         endRegion = "L1")
+memory_aware_cluster_closure = partial(MemoryAwareClosureGeneration,
+                                       closure_suffix = "_cluster_entry",
+                                       closure_call_template = _cluster_entry_closure_call_template,
+                                       start_region = "L2",
+                                       end_region = "L1")
+memory_aware_function_call_closure = partial(MemoryAwareClosureGeneration,
+                                             closure_suffix = "_closure",
+                                             start_region = "L2",
+                                             end_region = "L1")
 
-L3MemoryAwareFunctionCallClosure = partial(ClosureGeneration, closureSuffix = "_closure_L3")
+l3_memory_aware_function_call_closure = partial(ClosureGeneration, closure_suffix = "_closure_L3")
 
-MemoryAwareForkTransformer = CodeTransformation([
+memory_aware_fork_transformer = CodeTransformation([
     ArgumentStructGeneration(),
-    ForkClosure(generateStruct = False),
+    fork_closure(generate_struct = False),
     FutureGeneration(),
     ArgumentStructGeneration(),
     MemoryManagementGeneration("L1"),
-    FunctionCallClosure(writeback = True),
+    function_call_closure(writeback = True),
     MemoryManagementGeneration("L2"),
     MemoryManagementGeneration()
 ])
 
-ForkTransformer = CodeTransformation([
+fork_transformer = CodeTransformation([
     TilingVariableReplacement("L1"),
-    TilingCallClosure(writeback = False),
+    tiling_call_closure(writeback = False),
     PULPSynchCoresPass(),
-    ForkClosure(writeback = False, generateStruct = True),
+    fork_closure(writeback = False, generate_struct = True),
     TilingVariableReplacementUpdate("L1"),
     PULPClusterTiling("L2", "L1", MchanDma()),
     ArgumentStructGeneration(),
     MemoryManagementGeneration("L1"),
     TilingVariableReplacement("L2"),
-    MemoryAwareFunctionCallClosure(writeback = False, generateStruct = True),
-    PULPL3Tiling("L3", "L2", l3DmaHack),
+    memory_aware_function_call_closure(writeback = False, generate_struct = True),
+    PULPL3Tiling("L3", "L2", l3_dma_hack),
     PULPProfileUntiled(),
     ArgumentStructGeneration(),
-    L3MemoryAwareFunctionCallClosure(writeback = False),
+    l3_memory_aware_function_call_closure(writeback = False),
     MemoryManagementGeneration("L2"),
     MemoryManagementGeneration("L3.*"),
     MemoryManagementGeneration(),
     PULPMicrobenchmark(),
 ])
 
-ClusterTransformer = CodeTransformation([
+cluster_transformer = CodeTransformation([
     TilingVariableReplacement("L1"),
-    TilingCallClosure(writeback = False, generateStruct = True),
+    tiling_call_closure(writeback = False, generate_struct = True),
     TilingVariableReplacementUpdate("L1"),
     PULPClusterTiling("L2", "L1", MchanDma()),
     ArgumentStructGeneration(),
     MemoryManagementGeneration("L1"),
     TilingVariableReplacement("L2"),
-    MemoryAwareFunctionCallClosure(writeback = False, generateStruct = True),
-    PULPL3Tiling("L3", "L2", l3DmaHack),
+    memory_aware_function_call_closure(writeback = False, generate_struct = True),
+    PULPL3Tiling("L3", "L2", l3_dma_hack),
     PULPProfileUntiled(),
     ArgumentStructGeneration(),
-    L3MemoryAwareFunctionCallClosure(writeback = False),
+    l3_memory_aware_function_call_closure(writeback = False),
     MemoryManagementGeneration("L2"),
     MemoryManagementGeneration("L3.*"),
     MemoryManagementGeneration(),
     PULPMicrobenchmark(),
 ])
 
-SimpleTransformer = CodeTransformation([
+simple_transformer = CodeTransformation([
     MemoryManagementGeneration("L2"),
     MemoryManagementGeneration("L3.*"),
     MemoryManagementGeneration(),
 ])
 
-PULPDMASliceBindings = [
+pulp_dma_slice_bindings = [
     AutoFutureBinding(
-        SliceChecker([
-            PointerClass(type),
-            PointerClass(uint8_t),
-            PointerClass(uint8_t),
-            PointerClass(uint8_t),
-            PointerClass(uint8_t)
-        ], [PULPDMAFuture(underlyingType = type)]), DMASliceTemplate.referenceTemplate, MemoryAwareForkTransformer)
-    for type in IntegerDataTypes
+        slice_checker([
+            pointer_class(type),
+            pointer_class(uint8_t),
+            pointer_class(uint8_t),
+            pointer_class(uint8_t),
+            pointer_class(uint8_t)
+        ], [pulp_dma_future(underlying_type = type)]), DMASliceTemplate.reference_template,
+        memory_aware_fork_transformer) for type in integer_data_types
 ]
 
-PULPSliceBindings = [
+pulp_slice_bindings = [
     NodeBinding(
-        SliceChecker(
+        slice_checker(
             [
-                PointerClass(float_type),  # data_in
-                PointerClass(int_type),  # starts
-                PointerClass(int_type),  # ends
-                PointerClass(int_type),  # axes
-                PointerClass(int_type)  # steps
+                pointer_class(float_type),  # data_in
+                pointer_class(int_type),  # starts
+                pointer_class(int_type),  # ends
+                pointer_class(int_type),  # axes
+                pointer_class(int_type)  # steps
             ],
-            [PointerClass(float_type)]),
-        SliceTemplate.referenceTemplate,
-        ForkTransformer) for float_type in FloatDataTypes for int_type in IntegerDataTypes
+            [pointer_class(float_type)]),
+        SliceTemplate.reference_template,
+        fork_transformer) for float_type in float_data_types for int_type in integer_data_types
 ]
 
-PULPReshapeBindings = [
-    NodeBinding(ReshapeChecker([PointerClass(type), PointerClass(int64_t)], [PointerClass(type)]),
-                ReshapeTemplate.referenceTemplate, SkipTransformer) for type in IntegerDataTypes + FloatDataTypes
+pulp_reshape_bindings = [
+    NodeBinding(reshape_checker([pointer_class(type), pointer_class(int64_t)], [pointer_class(type)]),
+                ReshapeTemplate.reference_template, skip_transformer) for type in integer_data_types + float_data_types
 ]
 
-PULPBatchNormBindings = [
+pulp_batch_norm_bindings = [
     NodeBinding(
         BatchNormChecker(
-            [PointerClass(type),
-             PointerClass(type),
-             PointerClass(type),
-             PointerClass(type),
-             PointerClass(type)], [PointerClass(type)]), BatchNormalizationTemplate.referenceTemplate, ForkTransformer)
-    for type in FloatDataTypes
+            [pointer_class(type),
+             pointer_class(type),
+             pointer_class(type),
+             pointer_class(type),
+             pointer_class(type)], [pointer_class(type)]), BatchNormalizationTemplate.reference_template,
+        fork_transformer) for type in float_data_types
 ]
 
 # Input types: data, pads (int64, opset 11+), constant_value (data type, opset 11+). The type checker zips the node
 # inputs with these types, so the same bindings match the legacy single-input Pad and the 2- and 3-input forms.
 # PadParser decodes pads / constant_value and excludes their tensors from deployment and tiling; declaring their
 # types is still required because binding reads the type of every global node input.
-PULPPad1DBindings = [
-    NodeBinding(PadChecker(
-        [PointerClass(type), PointerClass(int64_t), PointerClass(type)], [PointerClass(type)]),
-                PadTemplate.reference1DTemplate, ForkTransformer) for type in IntegerDataTypes
+pulp_pad1d_bindings = [
+    NodeBinding(pad_checker(
+        [pointer_class(type), pointer_class(int64_t), pointer_class(type)], [pointer_class(type)]),
+                PadTemplate.reference1d_template, fork_transformer) for type in integer_data_types
 ] + [
-    NodeBinding(PadChecker(
-        [PointerClass(type), PointerClass(int64_t), PointerClass(type)], [PointerClass(type)]),
-                FloatPadTemplate.reference1DTemplate, ForkTransformer) for type in FloatDataTypes
+    NodeBinding(pad_checker(
+        [pointer_class(type), pointer_class(int64_t), pointer_class(type)], [pointer_class(type)]),
+                FloatPadTemplate.reference1d_template, fork_transformer) for type in float_data_types
 ]
 
-PULPPad2DBindings = [
-    NodeBinding(PadChecker(
-        [PointerClass(type), PointerClass(int64_t), PointerClass(type)], [PointerClass(type)]),
-                Pad2DTemplate.referenceInt2DTemplate, ForkTransformer) for type in IntegerDataTypes
+pulp_pad2d_bindings = [
+    NodeBinding(pad_checker(
+        [pointer_class(type), pointer_class(int64_t), pointer_class(type)], [pointer_class(type)]),
+                Pad2DTemplate.reference_int2d_template, fork_transformer) for type in integer_data_types
 ] + [
-    NodeBinding(PadChecker(
-        [PointerClass(type), PointerClass(int64_t), PointerClass(type)], [PointerClass(type)]),
-                Pad2DTemplate.referenceFloat2DTemplate, ForkTransformer) for type in FloatDataTypes
+    NodeBinding(pad_checker(
+        [pointer_class(type), pointer_class(int64_t), pointer_class(type)], [pointer_class(type)]),
+                Pad2DTemplate.reference_float2d_template, fork_transformer) for type in float_data_types
 ]
 
-PULPRQAddBindings = [
-    NodeBinding(RQAddChecker([PointerClass(_type), PointerClass(_type2)], [PointerClass(_type3)]),
-                RQAddTemplate.referenceTemplate, ForkTransformer)
+pulp_rq_add_bindings = [
+    NodeBinding(RQAddChecker([pointer_class(_type), pointer_class(_type2)], [pointer_class(_type3)]),
+                RQAddTemplate.reference_template, fork_transformer)
     for _type in [int8_t, uint8_t]
     for _type2 in [int8_t, uint8_t]
     for _type3 in [int8_t, uint8_t]
 ]
 
-PULPAddBindings = [
-    NodeBinding(AddChecker([PointerClass(type1), PointerClass(type2)], [PointerClass(int32_t)]),
-                AddTemplate.referenceTemplate, ForkTransformer)
-    for type1 in IntegerDataTypes
-    for type2 in IntegerDataTypes
+pulp_add_bindings = [
+    NodeBinding(AddChecker([pointer_class(type1), pointer_class(type2)], [pointer_class(int32_t)]),
+                AddTemplate.reference_template, fork_transformer)
+    for type1 in integer_data_types
+    for type2 in integer_data_types
 ] + [
-    NodeBinding(AddChecker([PointerClass(float32_t), PointerClass(float32_t)], [PointerClass(float32_t)]),
-                FloatAddTemplate.referenceTemplate, ForkTransformer)
+    NodeBinding(AddChecker([pointer_class(float32_t), pointer_class(float32_t)], [pointer_class(float32_t)]),
+                FloatAddTemplate.reference_template, fork_transformer)
 ]
 
-PULPRQSConv2DBindings = [
+pulp_rqs_conv2d_bindings = [
     NodeBinding(
         PULPConvChecker([
-            PointerClass(type1),
-            PointerClass(int8_t),
-            PointerClass(int32_t),
-            PointerClass(int32_t),
-            PointerClass(int32_t)
-        ], [PointerClass(type2)]), ConvTemplate.PULPConv2D_8_Template, ForkTransformer)
+            pointer_class(type1),
+            pointer_class(int8_t),
+            pointer_class(int32_t),
+            pointer_class(int32_t),
+            pointer_class(int32_t)
+        ], [pointer_class(type2)]), ConvTemplate.pulp_conv2d_8_template, fork_transformer)
     for type1, type2 in zip([int8_t, int8_t, uint8_t, uint8_t], [int8_t, uint8_t, int8_t, uint8_t])
 ]
 
 # only the u8/u8/i8 kernel writes channels-first; the other signatures stay on
 # PULPRQSConv2DBindings, whose parser gate rejects them
-PULPRQSPWConv2DBindings = [
+pulp_rqs_pw_conv2d_bindings = [
     NodeBinding(
         PULPConvChecker([
-            PointerClass(uint8_t),
-            PointerClass(int8_t),
-            PointerClass(int32_t),
-            PointerClass(int32_t),
-            PointerClass(int32_t)
-        ], [PointerClass(uint8_t)]), ConvTemplate.PULPPWConv2D_8_Template, ForkTransformer)
+            pointer_class(uint8_t),
+            pointer_class(int8_t),
+            pointer_class(int32_t),
+            pointer_class(int32_t),
+            pointer_class(int32_t)
+        ], [pointer_class(uint8_t)]), ConvTemplate.pulp_pw_conv2d_8_template, fork_transformer)
 ]
 
-PULPRQSStemConv2DBindings = [
+pulp_rqs_stem_conv2d_bindings = [
     NodeBinding(
         PULPConvChecker([
-            PointerClass(uint8_t),
-            PointerClass(int8_t),
-            PointerClass(int32_t),
-            PointerClass(int32_t),
-            PointerClass(int32_t)
-        ], [PointerClass(uint8_t)]), ConvTemplate.PULPStemConv2D_8_Template, ForkTransformer)
+            pointer_class(uint8_t),
+            pointer_class(int8_t),
+            pointer_class(int32_t),
+            pointer_class(int32_t),
+            pointer_class(int32_t)
+        ], [pointer_class(uint8_t)]), ConvTemplate.pulp_stem_conv2d_8_template, fork_transformer)
 ]
 
-PULPRQSDWConv2DBindings = [
+pulp_rqs_dw_conv2d_bindings = [
     NodeBinding(
         PULPConvChecker([
-            PointerClass(type1),
-            PointerClass(int8_t),
-            PointerClass(int32_t),
-            PointerClass(int32_t),
-            PointerClass(int32_t)
-        ], [PointerClass(type2)]), ConvTemplate.PULPDWConv2D_8_Template, ForkTransformer)
+            pointer_class(type1),
+            pointer_class(int8_t),
+            pointer_class(int32_t),
+            pointer_class(int32_t),
+            pointer_class(int32_t)
+        ], [pointer_class(type2)]), ConvTemplate.pulp_dw_conv2d_8_template, fork_transformer)
     for type1, type2 in zip([int8_t, int8_t, uint8_t, uint8_t], [int8_t, uint8_t, int8_t, uint8_t])
 ]
 
-PULPRQSGEMM_8_Binding = [
+pulp_rqs_gemm_8_binding = [
     NodeBinding(
-        PULPLinearChecker([PointerClass(type1),
-                           PointerClass(int8_t),
-                           PointerClass(int32_t),
-                           PointerClass(int32_t)], [PointerClass(type2)]), GEMMTemplate.PULPGEMM_8_Template,
-        ForkTransformer) for type1, type2 in zip([int8_t, uint8_t, int8_t, uint8_t], [int8_t, uint8_t, uint8_t, int8_t])
+        PULPLinearChecker([pointer_class(type1),
+                           pointer_class(int8_t),
+                           pointer_class(int32_t),
+                           pointer_class(int32_t)], [pointer_class(type2)]), GEMMTemplate.pulp_gemm_8_template,
+        fork_transformer)
+    for type1, type2 in zip([int8_t, uint8_t, int8_t, uint8_t], [int8_t, uint8_t, uint8_t, int8_t])
 ]
 
-PULPFloatGEMMBindings = [
+pulp_float_gemm_bindings = [
     NodeBinding(
-        GEMMChecker([PointerClass(float32_t), PointerClass(float32_t),
-                     PointerClass(float32_t)], [PointerClass(float32_t)]), FloatGemmTemplate.referenceTemplate,
-        ForkTransformer)
+        GEMMChecker(
+            [pointer_class(float32_t), pointer_class(float32_t),
+             pointer_class(float32_t)], [pointer_class(float32_t)]), FloatGemmTemplate.reference_template,
+        fork_transformer)
 ]
 
-PULPFloatConv2DBindings = [
-    NodeBinding(
-        ConvChecker([PointerClass(float32_t), PointerClass(float32_t),
-                     PointerClass(float32_t)], [PointerClass(float32_t)]), FloatConvTemplate.reference2DIm2ColTemplate,
-        ForkTransformer)
-]
-
-PULPFloatDWConv2DBindings = [
+pulp_float_conv2d_bindings = [
     NodeBinding(
         ConvChecker(
-            [PointerClass(float_type), PointerClass(float_type),
-             PointerClass(float_type)], [PointerClass(float_type)]), FloatConvTemplate.referenceDW2DIm2ColTemplate,
-        ForkTransformer) for float_type in FloatDataTypes
+            [pointer_class(float32_t), pointer_class(float32_t),
+             pointer_class(float32_t)], [pointer_class(float32_t)]), FloatConvTemplate.reference2d_im2col_template,
+        fork_transformer)
 ]
 
-PULPFloatConvTranspose2DBindings = [
+pulp_float_dw_conv2d_bindings = [
+    NodeBinding(
+        ConvChecker(
+            [pointer_class(float_type), pointer_class(float_type),
+             pointer_class(float_type)], [pointer_class(float_type)]),
+        FloatConvTemplate.reference_dw_2d_im2col_template, fork_transformer) for float_type in float_data_types
+]
+
+pulp_float_conv_transpose2d_bindings = [
     NodeBinding(ConvChecker(
-        [PointerClass(type), PointerClass(type), PointerClass(type)], [PointerClass(type)]),
-                ConvTransposeTemplate.reference2DTemplate, ForkTransformer) for type in FloatDataTypes
+        [pointer_class(type), pointer_class(type), pointer_class(type)], [pointer_class(type)]),
+                ConvTransposeTemplate.reference2d_template, fork_transformer) for type in float_data_types
 ] + [
-    NodeBinding(ConvChecker([PointerClass(type), PointerClass(type)], [PointerClass(type)]),
-                ConvTransposeTemplate.reference2DTemplate, ForkTransformer) for type in FloatDataTypes
+    NodeBinding(ConvChecker([pointer_class(type), pointer_class(type)], [pointer_class(type)]),
+                ConvTransposeTemplate.reference2d_template, fork_transformer) for type in float_data_types
 ]
 
-PULPRQSMatrixVecBindings = [
+pulp_rqs_matrix_vec_bindings = [
     NodeBinding(
-        PULPLinearChecker([PointerClass(type1),
-                           PointerClass(int8_t),
-                           PointerClass(int32_t),
-                           PointerClass(int32_t)], [PointerClass(type2)]), MatrixVectorTemplate.referenceTemplate,
-        ForkTransformer) for type1, type2 in zip([int8_t], [int8_t])
+        PULPLinearChecker([pointer_class(type1),
+                           pointer_class(int8_t),
+                           pointer_class(int32_t),
+                           pointer_class(int32_t)], [pointer_class(type2)]), MatrixVectorTemplate.reference_template,
+        fork_transformer) for type1, type2 in zip([int8_t], [int8_t])
 ]
 
-PULPRQSTallGEMMBindings = [
+pulp_rqs_tall_gemm_bindings = [
     NodeBinding(
-        PULPLinearChecker([PointerClass(type1),
-                           PointerClass(int8_t),
-                           PointerClass(int32_t),
-                           PointerClass(int32_t)], [PointerClass(type2)]), TallGEMMTemplate.referenceTemplate,
-        ForkTransformer) for type1, type2 in zip([int8_t], [int8_t])
+        PULPLinearChecker([pointer_class(type1),
+                           pointer_class(int8_t),
+                           pointer_class(int32_t),
+                           pointer_class(int32_t)], [pointer_class(type2)]), TallGEMMTemplate.reference_template,
+        fork_transformer) for type1, type2 in zip([int8_t], [int8_t])
 ]
 
-PULPRQSGEMMBindings = PULPRQSGEMM_8_Binding
+pulp_rqs_gemm_bindings = pulp_rqs_gemm_8_binding
 
-PULPMaxPool1DBindings = [
-    NodeBinding(PULPMaxPoolChecker([PointerClass(type)], [PointerClass(type)]),
-                MaxPoolTemplate.PULPMaxPool1D_8_Template, ForkTransformer) for type in [int8_t, uint8_t]
+pulp_max_pool1d_bindings = [
+    NodeBinding(PULPMaxPoolChecker([pointer_class(type)], [pointer_class(type)]),
+                MaxPoolTemplate.pulp_max_pool1d_8_template, fork_transformer) for type in [int8_t, uint8_t]
 ]
 
-PULPMaxPool2DBindings = [
-    NodeBinding(PULPMaxPoolChecker([PointerClass(type)], [PointerClass(type)]),
-                MaxPoolTemplate.PULPMaxPool2D_8_Template, ForkTransformer) for type in [int8_t, uint8_t]
+pulp_max_pool2d_bindings = [
+    NodeBinding(PULPMaxPoolChecker([pointer_class(type)], [pointer_class(type)]),
+                MaxPoolTemplate.pulp_max_pool2d_8_template, fork_transformer) for type in [int8_t, uint8_t]
 ] + [
-    NodeBinding(PULPMaxPoolChecker([PointerClass(float32_t)], [PointerClass(float32_t)]),
-                FloatMaxPoolTemplate.referenceTemplate, ForkTransformer)
+    NodeBinding(PULPMaxPoolChecker([pointer_class(float32_t)], [pointer_class(float32_t)]),
+                FloatMaxPoolTemplate.reference_template, fork_transformer)
 ]
 
-PULPRQSConv1DBindings = [
+pulp_rqs_conv1d_bindings = [
     NodeBinding(
-        PULPConvChecker([PointerClass(_type),
-                         PointerClass(int8_t),
-                         PointerClass(int32_t),
-                         PointerClass(int32_t)], [PointerClass(_type)]),
-        ConvTemplate.PULPConv1D_8_Template,
-        ForkTransformer,
+        PULPConvChecker([pointer_class(_type),
+                         pointer_class(int8_t),
+                         pointer_class(int32_t),
+                         pointer_class(int32_t)], [pointer_class(_type)]),
+        ConvTemplate.pulp_conv1d_8_template,
+        fork_transformer,
     ) for _type in (int8_t, uint8_t)
 ]
 
-PULPDWConv1DBinding = NodeBinding(
-    PULPConvChecker(
-        [PointerClass(int8_t), PointerClass(int8_t),
-         PointerClass(int32_t),
-         PointerClass(int32_t)], [PointerClass(int8_t)]), ConvTemplate.PULPDWConv1D_8_Template, ForkTransformer)
+pulp_dw_conv1d_binding = NodeBinding(
+    PULPConvChecker([pointer_class(int8_t),
+                     pointer_class(int8_t),
+                     pointer_class(int32_t),
+                     pointer_class(int32_t)], [pointer_class(int8_t)]), ConvTemplate.pulp_dw_conv1d_8_template,
+    fork_transformer)
 
-PULPMatMulBindings = [
-    NodeBinding(MatMulChecker([PointerClass(int8_t), PointerClass(int8_t)], [PointerClass(int32_t)]),
-                GEMMTemplate.PULPMM_8_Template, ClusterTransformer)
+pulp_mat_mul_bindings = [
+    NodeBinding(MatMulChecker([pointer_class(int8_t), pointer_class(int8_t)], [pointer_class(int32_t)]),
+                GEMMTemplate.pulp_mm_8_template, cluster_transformer)
 ] + [
-    NodeBinding(MatMulChecker([PointerClass(float32_t), PointerClass(float32_t)], [PointerClass(float32_t)]),
-                FloatMatMulTemplate.referenceTemplate, ForkTransformer)
+    NodeBinding(MatMulChecker([pointer_class(float32_t), pointer_class(float32_t)], [pointer_class(float32_t)]),
+                FloatMatMulTemplate.reference_template, fork_transformer)
 ]
 
-PULPReduceMeanBindings = [
-    NodeBinding(ReduceMeanChecker([PointerClass(type)], [PointerClass(type)]), ReduceMeanTemplate.referenceTemplate,
-                ClusterTransformer) for type in IntegerDataTypes
-] + [
-    NodeBinding(ReduceMeanChecker([PointerClass(float_type), PointerClass(integer_type)], [PointerClass(float_type)]),
-                FloatReduceMeanTemplate.referenceTemplate, ForkTransformer)
-    for integer_type in SignedIntegerDataTypes
-    for float_type in FloatDataTypes
-]
-
-PULPReduceSumBindings = [
-    NodeBinding(ReduceMeanChecker([PointerClass(float32_t)], [PointerClass(float32_t)]),
-                FloatReduceSumTemplate.referenceTemplate, ClusterTransformer)
-]
-
-PULPReduceLogSumExpBindings = [
-    NodeBinding(ReduceLogSumExpChecker([PointerClass(float32_t)], [PointerClass(float32_t)]),
-                FloatReduceLogSumExpTemplate.referenceTemplate, ForkTransformer)
-]
-
-PULPUniformRQSBindings = [
-    NodeBinding(
-        PULPRequantShiftChecker([PointerClass(type), PointerClass(int32_t),
-                                 PointerClass(int32_t)], [PointerClass(int8_t)]),
-        UniformRequantShiftTemplate.referenceTemplate, ForkTransformer) for type in IntegerDataTypes
-]
-
-PULPRQSBindings = [
-    NodeBinding(
-        PULPRequantShiftChecker([PointerClass(type), PointerClass(int32_t),
-                                 PointerClass(int32_t)], [PointerClass(int8_t)]),
-        RequantShiftTemplate.referenceTemplate, ForkTransformer) for type in IntegerDataTypes
+pulp_reduce_mean_bindings = [
+    NodeBinding(ReduceMeanChecker([pointer_class(type)], [pointer_class(type)]), ReduceMeanTemplate.reference_template,
+                cluster_transformer) for type in integer_data_types
 ] + [
     NodeBinding(
-        PULPRequantShiftChecker([PointerClass(type), PointerClass(int32_t),
-                                 PointerClass(int32_t)], [PointerClass(uint8_t)]),
-        RequantShiftTemplate.referenceTemplate, ForkTransformer) for type in IntegerDataTypes
+        ReduceMeanChecker([pointer_class(float_type), pointer_class(integer_type)], [pointer_class(float_type)]),
+        FloatReduceMeanTemplate.reference_template, fork_transformer)
+    for integer_type in signed_integer_data_types
+    for float_type in float_data_types
 ]
 
-PULPSoftmaxBindings = [
-    NodeBinding(SoftmaxChecker([PointerClass(_type)], [PointerClass(uint8_t)]), iSoftmaxTemplate.referenceTemplate,
-                ForkTransformer) for _type in [int8_t, uint8_t]
-] + [
-    NodeBinding(SoftmaxChecker([PointerClass(float32_t)], [PointerClass(float32_t)]),
-                FloatSoftmaxTemplate.referenceTemplate, ForkTransformer)
+pulp_reduce_sum_bindings = [
+    NodeBinding(ReduceMeanChecker([pointer_class(float32_t)], [pointer_class(float32_t)]),
+                FloatReduceSumTemplate.reference_template, cluster_transformer)
 ]
 
-PULPSoftmaxGradBindings = [
-    NodeBinding(SoftmaxChecker([PointerClass(float32_t), PointerClass(float32_t)], [PointerClass(float32_t)]),
-                FloatSoftmaxTemplate.referenceGradientTemplate, ForkTransformer)
+pulp_reduce_log_sum_exp_bindings = [
+    NodeBinding(ReduceLogSumExpChecker([pointer_class(float32_t)], [pointer_class(float32_t)]),
+                FloatReduceLogSumExpTemplate.reference_template, fork_transformer)
 ]
 
-PULPSoftmaxCrossEntropyLossBindings = [
+pulp_uniform_rqs_bindings = [
     NodeBinding(
-        SoftmaxCrossEntropyLossChecker([PointerClass(float32_t), PointerClass(type)], [PointerClass(float32_t)]),
-        SoftmaxCrossEntropyLossTemplate.referenceTemplate, ForkTransformer) for type in IntegerDataTypes
+        PULPRequantShiftChecker(
+            [pointer_class(type), pointer_class(int32_t),
+             pointer_class(int32_t)], [pointer_class(int8_t)]), UniformRequantShiftTemplate.reference_template,
+        fork_transformer) for type in integer_data_types
 ]
 
-PULPSoftmaxCrossEntropyLossGradBindings = [
+pulp_rqs_bindings = [
     NodeBinding(
-        SoftmaxCrossEntropyLossChecker([PointerClass(float32_t), PointerClass(type)], [PointerClass(float32_t)]),
-        SoftmaxCrossEntropyLossTemplate.referenceGradientTemplate, ForkTransformer) for type in IntegerDataTypes
-]
-
-PULPSGDBindings = [
-    NodeBinding(SGDChecker([PointerClass(float32_t), PointerClass(float32_t)], [PointerClass(float32_t)]),
-                SGDTemplate.referenceTemplate, ForkTransformer)
-]
-
-PULPTransposeBindings = [
-    NodeBinding(TransposeChecker([PointerClass(type)], [PointerClass(type)]), TransposeTemplate.referenceTemplate,
-                ForkTransformer) for type in IntegerDataTypes
+        PULPRequantShiftChecker(
+            [pointer_class(type), pointer_class(int32_t),
+             pointer_class(int32_t)], [pointer_class(int8_t)]), RequantShiftTemplate.reference_template,
+        fork_transformer) for type in integer_data_types
 ] + [
-    NodeBinding(TransposeChecker([PointerClass(float32_t)], [PointerClass(float32_t)]),
-                TransposeTemplate.referenceTemplate, ForkTransformer)
-]
-
-PULPConcatBindings = [
-    NodeBinding(ConcatChecker([PointerClass(type), PointerClass(type)], [PointerClass(type)]),
-                ConcatTemplate.referenceTemplate, ClusterTransformer) for type in IntegerDataTypes
-] + [
-    NodeBinding(ConcatChecker([PointerClass(float32_t), PointerClass(float32_t)], [PointerClass(float32_t)]),
-                ConcatTemplate.referenceTemplate, ClusterTransformer)
-]
-
-PULPiRMSNormBindings = [
-    NodeBinding(LayerNormChecker([PointerClass(int8_t), PointerClass(int32_t)], [PointerClass(int8_t)]),
-                iRMSNormTemplate.referenceTemplate, ForkTransformer)
-]
-
-PULPiHardswishBindings = [
-    NodeBinding(HardswishChecker([PointerClass(int8_t)], [PointerClass(int32_t)]), iHardswishTemplate.referenceTemplate,
-                ClusterTransformer)
-]
-PULPRQSiHardswishBindings = [
     NodeBinding(
-        RQHardswishChecker([PointerClass(int8_t),
-                            PointerClass(int32_t),
-                            PointerClass(int32_t),
-                            PointerClass(int32_t)], [PointerClass(int8_t)]), RQSiHardswishTemplate.referenceTemplate,
-        ForkTransformer)
+        PULPRequantShiftChecker(
+            [pointer_class(type), pointer_class(int32_t),
+             pointer_class(int32_t)], [pointer_class(uint8_t)]), RequantShiftTemplate.reference_template,
+        fork_transformer) for type in integer_data_types
 ]
 
-PULPiRQSGELUBindings = [
-    NodeBinding(
-        GELUChecker([PointerClass(int8_t),
-                     PointerClass(int32_t),
-                     PointerClass(int32_t),
-                     PointerClass(int32_t)], [PointerClass(int8_t)]), RQSiGELUTemplate.referenceTemplate,
-        ClusterTransformer)
-]
-
-PULPMulBindings = [
-    NodeBinding(MulChecker([PointerClass(typeA), PointerClass(typeB)], [PointerClass(int32_t)]),
-                MulTemplate.referenceTemplate, ForkTransformer)
-    for typeA, typeB in itertools.product(SignedIntegerDataTypes, SignedIntegerDataTypes)
+pulp_softmax_bindings = [
+    NodeBinding(SoftmaxChecker([pointer_class(_type)], [pointer_class(uint8_t)]), iSoftmaxTemplate.reference_template,
+                fork_transformer) for _type in [int8_t, uint8_t]
 ] + [
-    NodeBinding(MulChecker([PointerClass(float32_t), PointerClass(float32_t)], [PointerClass(float32_t)]),
-                FloatMulTemplate.referenceTemplate, ForkTransformer)
+    NodeBinding(SoftmaxChecker([pointer_class(float32_t)], [pointer_class(float32_t)]),
+                FloatSoftmaxTemplate.reference_template, fork_transformer)
 ]
 
-PULPReluBinding = NodeBinding(ReluChecker([PointerClass(float32_t)], [PointerClass(float32_t)]),
-                              FloatReluTemplate.referenceTemplate, ForkTransformer)
+pulp_softmax_grad_bindings = [
+    NodeBinding(SoftmaxChecker([pointer_class(float32_t), pointer_class(float32_t)], [pointer_class(float32_t)]),
+                FloatSoftmaxTemplate.reference_gradient_template, fork_transformer)
+]
 
-PULPLayernormBinding = NodeBinding(
+pulp_softmax_cross_entropy_loss_bindings = [
+    NodeBinding(
+        SoftmaxCrossEntropyLossChecker([pointer_class(float32_t), pointer_class(type)], [pointer_class(float32_t)]),
+        SoftmaxCrossEntropyLossTemplate.reference_template, fork_transformer) for type in integer_data_types
+]
+
+pulp_softmax_cross_entropy_loss_grad_bindings = [
+    NodeBinding(
+        SoftmaxCrossEntropyLossChecker([pointer_class(float32_t), pointer_class(type)], [pointer_class(float32_t)]),
+        SoftmaxCrossEntropyLossTemplate.reference_gradient_template, fork_transformer) for type in integer_data_types
+]
+
+pulp_sgd_bindings = [
+    NodeBinding(SGDChecker([pointer_class(float32_t), pointer_class(float32_t)], [pointer_class(float32_t)]),
+                SGDTemplate.reference_template, fork_transformer)
+]
+
+pulp_transpose_bindings = [
+    NodeBinding(transpose_checker([pointer_class(type)], [pointer_class(type)]), TransposeTemplate.reference_template,
+                fork_transformer) for type in integer_data_types
+] + [
+    NodeBinding(transpose_checker([pointer_class(float32_t)], [pointer_class(float32_t)]),
+                TransposeTemplate.reference_template, fork_transformer)
+]
+
+pulp_concat_bindings = [
+    NodeBinding(ConcatChecker([pointer_class(type), pointer_class(type)], [pointer_class(type)]),
+                ConcatTemplate.reference_template, cluster_transformer) for type in integer_data_types
+] + [
+    NodeBinding(ConcatChecker([pointer_class(float32_t), pointer_class(float32_t)], [pointer_class(float32_t)]),
+                ConcatTemplate.reference_template, cluster_transformer)
+]
+
+pulp_i_rms_norm_bindings = [
+    NodeBinding(LayerNormChecker([pointer_class(int8_t), pointer_class(int32_t)], [pointer_class(int8_t)]),
+                iRMSNormTemplate.reference_template, fork_transformer)
+]
+
+pulp_i_hardswish_bindings = [
+    NodeBinding(HardswishChecker([pointer_class(int8_t)], [pointer_class(int32_t)]),
+                iHardswishTemplate.reference_template, cluster_transformer)
+]
+pulp_rqs_i_hardswish_bindings = [
+    NodeBinding(
+        RQHardswishChecker(
+            [pointer_class(int8_t),
+             pointer_class(int32_t),
+             pointer_class(int32_t),
+             pointer_class(int32_t)], [pointer_class(int8_t)]), RQSiHardswishTemplate.reference_template,
+        fork_transformer)
+]
+
+pulp_i_rqs_gelu_bindings = [
+    NodeBinding(
+        GELUChecker([pointer_class(int8_t),
+                     pointer_class(int32_t),
+                     pointer_class(int32_t),
+                     pointer_class(int32_t)], [pointer_class(int8_t)]), RQSiGELUTemplate.reference_template,
+        cluster_transformer)
+]
+
+pulp_mul_bindings = [
+    NodeBinding(MulChecker([pointer_class(type_a), pointer_class(type_b)], [pointer_class(int32_t)]),
+                MulTemplate.reference_template, fork_transformer)
+    for type_a, type_b in itertools.product(signed_integer_data_types, signed_integer_data_types)
+] + [
+    NodeBinding(MulChecker([pointer_class(float32_t), pointer_class(float32_t)], [pointer_class(float32_t)]),
+                FloatMulTemplate.reference_template, fork_transformer)
+]
+
+pulp_relu_binding = NodeBinding(ReluChecker([pointer_class(float32_t)], [pointer_class(float32_t)]),
+                                FloatReluTemplate.reference_template, fork_transformer)
+
+pulp_layernorm_binding = NodeBinding(
     LayerNormChecker(
-        [PointerClass(float32_t), PointerClass(float32_t),
-         PointerClass(float32_t)], [PointerClass(float32_t)]), FloatLayernormTemplate.referenceTemplate,
-    ForkTransformer)
+        [pointer_class(float32_t), pointer_class(float32_t),
+         pointer_class(float32_t)], [pointer_class(float32_t)]), FloatLayernormTemplate.reference_template,
+    fork_transformer)
 
-PULPLayernormGradBinding = NodeBinding(
+pulp_layernorm_grad_binding = NodeBinding(
     LayerNormChecker(
-        [PointerClass(float32_t),
-         PointerClass(float32_t),
-         PointerClass(float32_t),
-         PointerClass(float32_t)], [PointerClass(float32_t)]), FloatLayernormTemplate.referenceGradTemplate,
-    ForkTransformer)
+        [pointer_class(float32_t),
+         pointer_class(float32_t),
+         pointer_class(float32_t),
+         pointer_class(float32_t)], [pointer_class(float32_t)]), FloatLayernormTemplate.reference_grad_template,
+    fork_transformer)
 
-PULPFloatGELUBinding = NodeBinding(
-    GELUChecker([PointerClass(float32_t), PointerClass(float32_t)], [PointerClass(float32_t)]),
-    FloatGELUTemplate.referenceTemplate, ForkTransformer)
+pulp_float_gelu_binding = NodeBinding(
+    GELUChecker([pointer_class(float32_t), pointer_class(float32_t)], [pointer_class(float32_t)]),
+    FloatGELUTemplate.reference_template, fork_transformer)
 
-PULPFloatGELUGradBinding = NodeBinding(
-    GELUChecker([PointerClass(float32_t), PointerClass(float32_t)], [PointerClass(float32_t)]),
-    FloatGELUTemplate.referenceGradTemplate, ForkTransformer)
+pulp_float_gelu_grad_binding = NodeBinding(
+    GELUChecker([pointer_class(float32_t), pointer_class(float32_t)], [pointer_class(float32_t)]),
+    FloatGELUTemplate.reference_grad_template, fork_transformer)
 
-PULPGatherBindings = [
-    NodeBinding(GatherChecker([PointerClass(float32_t), PointerClass(type)], [PointerClass(float32_t)]),
-                GatherTemplate.referenceTemplate, ForkTransformer) for type in IntegerDataTypes
+pulp_gather_bindings = [
+    NodeBinding(gather_checker([pointer_class(float32_t), pointer_class(type)], [pointer_class(float32_t)]),
+                GatherTemplate.reference_template, fork_transformer) for type in integer_data_types
 ]
 
-BasicQuantBindings = [
-    NodeBinding(QuantChecker([PointerClass(float32_t)], [PointerClass(int8_t)]), QuantTemplate.referenceTemplate,
-                ForkTransformer),
+basic_quant_bindings = [
+    NodeBinding(QuantChecker([pointer_class(float32_t)], [pointer_class(int8_t)]), QuantTemplate.reference_template,
+                fork_transformer),
 ]
 
-BasicDequantBindings = [
-    NodeBinding(DequantChecker([PointerClass(int8_t)], [PointerClass(float32_t)]), DequantTemplate.referenceTemplate,
-                ForkTransformer),
+basic_dequant_bindings = [
+    NodeBinding(DequantChecker([pointer_class(int8_t)], [pointer_class(float32_t)]), DequantTemplate.reference_template,
+                fork_transformer),
 ] + [
-    NodeBinding(DequantChecker([PointerClass(int32_t)], [PointerClass(float32_t)]), DequantTemplate.referenceTemplate,
-                ForkTransformer),
+    NodeBinding(DequantChecker([pointer_class(int32_t)], [pointer_class(float32_t)]),
+                DequantTemplate.reference_template, fork_transformer),
 ]

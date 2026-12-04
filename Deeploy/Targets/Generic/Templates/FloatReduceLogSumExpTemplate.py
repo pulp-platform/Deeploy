@@ -4,7 +4,7 @@
 
 from Deeploy.DeeployTypes import NodeTemplate
 
-referenceTemplate = NodeTemplate("""
+reference_template = NodeTemplate("""
 // ReduceLogSumExp (Name: ${nodeName}, Op: ${nodeOp})
 SINGLE_CORE ReduceLogSumExp_fp32_fp32(${data_in}, ${data_out}, ${outerSize}, ${axisLength}, ${innerSize});
 """)

@@ -4,34 +4,33 @@
 
 import re
 from functools import partial
-from typing import List, Optional, Tuple
 
 from Deeploy.CommonExtensions.CodeTransformationPasses.IntrospectiveCodeTransformation import \
     IntrospectiveCodeTransformationMixIn
 from Deeploy.DeeployTypes import CodeGenVerbosity, CodeTransformationPass, ExecutionBlock, NetworkContext, \
-    NodeTemplate, StructBuffer, TransientBuffer, VariableBuffer, _NoVerbosity, _ReferenceBuffer
+    NodeTemplate, StructBuffer, TransientBuffer, VariableBuffer, _no_verbosity, _ReferenceBuffer
 
 
 class _ArgStructAllocateTemplate(NodeTemplate):
     """Template for allocating an argument struct."""
 
-    def __init__(self, templateStr: str, bufferName: str):
+    def __init__(self, template_str: str, buffer_name: str):
         """Initialize the argument struct allocation template.
 
         Parameters
         ----------
-        templateStr : str
+        template_str : str
             The template string.
-        bufferName : str
+        buffer_name : str
             The name of the buffer.
         """
-        super().__init__(templateStr)
-        self.bufferName = bufferName
+        super().__init__(template_str)
+        self.buffer_name = buffer_name
 
 
-_stackAllocateTemplate = partial(
+_stack_allocate_template = partial(
     _ArgStructAllocateTemplate,
-    templateStr = "${structDict.typeName} ${name} = (${structDict.typeName}) ${str(structDict)};")
+    template_str = "${structDict.type_name} ${name} = (${structDict.type_name}) ${str(structDict)};")
 
 
 class ArgumentStructGeneration(CodeTransformationPass, IntrospectiveCodeTransformationMixIn):
@@ -42,9 +41,9 @@ class ArgumentStructGeneration(CodeTransformationPass, IntrospectiveCodeTransfor
 
     def apply(self,
               ctxt: NetworkContext,
-              executionBlock: ExecutionBlock,
+              execution_block: ExecutionBlock,
               name: str,
-              verbose: CodeGenVerbosity = _NoVerbosity) -> Tuple[NetworkContext, ExecutionBlock]:
+              verbose: CodeGenVerbosity = _no_verbosity) -> tuple[NetworkContext, ExecutionBlock]:
         """Apply the argument struct generation transformation.
 
         This transformation generates a struct for the function arguments. It allocates
@@ -54,7 +53,7 @@ class ArgumentStructGeneration(CodeTransformationPass, IntrospectiveCodeTransfor
         ----------
         ctxt : NetworkContext
             The network context.
-        executionBlock : ExecutionBlock
+        execution_block : ExecutionBlock
             The execution block.
         name : str
             The name of the argument.
@@ -67,23 +66,23 @@ class ArgumentStructGeneration(CodeTransformationPass, IntrospectiveCodeTransfor
             The transformed network context and execution block.
         """
 
-        references = self.extractDynamicReferences(ctxt, executionBlock, True)
+        references = self.extract_dynamic_references(ctxt, execution_block, True)
         buffers = [ctxt.lookup(key) for key in references]
 
-        closureStructBufferNames = [
-            codeSnippet.template.bufferName
-            for codeSnippet in executionBlock.codeSnippets
-            if isinstance(codeSnippet.template, _ArgStructAllocateTemplate)
+        closure_struct_buffer_names = [
+            code_snippet.template.buffer_name
+            for code_snippet in execution_block.code_snippets
+            if isinstance(code_snippet.template, _ArgStructAllocateTemplate)
         ]
 
-        buffers = [buf for buf in buffers if buf.name not in closureStructBufferNames]
+        buffers = [buf for buf in buffers if buf.name not in closure_struct_buffer_names]
 
         for _buffer in buffers:
             if isinstance(_buffer, StructBuffer) and name in _buffer._users:
-                executionBlock.addLeft(_stackAllocateTemplate(bufferName = _buffer.name),
-                                       _buffer._bufferRepresentation())
+                execution_block.add_left(_stack_allocate_template(buffer_name = _buffer.name),
+                                         _buffer._buffer_representation())
 
-        return ctxt, executionBlock
+        return ctxt, execution_block
 
 
 class MemoryManagementGeneration(CodeTransformationPass, IntrospectiveCodeTransformationMixIn):
@@ -92,17 +91,17 @@ class MemoryManagementGeneration(CodeTransformationPass, IntrospectiveCodeTransf
     This pass is responsible for ensuring that memory is allocated for buffers when they are needed and deallocated when
     they are no longer in use."""
 
-    def __init__(self, memoryLevelRegex: Optional[str] = None):
+    def __init__(self, memory_level_regex: str | None = None):
         """Initialize the memory management generation pass.
 
         Parameters
         ----------
-        memoryLevelRegex : str, optional
+        memory_level_regex : str, optional
             A regular expression to match memory levels.
         """
         super().__init__()
-        if memoryLevelRegex is not None:
-            self.regex = re.compile(memoryLevelRegex)
+        if memory_level_regex is not None:
+            self.regex = re.compile(memory_level_regex)
         else:
             self.regex = None
 
@@ -125,14 +124,14 @@ class MemoryManagementGeneration(CodeTransformationPass, IntrospectiveCodeTransf
             return hasattr(buffer, "_memoryLevel") and self.regex.fullmatch(buffer._memoryLevel) is not None
 
     @staticmethod
-    def is_final_input(buffer: VariableBuffer, nodeName: str) -> bool:
+    def is_final_input(buffer: VariableBuffer, node_name: str) -> bool:
         """Check if the given buffer is a final input buffer.
 
         Parameters
         ----------
         buffer : VariableBuffer
             The buffer to check.
-        nodeName : str
+        node_name : str
             The name of the node to check against.
 
         Returns
@@ -141,24 +140,24 @@ class MemoryManagementGeneration(CodeTransformationPass, IntrospectiveCodeTransf
             True if the buffer is a final input buffer, False otherwise.
         """
         return not isinstance(buffer, (StructBuffer, TransientBuffer)) and \
-            len(buffer._users) > 0 and nodeName == buffer._users[-1]
+            len(buffer._users) > 0 and node_name == buffer._users[-1]
 
     @staticmethod
-    def is_output(buffer: VariableBuffer, nodeName: str) -> bool:
+    def is_output(buffer: VariableBuffer, node_name: str) -> bool:
         """Check if the given buffer is an output buffer.
 
         """
-        return not isinstance(buffer, (StructBuffer, TransientBuffer)) and nodeName not in buffer._users
+        return not isinstance(buffer, (StructBuffer, TransientBuffer)) and node_name not in buffer._users
 
     @staticmethod
-    def is_transient(buffer: VariableBuffer, nodeName: str) -> bool:
+    def is_transient(buffer: VariableBuffer, node_name: str) -> bool:
         """Check if the given buffer is a transient buffer.
 
         Parameters
         ----------
         buffer : VariableBuffer
             The buffer to check.
-        nodeName : str
+        node_name : str
             The name of the node to check against.
 
         Returns
@@ -166,10 +165,10 @@ class MemoryManagementGeneration(CodeTransformationPass, IntrospectiveCodeTransf
         bool
             True if the buffer is a transient buffer, False otherwise.
         """
-        return isinstance(buffer, TransientBuffer) and nodeName in buffer._users
+        return isinstance(buffer, TransientBuffer) and node_name in buffer._users
 
     @staticmethod
-    def topologicallySortBuffers(buffers: List[VariableBuffer]) -> List[VariableBuffer]:
+    def topologically_sort_buffers(buffers: list[VariableBuffer]) -> list[VariableBuffer]:
         """
         Topologically sorts a list of VariableBuffer objects based on their reference dependencies.
 
@@ -196,29 +195,29 @@ class MemoryManagementGeneration(CodeTransformationPass, IntrospectiveCodeTransf
         List[VariableBuffer]
             The topologically sorted list of buffers.
         """
-        sortedBuffers = []
-        unsortedBufferNames = [buff.name for buff in buffers]
-        lastLen = len(unsortedBufferNames)
+        sorted_buffers = []
+        unsorted_buffer_names = [buff.name for buff in buffers]
+        last_len = len(unsorted_buffer_names)
 
-        while len(unsortedBufferNames) > 0:
+        while len(unsorted_buffer_names) > 0:
             for buffer in buffers:
-                if isinstance(buffer, _ReferenceBuffer) and buffer._referenceName in unsortedBufferNames:
+                if isinstance(buffer, _ReferenceBuffer) and buffer._reference_name in unsorted_buffer_names:
                     continue
 
-                sortedBuffers.append(buffer)
-                unsortedBufferNames.remove(buffer.name)
+                sorted_buffers.append(buffer)
+                unsorted_buffer_names.remove(buffer.name)
 
-            assert len(
-                unsortedBufferNames) != lastLen, f"Circular reference detected among buffers: {unsortedBufferNames}"
-            lastLen = len(unsortedBufferNames)
+            assert len(unsorted_buffer_names
+                      ) != last_len, f"Circular reference detected among buffers: {unsorted_buffer_names}"
+            last_len = len(unsorted_buffer_names)
 
-        return sortedBuffers
+        return sorted_buffers
 
     def apply(self,
               ctxt: NetworkContext,
-              executionBlock: ExecutionBlock,
+              execution_block: ExecutionBlock,
               name: str,
-              verbose: CodeGenVerbosity = _NoVerbosity) -> Tuple[NetworkContext, ExecutionBlock]:
+              verbose: CodeGenVerbosity = _no_verbosity) -> tuple[NetworkContext, ExecutionBlock]:
         """Apply the memory management generation transformation.
 
         This function is responsible for analyzing the memory usage of the given execution block
@@ -230,7 +229,7 @@ class MemoryManagementGeneration(CodeTransformationPass, IntrospectiveCodeTransf
         ----------
         ctxt : NetworkContext
             The network context to use.
-        executionBlock : ExecutionBlock
+        execution_block : ExecutionBlock
             The execution block to analyze.
         name : str
             The name of the node to check against.
@@ -243,50 +242,50 @@ class MemoryManagementGeneration(CodeTransformationPass, IntrospectiveCodeTransf
             The updated network context and execution block.
         """
 
-        references = self.extractDynamicReferences(ctxt,
-                                                   executionBlock,
-                                                   unrollStructs = True,
-                                                   includeGlobalReferences = False)
-        localBuffers = [ctxt.localObjects[ref] for ref in references]
-        memoryLevelBuffers = [buff for buff in localBuffers if self.is_memory_level(buff)]
+        references = self.extract_dynamic_references(ctxt,
+                                                     execution_block,
+                                                     unroll_structs = True,
+                                                     include_global_references = False)
+        local_buffers = [ctxt.local_objects[ref] for ref in references]
+        memory_level_buffers = [buff for buff in local_buffers if self.is_memory_level(buff)]
 
-        transients = [buff for buff in memoryLevelBuffers if self.is_transient(buff, name)]
-        outputs = [buff for buff in memoryLevelBuffers if self.is_output(buff, name)]
-        inputs = [buff for buff in memoryLevelBuffers if self.is_final_input(buff, name)]
+        transients = [buff for buff in memory_level_buffers if self.is_transient(buff, name)]
+        outputs = [buff for buff in memory_level_buffers if self.is_output(buff, name)]
+        inputs = [buff for buff in memory_level_buffers if self.is_final_input(buff, name)]
 
         # We have to allocate the output buffers, unless they are global
         # Topological sorting is necessary to ensure that we allocate reference buffers before their dependents
-        for buffer in reversed(self.topologicallySortBuffers(outputs + transients)):
+        for buffer in reversed(self.topologically_sort_buffers(outputs + transients)):
             assert buffer._live == False, f"Tried to allocate already live buffer {buffer.name}"
             buffer._live = True
 
-            memoryLevel = "None" if not hasattr(buffer, "_memoryLevel") else buffer._memoryLevel
-            if memoryLevel not in ctxt._dynamicSize:
-                ctxt._dynamicSize[memoryLevel] = int(buffer.sizeInBytes)
+            memory_level = "None" if not hasattr(buffer, "_memoryLevel") else buffer._memoryLevel
+            if memory_level not in ctxt._dynamic_size:
+                ctxt._dynamic_size[memory_level] = int(buffer.size_in_bytes)
             else:
-                ctxt._dynamicSize[memoryLevel] += int(buffer.sizeInBytes)
+                ctxt._dynamic_size[memory_level] += int(buffer.size_in_bytes)
 
-            executionBlock.addLeft(buffer.allocTemplate, buffer._bufferRepresentation())
+            execution_block.add_left(buffer.alloc_template, buffer._buffer_representation())
 
-        for levels in ctxt._dynamicSize.keys():
-            if levels not in ctxt._maxDynamicSize:
-                ctxt._maxDynamicSize[levels] = max(0, ctxt._dynamicSize[levels])
+        for levels in ctxt._dynamic_size.keys():
+            if levels not in ctxt._max_dynamic_size:
+                ctxt._max_dynamic_size[levels] = max(0, ctxt._dynamic_size[levels])
             else:
-                ctxt._maxDynamicSize[levels] = max(ctxt._maxDynamicSize.get(levels, 0), ctxt._dynamicSize[levels])
+                ctxt._max_dynamic_size[levels] = max(ctxt._max_dynamic_size.get(levels, 0), ctxt._dynamic_size[levels])
 
         for buffer in inputs + transients:
             assert buffer._live == True, f"Tried to deallocate already dead buffer {buffer.name}"
             buffer._live = False
             # Don't deallocate if it's an alias of a live buffer
             if not buffer.has_live_aliases(ctxt):
-                memoryLevel = "None" if not hasattr(buffer, "_memoryLevel") else buffer._memoryLevel
-                if memoryLevel not in ctxt._dynamicSize:
-                    ctxt._dynamicSize[memoryLevel] = 0
+                memory_level = "None" if not hasattr(buffer, "_memoryLevel") else buffer._memoryLevel
+                if memory_level not in ctxt._dynamic_size:
+                    ctxt._dynamic_size[memory_level] = 0
                 else:
-                    ctxt._dynamicSize[memoryLevel] -= int(buffer.sizeInBytes)
-                executionBlock.addRight(buffer.deallocTemplate, buffer._bufferRepresentation())
+                    ctxt._dynamic_size[memory_level] -= int(buffer.size_in_bytes)
+                execution_block.add_right(buffer.dealloc_template, buffer._buffer_representation())
 
-        return ctxt, executionBlock
+        return ctxt, execution_block
 
 
 class MemoryPassthroughGeneration(MemoryManagementGeneration):
@@ -298,20 +297,20 @@ class MemoryPassthroughGeneration(MemoryManagementGeneration):
     code that reflects these changes.
     """
 
-    def __init__(self, memoryHierarchyRegex: Optional[str] = None):
+    def __init__(self, memory_hierarchy_regex: str | None = None):
         """Initialize the memory management passthrough pass.
 
         Args:
-            memoryHierarchyRegex (Optional[str], optional): A regex pattern to match memory hierarchy.
+            memory_hierarchy_regex (Optional[str], optional): A regex pattern to match memory hierarchy.
             Defaults to None.
         """
-        super().__init__(memoryHierarchyRegex)
+        super().__init__(memory_hierarchy_regex)
 
     def apply(self,
               ctxt: NetworkContext,
-              executionBlock: ExecutionBlock,
+              execution_block: ExecutionBlock,
               name: str,
-              verbose: CodeGenVerbosity = _NoVerbosity) -> Tuple[NetworkContext, ExecutionBlock]:
+              verbose: CodeGenVerbosity = _no_verbosity) -> tuple[NetworkContext, ExecutionBlock]:
         """Apply the memory management passthrough transformation.
 
         This function marks buffers as live or dead based on their usage, without performing any actual
@@ -321,7 +320,7 @@ class MemoryPassthroughGeneration(MemoryManagementGeneration):
         ----------
         ctxt : NetworkContext
             The network context.
-        executionBlock : ExecutionBlock
+        execution_block : ExecutionBlock
             The execution block.
         name : str
             The name of the buffer.
@@ -333,43 +332,43 @@ class MemoryPassthroughGeneration(MemoryManagementGeneration):
         Tuple[NetworkContext, ExecutionBlock]
             The updated network context and execution block.
         """
-        references = self.extractDynamicReferences(ctxt,
-                                                   executionBlock,
-                                                   unrollStructs = True,
-                                                   includeGlobalReferences = False)
-        localBuffers = [ctxt.localObjects[ref] for ref in references]
-        memoryLevelBuffers = [buff for buff in localBuffers if self.is_memory_level(buff)]
+        references = self.extract_dynamic_references(ctxt,
+                                                     execution_block,
+                                                     unroll_structs = True,
+                                                     include_global_references = False)
+        local_buffers = [ctxt.local_objects[ref] for ref in references]
+        memory_level_buffers = [buff for buff in local_buffers if self.is_memory_level(buff)]
 
-        transients = [buff for buff in memoryLevelBuffers if self.is_transient(buff, name)]
-        outputs = [buff for buff in memoryLevelBuffers if self.is_output(buff, name)]
-        inputs = [buff for buff in memoryLevelBuffers if self.is_final_input(buff, name)]
+        transients = [buff for buff in memory_level_buffers if self.is_transient(buff, name)]
+        outputs = [buff for buff in memory_level_buffers if self.is_output(buff, name)]
+        inputs = [buff for buff in memory_level_buffers if self.is_final_input(buff, name)]
 
         for buffer in outputs + transients:
             assert buffer._live == False, f"Tried to allocate already live buffer {buffer.name}"
 
-            memoryLevel = "None" if not hasattr(buffer, "_memoryLevel") else buffer._memoryLevel
-            if memoryLevel not in ctxt._dynamicSize:
-                ctxt._dynamicSize[memoryLevel] = int(buffer.sizeInBytes)
+            memory_level = "None" if not hasattr(buffer, "_memoryLevel") else buffer._memoryLevel
+            if memory_level not in ctxt._dynamic_size:
+                ctxt._dynamic_size[memory_level] = int(buffer.size_in_bytes)
             else:
-                ctxt._dynamicSize[memoryLevel] += int(buffer.sizeInBytes)
+                ctxt._dynamic_size[memory_level] += int(buffer.size_in_bytes)
 
             buffer._live = True
 
-        for levels in ctxt._dynamicSize.keys():
-            if levels not in ctxt._maxDynamicSize:
-                ctxt._maxDynamicSize[levels] = max(0, ctxt._dynamicSize[levels])
+        for levels in ctxt._dynamic_size.keys():
+            if levels not in ctxt._max_dynamic_size:
+                ctxt._max_dynamic_size[levels] = max(0, ctxt._dynamic_size[levels])
             else:
-                ctxt._maxDynamicSize[levels] = max(ctxt._maxDynamicSize.get(levels, 0), ctxt._dynamicSize[levels])
+                ctxt._max_dynamic_size[levels] = max(ctxt._max_dynamic_size.get(levels, 0), ctxt._dynamic_size[levels])
 
         for buffer in inputs + transients:
             assert buffer._live == True, f"Tried to deallocate already dead buffer {buffer.name}"
 
-            memoryLevel = "None" if not hasattr(buffer, "_memoryLevel") else buffer._memoryLevel
-            if memoryLevel not in ctxt._dynamicSize:
-                ctxt._dynamicSize[memoryLevel] = 0
+            memory_level = "None" if not hasattr(buffer, "_memoryLevel") else buffer._memoryLevel
+            if memory_level not in ctxt._dynamic_size:
+                ctxt._dynamic_size[memory_level] = 0
             else:
-                ctxt._dynamicSize[memoryLevel] -= int(buffer.sizeInBytes)
+                ctxt._dynamic_size[memory_level] -= int(buffer.size_in_bytes)
 
             buffer._live = False
 
-        return ctxt, executionBlock
+        return ctxt, execution_block

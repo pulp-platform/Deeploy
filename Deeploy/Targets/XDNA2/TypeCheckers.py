@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from typing import List, Optional, Sequence, Type
+from collections.abc import Sequence
 
 from Deeploy.AbstractDataTypes import Pointer
 from Deeploy.CommonExtensions.TypeCheckers.SignPropTypeChecker import SignPropTypeChecker
@@ -15,15 +15,13 @@ class XDNA2AddChecker(SignPropTypeChecker):
     Both inputs and the output are bfloat16_t pointers.
     """
 
-    def __init__(self, input_types: Sequence[Type[Pointer]], output_types: Sequence[Type[Pointer]]):
+    def __init__(self, input_types: Sequence[type[Pointer]], output_types: Sequence[type[Pointer]]):
         super().__init__(input_types, output_types)
 
-    def _inferNumLevels(self, inputs: List[VariableBuffer],
-                        operatorRepresentation: OperatorRepresentation) -> Optional[List[int]]:
+    def _infer_num_levels(self, inputs: list[VariableBuffer], op_repr: OperatorRepresentation) -> list[int] | None:
         # Float types do not have a meaningful nLevels — return 1 as a neutral value.
         return [1]
 
-    def _inferSignedness(self, inputs: List[VariableBuffer],
-                         operatorRepresentation: OperatorRepresentation) -> Optional[List[bool]]:
+    def _infer_signedness(self, inputs: list[VariableBuffer], op_repr: OperatorRepresentation) -> list[bool] | None:
         # BF16 is a signed floating-point type.
         return [True]

@@ -3,22 +3,23 @@
 # SPDX-License-Identifier: Apache-2.0
 
 import math
-from typing import List, Mapping, Optional, Sequence, Tuple, Type, TypeVar, Union
+from collections.abc import Mapping, Sequence
+from typing import TypeVar
 
 import Deeploy.CommonExtensions.DataTypes as BasicDataTypes
-from Deeploy.AbstractDataTypes import BaseType, PointerClass, VoidType
+from Deeploy.AbstractDataTypes import BaseType, VoidType, pointer_class
 from Deeploy.DeeployTypes import ConstantBuffer, NetworkContext, NodeTemplate, OperatorRepresentation, VariableBuffer, \
     _ReferenceBuffer
 from Deeploy.TilingExtension.MemoryConstraints import TensorMemoryConstraint
 from Deeploy.TilingExtension.TilingCodegen import TilingSchedule
 
 KT = TypeVar('KT')
-VT = TypeVar('VT')
+vt = TypeVar('vt')
 
 
-def dictOfArrays(arrayOfDicts: Sequence[Mapping[KT, VT]]) -> Mapping[KT, List[VT]]:
-    ret: Mapping[KT, List[VT]] = {}
-    for i, _dict in enumerate(arrayOfDicts):
+def dict_of_arrays(array_of_dicts: Sequence[Mapping[KT, vt]]) -> Mapping[KT, list[vt]]:
+    ret: Mapping[KT, list[vt]] = {}
+    for i, _dict in enumerate(array_of_dicts):
         if i == 0:
             ret.update({key: [value] for key, value in _dict.items()})
         else:
@@ -32,7 +33,7 @@ class TilingHoistingMixIn:
 
     # JUNGVI: This attributes is here to override manually where the tiling informations are stored.
     # It is useful for debugging purposes but too nice to expose to the CLI.
-    tileControlTableMemoryLevel: Optional[str] = None
+    tile_control_table_memory_level: str | None = None
 
     _DEFAULT_HOIST_PREFIX = "TILING_CODEGEN_"
 
@@ -40,10 +41,10 @@ class TilingHoistingMixIn:
         self.memory = memory
         self._prefix = None
 
-    def _initPrefix(self, nodeName: str) -> None:
-        self._prefix = f"{self._DEFAULT_HOIST_PREFIX}{self.memory}_{nodeName}_"
+    def _init_prefix(self, node_name: str) -> None:
+        self._prefix = f"{self._DEFAULT_HOIST_PREFIX}{self.memory}_{node_name}_"
 
-    def _deinitPrefix(self) -> None:
+    def _deinit_prefix(self) -> None:
         self._prefix = None
 
     @property
@@ -51,126 +52,126 @@ class TilingHoistingMixIn:
         assert self._prefix is not None, "Prefix is not initialized!"
         return self._prefix
 
-    def _hoistValues(self,
-                     ctxt: NetworkContext,
-                     name: str,
-                     values: List[int],
-                     override_type: Optional[Type[BaseType]] = None) -> ConstantBuffer:
+    def _hoist_values(self,
+                      ctxt: NetworkContext,
+                      name: str,
+                      values: list[int],
+                      override_type: type[BaseType] | None = None) -> ConstantBuffer:
         assert all(isinstance(value, int) for value in values)
-        cb = ctxt.ConstantBuffer(self.prefix + name, [len(values)], values)
+        cb = ctxt.constant_buffer_cls(self.prefix + name, [len(values)], values)
         ctxt.add(cb, 'global')
         if override_type is not None:
-            cb._type = PointerClass(override_type)
+            cb._type = pointer_class(override_type)
         else:
-            cb._type = PointerClass(BasicDataTypes.minimalIntegerType(values))
+            cb._type = pointer_class(BasicDataTypes.minimal_integer_type(values))
         cb._instance = cb._type(cb.name, ctxt)
-        cb._memoryLevel = self.tileControlTableMemoryLevel or self.memory
+        cb._memoryLevel = self.tile_control_table_memory_level or self.memory
         return cb
 
-    def _hoistReference(self,
-                        ctxt: NetworkContext,
-                        name: str,
-                        reference: VariableBuffer,
-                        shape: Tuple[int, ...] = (1,),
-                        offset: Union[int, str, VariableBuffer] = 0,
-                        override_type: Optional[Type[BaseType]] = None) -> _ReferenceBuffer:
-        refName = self.prefix + name
+    def _hoist_reference(self,
+                         ctxt: NetworkContext,
+                         name: str,
+                         reference: VariableBuffer,
+                         shape: tuple[int, ...] = (1,),
+                         offset: int | str | VariableBuffer = 0,
+                         override_type: type[BaseType] | None = None) -> _ReferenceBuffer:
+        ref_name = self.prefix + name
 
         # The same tensor can appear in multiple transfer schedules of one tiled node. Those
         # schedules intentionally share a generated reference name, so reuse the existing reference
         # after verifying that both requests describe exactly the same alias.
-        if ctxt.is_local(refName):
-            ref = ctxt.lookup(refName)
+        if ctxt.is_local(ref_name):
+            ref = ctxt.lookup(ref_name)
             assert isinstance(ref, _ReferenceBuffer)
-            assert ref._referenceName == reference.name
+            assert ref._reference_name == reference.name
             assert tuple(ref.shape) == tuple(shape)
-            expectedOffset = offset.name if isinstance(offset, VariableBuffer) else offset
-            assert ref._offset == expectedOffset
+            expected_offset = offset.name if isinstance(offset, VariableBuffer) else offset
+            assert ref._offset == expected_offset
             if override_type is not None:
-                assert ref._type == PointerClass(override_type)
+                assert ref._type == pointer_class(override_type)
             else:
                 assert ref._type == reference._type
             return ref
 
-        ref = ctxt.hoistReference(refName, reference, shape, offset, override_type)
+        ref = ctxt.hoist_reference(ref_name, reference, shape, offset, override_type)
         ref._memoryLevel = self.memory
         return ref
 
-    def _hoistTileNumAndIdxPtr(self, ctxt: NetworkContext,
-                               tilingSchedules: List[TilingSchedule]) -> Tuple[ConstantBuffer, VariableBuffer]:
-        stepsNumTiles = [len(tilingSchedule.outputLoadSchedule) for tilingSchedule in tilingSchedules]
+    def _hoist_tile_num_and_idx_ptr(self, ctxt: NetworkContext,
+                                    tiling_schedules: list[TilingSchedule]) -> tuple[ConstantBuffer, VariableBuffer]:
+        steps_num_tiles = [len(tiling_schedule.output_load_schedule) for tiling_schedule in tiling_schedules]
 
-        cumulativeNumTiles = [0]
-        for numTiles in stepsNumTiles:
-            cumulativeNumTiles.append(cumulativeNumTiles[-1] + numTiles)
+        cumulative_num_tiles = [0]
+        for num_tiles in steps_num_tiles:
+            cumulative_num_tiles.append(cumulative_num_tiles[-1] + num_tiles)
 
-        tileNum = self._hoistValues(ctxt, "numTiles", cumulativeNumTiles)
+        tile_num = self._hoist_values(ctxt, "numTiles", cumulative_num_tiles)
 
-        tileIdxPtr = ctxt.VariableBuffer(f"{self.prefix}tileIdxPtr", shape = [1])
-        ctxt.add(tileIdxPtr, "local")
+        tile_idx_ptr = ctxt.variable_buffer_cls(f"{self.prefix}tileIdxPtr", shape = [1])
+        ctxt.add(tile_idx_ptr, "local")
 
-        tileIdxPtr._type = tileNum._type
-        tileIdxPtr._instance = tileIdxPtr._type(tileIdxPtr.name, ctxt)
+        tile_idx_ptr._type = tile_num._type
+        tile_idx_ptr._instance = tile_idx_ptr._type(tile_idx_ptr.name, ctxt)
         # LMACAN: Intentionally don't annotate memory level so it gets allocated
         # outside of the tiling loops
 
-        tileIdxPtr.allocTemplate = NodeTemplate("""
-        ${type.referencedType.typeName} bu_${name} = 0;
-        ${type.referencedType.typeName}* ${name} = &bu_${name};""")
-        tileIdxPtr.deallocTemplate = NodeTemplate("")
-        tileIdxPtr.initTemplate = NodeTemplate("")
+        tile_idx_ptr.alloc_template = NodeTemplate("""
+        ${type.referenced_type.type_name} bu_${name} = 0;
+        ${type.referenced_type.type_name}* ${name} = &bu_${name};""")
+        tile_idx_ptr.dealloc_template = NodeTemplate("")
+        tile_idx_ptr.init_template = NodeTemplate("")
 
-        return (tileNum, tileIdxPtr)
+        return (tile_num, tile_idx_ptr)
 
-    def _hoistOpReprUpdates(self,
-                            ctxt: NetworkContext,
-                            opReprs: List[OperatorRepresentation],
-                            prefix: str = "") -> Tuple[OperatorRepresentation, List[str]]:
+    def _hoist_op_repr_updates(self,
+                               ctxt: NetworkContext,
+                               op_reprs: list[OperatorRepresentation],
+                               prefix: str = "") -> tuple[OperatorRepresentation, list[str]]:
         # Early exit if the opReprs list is empty because the following code assumes at least 1 opRepr is in the list
-        if len(opReprs) == 0:
+        if len(op_reprs) == 0:
             return {}, []
 
-        newOpRepr = {}
-        hoistedReprNames = []
-        for var, updates in dictOfArrays(opReprs).items():
+        new_op_repr = {}
+        hoisted_repr_names = []
+        for var, updates in dict_of_arrays(op_reprs).items():
             if all(update == updates[0] for update in updates):
-                newOpRepr[var] = updates[0]
+                new_op_repr[var] = updates[0]
             else:
-                cb = self._hoistValues(ctxt, f"{prefix}{var}", updates)
-                newOpRepr[var] = cb.name
-                hoistedReprNames.append(var)
-        return newOpRepr, hoistedReprNames
+                cb = self._hoist_values(ctxt, f"{prefix}{var}", updates)
+                new_op_repr[var] = cb.name
+                hoisted_repr_names.append(var)
+        return new_op_repr, hoisted_repr_names
 
-    def _hoistMultibufferReferences(self, ctxt: NetworkContext, buffer: VariableBuffer,
-                                    tensorMemoryConstraint: TensorMemoryConstraint) -> List[_ReferenceBuffer]:
-        tensorName = tensorMemoryConstraint.tensorName
-        memoryConstraint = tensorMemoryConstraint.memoryConstraints[self.memory]
-        assert memoryConstraint.addrSpace is not None, "Assuming address space is set"
-        totalSize = memoryConstraint.addrSpace[1] - memoryConstraint.addrSpace[0]
-        assert isinstance(memoryConstraint.multiBufferCoefficient,
+    def _hoist_multibuffer_references(self, ctxt: NetworkContext, buffer: VariableBuffer,
+                                      tensor_memory_constraint: TensorMemoryConstraint) -> list[_ReferenceBuffer]:
+        tensor_name = tensor_memory_constraint.tensor_name
+        memory_constraint = tensor_memory_constraint.memory_constraints[self.memory]
+        assert memory_constraint.addr_space is not None, "Assuming address space is set"
+        total_size = memory_constraint.addr_space[1] - memory_constraint.addr_space[0]
+        assert isinstance(memory_constraint.multi_buffer_coefficient,
                           int), "Assuming multi buffer coefficient has been assigned"
-        assert totalSize % memoryConstraint.multiBufferCoefficient == 0, "Assuming total size is divisible by the multi buffer coefficient"
-        bufferSize = totalSize // memoryConstraint.multiBufferCoefficient
+        assert total_size % memory_constraint.multi_buffer_coefficient == 0, "Assuming total size is divisible by the multi buffer coefficient"
+        buffer_size = total_size // memory_constraint.multi_buffer_coefficient
 
-        assert memoryConstraint.multiBufferCoefficient == 2, "Multi buffer coefficient has to be equal to 2 since this is for double buffering"
-        assert memoryConstraint.shape is not None
+        assert memory_constraint.multi_buffer_coefficient == 2, "Multi buffer coefficient has to be equal to 2 since this is for double buffering"
+        assert memory_constraint.shape is not None
         # A scalar occupies one element in each of the two DMA buffers.
-        tileShape = memoryConstraint.shape if memoryConstraint.shape else (1,)
-        assert isinstance(tileShape[0], int)
-        tileLength = math.prod(tileShape)
-        tileSize = int(math.ceil(tileLength * buffer._type.referencedType.typeWidth / 8))
+        tile_shape = memory_constraint.shape if memory_constraint.shape else (1,)
+        assert isinstance(tile_shape[0], int)
+        tile_length = math.prod(tile_shape)
+        tile_size = int(math.ceil(tile_length * buffer._type.referenced_type.type_width / 8))
 
-        assert bufferSize >= tileSize, f"Provided buffer size is not enough to fit the tile. Buffer size: {bufferSize}, tile size: {tileSize}"
+        assert buffer_size >= tile_size, f"Provided buffer size is not enough to fit the tile. Buffer size: {buffer_size}, tile size: {tile_size}"
 
         refs = [
-            self._hoistReference(
+            self._hoist_reference(
                 ctxt,
-                f"{tensorName}_buffer_{i}",
+                f"{tensor_name}_buffer_{i}",
                 buffer,
-                tileShape,
-                offset = i * bufferSize,
+                tile_shape,
+                offset = i * buffer_size,
                 override_type = VoidType,
-            ) for i in range(memoryConstraint.multiBufferCoefficient)
+            ) for i in range(memory_constraint.multi_buffer_coefficient)
         ]
 
         return refs

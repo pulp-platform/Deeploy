@@ -4,9 +4,9 @@
 
 from Deeploy.DeeployTypes import NodeTemplate
 
-referenceTemplate = NodeTemplate("""
+reference_template = NodeTemplate("""
 // Softmax (Name: ${nodeName}, Op: ${nodeOp})
-PULP_Softmax_fp${data_in_type.referencedType.typeWidth}_fp${data_out_type.referencedType.typeWidth}(
+PULP_Softmax_fp${data_in_type.referenced_type.type_width}_fp${data_out_type.referenced_type.type_width}(
     ${data_in},
     ${data_out},
     ${size},
@@ -14,7 +14,7 @@ PULP_Softmax_fp${data_in_type.referencedType.typeWidth}_fp${data_out_type.refere
 );
 """)
 
-referenceGradientTemplate = NodeTemplate("""
+reference_gradient_template = NodeTemplate("""
 // Softmax Gradient (Name: ${nodeName}, Op: ${nodeOp})
 SINGLE_CORE SoftmaxGrad_fp32_fp32_fp32(${upstream_grad}, ${softmax_output}, ${softmax_grad}, ${size}, ${lastDimLength});
 """)

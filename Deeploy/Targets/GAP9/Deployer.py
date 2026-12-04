@@ -8,7 +8,7 @@ This deployer extends PULPDeployer to use GAP9-specific DMA (ClDma) via
 the GAP9Bindings transformers.
 """
 
-from typing import Callable, Dict, Type
+from collections.abc import Callable
 
 import numpy as np
 import onnx_graphsurgeon as gs
@@ -16,15 +16,15 @@ import onnx_graphsurgeon as gs
 from Deeploy.AbstractDataTypes import Pointer
 from Deeploy.CommonExtensions.NetworkDeployers.SignPropDeployer import SignPropDeployer
 from Deeploy.DeeployTypes import ConstantBuffer, DeploymentPlatform, NodeTemplate, TopologyOptimizer, VariableBuffer
-from Deeploy.Targets.GAP9.Bindings import GAP9ClusterTransformer, GAP9SimpleTransformer, GAP9Transformer
+from Deeploy.Targets.GAP9.Bindings import gap9_cluster_transformer, gap9_simple_transformer, gap9_transformer
 from Deeploy.Targets.PULPOpen.Deployer import PULPDeployer
 
 # GAP9-specific L3 RAM allocation and loading templates
-_GAP9L3AllocTemplate = NodeTemplate("""
+_gap9_l3_alloc_template = NodeTemplate("""
 ${locPtr} = cl_ram_malloc(${size});
 """)
 
-_GAP9L3InitTemplate = NodeTemplate("""
+_gap9_l3_init_template = NodeTemplate("""
 load_file_to_ram(${locPtr}, "${extName}.hex");
 """)
 
@@ -44,59 +44,59 @@ class GAP9Deployer(PULPDeployer):
 
     def __init__(self,
                  graph: gs.Graph,
-                 deploymentPlatform: DeploymentPlatform,
-                 inputTypes: Dict[str, Type[Pointer]],
-                 loweringOptimizer: TopologyOptimizer,
+                 deployment_platform: DeploymentPlatform,
+                 input_types: dict[str, type[Pointer]],
+                 lowering_optimizer: TopologyOptimizer,
                  scheduler: Callable = lambda x: x,
                  name: str = 'DeeployNetwork',
                  default_channels_first = False,
-                 deeployStateDir: str = "DeeployStateDir",
-                 inputOffsets = {}):
+                 deeploy_state_dir: str = "DeeployStateDir",
+                 input_offsets = {}):
         super().__init__(graph,
-                         deploymentPlatform,
-                         inputTypes,
-                         loweringOptimizer,
+                         deployment_platform,
+                         input_types,
+                         lowering_optimizer,
                          scheduler,
                          name,
                          default_channels_first = default_channels_first,
-                         deeployStateDir = deeployStateDir,
-                         inputOffsets = inputOffsets)
+                         deeploy_state_dir = deeploy_state_dir,
+                         input_offsets = input_offsets)
 
         # Override transformers to use GAP9-specific ones with ClDma
-        self.Transformer = GAP9Transformer
-        self.ClusterTransformer = GAP9ClusterTransformer
-        self.SimpleTransformer = GAP9SimpleTransformer
+        self.transformer = gap9_transformer
+        self.cluster_transformer = gap9_cluster_transformer
+        self.simple_transformer = gap9_simple_transformer
 
-    def generateBufferAllocationCode(self) -> str:
-        retStr = SignPropDeployer.generateBufferAllocationCode(self)
+    def generate_buffer_allocation_code(self) -> str:
+        ret_str = SignPropDeployer.generate_buffer_allocation_code(self)
 
-        L3FileStr = ""
-        globalConstBuffers = [
-            buf for key, buf in self.ctxt.globalObjects.items() if isinstance(buf, VariableBuffer) and buf._deploy
+        l3_file_str = ""
+        global_const_buffers = [
+            buf for key, buf in self.ctxt.global_objects.items() if isinstance(buf, VariableBuffer) and buf._deploy
         ]
-        nonArenaBuffers = [buf for buf in globalConstBuffers if buf._users != []]
-        outputBuffNames = [outputBuffer.name for outputBuffer in self.graph.outputs]
+        non_arena_buffers = [buf for buf in global_const_buffers if buf._users != []]
+        output_buff_names = [output_buffer.name for output_buffer in self.graph.outputs]
 
         # Find all L3 constant buffers
-        l3ConstBuffer = []
-        for buf in nonArenaBuffers:
-            if hasattr(buf, "_memoryLevel") and buf._memoryLevel == "L3" and buf.name not in outputBuffNames:
-                l3ConstBuffer.append(buf)
+        l3_const_buffer = []
+        for buf in non_arena_buffers:
+            if hasattr(buf, "_memoryLevel") and buf._memoryLevel == "L3" and buf.name not in output_buff_names:
+                l3_const_buffer.append(buf)
 
         # Generate allocation and loading code for each L3 buffer
-        for idx, buf in enumerate(l3ConstBuffer):
-            locPtr = str(buf._instance)
-            extName = str(idx)
-            buf.extName = extName  # This enables hex dump generation
-            size = np.prod(buf.shape) * (buf._type.referencedType.typeWidth // 8)
+        for idx, buf in enumerate(l3_const_buffer):
+            loc_ptr = str(buf._instance)
+            ext_name = str(idx)
+            buf.extName = ext_name  # This enables hex dump generation
+            size = np.prod(buf.shape) * (buf._type.referenced_type.type_width // 8)
 
             # Allocate L3 RAM space (for constant buffers only)
             if isinstance(buf, ConstantBuffer):
-                L3FileStr += _GAP9L3AllocTemplate.generate({"locPtr": locPtr, "extName": extName, "size": size})
+                l3_file_str += _gap9_l3_alloc_template.generate({"locPtr": loc_ptr, "extName": ext_name, "size": size})
 
             # Load data from ReadFS
-            L3FileStr += _GAP9L3InitTemplate.generate({"locPtr": locPtr, "extName": extName, "size": size})
+            l3_file_str += _gap9_l3_init_template.generate({"locPtr": loc_ptr, "extName": ext_name, "size": size})
 
-        retStr = retStr + L3FileStr
+        ret_str = ret_str + l3_file_str
 
-        return retStr
+        return ret_str

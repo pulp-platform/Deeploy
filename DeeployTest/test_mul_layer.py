@@ -26,8 +26,8 @@ pytestmark = pytest.mark.deeploy_internal
     ],
 )
 def test_mul_broadcast_shape_follows_onnx(lhs_shape, rhs_shape, expected_shape):
-    assert MulLayer.broadcastShape(lhs_shape, rhs_shape) == expected_shape
-    assert MulLayer.broadcastShape(rhs_shape, lhs_shape) == expected_shape
+    assert MulLayer.broadcast_shape(lhs_shape, rhs_shape) == expected_shape
+    assert MulLayer.broadcast_shape(rhs_shape, lhs_shape) == expected_shape
 
 
 # Without constness information (computeShapes called on its own), every operand is treated as non-constant: it is
@@ -49,7 +49,7 @@ def test_mul_broadcast_shape_follows_onnx(lhs_shape, rhs_shape, expected_shape):
 def test_mul_compute_shapes_keeps_real_shape_of_variables(lhs_shape, rhs_shape, expected_lhs, expected_rhs):
     layer = MulLayer([])
 
-    input_shapes, output_shapes = layer.computeShapes([lhs_shape, rhs_shape], [(7,)], {}, False)
+    input_shapes, output_shapes = layer.compute_shapes([lhs_shape, rhs_shape], [(7,)], {}, False)
 
     assert input_shapes == [expected_lhs, expected_rhs]
     assert output_shapes == [(7,)]
@@ -59,10 +59,10 @@ def test_mul_compute_shapes_rejects_incompatible_shapes():
     layer = MulLayer([])
 
     with pytest.raises(ValueError, match = "Cannot broadcast Mul input shapes"):
-        layer.computeShapes([(2, 3), (4,)], [(2, 3)], {}, False)
+        layer.compute_shapes([(2, 3), (4,)], [(2, 3)], {}, False)
 
 
-def _mulContext(shape_a, shape_b, const_a = False, const_b = False):
+def _mul_context(shape_a, shape_b, const_a = False, const_b = False):
     """Graph and context for C = A * B, as the deployer builds them before broadcasting."""
     rng = np.random.default_rng(0)
     ctxt = NetworkContext(VariableBuffer, ConstantBuffer, None, None)
@@ -82,17 +82,17 @@ def _mulContext(shape_a, shape_b, const_a = False, const_b = False):
     return ctxt, node, values
 
 
-def _broadcastAndParse(ctxt, node):
+def _broadcast_and_parse(ctxt, node):
     parser = MulParser()
     layer = MulLayer([])(node)
     layer.mapper = type("_Mapper", (), {"parser": parser})()
-    assert parser.parseNode(node)
+    assert parser.parse_node(node)
     ctxt = layer.broadcast(ctxt)
-    ctxt, ok = parser.parseNodeCtxt(ctxt, node)
-    return ctxt, ok, parser.operatorRepresentation
+    ctxt, ok = parser.parse_node_ctxt(ctxt, node)
+    return ctxt, ok, parser.op_repr
 
 
-def _realSize(ctxt, name):
+def _real_size(ctxt, name):
     buffer = ctxt.lookup(name)
     if isinstance(buffer, ConstantBuffer):
         return int(np.asarray(buffer.values).size)
@@ -117,9 +117,9 @@ def _realSize(ctxt, name):
     ],
 )
 def test_mul_parser_accepts_supported_patterns(shape_a, shape_b, const_a, const_b, expect_swap, expected_size_b):
-    ctxt, node, values = _mulContext(shape_a, shape_b, const_a, const_b)
+    ctxt, node, values = _mul_context(shape_a, shape_b, const_a, const_b)
 
-    ctxt, ok, rep = _broadcastAndParse(ctxt, node)
+    ctxt, ok, rep = _broadcast_and_parse(ctxt, node)
 
     assert ok
     assert (rep['A'], rep['B']) == (("B", "A") if expect_swap else ("A", "B"))
@@ -128,8 +128,8 @@ def test_mul_parser_accepts_supported_patterns(shape_a, shape_b, const_a, const_
     assert rep['sizeB'] == expected_size_b
 
     # Every index the kernels produce (i < size, and 0 or i for B) is inside the stored data.
-    assert rep['size'] <= _realSize(ctxt, rep['A'])
-    assert (1 if rep['sizeB'] == 1 else rep['size']) <= _realSize(ctxt, rep['B'])
+    assert rep['size'] <= _real_size(ctxt, rep['A'])
+    assert (1 if rep['sizeB'] == 1 else rep['size']) <= _real_size(ctxt, rep['B'])
 
     # Element-wise kernel semantics on the stored data match ONNX broadcasting.
     lookup = {
@@ -154,9 +154,9 @@ def test_mul_parser_accepts_supported_patterns(shape_a, shape_b, const_a, const_
     ],
 )
 def test_mul_parser_rejects_unsupported_broadcast(shape_a, shape_b, const_a, const_b):
-    ctxt, node, _ = _mulContext(shape_a, shape_b, const_a, const_b)
+    ctxt, node, _ = _mul_context(shape_a, shape_b, const_a, const_b)
 
-    ctxt, ok, _ = _broadcastAndParse(ctxt, node)
+    ctxt, ok, _ = _broadcast_and_parse(ctxt, node)
 
     assert not ok
     # Non-constant operands keep the shape of the data they actually hold.

@@ -16,11 +16,11 @@ from Deeploy.DeeployTypes import NodeTemplate
 
 class _iLeakyReLUTemplate(NodeTemplate):
 
-    def __init__(self, templateStr):
-        super().__init__(templateStr)
+    def __init__(self, template_str):
+        super().__init__(template_str)
 
 
-referenceTemplate = _iLeakyReLUTemplate("""
+reference_template = _iLeakyReLUTemplate("""
 // iLeakyReLU (Name: ${nodeName}, Op: ${nodeOp})
 PULPiLeakyReLU_i8_i8(${data_in}, ${data_out}, ${size}, ${mul}, ${shift});
 """)

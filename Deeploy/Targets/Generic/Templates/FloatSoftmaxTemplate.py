@@ -4,7 +4,7 @@
 
 from Deeploy.DeeployTypes import NodeTemplate
 
-referenceTemplate = NodeTemplate("""
+reference_template = NodeTemplate("""
 // Softmax (Name: ${nodeName}, Op: ${nodeOp})
-SINGLE_CORE Softmax_fp${data_in_type.referencedType.typeWidth}_fp${data_out_type.referencedType.typeWidth}(${data_in}, ${data_out}, ${size}, ${lastDimLength});
+SINGLE_CORE Softmax_fp${data_in_type.referenced_type.type_width}_fp${data_out_type.referenced_type.type_width}(${data_in}, ${data_out}, ${size}, ${lastDimLength});
 """)

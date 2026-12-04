@@ -3,22 +3,21 @@
 # SPDX-License-Identifier: Apache-2.0
 
 from abc import abstractmethod
-from typing import Dict, List, Tuple
 
 import numpy as np
 
 from Deeploy.DeeployTypes import ConstantBuffer, NetworkContext, NodeTemplate, OperatorRepresentation
 
 
-def _getNumTiles(fullDim: int, tileDim: int) -> int:
-    return int(np.ceil(fullDim / tileDim))
+def _get_num_tiles(full_dim: int, tile_dim: int) -> int:
+    return int(np.ceil(full_dim / tile_dim))
 
 
-def _getBorderTileSize(fullDim: int, tileDim: int) -> int:
-    return fullDim % tileDim if fullDim % tileDim > 0 else tileDim
+def _get_border_tile_size(full_dim: int, tile_dim: int) -> int:
+    return full_dim % tile_dim if full_dim % tile_dim > 0 else tile_dim
 
 
-def ioStridesFromDimensions(width: int, channel: int, bits: int) -> Tuple[int, int]:
+def io_strides_from_dimensions(width: int, channel: int, bits: int) -> tuple[int, int]:
     """stridesFromDimensions
     Returns strides in bytes.
     """
@@ -27,8 +26,8 @@ def ioStridesFromDimensions(width: int, channel: int, bits: int) -> Tuple[int, i
     return height_stride, width_stride
 
 
-def getNormQuantConf0(use_relu: bool, layerwise_output_shift: int, scale_bits: int, use_bias: bool,
-                      use_shift: bool) -> int:
+def get_norm_quant_conf0(use_relu: bool, layerwise_output_shift: int, scale_bits: int, use_bias: bool,
+                         use_shift: bool) -> int:
     conf0 = 0
     conf0 |= 1 << 4  # Use Normalization and quantization
     if scale_bits == 32:
@@ -43,130 +42,119 @@ def getNormQuantConf0(use_relu: bool, layerwise_output_shift: int, scale_bits: i
     return conf0
 
 
-def getInputAddrOffset(width_in: int, width_in_stride: int, padding_top: int, padding_left: int) -> int:
+def get_input_addr_offset(width_in: int, width_in_stride: int, padding_top: int, padding_left: int) -> int:
     return (padding_top * width_in + padding_left) * width_in_stride
 
 
 class NeurekaConvTemplate(NodeTemplate):
 
-    def __init__(self, templateStr: str):
-        super().__init__(templateStr)
+    def __init__(self, template_str: str):
+        super().__init__(template_str)
 
     @classmethod
     @abstractmethod
-    def getCounters(
-            cls, channel_in: int, height_out: int, width_out: int, channel_out: int, padding_bottom: int,
-            padding_right: int,
-            operatorRepresentation: OperatorRepresentation) -> Tuple[int, int, int, int, int, int, int, int, int, int]:
+    def get_counters(cls, channel_in: int, height_out: int, width_out: int, channel_out: int, padding_bottom: int,
+                     padding_right: int,
+                     op_repr: OperatorRepresentation) -> tuple[int, int, int, int, int, int, int, int, int, int]:
         pass
 
     @classmethod
     @abstractmethod
-    def getWeightStrides(cls, channel_in: int) -> Tuple[int, int, int]:
+    def get_weight_strides(cls, channel_in: int) -> tuple[int, int, int]:
         pass
 
     @classmethod
     @abstractmethod
-    def getConf0(cls, output_bits: int, weight_bits: int, input_signed: bool, use_wmem: bool) -> int:
+    def get_conf0(cls, output_bits: int, weight_bits: int, input_signed: bool, use_wmem: bool) -> int:
         pass
 
-    def alignToContext(self, ctxt: NetworkContext,
-                       operatorRepresentation: OperatorRepresentation) -> Tuple[NetworkContext, Dict, List[str]]:
-        data_in: ConstantBuffer = ctxt.lookup(operatorRepresentation['data_in'])
-        data_out: ConstantBuffer = ctxt.lookup(operatorRepresentation['data_out'])
-        weight: ConstantBuffer = ctxt.lookup(operatorRepresentation['weight'])
+    def align_to_context(self, ctxt: NetworkContext,
+                         op_repr: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
+        data_in: ConstantBuffer = ctxt.lookup(op_repr['data_in'])
+        data_out: ConstantBuffer = ctxt.lookup(op_repr['data_out'])
+        weight: ConstantBuffer = ctxt.lookup(op_repr['weight'])
 
-        operatorRepresentation['input_signed'] = data_in._type.referencedType.typeMin < 0
-        operatorRepresentation['use_relu'] = data_out._type.referencedType.typeMin >= 0
+        op_repr['input_signed'] = data_in._type.referenced_type.type_min < 0
+        op_repr['use_relu'] = data_out._type.referenced_type.type_min >= 0
 
-        operatorRepresentation['input_bits'] = data_in._type.referencedType.typeWidth
-        operatorRepresentation['output_bits'] = data_out._type.referencedType.typeWidth
-        operatorRepresentation['weight_bits'] = weight._type.referencedType.typeWidth
+        op_repr['input_bits'] = data_in._type.referenced_type.type_width
+        op_repr['output_bits'] = data_out._type.referenced_type.type_width
+        op_repr['weight_bits'] = weight._type.referenced_type.type_width
 
-        operatorRepresentation["input_typeWidth_bytes"] = int(np.ceil(data_in._type.referencedType.typeWidth / 8))
-        operatorRepresentation["output_typeWidth_bytes"] = int(np.ceil(data_out._type.referencedType.typeWidth / 8))
+        op_repr["input_typeWidth_bytes"] = int(np.ceil(data_in._type.referenced_type.type_width / 8))
+        op_repr["output_typeWidth_bytes"] = int(np.ceil(data_out._type.referenced_type.type_width / 8))
 
-        operatorRepresentation["weight_addr_offset"] = 0
+        op_repr["weight_addr_offset"] = 0
 
-        operatorRepresentation["use_wmem"] = hasattr(weight,
-                                                     "_memoryLevel") and weight._memoryLevel == "WeightMemory_SRAM"
+        op_repr["use_wmem"] = hasattr(weight, "_memoryLevel") and weight._memoryLevel == "WeightMemory_SRAM"
 
-        dim_im_in_x_stride, dim_im_in_y_stride = ioStridesFromDimensions(operatorRepresentation["dim_im_in_y"],
-                                                                         operatorRepresentation["ch_im_in"],
-                                                                         operatorRepresentation["input_bits"])
-        operatorRepresentation["dim_im_in_y_stride"] = dim_im_in_y_stride
-        operatorRepresentation["dim_im_in_x_stride"] = dim_im_in_x_stride
+        dim_im_in_x_stride, dim_im_in_y_stride = io_strides_from_dimensions(op_repr["dim_im_in_y"], op_repr["ch_im_in"],
+                                                                            op_repr["input_bits"])
+        op_repr["dim_im_in_y_stride"] = dim_im_in_y_stride
+        op_repr["dim_im_in_x_stride"] = dim_im_in_x_stride
 
-        dim_im_out_x_stride, dim_im_out_y_stride = ioStridesFromDimensions(operatorRepresentation["dim_im_out_y"],
-                                                                           operatorRepresentation["ch_im_out"],
-                                                                           operatorRepresentation["output_bits"])
-        operatorRepresentation["dim_im_out_y_stride"] = dim_im_out_y_stride
-        operatorRepresentation["dim_im_out_x_stride"] = dim_im_out_x_stride
+        dim_im_out_x_stride, dim_im_out_y_stride = io_strides_from_dimensions(op_repr["dim_im_out_y"],
+                                                                              op_repr["ch_im_out"],
+                                                                              op_repr["output_bits"])
+        op_repr["dim_im_out_y_stride"] = dim_im_out_y_stride
+        op_repr["dim_im_out_x_stride"] = dim_im_out_x_stride
 
-        operatorRepresentation["input_addr_offset"] = getInputAddrOffset(operatorRepresentation["dim_im_in_y"],
-                                                                         operatorRepresentation["dim_im_in_y_stride"],
-                                                                         operatorRepresentation["padding_y_top"],
-                                                                         operatorRepresentation["padding_x_left"])
+        op_repr["input_addr_offset"] = get_input_addr_offset(op_repr["dim_im_in_y"], op_repr["dim_im_in_y_stride"],
+                                                             op_repr["padding_y_top"], op_repr["padding_x_left"])
 
-        nKo, nKi, nHo, nWo, bKo, bKi, bHo, bWo, bHi, bWi = self.getCounters(
-            operatorRepresentation["ch_im_in"], operatorRepresentation["dim_im_out_x"],
-            operatorRepresentation["dim_im_out_y"], operatorRepresentation["ch_im_out"],
-            operatorRepresentation["padding_y_bottom"], operatorRepresentation["padding_x_right"],
-            operatorRepresentation)
+        n_ko, n_ki, n_ho, n_wo, b_ko, b_ki, b_ho, b_wo, b_hi, b_wi = self.get_counters(
+            op_repr["ch_im_in"], op_repr["dim_im_out_x"], op_repr["dim_im_out_y"], op_repr["ch_im_out"],
+            op_repr["padding_y_bottom"], op_repr["padding_x_right"], op_repr)
 
-        operatorRepresentation["nKo"] = nKo
-        operatorRepresentation["nKi"] = nKi
-        operatorRepresentation["nHo"] = nHo
-        operatorRepresentation["nWo"] = nWo
-        operatorRepresentation["bKo"] = bKo
-        operatorRepresentation["bKi"] = bKi
-        operatorRepresentation["bHo"] = bHo
-        operatorRepresentation["bWo"] = bWo
-        operatorRepresentation["bHi"] = bHi
-        operatorRepresentation["bWi"] = bWi
+        op_repr["nKo"] = n_ko
+        op_repr["nKi"] = n_ki
+        op_repr["nHo"] = n_ho
+        op_repr["nWo"] = n_wo
+        op_repr["bKo"] = b_ko
+        op_repr["bKi"] = b_ki
+        op_repr["bHo"] = b_ho
+        op_repr["bWo"] = b_wo
+        op_repr["bHi"] = b_hi
+        op_repr["bWi"] = b_wi
 
-        weightStrideD0, weightStrideD1, weightStrideD2 = self.getWeightStrides(operatorRepresentation["ch_im_in"])
+        weight_stride_d0, weight_stride_d1, weight_stride_d2 = self.get_weight_strides(op_repr["ch_im_in"])
 
-        operatorRepresentation["weightStrideD0"] = weightStrideD0
-        operatorRepresentation["weightStrideD1"] = weightStrideD1
-        operatorRepresentation["weightStrideD2"] = weightStrideD2
+        op_repr["weightStrideD0"] = weight_stride_d0
+        op_repr["weightStrideD1"] = weight_stride_d1
+        op_repr["weightStrideD2"] = weight_stride_d2
 
-        operatorRepresentation["conf0"] = self.getConf0(operatorRepresentation["output_bits"],
-                                                        operatorRepresentation["weight_bits"],
-                                                        operatorRepresentation["input_signed"],
-                                                        operatorRepresentation["use_wmem"])
+        op_repr["conf0"] = self.get_conf0(op_repr["output_bits"], op_repr["weight_bits"], op_repr["input_signed"],
+                                          op_repr["use_wmem"])
 
-        operatorRepresentation["wmem_addr_offset"] = 0x10400000 if operatorRepresentation["use_wmem"] else 0
+        op_repr["wmem_addr_offset"] = 0x10400000 if op_repr["use_wmem"] else 0
 
         # If requantized
-        if operatorRepresentation["mul"] != "NULL":
-            mulBuff = ctxt.lookup(operatorRepresentation["mul"])
-            mulBits = mulBuff._type.referencedType.typeWidth
-            operatorRepresentation["conf0"] |= getNormQuantConf0(operatorRepresentation["use_relu"],
-                                                                 operatorRepresentation["log2D"], mulBits, "add"
-                                                                 in operatorRepresentation, False)
-        return ctxt, operatorRepresentation, []
+        if op_repr["mul"] != "NULL":
+            mul_buff = ctxt.lookup(op_repr["mul"])
+            mul_bits = mul_buff._type.referenced_type.type_width
+            op_repr["conf0"] |= get_norm_quant_conf0(op_repr["use_relu"], op_repr["log2D"], mul_bits, "add" in op_repr,
+                                                     False)
+        return ctxt, op_repr, []
 
 
 class Neureka2DPWConvTemplate(NeurekaConvTemplate):
 
-    def __init__(self, templateStr: str):
-        super().__init__(templateStr)
+    def __init__(self, template_str: str):
+        super().__init__(template_str)
 
     @classmethod
-    def getCounters(
-            cls, channel_in: int, height_out: int, width_out: int, channel_out: int, padding_bottom: int,
-            padding_right: int,
-            operatorRepresentation: OperatorRepresentation) -> Tuple[int, int, int, int, int, int, int, int, int, int]:
-        n_channel_out_subtiles = _getNumTiles(channel_out, 32)
-        n_channel_in_subtiles = _getNumTiles(channel_in, 32)
-        n_height_out_subtiles = _getNumTiles(height_out, 6)
-        n_width_out_subtiles = _getNumTiles(width_out, 6)
+    def get_counters(cls, channel_in: int, height_out: int, width_out: int, channel_out: int, padding_bottom: int,
+                     padding_right: int,
+                     op_repr: OperatorRepresentation) -> tuple[int, int, int, int, int, int, int, int, int, int]:
+        n_channel_out_subtiles = _get_num_tiles(channel_out, 32)
+        n_channel_in_subtiles = _get_num_tiles(channel_in, 32)
+        n_height_out_subtiles = _get_num_tiles(height_out, 6)
+        n_width_out_subtiles = _get_num_tiles(width_out, 6)
 
-        channel_out_border = _getBorderTileSize(channel_out, 32)
-        channel_in_border = _getBorderTileSize(channel_in, 32)
-        height_out_border = _getBorderTileSize(height_out, 6)
-        width_out_border = _getBorderTileSize(width_out, 6)
+        channel_out_border = _get_border_tile_size(channel_out, 32)
+        channel_in_border = _get_border_tile_size(channel_in, 32)
+        height_out_border = _get_border_tile_size(height_out, 6)
+        width_out_border = _get_border_tile_size(width_out, 6)
         height_in_border = height_out_border - padding_bottom
         width_in_border = width_out_border - padding_right
 
@@ -175,13 +163,13 @@ class Neureka2DPWConvTemplate(NeurekaConvTemplate):
                 width_in_border)
 
     @classmethod
-    def getWeightStrides(cls, channel_in: int) -> Tuple[int, int, int]:
-        n_channel_in = _getNumTiles(channel_in, 32)
-        _NEUREKA_WEIGHT_BANDWIDTH_BYTES = 32
-        return _NEUREKA_WEIGHT_BANDWIDTH_BYTES, _NEUREKA_WEIGHT_BANDWIDTH_BYTES * n_channel_in, 0
+    def get_weight_strides(cls, channel_in: int) -> tuple[int, int, int]:
+        n_channel_in = _get_num_tiles(channel_in, 32)
+        _neureka_weight_bandwidth_bytes = 32
+        return _neureka_weight_bandwidth_bytes, _neureka_weight_bandwidth_bytes * n_channel_in, 0
 
     @classmethod
-    def getConf0(cls, output_bits: int, weight_bits: int, input_signed: bool, use_wmem: bool) -> int:
+    def get_conf0(cls, output_bits: int, weight_bits: int, input_signed: bool, use_wmem: bool) -> int:
         conf0 = 0
         conf0 |= weight_bits - 1
         conf0 |= 2 << 5  # PW MODE
@@ -197,25 +185,24 @@ class Neureka2DPWConvTemplate(NeurekaConvTemplate):
 
 class Neureka2DDWConvTemplate(NeurekaConvTemplate):
 
-    def __init__(self, templateStr: str):
-        super().__init__(templateStr)
+    def __init__(self, template_str: str):
+        super().__init__(template_str)
 
     @classmethod
-    def getCounters(
-            cls, channel_in: int, height_out: int, width_out: int, channel_out: int, padding_bottom: int,
-            padding_right: int,
-            operatorRepresentation: OperatorRepresentation) -> Tuple[int, int, int, int, int, int, int, int, int, int]:
-        _ = operatorRepresentation  # operatorRepresentation not accessed for now because it's just for pointwise kernels
+    def get_counters(cls, channel_in: int, height_out: int, width_out: int, channel_out: int, padding_bottom: int,
+                     padding_right: int,
+                     op_repr: OperatorRepresentation) -> tuple[int, int, int, int, int, int, int, int, int, int]:
+        _ = op_repr  # operatorRepresentation not accessed for now because it's just for pointwise kernels
 
-        n_channel_out_subtiles = _getNumTiles(channel_out, 28)
+        n_channel_out_subtiles = _get_num_tiles(channel_out, 28)
         n_channel_in_subtiles = n_channel_out_subtiles
-        n_height_out_subtiles = _getNumTiles(height_out, 6)
-        n_width_out_subtiles = _getNumTiles(width_out, 6)
+        n_height_out_subtiles = _get_num_tiles(height_out, 6)
+        n_width_out_subtiles = _get_num_tiles(width_out, 6)
 
-        channel_out_border = _getBorderTileSize(channel_out, 28)
+        channel_out_border = _get_border_tile_size(channel_out, 28)
         channel_in_border = channel_out_border
-        height_out_border = _getBorderTileSize(height_out, 6)
-        width_out_border = _getBorderTileSize(width_out, 6)
+        height_out_border = _get_border_tile_size(height_out, 6)
+        width_out_border = _get_border_tile_size(width_out, 6)
         height_in_border = height_out_border + 2 - padding_bottom
         width_in_border = width_out_border + 2 - padding_right
 
@@ -224,12 +211,12 @@ class Neureka2DDWConvTemplate(NeurekaConvTemplate):
                 width_in_border)
 
     @classmethod
-    def getWeightStrides(cls, channel_in: int) -> Tuple[int, int, int]:
-        _NEUREKA_WEIGHT_BANDWIDTH_BYTES = 32
-        return _NEUREKA_WEIGHT_BANDWIDTH_BYTES, 0, 0
+    def get_weight_strides(cls, channel_in: int) -> tuple[int, int, int]:
+        _neureka_weight_bandwidth_bytes = 32
+        return _neureka_weight_bandwidth_bytes, 0, 0
 
     @classmethod
-    def getConf0(cls, output_bits: int, weight_bits: int, input_signed: bool, use_wmem: bool) -> int:
+    def get_conf0(cls, output_bits: int, weight_bits: int, input_signed: bool, use_wmem: bool) -> int:
         conf0 = 0
         conf0 |= weight_bits - 1
         conf0 |= 1 << 5  # DW MODE
@@ -245,25 +232,24 @@ class Neureka2DDWConvTemplate(NeurekaConvTemplate):
 
 class Neureka2DDenseConvTemplate(NeurekaConvTemplate):
 
-    def __init__(self, templateStr: str):
-        super().__init__(templateStr)
+    def __init__(self, template_str: str):
+        super().__init__(template_str)
 
     @classmethod
-    def getCounters(
-            cls, channel_in: int, height_out: int, width_out: int, channel_out: int, padding_bottom: int,
-            padding_right: int,
-            operatorRepresentation: OperatorRepresentation) -> Tuple[int, int, int, int, int, int, int, int, int, int]:
-        _ = operatorRepresentation  # operatorRepresentation not accessed for now because it's just for pointwise kernels
+    def get_counters(cls, channel_in: int, height_out: int, width_out: int, channel_out: int, padding_bottom: int,
+                     padding_right: int,
+                     op_repr: OperatorRepresentation) -> tuple[int, int, int, int, int, int, int, int, int, int]:
+        _ = op_repr  # operatorRepresentation not accessed for now because it's just for pointwise kernels
 
-        n_channel_out_subtiles = _getNumTiles(channel_out, 32)
-        n_channel_in_subtiles = _getNumTiles(channel_in, 28)
-        n_height_out_subtiles = _getNumTiles(height_out, 6)
-        n_width_out_subtiles = _getNumTiles(width_out, 6)
+        n_channel_out_subtiles = _get_num_tiles(channel_out, 32)
+        n_channel_in_subtiles = _get_num_tiles(channel_in, 28)
+        n_height_out_subtiles = _get_num_tiles(height_out, 6)
+        n_width_out_subtiles = _get_num_tiles(width_out, 6)
 
-        channel_out_border = _getBorderTileSize(channel_out, 32)
-        channel_in_border = _getBorderTileSize(channel_in, 28)
-        height_out_border = _getBorderTileSize(height_out, 6)
-        width_out_border = _getBorderTileSize(width_out, 6)
+        channel_out_border = _get_border_tile_size(channel_out, 32)
+        channel_in_border = _get_border_tile_size(channel_in, 28)
+        height_out_border = _get_border_tile_size(height_out, 6)
+        width_out_border = _get_border_tile_size(width_out, 6)
         height_in_border = height_out_border + 2 - padding_bottom
         width_in_border = width_out_border + 2 - padding_right
 
@@ -272,13 +258,13 @@ class Neureka2DDenseConvTemplate(NeurekaConvTemplate):
                 width_in_border)
 
     @classmethod
-    def getWeightStrides(cls, channel_in: int) -> Tuple[int, int, int]:
-        n_channel_in = _getNumTiles(channel_in, 28)
-        _NEUREKA_WEIGHT_BANDWIDTH_BYTES = 32
-        return _NEUREKA_WEIGHT_BANDWIDTH_BYTES, _NEUREKA_WEIGHT_BANDWIDTH_BYTES * 8 * n_channel_in, 0
+    def get_weight_strides(cls, channel_in: int) -> tuple[int, int, int]:
+        n_channel_in = _get_num_tiles(channel_in, 28)
+        _neureka_weight_bandwidth_bytes = 32
+        return _neureka_weight_bandwidth_bytes, _neureka_weight_bandwidth_bytes * 8 * n_channel_in, 0
 
     @classmethod
-    def getConf0(cls, output_bits: int, weight_bits: int, input_signed: bool, use_wmem: bool) -> int:
+    def get_conf0(cls, output_bits: int, weight_bits: int, input_signed: bool, use_wmem: bool) -> int:
         conf0 = 0
         conf0 |= weight_bits - 1
         if use_wmem:
@@ -291,7 +277,7 @@ class Neureka2DDenseConvTemplate(NeurekaConvTemplate):
         return conf0
 
 
-NeurekaTaskInitTemplateStr = """
+neureka_task_init_template_str = """
 // N-EUREKA Task Init
 neureka_task_t task = {
     .data = (neureka_task_data_t) {
@@ -337,19 +323,24 @@ neureka_task_t task = {
 };
 """
 
-NeurekaTaskExecutionTemplateStr = """
+neureka_task_execution_template_str = """
 // N-EUREKA Task Execution
 neureka_nnx_dispatch_wait(neureka_siracusa_get_dev());
 neureka_nnx_dispatch(neureka_siracusa_get_dev(), &task);
 neureka_nnx_resolve_wait(neureka_siracusa_get_dev(), &task);
 """
 
-NeurekaRqntPWConv2D_Template = Neureka2DPWConvTemplate(NeurekaTaskInitTemplateStr + NeurekaTaskExecutionTemplateStr)
-NeurekaPWConv2D_Template = Neureka2DPWConvTemplate(NeurekaTaskInitTemplateStr + NeurekaTaskExecutionTemplateStr)
+neureka_rqnt_pw_conv2d_template = Neureka2DPWConvTemplate(neureka_task_init_template_str +
+                                                          neureka_task_execution_template_str)
+neureka_pw_conv2d_template = Neureka2DPWConvTemplate(neureka_task_init_template_str +
+                                                     neureka_task_execution_template_str)
 
-NeurekaRqntDWConv2D_Template = Neureka2DDWConvTemplate(NeurekaTaskInitTemplateStr + NeurekaTaskExecutionTemplateStr)
-NeurekaDWConv2D_Template = Neureka2DDWConvTemplate(NeurekaTaskInitTemplateStr + NeurekaTaskExecutionTemplateStr)
+neureka_rqnt_dw_conv2d_template = Neureka2DDWConvTemplate(neureka_task_init_template_str +
+                                                          neureka_task_execution_template_str)
+neureka_dw_conv2d_template = Neureka2DDWConvTemplate(neureka_task_init_template_str +
+                                                     neureka_task_execution_template_str)
 
-NeurekaRqntDenseConv2D_Template = Neureka2DDenseConvTemplate(NeurekaTaskInitTemplateStr +
-                                                             NeurekaTaskExecutionTemplateStr)
-NeurekaDenseConv2D_Template = Neureka2DDenseConvTemplate(NeurekaTaskInitTemplateStr + NeurekaTaskExecutionTemplateStr)
+neureka_rqnt_dense_conv2d_template = Neureka2DDenseConvTemplate(neureka_task_init_template_str +
+                                                                neureka_task_execution_template_str)
+neureka_dense_conv2d_template = Neureka2DDenseConvTemplate(neureka_task_init_template_str +
+                                                           neureka_task_execution_template_str)

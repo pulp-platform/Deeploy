@@ -151,7 +151,7 @@ def build_binary(config: DeeployTestConfig) -> None:
 
 
 # Source: https://stackoverflow.com/a/38662876
-def escapeAnsi(line):
+def escape_ansi(line):
     ansi_escape = re.compile(r'(?:\x1B[@-_]|[\x80-\x9F])[0-?]*[ -/]*[@-~]')
     return ansi_escape.sub('', line)
 
@@ -209,8 +209,8 @@ def run_simulation(config: DeeployTestConfig, skip: bool = False) -> TestResult:
                           shell = True,
                           encoding = 'utf-8') as process:
 
-        with open('out.txt', 'a', encoding = 'utf-8') as fileHandle:
-            fileHandle.write(
+        with open('out.txt', 'a', encoding = 'utf-8') as file_handle:
+            file_handle.write(
                 f"################## Testing {config.test_dir} on {config.platform} Platform ##################\n")
 
             result = ""
@@ -221,7 +221,7 @@ def run_simulation(config: DeeployTestConfig, skip: bool = False) -> TestResult:
                 if output:
                     print(output.strip())
                     result += output
-                    fileHandle.write(f"{escapeAnsi(output)}")
+                    file_handle.write(f"{escape_ansi(output)}")
 
     # Parse output for error count and cycles
     test_result = parse_test_output(result, "")

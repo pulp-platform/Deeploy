@@ -3,82 +3,83 @@
 # SPDX-License-Identifier: Apache-2.0
 
 from abc import abstractmethod
+from collections.abc import Iterable
 from dataclasses import dataclass
-from typing import Generic, Iterable, List, Optional, Set, TypeVar
+from typing import Generic, TypeVar
 
-flowType = TypeVar("flowType")
-iteratorType = TypeVar("iteratorType")
+FlowType = TypeVar("FlowType")
+IteratorType = TypeVar("IteratorType")
 
 
 @dataclass
-class GenericFlowState(Generic[flowType]):
-    liveSet: Set[flowType]
-    killSet: Set[flowType]
-    genSet: Set[flowType]
+class GenericFlowState(Generic[FlowType]):
+    live_set: set[FlowType]
+    kill_set: set[FlowType]
+    gen_set: set[FlowType]
 
     def __repr__(self) -> str:
-        retStr = ""
-        retStr += "\nliveSet:\n"
-        retStr += str(self.liveSet)
-        retStr += "\nkillSet:\n"
-        retStr += str(self.killSet)
-        retStr += "\ngenSet:\n"
-        retStr += str(self.genSet)
-        return retStr
+        ret_str = ""
+        ret_str += "\nliveSet:\n"
+        ret_str += str(self.live_set)
+        ret_str += "\nkillSet:\n"
+        ret_str += str(self.kill_set)
+        ret_str += "\ngenSet:\n"
+        ret_str += str(self.gen_set)
+        return ret_str
 
 
 # SCHEREMO: Checkout data flow analysis (https://en.wikipedia.org/wiki/Data-flow_analysis)
-class GenericFlow(Generic[flowType, iteratorType]):
+class GenericFlow(Generic[FlowType, IteratorType]):
 
-    def flowStep(self, liveSet: Set[flowType], killSet: Set[flowType], genSet: Set[flowType]) -> Set[flowType]:
+    def flow_step(self, live_set: set[FlowType], kill_set: set[FlowType], gen_set: set[FlowType]) -> set[FlowType]:
 
         # SCHEREMO: Assert general flow invariants
-        assert (genSet & killSet) == set(
-        ), f"ERROR: Spawning and killing {flowType} instance in same step: \ngenSet = {genSet}\n killSet = {killSet}"
-        assert (genSet & liveSet) == set(
-        ), f"ERROR: Spawning an already live {flowType} instance : \ngenSet = {genSet}\n liveSet = {liveSet}"
-        assert (killSet - liveSet) == set(
-        ), f"ERROR: Killing a non-live {flowType} instance,  \nkillSet = {killSet}, \nliveSet = {liveSet}"
+        assert (gen_set & kill_set) == set(
+        ), f"ERROR: Spawning and killing {FlowType} instance in same step: \ngenSet = {gen_set}\n killSet = {kill_set}"
+        assert (gen_set & live_set) == set(
+        ), f"ERROR: Spawning an already live {FlowType} instance : \ngenSet = {gen_set}\n liveSet = {live_set}"
+        assert (kill_set - live_set) == set(
+        ), f"ERROR: Killing a non-live {FlowType} instance,  \nkillSet = {kill_set}, \nliveSet = {live_set}"
 
-        liveSet = (liveSet | genSet) - killSet
+        live_set = (live_set | gen_set) - kill_set
 
-        return liveSet
+        return live_set
 
     def flow(self,
-             iterator: Iterable[iteratorType],
-             initialLiveSet: Optional[Set[flowType]] = None) -> List[GenericFlowState[flowType]]:
+             iterator: Iterable[IteratorType],
+             initial_live_set: set[FlowType] | None = None) -> list[GenericFlowState[FlowType]]:
 
-        flowStates: List[GenericFlowState[flowType]] = []
+        flow_states: list[GenericFlowState[FlowType]] = []
 
-        liveSet: Set[flowType] = set()
-        if initialLiveSet is not None:
-            liveSet = initialLiveSet
+        live_set: set[FlowType] = set()
+        if initial_live_set is not None:
+            live_set = initial_live_set
 
-        killSet: Set[flowType]
-        genSet: Set[flowType]
+        kill_set: set[FlowType]
+        gen_set: set[FlowType]
 
         for step in iterator:
 
-            self.preComputeStep(step)
+            self.pre_compute_step(step)
 
-            genSet = self.computeGenSet(step)
-            killSet = self.computeKillSet(step)
+            gen_set = self.compute_gen_set(step)
+            kill_set = self.compute_kill_set(step)
 
-            flowStates.append(GenericFlowState[flowType](liveSet, killSet, genSet))
+            flow_states.append(GenericFlowState[FlowType](live_set, kill_set, gen_set))
 
-            liveSet = self.flowStep(liveSet, killSet, genSet)
+            live_set = self.flow_step(live_set, kill_set, gen_set)
 
-        flowStates.append(GenericFlowState[flowType](liveSet, set(), set()))
+        flow_states.append(GenericFlowState[FlowType](live_set, set(), set()))
 
-        return flowStates
+        return flow_states
 
-    def preComputeStep(self, step: iteratorType) -> None:
+    def pre_compute_step(self, step: IteratorType) -> None:
         pass
 
     @abstractmethod
-    def computeGenSet(self, step: iteratorType) -> Set[flowType]:
+    def compute_gen_set(self, step: IteratorType) -> set[FlowType]:
         pass
 
     @abstractmethod
-    def computeKillSet(self, step: iteratorType) -> Set[flowType]:
+    def compute_kill_set(self, step: IteratorType) -> set[FlowType]:
         pass

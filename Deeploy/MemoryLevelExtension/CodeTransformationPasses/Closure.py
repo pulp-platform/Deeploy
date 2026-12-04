@@ -2,8 +2,8 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from Deeploy.AbstractDataTypes import PointerClass, StructClass, VoidType
-from Deeploy.CommonExtensions.CodeTransformationPasses.Closure import ClosureGeneration, _closureCallTemplate
+from Deeploy.AbstractDataTypes import VoidType, pointer_class, struct_class
+from Deeploy.CommonExtensions.CodeTransformationPasses.Closure import ClosureGeneration, _closure_call_template
 from Deeploy.DeeployTypes import ExecutionBlock, NetworkContext, NodeTemplate, StructBuffer, TransientBuffer
 
 
@@ -27,38 +27,38 @@ class MemoryAwareClosureGeneration(ClosureGeneration):
     """
 
     def __init__(self,
-                 closureCallTemplate: NodeTemplate = _closureCallTemplate,
-                 closureSuffix = "_closure",
+                 closure_call_template: NodeTemplate = _closure_call_template,
+                 closure_suffix = "_closure",
                  writeback: bool = True,
-                 generateStruct: bool = True,
-                 startRegion: str = "L2",
-                 endRegion: str = "L1"):
+                 generate_struct: bool = True,
+                 start_region: str = "L2",
+                 end_region: str = "L1"):
         """
         Initialize the MemoryAwareClosureGeneration transformation pass.
 
         Parameters
         ----------
-        closureCallTemplate : NodeTemplate, optional
+        closure_call_template : NodeTemplate, optional
             Template for generating closure function calls. Default is the
             global _closureCallTemplate.
-        closureSuffix : str, optional
+        closure_suffix : str, optional
             Suffix to append to closure function names. Default is "_closure".
         writeback : bool, optional
             Whether to generate writeback code for closure arguments.
             Default is True.
-        generateStruct : bool, optional
+        generate_struct : bool, optional
             Whether to generate argument structure definitions. Default is True.
-        startRegion : str, optional
+        start_region : str, optional
             The starting memory region to include in closures. Default is "L2".
-        endRegion : str, optional
+        end_region : str, optional
             The ending memory region to include in closures. Default is "L1".
         """
-        super().__init__(closureCallTemplate, closureSuffix, writeback, generateStruct)
-        self.startRegion = startRegion
-        self.endRegion = endRegion
+        super().__init__(closure_call_template, closure_suffix, writeback, generate_struct)
+        self.start_region = start_region
+        self.end_region = end_region
 
     # Don't override this
-    def _generateClosureStruct(self, ctxt: NetworkContext, executionBlock: ExecutionBlock):
+    def _generate_closure_struct(self, ctxt: NetworkContext, execution_block: ExecutionBlock):
         """
         Generate memory-aware closure argument structure.
 
@@ -70,7 +70,7 @@ class MemoryAwareClosureGeneration(ClosureGeneration):
         ----------
         ctxt : NetworkContext
             The network context containing buffer information.
-        executionBlock : ExecutionBlock
+        execution_block : ExecutionBlock
             The execution block to analyze for dynamic references.
 
         Notes
@@ -86,31 +86,31 @@ class MemoryAwareClosureGeneration(ClosureGeneration):
         """
 
         # Add closure struct info to operatorRepresentation
-        closureStructArgsType = {}
-        closureStruct = {}
-        makoDynamicReferences = self.extractDynamicReferences(ctxt, executionBlock, unrollStructs = True)
+        closure_struct_args_type = {}
+        closure_struct = {}
+        mako_dynamic_references = self.extract_dynamic_references(ctxt, execution_block, unroll_structs = True)
 
-        filteredMakoDynamicReferences = []
+        filtered_mako_dynamic_references = []
 
-        for ref in makoDynamicReferences:
+        for ref in mako_dynamic_references:
             buf = ctxt.lookup(ref)
             if not hasattr(buf, "_memoryLevel") or buf._memoryLevel is None:
-                filteredMakoDynamicReferences.append(ref)
+                filtered_mako_dynamic_references.append(ref)
                 continue
 
-            if buf._memoryLevel == self.startRegion or buf._memoryLevel != self.endRegion:
-                filteredMakoDynamicReferences.append(ref)
+            if buf._memoryLevel == self.start_region or buf._memoryLevel != self.end_region:
+                filtered_mako_dynamic_references.append(ref)
 
-        for arg in list(dict.fromkeys(filteredMakoDynamicReferences)):
+        for arg in list(dict.fromkeys(filtered_mako_dynamic_references)):
             ref = ctxt.lookup(arg)
             if isinstance(ref, TransientBuffer):
-                closureStructArgsType[ctxt._mangle(arg)] = PointerClass(VoidType)
+                closure_struct_args_type[ctxt._mangle(arg)] = pointer_class(VoidType)
             elif not isinstance(ref, StructBuffer):
-                closureStructArgsType[ctxt._mangle(arg)] = ref._type
+                closure_struct_args_type[ctxt._mangle(arg)] = ref._type
 
             if not isinstance(ref, StructBuffer):
-                closureStruct[ctxt._mangle(arg)] = arg
+                closure_struct[ctxt._mangle(arg)] = arg
 
-        structClass = StructClass(self.closureName + "_args_t", closureStructArgsType)
-        self.closureStructArgType = structClass
-        self.closureStructArgs = self.closureStructArgType(closureStruct, ctxt)
+        struct_cls = struct_class(self.closure_name + "_args_t", closure_struct_args_type)
+        self.closure_struct_arg_type = struct_cls
+        self.closure_struct_args = self.closure_struct_arg_type(closure_struct, ctxt)

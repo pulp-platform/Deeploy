@@ -4,7 +4,7 @@
 
 from Deeploy.DeeployTypes import NodeTemplate
 
-reference2DTemplate = NodeTemplate("""
+reference2d_template = NodeTemplate("""
 <%
     y_offset_out = dim_im_out_ch*(pad_y*dim_im_out_y)
     x_offset_out = dim_im_out_ch*(pad_x)
@@ -32,7 +32,7 @@ BEGIN_SINGLE_CORE
         xoffset_${data_out}_${data_in} = n*${batchOffsetOut} + ${pad_y}*${dim_im_out_y}+${pad_x};
         for (uint32_t c=0; c<${dim_im_in_ch}; ++c) {
             for(uint32_t h=0; h<${dim_im_in_x}; h++){
-                memcpy(${data_out} + xoffset_${data_out}_${data_in}, ${data_in}+offset_in_${data_out}_${data_in}, ${dim_im_in_y}*sizeof(${data_out_type.referencedType.typeName}));
+                memcpy(${data_out} + xoffset_${data_out}_${data_in}, ${data_in}+offset_in_${data_out}_${data_in}, ${dim_im_in_y}*sizeof(${data_out_type.referenced_type.type_name}));
                 xoffset_${data_out}_${data_in} += ${dim_im_out_y};
                 offset_in_${data_out}_${data_in} += ${dim_im_in_y};
             }
@@ -44,7 +44,7 @@ BEGIN_SINGLE_CORE
     for(uint32_t n=0; n<${batch}; n++){
         xoffset_${data_out}_${data_in} = n*${batchOffsetOut} + ${startPosX};
         for(uint32_t h=0; h<${dim_im_in_x}; h++){
-            memcpy(${data_out}+xoffset_${data_out}_${data_in}, ${data_in}+offset_in_${data_out}_${data_in}, ${width}*sizeof(${data_out_type.referencedType.typeName}));
+            memcpy(${data_out}+xoffset_${data_out}_${data_in}, ${data_in}+offset_in_${data_out}_${data_in}, ${width}*sizeof(${data_out_type.referenced_type.type_name}));
             xoffset_${data_out}_${data_in} += ${addoffsetOut};
             offset_in_${data_out}_${data_in} += ${addoffsetIn};
         }
@@ -53,7 +53,7 @@ BEGIN_SINGLE_CORE
 END_SINGLE_CORE
 """)
 
-reference1DTemplate = NodeTemplate("""
+reference1d_template = NodeTemplate("""
 <%
     x_offset_out = dim_im_out_ch*(pad_y)
     width = dim_im_in_ch*dim_im_in_y
@@ -76,7 +76,7 @@ BEGIN_SINGLE_CORE
     for(uint32_t n=0; n<${batch}; n++){
         xoffset_${data_out}_${data_in} = n*${batchOffsetOut} +${pad_y};
         for (uint32_t c=0; c<${dim_im_in_ch}; ++c) {
-            memcpy(${data_out} + xoffset_${data_out}_${data_in}, ${data_in}+offset_in_${data_out}_${data_in}, ${dim_im_in_y}*sizeof(${data_out_type.referencedType.typeName}));
+            memcpy(${data_out} + xoffset_${data_out}_${data_in}, ${data_in}+offset_in_${data_out}_${data_in}, ${dim_im_in_y}*sizeof(${data_out_type.referenced_type.type_name}));
             xoffset_${data_out}_${data_in} += ${dim_im_out_y};
             offset_in_${data_out}_${data_in} += ${dim_im_in_y};
         }
@@ -85,7 +85,7 @@ BEGIN_SINGLE_CORE
     // NHWC Layout
     for(uint32_t n=0; n<${batch}; n++){
         xoffset_${data_out}_${data_in} = n*${batchOffsetOut} + ${startPosX};
-        memcpy(${data_out}+xoffset_${data_out}_${data_in}, ${data_in}+offset_in_${data_out}_${data_in}, ${width}*sizeof(${data_out_type.referencedType.typeName}));
+        memcpy(${data_out}+xoffset_${data_out}_${data_in}, ${data_in}+offset_in_${data_out}_${data_in}, ${width}*sizeof(${data_out_type.referenced_type.type_name}));
         offset_in_${data_out}_${data_in} += ${width};
     }
     %endif

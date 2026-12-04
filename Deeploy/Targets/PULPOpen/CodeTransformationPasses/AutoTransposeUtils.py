@@ -3,146 +3,146 @@
 # SPDX-License-Identifier: Apache-2.0
 
 import copy
-from typing import Dict, List, Literal, Tuple
+from typing import Literal
 
 from Deeploy.CommonExtensions.OptimizationPasses.TopologyOptimizationPasses.LoweringOptimizationPasses import \
-    _invertPermutation, _permute, _permuteHyperRectangle
+    _invert_permutation, _permute, _permute_hyper_rectangle
 from Deeploy.DeeployTypes import NetworkContext, OperatorRepresentation
 from Deeploy.Targets.PULPOpen.DataTypes import PULPStructDataTypes
-from Deeploy.TilingExtension.TilingCodegen import HyperRectangle, minimizeRectangle
+from Deeploy.TilingExtension.TilingCodegen import HyperRectangle, minimize_rectangle
 
 
-def _transposedDMAStrides(ctxt: NetworkContext, rect: HyperRectangle, direction: Literal["ToL1", "FromL1"],
-                          perm: List[int], L1Name: str, L2Name: str) -> Tuple[HyperRectangle, List[int], List[int]]:
-    _invPerm = _invertPermutation(perm)
-    inRect = _permuteHyperRectangle(rect, _invPerm)
+def _transposed_dma_strides(ctxt: NetworkContext, rect: HyperRectangle, direction: Literal["ToL1", "FromL1"],
+                            perm: list[int], l1_name: str, l2_name: str) -> tuple[HyperRectangle, list[int], list[int]]:
+    _inv_perm = _invert_permutation(perm)
+    in_rect = _permute_hyper_rectangle(rect, _inv_perm)
 
-    maxTransferDims = tuple(inRect.dims[idx] if idx == permIdx else 1 for idx, permIdx in enumerate(perm))
-    maxTransferRect = HyperRectangle(inRect.offset, maxTransferDims)
+    max_transfer_dims = tuple(in_rect.dims[idx] if idx == perm_idx else 1 for idx, perm_idx in enumerate(perm))
+    max_transfer_rect = HyperRectangle(in_rect.offset, max_transfer_dims)
 
-    referenceBuffer = copy.copy(ctxt.lookup(L2Name))
-    referenceBuffer.shape = _permute(referenceBuffer.shape, _invPerm)
-    minRect, referenceShape = minimizeRectangle(maxTransferRect, referenceBuffer.shape)
+    reference_buffer = copy.copy(ctxt.lookup(l2_name))
+    reference_buffer.shape = _permute(reference_buffer.shape, _inv_perm)
+    min_rect, reference_shape = minimize_rectangle(max_transfer_rect, reference_buffer.shape)
 
-    droppedIdx = [
+    dropped_idx = [
         idx for idx in range(len(perm))
-        if (referenceBuffer.shape[idx] == 1 or referenceBuffer.shape[idx] == maxTransferRect.dims[idx])
+        if (reference_buffer.shape[idx] == 1 or reference_buffer.shape[idx] == max_transfer_rect.dims[idx])
     ]
 
-    _newPerm = []
+    _new_perm = []
     for p in perm:
-        if p not in droppedIdx:
-            _newPerm.append(p)
+        if p not in dropped_idx:
+            _new_perm.append(p)
 
-    newPerm = []
-    for p in _newPerm:
-        sub = sum([p > idx for idx in droppedIdx])
-        newPerm.append(p - sub)
+    new_perm = []
+    for p in _new_perm:
+        sub = sum([p > idx for idx in dropped_idx])
+        new_perm.append(p - sub)
 
     strides = [1]
-    for dim in reversed(referenceShape[1:]):
+    for dim in reversed(reference_shape[1:]):
         strides.insert(0, strides[0] * dim)
 
-    permStrides = [strides[idx] for idx in newPerm]
-    fixedPermStrides = []
-    maxStride = 0
-    remainderStrides = []
-    for stride in reversed(permStrides):
-        if stride < maxStride:
-            remainderStrides.append(stride)
+    perm_strides = [strides[idx] for idx in new_perm]
+    fixed_perm_strides = []
+    max_stride = 0
+    remainder_strides = []
+    for stride in reversed(perm_strides):
+        if stride < max_stride:
+            remainder_strides.append(stride)
             continue
-        maxStride = max(stride, maxStride)
-        fixedPermStrides.insert(0, stride)
+        max_stride = max(stride, max_stride)
+        fixed_perm_strides.insert(0, stride)
 
-    return minRect, fixedPermStrides, remainderStrides
-
-
-def allNumTransfers(ctxt: NetworkContext, operatorRepresentation: OperatorRepresentation,
-                    loadSchedule: List[Dict[str, HyperRectangle]], direction: Literal["ToL1",
-                                                                                      "FromL1"]) -> List[List[int]]:
-
-    allNumTransfer: List[List[int]] = []
-
-    for stepIdx, loadStep in enumerate(loadSchedule):
-        for idx, (key, rectangle) in enumerate(loadStep.items()):
-            permName = f"in{idx}_perm"
-            externalPtr = ctxt.lookup(ctxt.lookup(operatorRepresentation[key])._referenceName)
-            internalPtr = ctxt.lookup(operatorRepresentation[key])
-
-            tensorName = key
-            nodeName = operatorRepresentation['nodeName']
-
-            if permName in operatorRepresentation and direction == "ToL1":
-                perm = operatorRepresentation[permName]
-                _, _, numTransfers = generateTransposedDMAStruct(ctxt, rectangle, direction, perm, internalPtr.name,
-                                                                 externalPtr.name)
-
-                allNumTransfer.append(numTransfers)
-
-    return allNumTransfer
+    return min_rect, fixed_perm_strides, remainder_strides
 
 
-def generateTransposedDMAStruct(ctxt: NetworkContext, rectangle: HyperRectangle, direction: Literal["ToL1", "FromL1"],
-                                perm: List[int], L1Name: str,
-                                L2Name: str) -> Tuple[PULPStructDataTypes.DMA_copy, List[int], List[int]]:
+def all_num_transfers(ctxt: NetworkContext, op_repr: OperatorRepresentation,
+                      load_schedule: list[dict[str, HyperRectangle]], direction: Literal["ToL1",
+                                                                                         "FromL1"]) -> list[list[int]]:
+
+    all_num_transfer: list[list[int]] = []
+
+    for step_idx, load_step in enumerate(load_schedule):
+        for idx, (key, rectangle) in enumerate(load_step.items()):
+            perm_name = f"in{idx}_perm"
+            external_ptr = ctxt.lookup(ctxt.lookup(op_repr[key])._reference_name)
+            internal_ptr = ctxt.lookup(op_repr[key])
+
+            tensor_name = key
+            node_name = op_repr['nodeName']
+
+            if perm_name in op_repr and direction == "ToL1":
+                perm = op_repr[perm_name]
+                _, _, num_transfers = generate_transposed_dma_struct(ctxt, rectangle, direction, perm,
+                                                                     internal_ptr.name, external_ptr.name)
+
+                all_num_transfer.append(num_transfers)
+
+    return all_num_transfer
+
+
+def generate_transposed_dma_struct(ctxt: NetworkContext, rectangle: HyperRectangle,
+                                   direction: Literal["ToL1", "FromL1"], perm: list[int], l1_name: str,
+                                   l2_name: str) -> tuple[PULPStructDataTypes.DMA_copy, list[int], list[int]]:
 
     #rect, referenceRect = minimizeRectangleDims(maxTransferRect, referenceBuffer)
-    referenceBuffer = ctxt.lookup(L2Name)
+    reference_buffer = ctxt.lookup(l2_name)
 
-    _invPerm = _invertPermutation(perm)
+    _inv_perm = _invert_permutation(perm)
 
-    contiguousDims = [permIdx == rangeIdx for permIdx, rangeIdx in zip(perm, range(len(perm)))]
-    workList = []
+    contiguous_dims = [perm_idx == range_idx for perm_idx, range_idx in zip(perm, range(len(perm)))]
+    work_list = []
 
-    for idx, dim in enumerate(contiguousDims):
+    for idx, dim in enumerate(contiguous_dims):
         if dim:
-            workList.append(rectangle.dims[idx])
+            work_list.append(rectangle.dims[idx])
         else:
-            workList.append(1)
+            work_list.append(1)
 
-    maxTransferRect = copy.copy(rectangle)
-    maxTransferRect.dims = tuple(workList)
+    max_transfer_rect = copy.copy(rectangle)
+    max_transfer_rect.dims = tuple(work_list)
 
-    droppedIdx = [
+    dropped_idx = [
         idx for idx in range(len(perm))
-        if (referenceBuffer.shape[idx] == 1 or referenceBuffer.shape[idx] == maxTransferRect.dims[idx])
+        if (reference_buffer.shape[idx] == 1 or reference_buffer.shape[idx] == max_transfer_rect.dims[idx])
     ]
 
-    permOffset = [rectangle.offset[idx] for idx, dims in enumerate(rectangle.dims) if (idx not in droppedIdx)]
-    permDims = [dims for idx, dims in enumerate(rectangle.dims) if (idx not in droppedIdx)]
+    perm_offset = [rectangle.offset[idx] for idx, dims in enumerate(rectangle.dims) if (idx not in dropped_idx)]
+    perm_dims = [dims for idx, dims in enumerate(rectangle.dims) if (idx not in dropped_idx)]
 
-    rect = HyperRectangle(offset = permOffset, dims = permDims)
-    minRect, fixedPermStrides, remainderStrides = _transposedDMAStrides(ctxt, rectangle, direction, perm, L1Name,
-                                                                        L2Name)
+    rect = HyperRectangle(offset = perm_offset, dims = perm_dims)
+    min_rect, fixed_perm_strides, remainder_strides = _transposed_dma_strides(ctxt, rectangle, direction, perm, l1_name,
+                                                                              l2_name)
 
-    assert len(fixedPermStrides) <= 2, "PULP: Only 2D transfers are supported!"
+    assert len(fixed_perm_strides) <= 2, "PULP: Only 2D transfers are supported!"
 
     if direction == "ToL1":
         _dir = 1
     else:
         _dir = 0
 
-    length_1d_copy = minRect.dims[-1] * (referenceBuffer._type.referencedType.typeWidth // 8)
+    length_1d_copy = min_rect.dims[-1] * (reference_buffer._type.referenced_type.type_width // 8)
 
-    if len(fixedPermStrides) >= 1:
+    if len(fixed_perm_strides) >= 1:
         number_of_1d_copies = rect.dims[-1]
-        stride_1d = fixedPermStrides[-1] * (referenceBuffer._type.referencedType.typeWidth // 8)
+        stride_1d = fixed_perm_strides[-1] * (reference_buffer._type.referenced_type.type_width // 8)
 
     else:
         number_of_1d_copies = 1
         stride_1d = 0
 
-    if len(fixedPermStrides) >= 2:
+    if len(fixed_perm_strides) >= 2:
         number_of_2d_copies = rect.dims[-2]
-        stride_2d = fixedPermStrides[-2] * (referenceBuffer._type.referencedType.typeWidth // 8)
+        stride_2d = fixed_perm_strides[-2] * (reference_buffer._type.referenced_type.type_width // 8)
     else:
         number_of_2d_copies = 1
         stride_2d = 0
 
     struct = PULPStructDataTypes.DMA_copy(
         {
-            "ext": referenceBuffer.name,
-            "loc": L1Name,
+            "ext": reference_buffer.name,
+            "loc": l1_name,
             "hwc_to_chw": 0,
             "stride_2d": stride_2d,
             "number_of_2d_copies": number_of_2d_copies,
@@ -153,4 +153,4 @@ def generateTransposedDMAStruct(ctxt: NetworkContext, rectangle: HyperRectangle,
             "tid": 0
         }, ctxt)
 
-    return struct, remainderStrides, rect.dims[:-len(fixedPermStrides)]
+    return struct, remainder_strides, rect.dims[:-len(fixed_perm_strides)]

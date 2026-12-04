@@ -2,33 +2,30 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from typing import Dict, List, Tuple
-
 from Deeploy.DeeployTypes import NetworkContext, NodeTemplate, OperatorRepresentation
 
 
 class _ITAMaxTemplate(NodeTemplate):
 
-    def __init__(self, templateStr):
-        super().__init__(templateStr)
+    def __init__(self, template_str):
+        super().__init__(template_str)
 
-    def alignToContext(self, ctxt: NetworkContext,
-                       operatorRepresentation: OperatorRepresentation) -> Tuple[NetworkContext, Dict]:
+    def align_to_context(self, ctxt: NetworkContext, op_repr: OperatorRepresentation) -> tuple[NetworkContext, dict]:
 
-        return ctxt, operatorRepresentation, []
+        return ctxt, op_repr, []
 
-    def hoistTransientBuffers(self, ctxt: NetworkContext,
-                              operatorRepresentation: OperatorRepresentation) -> Tuple[NetworkContext, Dict, List[str]]:
-        size = operatorRepresentation['lastDimLength']
-        name = operatorRepresentation['nodeName'] + f"_buffer"
-        ctxt.hoistTransientBuffer(name, size)
-        operatorRepresentation['ctxtBuffer'] = name
-        operatorRepresentation['ctxtBufferSize'] = size
+    def hoist_transient_buffers(self, ctxt: NetworkContext,
+                                op_repr: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
+        size = op_repr['lastDimLength']
+        name = op_repr['nodeName'] + f"_buffer"
+        ctxt.hoist_transient_buffer(name, size)
+        op_repr['ctxtBuffer'] = name
+        op_repr['ctxtBufferSize'] = size
 
-        return ctxt, operatorRepresentation, [name]
+        return ctxt, op_repr, [name]
 
 
-referenceTemplate = _ITAMaxTemplate("""
+reference_template = _ITAMaxTemplate("""
 // ITAMax (Name: ${nodeName}, Op: ${nodeOp})
-SINGLE_CORE ITAMax_s${data_in_type.referencedType.typeWidth}(${data_in}, ${data_out}, ${ctxtBuffer}, ${size}, ${lastDimLength}, ${n_levels});
+SINGLE_CORE ITAMax_s${data_in_type.referenced_type.type_width}(${data_in}, ${data_out}, ${ctxtBuffer}, ${size}, ${lastDimLength}, ${n_levels});
 """)

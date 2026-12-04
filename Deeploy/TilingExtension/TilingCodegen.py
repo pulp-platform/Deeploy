@@ -4,8 +4,8 @@
 
 from __future__ import annotations
 
+from collections.abc import Generator, Sequence
 from dataclasses import dataclass
-from typing import Dict, Generator, List, Sequence, Tuple, Type
 
 import numpy as np
 
@@ -84,11 +84,11 @@ class HyperRectangle():
     >>> # Creates a 2D rectangle starting at (0,5) with size 10x15
     """
     # position of the hyperrectangle in feature map space
-    offset: Tuple[int, ...]
+    offset: tuple[int, ...]
     # size of the hyperrectangle
-    dims: Tuple[int, ...]
+    dims: tuple[int, ...]
 
-    def __init__(self, offset: Tuple[int, ...], dims: Tuple[int, ...]):
+    def __init__(self, offset: tuple[int, ...], dims: tuple[int, ...]):
         """
         Initialize a HyperRectangle with given offset and dimensions.
 
@@ -125,31 +125,31 @@ class AbsoluteHyperRectangle:
     ----------
     rectangle : HyperRectangle
         The hyperrectangle defining the logical tensor region.
-    absoluteOffset : Tuple[int, ...]
+    absolute_offset : Tuple[int, ...]
         The absolute offset in memory space where this rectangle is located.
 
     Parameters
     ----------
     rectangle : HyperRectangle
         The hyperrectangle to associate with the absolute offset.
-    absoluteOffset : Tuple[int, ...]
+    absolute_offset : Tuple[int, ...]
         The absolute position in memory space.
 
     Raises
     ------
     AssertionError
-        If the absoluteOffset and rectangle.offset have mismatching dimensions.
+        If the absolute_offset and rectangle.offset have mismatching dimensions.
 
     Notes
     -----
-    The absoluteOffset must have the same dimensionality as the rectangle's
+    The absolute_offset must have the same dimensionality as the rectangle's
     offset to ensure consistent coordinate mapping between logical and physical
     memory spaces.
     """
     rectangle: HyperRectangle
-    absoluteOffset: Tuple[int, ...]
+    absolute_offset: tuple[int, ...]
 
-    def __init__(self, rectangle: HyperRectangle, absoluteOffset: Tuple[int, ...]):
+    def __init__(self, rectangle: HyperRectangle, absolute_offset: tuple[int, ...]):
         """
         Initialize an AbsoluteHyperRectangle with rectangle and absolute offset.
 
@@ -157,20 +157,20 @@ class AbsoluteHyperRectangle:
         ----------
         rectangle : HyperRectangle
             The hyperrectangle defining the logical tensor region.
-        absoluteOffset : Tuple[int, ...]
+        absolute_offset : Tuple[int, ...]
             The absolute position in memory space.
 
         Raises
         ------
         AssertionError
-            If absoluteOffset and rectangle.offset have mismatching dimensions.
+            If absolute_offset and rectangle.offset have mismatching dimensions.
         """
-        assert len(absoluteOffset) == len(
+        assert len(absolute_offset) == len(
             rectangle.offset
-        ), f"AsoluteHyperRectangle's absoluteOffset and rectangle's offset for mismatching dimensions {absoluteOffset} and {rectangle.offset}"
+        ), f"AsoluteHyperRectangle's absoluteOffset and rectangle's offset for mismatching dimensions {absolute_offset} and {rectangle.offset}"
 
         self.rectangle = rectangle
-        self.absoluteOffset = absoluteOffset
+        self.absolute_offset = absolute_offset
 
 
 @dataclass
@@ -185,104 +185,104 @@ class TilingSchedule():
 
     Attributes
     ----------
-    inputBaseOffsets : Dict[str, List[int]]
+    input_base_offsets : Dict[str, List[int]]
         Dictionary mapping tensor names to lists of base memory offsets for
         input tiles. Each list should have length equal to the number of tiles.
-    outputBaseOffsets : Dict[str, List[int]]
+    output_base_offsets : Dict[str, List[int]]
         Dictionary mapping tensor names to lists of base memory offsets for
         output tiles. Each list should have length equal to the number of tiles.
-    inputLoadSchedule : List[Dict[str, HyperRectangle]]
+    input_load_schedule : List[Dict[str, HyperRectangle]]
         List of dictionaries, one per tile, mapping tensor names to the
         hyperrectangles that should be loaded as input for that tile.
-    outputLoadSchedule : List[Dict[str, HyperRectangle]]
+    output_load_schedule : List[Dict[str, HyperRectangle]]
         List of dictionaries, one per tile, mapping tensor names to the
         hyperrectangles that should be stored as output for that tile.
 
     Parameters
     ----------
-    inputBaseOffsets : Dict[str, List[int]]
+    input_base_offsets : Dict[str, List[int]]
         Input tensor base offsets for each tile.
-    outputBaseOffsets : Dict[str, List[int]]
+    output_base_offsets : Dict[str, List[int]]
         Output tensor base offsets for each tile.
-    inputLoadSchedule : List[Dict[str, HyperRectangle]]
+    input_load_schedule : List[Dict[str, HyperRectangle]]
         Input loading schedule for each tile.
-    outputLoadSchedule : List[Dict[str, HyperRectangle]]
+    output_load_schedule : List[Dict[str, HyperRectangle]]
         Output storing schedule for each tile.
 
     Notes
     -----
-    The lengths of inputLoadSchedule and outputLoadSchedule should typically
+    The lengths of input_load_schedule and output_load_schedule should typically
     be equal, representing the same number of tiles. Each schedule step
     corresponds to processing one tile of the operation.
     """
     # the places to store input tiles
     # Should have length numTiles
-    inputBaseOffsets: Dict[str, List[int]]
+    input_base_offsets: dict[str, list[int]]
 
     # the places to store output tiles
     # Should have length numTiles
-    outputBaseOffsets: Dict[str, List[int]]
+    output_base_offsets: dict[str, list[int]]
 
     # the hypercubes to load in each step
     # Should have length numTiles
-    inputLoadSchedule: List[Dict[str, HyperRectangle]]
+    input_load_schedule: list[dict[str, HyperRectangle]]
 
     # the hypercubes to store in each step
     # Should have length numTiles
-    outputLoadSchedule: List[Dict[str, HyperRectangle]]
+    output_load_schedule: list[dict[str, HyperRectangle]]
 
-    def __init__(self, inputBaseOffsets: Dict[str, List[int]], outputBaseOffsets: Dict[str, List[int]],
-                 inputLoadSchedule: List[Dict[str, HyperRectangle]], outputLoadSchedule: List[Dict[str,
-                                                                                                   HyperRectangle]]):
+    def __init__(self, input_base_offsets: dict[str, list[int]], output_base_offsets: dict[str, list[int]],
+                 input_load_schedule: list[dict[str, HyperRectangle]],
+                 output_load_schedule: list[dict[str, HyperRectangle]]):
         """
         Initialize a TilingSchedule with specified offsets and load schedules.
 
         Parameters
         ----------
-        inputBaseOffsets : Dict[str, List[int]]
+        input_base_offsets : Dict[str, List[int]]
             Input tensor base offsets for each tile.
-        outputBaseOffsets : Dict[str, List[int]]
+        output_base_offsets : Dict[str, List[int]]
             Output tensor base offsets for each tile.
-        inputLoadSchedule : List[Dict[str, HyperRectangle]]
+        input_load_schedule : List[Dict[str, HyperRectangle]]
             Input loading schedule for each tile.
-        outputLoadSchedule : List[Dict[str, HyperRectangle]]
+        output_load_schedule : List[Dict[str, HyperRectangle]]
             Output storing schedule for each tile.
 
         Raises
         ------
         AssertionError
-            If any key from inputBaseOffsets is missing from a schedule step
-            in inputLoadSchedule, or if any key from outputBaseOffsets is
-            missing from a schedule step in outputLoadSchedule.
+            If any key from input_base_offsets is missing from a schedule step
+            in input_load_schedule, or if any key from output_base_offsets is
+            missing from a schedule step in output_load_schedule.
         """
 
         # assert len(inputLoadSchedule) == len(outputLoadSchedule), "Didn't get equal amount of input and output tiles!"
 
-        for scheduleStep in inputLoadSchedule:
-            for key in inputBaseOffsets:
-                assert key in scheduleStep.keys(), f"Key {key} is not in scheduleStep {scheduleStep}"
+        for schedule_step in input_load_schedule:
+            for key in input_base_offsets:
+                assert key in schedule_step.keys(), f"Key {key} is not in scheduleStep {schedule_step}"
 
-        for scheduleStep in outputLoadSchedule:
-            for key in outputBaseOffsets:
-                assert key in scheduleStep.keys(), f"Key {key} is not in scheduleStep {scheduleStep}"
+        for schedule_step in output_load_schedule:
+            for key in output_base_offsets:
+                assert key in schedule_step.keys(), f"Key {key} is not in scheduleStep {schedule_step}"
 
-        self.inputBaseOffsets = inputBaseOffsets
-        self.outputBaseOffsets = outputBaseOffsets
-        self.inputLoadSchedule = inputLoadSchedule
-        self.outputLoadSchedule = outputLoadSchedule
+        self.input_base_offsets = input_base_offsets
+        self.output_base_offsets = output_base_offsets
+        self.input_load_schedule = input_load_schedule
+        self.output_load_schedule = output_load_schedule
 
     def __repr__(self) -> str:
-        outStr = ""
-        outStr += f"inputBaseOffsets: \n{str(self.inputBaseOffsets)} \n"
-        outStr += f"outputBaseOffsets: \n{str(self.outputBaseOffsets)} \n"
+        out_str = ""
+        out_str += f"inputBaseOffsets: \n{str(self.input_base_offsets)} \n"
+        out_str += f"outputBaseOffsets: \n{str(self.output_base_offsets)} \n"
 
-        inSched = ("\n").join([str(step) for step in self.inputLoadSchedule])
-        outSched = ("\n").join([str(step) for step in self.outputLoadSchedule])
+        in_sched = ("\n").join([str(step) for step in self.input_load_schedule])
+        out_sched = ("\n").join([str(step) for step in self.output_load_schedule])
 
-        outStr += f"inputLoadSchedule: \n{inSched} \n"
-        outStr += f"outputLoadSchedule: \n{outSched} \n"
+        out_str += f"inputLoadSchedule: \n{in_sched} \n"
+        out_str += f"outputLoadSchedule: \n{out_sched} \n"
 
-        return outStr
+        return out_str
 
     def __add__(self, other: TilingSchedule) -> TilingSchedule:
         """
@@ -312,21 +312,21 @@ class TilingSchedule():
 
         assert isinstance(other, TilingSchedule), f"Other {other} is not a TilingSchedule"
 
-        for key in self.inputBaseOffsets.keys():
-            assert key in other.inputBaseOffsets.keys(), f"Other {other} has no key {key}"
-        for key in self.outputBaseOffsets.keys():
-            assert key in other.outputBaseOffsets.keys(), f"Other {other} has no key {key}"
+        for key in self.input_base_offsets.keys():
+            assert key in other.input_base_offsets.keys(), f"Other {other} has no key {key}"
+        for key in self.output_base_offsets.keys():
+            assert key in other.output_base_offsets.keys(), f"Other {other} has no key {key}"
 
-        for key in other.inputBaseOffsets.keys():
-            assert key in self.inputBaseOffsets.keys(), f"Other {other} has no key {key}"
-        for key in other.outputBaseOffsets.keys():
-            assert key in self.outputBaseOffsets.keys(), f"Other {other} has no key {key}"
+        for key in other.input_base_offsets.keys():
+            assert key in self.input_base_offsets.keys(), f"Other {other} has no key {key}"
+        for key in other.output_base_offsets.keys():
+            assert key in self.output_base_offsets.keys(), f"Other {other} has no key {key}"
 
-        new = TilingSchedule(self.inputBaseOffsets.copy(), self.outputBaseOffsets.copy(), self.inputLoadSchedule.copy(),
-                             self.outputLoadSchedule.copy())
+        new = TilingSchedule(self.input_base_offsets.copy(), self.output_base_offsets.copy(),
+                             self.input_load_schedule.copy(), self.output_load_schedule.copy())
 
-        new.inputLoadSchedule += other.inputLoadSchedule
-        new.outputLoadSchedule += other.outputLoadSchedule
+        new.input_load_schedule += other.input_load_schedule
+        new.output_load_schedule += other.output_load_schedule
 
         return new
 
@@ -342,25 +342,25 @@ class VariableReplacementScheme():
 
     Attributes
     ----------
-    perTileReplacements : Dict[str, List]
+    per_tile_replacements : Dict[str, List]
         Dictionary mapping variable names to lists of replacement values,
         one value per tile. Each list should have length equal to the
         number of tiles.
-    replacementTypes : Dict[str, Type[Pointer]]
+    replacement_types : Dict[str, Type[Pointer]]
         Dictionary mapping variable names to their corresponding pointer
         types for the replacement arrays.
 
     Parameters
     ----------
-    perTileReplacements : Dict[str, List]
+    per_tile_replacements : Dict[str, List]
         Per-tile replacement values for each variable.
-    replacementTypes : Dict[str, Type[Pointer]]
+    replacement_types : Dict[str, Type[Pointer]]
         Type information for each replacement variable.
 
     Raises
     ------
     AssertionError
-        If the keys in perTileReplacements and replacementTypes don't match
+        If the keys in per_tile_replacements and replacement_types don't match
         exactly, or if they have different numbers of entries.
 
     Notes
@@ -368,18 +368,18 @@ class VariableReplacementScheme():
     This scheme is used to replace compile-time constants with runtime
     arrays during tiled execution, enabling different values for each tile.
     """
-    perTileReplacements: Dict[str, List]
-    replacementTypes: Dict[str, Type[Pointer]]
+    per_tile_replacements: dict[str, list]
+    replacement_types: dict[str, type[Pointer]]
 
-    def __init__(self, perTileReplacements: Dict[str, List], replacementTypes: Dict[str, Type[Pointer]]):
+    def __init__(self, per_tile_replacements: dict[str, list], replacement_types: dict[str, type[Pointer]]):
         """
         Initialize a VariableReplacementScheme with replacements and types.
 
         Parameters
         ----------
-        perTileReplacements : Dict[str, List]
+        per_tile_replacements : Dict[str, List]
             Per-tile replacement values for each variable.
-        replacementTypes : Dict[str, Type[Pointer]]
+        replacement_types : Dict[str, Type[Pointer]]
             Type information for each replacement variable.
 
         Raises
@@ -387,14 +387,14 @@ class VariableReplacementScheme():
         AssertionError
             If the keys don't match exactly or have different counts.
         """
-        assert len(perTileReplacements.keys()) == len(
-            replacementTypes.keys()), "Exactly all replacements must have one type"
+        assert len(per_tile_replacements.keys()) == len(
+            replacement_types.keys()), "Exactly all replacements must have one type"
 
-        for key in perTileReplacements.keys():
-            assert key in replacementTypes.keys(), "Keys must match!"
+        for key in per_tile_replacements.keys():
+            assert key in replacement_types.keys(), "Keys must match!"
 
-        self.perTileReplacements = perTileReplacements
-        self.replacementTypes = replacementTypes
+        self.per_tile_replacements = per_tile_replacements
+        self.replacement_types = replacement_types
 
     def __add__(self, other: VariableReplacementScheme) -> VariableReplacementScheme:
         """
@@ -423,26 +423,25 @@ class VariableReplacementScheme():
 
         assert isinstance(other, VariableReplacementScheme), f"Other {other} is not a VariableReplacementScheme"
 
-        for key in self.perTileReplacements.keys():
-            assert key in other.perTileReplacements.keys(), f"key {key} not in other {other}!"
-        for key in self.replacementTypes.keys():
-            assert key in other.replacementTypes.keys(), f"key {key} not in other {other}!"
+        for key in self.per_tile_replacements.keys():
+            assert key in other.per_tile_replacements.keys(), f"key {key} not in other {other}!"
+        for key in self.replacement_types.keys():
+            assert key in other.replacement_types.keys(), f"key {key} not in other {other}!"
 
-        for key in other.perTileReplacements.keys():
-            assert key in self.perTileReplacements.keys(), f"key {key} not in other {other}!"
-        for key in other.replacementTypes.keys():
-            assert key in self.replacementTypes.keys(), f"key {key} not in other {other}!"
+        for key in other.per_tile_replacements.keys():
+            assert key in self.per_tile_replacements.keys(), f"key {key} not in other {other}!"
+        for key in other.replacement_types.keys():
+            assert key in self.replacement_types.keys(), f"key {key} not in other {other}!"
 
-        new = VariableReplacementScheme(self.perTileReplacements.copy(), self.replacementTypes.copy())
-        for key in self.perTileReplacements.keys():
-            new.perTileReplacements[key] += other.perTileReplacements[key]
+        new = VariableReplacementScheme(self.per_tile_replacements.copy(), self.replacement_types.copy())
+        for key in self.per_tile_replacements.keys():
+            new.per_tile_replacements[key] += other.per_tile_replacements[key]
 
         return new
 
 
-def minimizeVariableReplacement(
-        scheme: VariableReplacementScheme,
-        operatorRepresentation: OperatorRepresentation) -> Tuple[VariableReplacementScheme, Dict]:
+def minimize_variable_replacement(scheme: VariableReplacementScheme,
+                                  op_repr: OperatorRepresentation) -> tuple[VariableReplacementScheme, dict]:
     """
     Optimize a variable replacement scheme by eliminating constant replacements.
 
@@ -454,7 +453,7 @@ def minimizeVariableReplacement(
     ----------
     scheme : VariableReplacementScheme
         The original variable replacement scheme to optimize.
-    operatorRepresentation : OperatorRepresentation
+    op_repr : OperatorRepresentation
         The operator representation that will be updated with constant values.
 
     Returns
@@ -470,20 +469,20 @@ def minimizeVariableReplacement(
     and are removed from the replacement scheme. Their single value is set
     directly in the operator representation.
     """
-    newPerTileRep = {}
-    newRepTypes = {}
+    new_per_tile_rep = {}
+    new_rep_types = {}
 
-    for key, value in scheme.perTileReplacements.items():
+    for key, value in scheme.per_tile_replacements.items():
         if len(set(value)) > 1:
-            newPerTileRep[key] = scheme.perTileReplacements[key]
-            newRepTypes[key] = scheme.replacementTypes[key]
+            new_per_tile_rep[key] = scheme.per_tile_replacements[key]
+            new_rep_types[key] = scheme.replacement_types[key]
         else:
-            operatorRepresentation[key] = value[0]
+            op_repr[key] = value[0]
 
-    return VariableReplacementScheme(newPerTileRep, newRepTypes), operatorRepresentation
+    return VariableReplacementScheme(new_per_tile_rep, new_rep_types), op_repr
 
 
-def minimizeRectangle(rect: HyperRectangle, referenceShape: Sequence[int]) -> Tuple[HyperRectangle, Tuple[int, ...]]:
+def minimize_rectangle(rect: HyperRectangle, reference_shape: Sequence[int]) -> tuple[HyperRectangle, tuple[int, ...]]:
     """
     Minimize a hyperrectangle by collapsing dimensions where possible.
 
@@ -495,7 +494,7 @@ def minimizeRectangle(rect: HyperRectangle, referenceShape: Sequence[int]) -> Tu
     ----------
     rect : HyperRectangle
         The hyperrectangle to minimize.
-    referenceShape : Sequence[int]
+    reference_shape : Sequence[int]
         The shape of the reference tensor that the rectangle is within.
 
     Returns
@@ -520,37 +519,38 @@ def minimizeRectangle(rect: HyperRectangle, referenceShape: Sequence[int]) -> Tu
     Example
     -------
     >>> rect = HyperRectangle((0, 0), (2, 2))
-    >>> minimizeRectangle(rect, (4, 4))
+    >>> minimize_rectangle(rect, (4, 4))
         (HyperRectangle(offset=(0, 0), dims=(2, 2)), (2, 4))
     >>> rect = HyperRectangle((0, 0), (2, 2))
-    >>> minimizeRectangle(rect, (4, 2))
+    >>> minimize_rectangle(rect, (4, 2))
         (HyperRectangle(offset=(0,), dims=(4,)), (8,))
     """
-    minRectShape: List[int] = []
-    minRectOffset: List[int] = []
-    minReferenceShape: List[int] = []
+    min_rect_shape: list[int] = []
+    min_rect_offset: list[int] = []
+    min_reference_shape: list[int] = []
 
     # SCHEREMO: Collapse dimensions right to left
-    currentCollapsedDim = 1
-    for rectDim, rectOffset, referenceDim in zip(reversed(rect.dims), reversed(rect.offset), reversed(referenceShape)):
-        if rectDim == referenceDim:
-            assert rectOffset == 0, f"Rectangle offset should be zero when the dimensions are the same. Received rectangle {rect} and reference shape {referenceShape}"
-            currentCollapsedDim *= rectDim
+    current_collapsed_dim = 1
+    for rect_dim, rect_offset, reference_dim in zip(reversed(rect.dims), reversed(rect.offset),
+                                                    reversed(reference_shape)):
+        if rect_dim == reference_dim:
+            assert rect_offset == 0, f"Rectangle offset should be zero when the dimensions are the same. Received rectangle {rect} and reference shape {reference_shape}"
+            current_collapsed_dim *= rect_dim
         else:
-            minRectShape.insert(0, currentCollapsedDim * rectDim)
-            minReferenceShape.insert(0, currentCollapsedDim * referenceDim)
-            minRectOffset.insert(0, currentCollapsedDim * rectOffset)
-            currentCollapsedDim = 1
+            min_rect_shape.insert(0, current_collapsed_dim * rect_dim)
+            min_reference_shape.insert(0, current_collapsed_dim * reference_dim)
+            min_rect_offset.insert(0, current_collapsed_dim * rect_offset)
+            current_collapsed_dim = 1
 
-    if currentCollapsedDim > 1 or len(minRectShape) == 0:
-        minRectShape.insert(0, currentCollapsedDim)
-        minReferenceShape.insert(0, currentCollapsedDim)
-        minRectOffset.insert(0, currentCollapsedDim * rect.offset[0])
+    if current_collapsed_dim > 1 or len(min_rect_shape) == 0:
+        min_rect_shape.insert(0, current_collapsed_dim)
+        min_reference_shape.insert(0, current_collapsed_dim)
+        min_rect_offset.insert(0, current_collapsed_dim * rect.offset[0])
 
-    return HyperRectangle(tuple(minRectOffset), tuple(minRectShape)), tuple(minReferenceShape)
+    return HyperRectangle(tuple(min_rect_offset), tuple(min_rect_shape)), tuple(min_reference_shape)
 
 
-def padShape(shape: Tuple[int, ...], rank: int) -> Tuple[int, ...]:
+def pad_shape(shape: tuple[int, ...], rank: int) -> tuple[int, ...]:
     """
     Pad a shape tuple to a target rank by prepending ones.
 
@@ -577,9 +577,9 @@ def padShape(shape: Tuple[int, ...], rank: int) -> Tuple[int, ...]:
 
     Examples
     --------
-    >>> padShape((3, 4), 4)
+    >>> pad_shape((3, 4), 4)
     (1, 1, 3, 4)
-    >>> padShape((5,), 3)
+    >>> pad_shape((5,), 3)
     (1, 1, 5)
     """
     assert rank >= len(
@@ -589,7 +589,7 @@ def padShape(shape: Tuple[int, ...], rank: int) -> Tuple[int, ...]:
     return ret
 
 
-def padOffset(offset: Tuple[int, ...], rank: int) -> Tuple[int, ...]:
+def pad_offset(offset: tuple[int, ...], rank: int) -> tuple[int, ...]:
     """
     Pad an offset tuple to a target rank by prepending zeros.
 
@@ -616,9 +616,9 @@ def padOffset(offset: Tuple[int, ...], rank: int) -> Tuple[int, ...]:
 
     Examples
     --------
-    >>> padOffset((2, 3), 4)
+    >>> pad_offset((2, 3), 4)
     (0, 0, 2, 3)
-    >>> padOffset((5,), 3)
+    >>> pad_offset((5,), 3)
     (0, 0, 5)
     """
     assert rank >= len(
@@ -628,7 +628,7 @@ def padOffset(offset: Tuple[int, ...], rank: int) -> Tuple[int, ...]:
     return ret
 
 
-def padStride(stride: Tuple[int, ...], rank: int, paddingStride: int) -> Tuple[int, ...]:
+def pad_stride(stride: tuple[int, ...], rank: int, padding_stride: int) -> tuple[int, ...]:
     """
     Pad a stride tuple to a target rank by prepending a specified stride value.
 
@@ -642,7 +642,7 @@ def padStride(stride: Tuple[int, ...], rank: int, paddingStride: int) -> Tuple[i
         The original stride tuple to pad.
     rank : int
         The target rank (number of dimensions) for the padded stride.
-    paddingStride : int
+    padding_stride : int
         The stride value to use for padding (prepended dimensions).
 
     Returns
@@ -657,19 +657,19 @@ def padStride(stride: Tuple[int, ...], rank: int, paddingStride: int) -> Tuple[i
 
     Examples
     --------
-    >>> padStride((4, 1), 4, 16)
+    >>> pad_stride((4, 1), 4, 16)
     (16, 16, 4, 1)
-    >>> padStride((1,), 3, 8)
+    >>> pad_stride((1,), 3, 8)
     (8, 8, 1)
     """
     assert rank >= len(
         stride), f"Cannot pad to rank smaller then stride's. Received rank: {rank}, stride rank: {len(stride)}"
-    ret = tuple([paddingStride] * (rank - len(stride))) + stride
+    ret = tuple([padding_stride] * (rank - len(stride))) + stride
     assert len(ret) == rank
     return ret
 
 
-def stridesFromShape(shape: Sequence[int]) -> Tuple[int, ...]:
+def strides_from_shape(shape: Sequence[int]) -> tuple[int, ...]:
     """
     Calculate memory strides from a tensor shape.
 
@@ -695,9 +695,9 @@ def stridesFromShape(shape: Sequence[int]) -> Tuple[int, ...]:
 
     Examples
     --------
-    >>> stridesFromShape([2, 3, 4])
+    >>> strides_from_shape([2, 3, 4])
     (12, 4, 1)
-    >>> stridesFromShape([5, 6])
+    >>> strides_from_shape([5, 6])
     (6, 1)
     """
     strides = [1] * len(shape)
@@ -706,7 +706,7 @@ def stridesFromShape(shape: Sequence[int]) -> Tuple[int, ...]:
     return tuple(reversed(strides))
 
 
-def calculateFlatOffset(offsets: Sequence[int], strides: Sequence[int]) -> int:
+def calculate_flat_offset(offsets: Sequence[int], strides: Sequence[int]) -> int:
     """
     Calculate the flat memory offset from multi-dimensional coordinates.
 
@@ -738,9 +738,9 @@ def calculateFlatOffset(offsets: Sequence[int], strides: Sequence[int]) -> int:
 
     Examples
     --------
-    >>> calculateFlatOffset([1, 2, 3], [12, 4, 1])
+    >>> calculate_flat_offset([1, 2, 3], [12, 4, 1])
     23
-    >>> calculateFlatOffset([0, 1], [6, 1])
+    >>> calculate_flat_offset([0, 1], [6, 1])
     1
     """
     assert len(offsets) == len(strides), \
@@ -748,7 +748,7 @@ def calculateFlatOffset(offsets: Sequence[int], strides: Sequence[int]) -> int:
     return sum(offset * stride for offset, stride in zip(offsets, strides))
 
 
-def calculateFlatOffsetInBytes(tile: HyperRectangle, referenceBuffer: VariableBuffer) -> int:
+def calculate_flat_offset_in_bytes(tile: HyperRectangle, reference_buffer: VariableBuffer) -> int:
     """
     Calculate the flat memory offset in bytes for a hyperrectangle tile.
 
@@ -760,7 +760,7 @@ def calculateFlatOffsetInBytes(tile: HyperRectangle, referenceBuffer: VariableBu
     ----------
     tile : HyperRectangle
         The hyperrectangle tile whose offset should be calculated.
-    referenceBuffer : VariableBuffer
+    reference_buffer : VariableBuffer
         The reference buffer containing the tile, used for shape and type info.
 
     Returns
@@ -774,11 +774,11 @@ def calculateFlatOffsetInBytes(tile: HyperRectangle, referenceBuffer: VariableBu
     data type width to produce a byte-level memory offset.
     """
     return int(
-        calculateFlatOffset(tile.offset, stridesFromShape(referenceBuffer.shape)) *
-        (referenceBuffer._type.referencedType.typeWidth // 8))
+        calculate_flat_offset(tile.offset, strides_from_shape(reference_buffer.shape)) *
+        (reference_buffer._type.referenced_type.type_width // 8))
 
 
-def computeTileHyperRectangles(memoryTransfer: MemoryTransfer) -> List[HyperRectangle]:
+def compute_tile_hyper_rectangles(memory_transfer: MemoryTransfer) -> list[HyperRectangle]:
     """
     Compute hyperrectangle tiles for a memory transfer operation.
 
@@ -789,7 +789,7 @@ def computeTileHyperRectangles(memoryTransfer: MemoryTransfer) -> List[HyperRect
 
     Parameters
     ----------
-    memoryTransfer : MemoryTransfer
+    memory_transfer : MemoryTransfer
         The memory transfer operation defining source and destination constraints.
 
     Returns
@@ -815,25 +815,25 @@ def computeTileHyperRectangles(memoryTransfer: MemoryTransfer) -> List[HyperRect
     The tiles are generated in row-major order, iterating through dimensions
     from outermost to innermost.
     """
-    assert memoryTransfer.source.shape is not None, "Source transfer shape cannot be undefined!"
-    assert memoryTransfer.destination.shape is not None, "Destination transfer shape cannot be undefined!"
+    assert memory_transfer.source.shape is not None, "Source transfer shape cannot be undefined!"
+    assert memory_transfer.destination.shape is not None, "Destination transfer shape cannot be undefined!"
 
-    assert len(memoryTransfer.source.shape) == len(memoryTransfer.destination.shape), \
-    f"Source and target of memory transfer {memoryTransfer} don't have the same number of dimensions!"
+    assert len(memory_transfer.source.shape) == len(memory_transfer.destination.shape), \
+    f"Source and target of memory transfer {memory_transfer} don't have the same number of dimensions!"
 
-    largeShape = memoryTransfer.source.shape
-    smallShape = memoryTransfer.destination.shape
+    large_shape = memory_transfer.source.shape
+    small_shape = memory_transfer.destination.shape
 
-    for dimIdx, (dimSizeSmall, dimSizeLarge) in enumerate(zip(smallShape, largeShape)):
-        assert dimSizeSmall <= dimSizeLarge, f"smallShape[{dimIdx}] should not be bigger then largeShape[{dimIdx}]. ({dimSizeSmall} > {dimSizeLarge})"
+    for dim_idx, (dim_size_small, dim_size_large) in enumerate(zip(small_shape, large_shape)):
+        assert dim_size_small <= dim_size_large, f"smallShape[{dim_idx}] should not be bigger then largeShape[{dim_idx}]. ({dim_size_small} > {dim_size_large})"
 
-    def nextTileIndex(tileIndexEnd: List[int]) -> Generator[List[int]]:
+    def next_tile_index(tile_index_end: list[int]) -> Generator[list[int]]:
         """
         Generate tile indices in row-major order.
 
         Parameters
         ----------
-        tileIndexEnd : List[int]
+        tile_index_end : List[int]
             The end index for each dimension (exclusive).
 
         Yields
@@ -841,35 +841,36 @@ def computeTileHyperRectangles(memoryTransfer: MemoryTransfer) -> List[HyperRect
         List[int]
             Successive tile indices covering the entire index space.
         """
-        tileCount = np.prod(tileIndexEnd)
-        tileIndex = [0] * len(tileIndexEnd)
-        for _ in range(tileCount):
-            yield tileIndex
-            for dimIdx, (idx, end) in enumerate(zip(tileIndex, tileIndexEnd)):
+        tile_count = np.prod(tile_index_end)
+        tile_index = [0] * len(tile_index_end)
+        for _ in range(tile_count):
+            yield tile_index
+            for dim_idx, (idx, end) in enumerate(zip(tile_index, tile_index_end)):
                 if idx + 1 < end:
-                    tileIndex[dimIdx] = idx + 1
+                    tile_index[dim_idx] = idx + 1
                     break
                 else:
-                    tileIndex[dimIdx] = 0
+                    tile_index[dim_idx] = 0
 
-    tileHyperRectangles = []
+    tile_hyper_rectangles = []
 
-    tileIndexEnd = [
-        int(np.ceil(dimSizeLarge / dimSizeSmall)) for dimSizeLarge, dimSizeSmall in zip(largeShape, smallShape)
+    tile_index_end = [
+        int(np.ceil(dim_size_large / dim_size_small))
+        for dim_size_large, dim_size_small in zip(large_shape, small_shape)
     ]
-    for tileIndex in nextTileIndex(tileIndexEnd):
-        tileOffset = tuple(dimIdx * dimSizeSmall for dimIdx, dimSizeSmall in zip(tileIndex, smallShape))
-        for dimIdx, (dimOffset, dimSizeLarge) in enumerate(zip(tileOffset, largeShape)):
-            assert dimOffset >= 0, f"tileOffset[{dimIdx}] shoud not be smaller then zero ({dimOffset} < 0)"
-            assert dimOffset < dimSizeLarge, f"tileOffset[{dimIdx}] should not be bigger or equal then largeShape[{dimIdx}] ({dimOffset} >= {dimSizeLarge})"
+    for tile_index in next_tile_index(tile_index_end):
+        tile_offset = tuple(dim_idx * dim_size_small for dim_idx, dim_size_small in zip(tile_index, small_shape))
+        for dim_idx, (dim_offset, dim_size_large) in enumerate(zip(tile_offset, large_shape)):
+            assert dim_offset >= 0, f"tileOffset[{dim_idx}] shoud not be smaller then zero ({dim_offset} < 0)"
+            assert dim_offset < dim_size_large, f"tileOffset[{dim_idx}] should not be bigger or equal then largeShape[{dim_idx}] ({dim_offset} >= {dim_size_large})"
 
-        tileSize = tuple(
-            min(dimSizeSmall, dimSizeLarge - dimOffset)
-            for dimSizeSmall, dimSizeLarge, dimOffset in zip(smallShape, largeShape, tileOffset))
-        for dimIdx, (dimSize, dimSizeSmall) in enumerate(zip(tileSize, smallShape)):
-            assert dimSize > 0, f"tileOffset[{dimIdx}] shoud not be smaller or equal then zero ({dimSize} <= 0)"
-            assert dimSize <= dimSizeSmall, f"tileSize[{dimIdx}] should not be bigger then smallShape[{dimIdx}] ({dimSize} > {dimSizeSmall})"
+        tile_size = tuple(
+            min(dim_size_small, dim_size_large - dim_offset)
+            for dim_size_small, dim_size_large, dim_offset in zip(small_shape, large_shape, tile_offset))
+        for dim_idx, (dim_size, dim_size_small) in enumerate(zip(tile_size, small_shape)):
+            assert dim_size > 0, f"tileOffset[{dim_idx}] shoud not be smaller or equal then zero ({dim_size} <= 0)"
+            assert dim_size <= dim_size_small, f"tileSize[{dim_idx}] should not be bigger then smallShape[{dim_idx}] ({dim_size} > {dim_size_small})"
 
-        tileHyperRectangles.append(HyperRectangle(tileOffset, tileSize))
+        tile_hyper_rectangles.append(HyperRectangle(tile_offset, tile_size))
 
-    return tileHyperRectangles
+    return tile_hyper_rectangles

@@ -2,34 +2,32 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from typing import Dict, Tuple
-
 from Deeploy.DeeployTypes import NetworkContext, NodeTemplate, OperatorRepresentation, VariableBuffer
 from Deeploy.TilingExtension.AsyncDma import AsyncDma, DmaDirection, Future, PerTensorWaitingStrategy
 
 
 class SnitchBarrierFuture(Future):
-    _initTemplate = NodeTemplate("")
-    _deinitTemplate = NodeTemplate("")
-    _allocTemplate = NodeTemplate("")
-    _waitTemplate = NodeTemplate("if (snrt_is_dm_core()) snrt_dma_wait_all();")
+    _init_template = NodeTemplate("")
+    _deinit_template = NodeTemplate("")
+    _alloc_template = NodeTemplate("")
+    _wait_template = NodeTemplate("if (snrt_is_dm_core()) snrt_dma_wait_all();")
 
 
 # LMACAN: TODO: Add single transfer waiting
 class SnitchFuture(Future):
-    _initTemplate = NodeTemplate("snrt_dma_txid_t ${name} = (snrt_dma_txid_t) -1;")
+    _init_template = NodeTemplate("snrt_dma_txid_t ${name} = (snrt_dma_txid_t) -1;")
 
-    _deinitTemplate = NodeTemplate("")
+    _deinit_template = NodeTemplate("")
 
-    _allocTemplate = NodeTemplate("")
+    _alloc_template = NodeTemplate("")
 
-    _waitTemplate = NodeTemplate(
+    _wait_template = NodeTemplate(
         "if ( (${name} != ( (snrt_dma_txid_t) -1) ) && snrt_is_dm_core() ) snrt_dma_wait(${name});")
 
 
 class SnitchDma(AsyncDma):
 
-    _transferTemplates = {
+    _transfer_templates = {
         2:
             NodeTemplate("""
             if (snrt_is_dm_core()) {
@@ -39,27 +37,27 @@ class SnitchDma(AsyncDma):
             }
             """),
     }
-    _waitingStrategy = PerTensorWaitingStrategy(SnitchFuture)
+    _waiting_strategy = PerTensorWaitingStrategy(SnitchFuture)
 
-    def __init__(self, transferTemplates: Dict[int, NodeTemplate] = _transferTemplates) -> None:
-        super().__init__(transferTemplates)
+    def __init__(self, transfer_templates: dict[int, NodeTemplate] = _transfer_templates) -> None:
+        super().__init__(transfer_templates)
 
-    def checkTransfer(self, ctxt: NetworkContext, externalBuffer: VariableBuffer, localBuffer: VariableBuffer,
-                      shape: Tuple[int, ...], strideExt: Tuple[int, ...], strideLoc: Tuple[int, ...],
-                      direction: DmaDirection) -> None:
-        super().checkTransfer(ctxt, externalBuffer, localBuffer, shape, strideExt, strideLoc, direction)
-        assert strideLoc[1] == 1 and strideExt[1] == 1, f"Supports only contigous transfers in the innermost dimension"
+    def check_transfer(self, ctxt: NetworkContext, external_buffer: VariableBuffer, local_buffer: VariableBuffer,
+                       shape: tuple[int, ...], stride_ext: tuple[int, ...], stride_loc: tuple[int, ...],
+                       direction: DmaDirection) -> None:
+        super().check_transfer(ctxt, external_buffer, local_buffer, shape, stride_ext, stride_loc, direction)
+        assert stride_loc[1] == 1 and stride_ext[1] == 1, f"Supports only contigous transfers in the innermost dimension"
 
-    def transferOpRepr(self, externalBuffer: VariableBuffer, localBuffer: VariableBuffer, shape: Tuple[int, ...],
-                       strideExt: Tuple[int, ...], strideLoc: Tuple[int, ...], direction: DmaDirection,
-                       future: Future) -> OperatorRepresentation:
-        operatorRepresentation: OperatorRepresentation = {
-            "dest": localBuffer.name if direction == "ExternalToLocal" else externalBuffer.name,
-            "src": externalBuffer.name if direction == "ExternalToLocal" else localBuffer.name,
+    def transfer_op_repr(self, external_buffer: VariableBuffer, local_buffer: VariableBuffer, shape: tuple[int, ...],
+                         stride_ext: tuple[int, ...], stride_loc: tuple[int, ...], direction: DmaDirection,
+                         future: Future) -> OperatorRepresentation:
+        op_repr: OperatorRepresentation = {
+            "dest": local_buffer.name if direction == "ExternalToLocal" else external_buffer.name,
+            "src": external_buffer.name if direction == "ExternalToLocal" else local_buffer.name,
             "repeat": shape[0],
             "size": shape[1],
-            "stride_dest": strideLoc[0] if direction == "ExternalToLocal" else strideExt[0],
-            "stride_src": strideExt[0] if direction == "ExternalToLocal" else strideLoc[0],
+            "stride_dest": stride_loc[0] if direction == "ExternalToLocal" else stride_ext[0],
+            "stride_src": stride_ext[0] if direction == "ExternalToLocal" else stride_loc[0],
             "future": future.name
         }
-        return operatorRepresentation
+        return op_repr

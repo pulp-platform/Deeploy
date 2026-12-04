@@ -2,9 +2,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from typing import Tuple
-
-from Deeploy.DeeployTypes import CodeGenVerbosity, CodeTransformationPass, ExecutionBlock, NetworkContext, _NoVerbosity
+from Deeploy.DeeployTypes import CodeGenVerbosity, CodeTransformationPass, ExecutionBlock, NetworkContext, _no_verbosity
 from Deeploy.TilingExtension.AsyncDma import AsyncDma
 from Deeploy.TilingExtension.CodeTransformationPasses.DoubleBufferingTilingCodeGeneration import \
     DoubleBufferingTilingCodeGeneration, ProfilingDoubleBufferingTilingMixIn
@@ -30,23 +28,23 @@ class ProfilingPULPL3TilingGenerationDB(DoubleBufferingTilingCodeGeneration, Pro
 
 class PULPL3Tiling(CodeTransformationPass):
 
-    def __init__(self, externalMemory: str, localMemory: str, dma: AsyncDma):
-        self.SB = PULPL3TilingGenerationSB(externalMemory, localMemory, dma)
-        self.DB = PULPL3TilingGenerationDB(externalMemory, localMemory, dma)
-        self.profilingSB = ProfilingPULPL3TilingGenerationSB(externalMemory, localMemory, dma)
-        self.profilingDB = ProfilingPULPL3TilingGenerationDB(externalMemory, localMemory, dma)
+    def __init__(self, external_memory: str, local_memory: str, dma: AsyncDma):
+        self.sb = PULPL3TilingGenerationSB(external_memory, local_memory, dma)
+        self.db = PULPL3TilingGenerationDB(external_memory, local_memory, dma)
+        self.profiling_sb = ProfilingPULPL3TilingGenerationSB(external_memory, local_memory, dma)
+        self.profiling_db = ProfilingPULPL3TilingGenerationDB(external_memory, local_memory, dma)
 
     def apply(self,
               ctxt: NetworkContext,
-              executionBlock: ExecutionBlock,
+              execution_block: ExecutionBlock,
               name: str,
-              verbose: CodeGenVerbosity = _NoVerbosity) -> Tuple[NetworkContext, ExecutionBlock]:
+              verbose: CodeGenVerbosity = _no_verbosity) -> tuple[NetworkContext, ExecutionBlock]:
 
-        if verbose.tilingProfiling:
-            ctxt, executionBlock = self.profilingSB.apply(ctxt, executionBlock, name)
-            ctxt, executionBlock = self.profilingDB.apply(ctxt, executionBlock, name)
+        if verbose.tiling_profiling:
+            ctxt, execution_block = self.profiling_sb.apply(ctxt, execution_block, name)
+            ctxt, execution_block = self.profiling_db.apply(ctxt, execution_block, name)
         else:
-            ctxt, executionBlock = self.SB.apply(ctxt, executionBlock, name)
-            ctxt, executionBlock = self.DB.apply(ctxt, executionBlock, name)
+            ctxt, execution_block = self.sb.apply(ctxt, execution_block, name)
+            ctxt, execution_block = self.db.apply(ctxt, execution_block, name)
 
-        return ctxt, executionBlock
+        return ctxt, execution_block

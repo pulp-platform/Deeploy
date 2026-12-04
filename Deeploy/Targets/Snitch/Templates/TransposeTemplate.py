@@ -2,14 +2,12 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from typing import Dict, List, Tuple
-
 from Deeploy.DeeployTypes import NetworkContext, NodeTemplate, OperatorRepresentation, _Template
 
 # Two-stage header: <%text>${</%text> escapes produce ${dimLen_N} template variables
 # that survive the first render and get resolved during the second render
 # (by operatorRepresentation in untiled mode, or TilingVariableReplacement in tiled mode)
-_tileHeader = NodeTemplate("""
+_tile_header = NodeTemplate("""
 const uint32_t _core_idx = snrt_cluster_core_idx();
 const uint32_t _core_num = snrt_cluster_compute_core_num();
 
@@ -18,7 +16,7 @@ uint32_t dimLen_${i} = <%text>${</%text>${dimLenPtr[i]}<%text>}</%text>;
 % endfor
 """)
 
-_tileForLoop = NodeTemplate("""
+_tile_for_loop = NodeTemplate("""
 const uint32_t _baseChunk_${i} = dimLen_${i} / _core_num;
 const uint32_t _leftover_${i} = dimLen_${i} - _baseChunk_${i} * _core_num;
 const uint32_t _offset_${i} = _baseChunk_${i} * _core_idx + (_core_idx < _leftover_${i} ? _core_idx : _leftover_${i});
@@ -26,51 +24,51 @@ const uint32_t _chunk_${i} = _core_idx < _leftover_${i} ? _baseChunk_${i} + 1 : 
 for(uint32_t i_${i} = _offset_${i}; i_${i} < _offset_${i} + _chunk_${i}; i_${i}++) {
 """)
 
-_forLoop = NodeTemplate("""
+_for_loop = NodeTemplate("""
 for(uint32_t i_${i} = 0; i_${i} < dimLen_${i}; i_${i}++) {
 """)
 
 
 class SnitchTransposeTemplate(NodeTemplate):
 
-    def __init__(self, templateStr: str):
-        self._indirectTemplate = _Template(templateStr)
-        self.subTemplates = {}
-        self.subTemplateGenerators = {}
+    def __init__(self, template_str: str):
+        self._indirect_template = _Template(template_str)
+        self.sub_templates = {}
+        self.sub_template_generators = {}
 
-    def alignToContext(self, ctxt: NetworkContext,
-                       operatorRepresentation: OperatorRepresentation) -> Tuple[NetworkContext, Dict, List[str]]:
+    def align_to_context(self, ctxt: NetworkContext,
+                         op_repr: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
         # Layout (index strings + parallelDim) is computed in TransposeParser.
         # Here we only emit the per-dim loops and the tiling header.
-        perm = operatorRepresentation['perm']
-        parallelDim = operatorRepresentation['parallelDim']
+        perm = op_repr['perm']
+        parallel_dim = op_repr['parallelDim']
 
-        fRep = operatorRepresentation.copy()
+        f_rep = op_repr.copy()
 
-        forLoops = []
-        dimLenPtrs = []
+        for_loops = []
+        dim_len_ptrs = []
         for idx, i in enumerate(perm):
-            dimLenPtrs.append(f"dimLen_{idx}")
-            if idx != parallelDim:
-                forLoops.append(_forLoop.generate({"i": i}))
+            dim_len_ptrs.append(f"dimLen_{idx}")
+            if idx != parallel_dim:
+                for_loops.append(_for_loop.generate({"i": i}))
             else:
-                forLoops.append(_tileForLoop.generate({"i": i}))
+                for_loops.append(_tile_for_loop.generate({"i": i}))
 
-        fRep['forLoops'] = forLoops
-        fRep['tileHeader'] = _tileHeader.generate({"numDims": len(perm), "dimLenPtr": dimLenPtrs})
+        f_rep['forLoops'] = for_loops
+        f_rep['tileHeader'] = _tile_header.generate({"numDims": len(perm), "dimLenPtr": dim_len_ptrs})
 
-        self.template = _Template(self._indirectTemplate.render(**fRep))
+        self.template = _Template(self._indirect_template.render(**f_rep))
 
-        return ctxt, operatorRepresentation, []
+        return ctxt, op_repr, []
 
 
-referenceTemplate = SnitchTransposeTemplate("""
+reference_template = SnitchTransposeTemplate("""
 // Transpose ${data_in_shape} -> ${data_out_shape} (Name: ${nodeName}, Op: ${nodeOp})
 ${tileHeader}
 % for idx, i in enumerate(perm):
 ${forLoops[idx]}
 % endfor
-((${data_in_type.referencedType.typeName} (*)${outShapeStr})<%text>${data_out}</%text>)${outAccessStr} = ((${data_in_type.referencedType.typeName} (*)${shapeStr})<%text>${data_in}</%text>)${accessStr};
+((${data_in_type.referenced_type.type_name} (*)${outShapeStr})<%text>${data_out}</%text>)${outAccessStr} = ((${data_in_type.referenced_type.type_name} (*)${shapeStr})<%text>${data_in}</%text>)${accessStr};
 % for idx, i in enumerate(perm):
 }
 % endfor

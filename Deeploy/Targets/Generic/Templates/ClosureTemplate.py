@@ -7,15 +7,15 @@ from Deeploy.DeeployTypes import NodeTemplate, OperatorRepresentation
 
 class ClosureTemplate(NodeTemplate, OperatorRepresentation):
 
-    def __init__(self, templateStr):
-        super().__init__(templateStr)
+    def __init__(self, template_str):
+        super().__init__(template_str)
 
 
-referenceTemplate = ClosureTemplate("""
+reference_template = ClosureTemplate("""
 void ${nodeName}_closure(void* {nodeName}_args){
 ${nodeName}_args_t* args = (${nodeName}_args_t*) {nodeName}_args;
 % for argName, argType in closureStructArgs.items():
-${argType.typeName} ${argName} = args->${argName};
+${argType.type_name} ${argName} = args->${argName};
 % endfor
 ${functionCall}
 }

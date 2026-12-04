@@ -6,107 +6,111 @@ import numpy as np
 
 from Deeploy.DeeployTypes import ConstantBuffer, DeploymentEngine, DeploymentPlatform, NodeMapper, NodeTemplate, \
     StructBuffer, TopologyOptimizer, TransientBuffer, VariableBuffer
-from Deeploy.Targets.Generic.Bindings import BasicAddBindings
+from Deeploy.Targets.Generic.Bindings import basic_add_bindings
 from Deeploy.Targets.Generic.Layers import AddLayer
 from Deeploy.Targets.Generic.Parsers import AddParser
 from Deeploy.Targets.SoftHier.Templates import AllocateTemplate, FreeTemplate
 
 # Basic bindings
-Add_Mapper = NodeMapper(AddParser(), BasicAddBindings)
+add_mapper = NodeMapper(AddParser(), basic_add_bindings)
 
 # Dummy nodes are intended for development purposes only!
 # They should always generate compiler errors to not accidentally end up in production code
 # DummyMapper = NodeMapper(DummyParser(), [DummyBinding])
 
-SoftHierlMapping = {'Add': AddLayer([Add_Mapper])}
+softhier_l_mapping = {'Add': AddLayer([add_mapper])}
 
 
 class SoftHierVariableBuffer(VariableBuffer):
 
-    initTemplate = AllocateTemplate.SoftHierInitTemplate
-    allocTemplate = AllocateTemplate.SoftHierAllocateTemplate
-    deallocTemplate = FreeTemplate.SoftHierLocalTemplate
+    init_template = AllocateTemplate.softhier_init_template
+    alloc_template = AllocateTemplate.softhier_allocate_template
+    dealloc_template = FreeTemplate.softhier_local_template
 
-    def _bufferRepresentation(self):
+    def _buffer_representation(self):
 
         if hasattr(self, "_memoryLevel"):
-            memoryLevel = self._memoryLevel
+            memory_level = self._memoryLevel
         else:
-            memoryLevel = None
+            memory_level = None
 
         return {
             "type": self._instance,
             "name": self.name,
             "size": int(np.prod(self.shape)),
-            "_memoryLevel": memoryLevel
+            "_memoryLevel": memory_level
         }
 
 
 class SoftHierTransientBuffer(TransientBuffer):
 
-    initTemplate = AllocateTemplate.SoftHierInitTemplate
-    allocTemplate = AllocateTemplate.SoftHierAllocateTemplate
-    deallocTemplate = FreeTemplate.SoftHierLocalTemplate
+    init_template = AllocateTemplate.softhier_init_template
+    alloc_template = AllocateTemplate.softhier_allocate_template
+    dealloc_template = FreeTemplate.softhier_local_template
 
-    def _bufferRepresentation(self):
+    def _buffer_representation(self):
 
         if hasattr(self, "_memoryLevel"):
-            memoryLevel = self._memoryLevel
+            memory_level = self._memoryLevel
         else:
-            memoryLevel = None
+            memory_level = None
 
         return {
             "type": self._instance,
             "name": self.name,
             "size": int(np.prod(self.shape)),
-            "_memoryLevel": memoryLevel
+            "_memoryLevel": memory_level
         }
 
 
 class SoftHierConstantBuffer(ConstantBuffer):
 
-    initTemplate = AllocateTemplate.SoftHierGlobalInitTemplate
-    allocTemplate = AllocateTemplate.SoftHierGlobalAllocateTemplate
-    deallocTemplate = FreeTemplate.SoftHierGlobalTemplate
+    init_template = AllocateTemplate.softhier_global_init_template
+    alloc_template = AllocateTemplate.softhier_global_allocate_template
+    dealloc_template = FreeTemplate.softhier_global_template
 
-    def _bufferRepresentation(self):
+    def _buffer_representation(self):
 
         if hasattr(self, "_memoryLevel"):
-            memoryLevel = self._memoryLevel
+            memory_level = self._memoryLevel
         else:
-            memoryLevel = None
+            memory_level = None
 
         return {
             "type": self._instance,
             "name": self.name,
             "size": int(np.prod(self.shape)),
-            "_memoryLevel": memoryLevel
+            "_memoryLevel": memory_level
         }
 
 
 class SoftHierStructBuffer(StructBuffer):
 
-    initTemplate = AllocateTemplate.SoftHierStructInitTemplate
-    allocTemplate = AllocateTemplate.SoftHierStructAllocateTemplate
-    deallocTemplate = NodeTemplate("")
+    init_template = AllocateTemplate.softhier_struct_init_template
+    alloc_template = AllocateTemplate.softhier_struct_allocate_template
+    dealloc_template = NodeTemplate("")
 
 
-SoftHierOptimizer = TopologyOptimizer([], name = "SoftHierOptimizer")
-includeList = ["DeeployBasicMath.h", "flex_alloc_api.h"]
+softhier_optimizer = TopologyOptimizer([], name = "SoftHierOptimizer")
+include_list = ["DeeployBasicMath.h", "flex_alloc_api.h"]
 
 
 class SoftHierEngine(DeploymentEngine):
 
-    def __init__(self, name: str, Mapping = SoftHierlMapping, initCode: str = "", includeList = includeList) -> None:
-        super().__init__(name, Mapping, initCode, includeList)
+    def __init__(self,
+                 name: str,
+                 mapping = softhier_l_mapping,
+                 init_code: str = "",
+                 include_list = include_list) -> None:
+        super().__init__(name, mapping, init_code, include_list)
 
 
 class SoftHierPlatform(DeploymentPlatform):
 
     def __init__(self,
                  engines = [SoftHierEngine("SoftHier")],
-                 variableBuffer = SoftHierVariableBuffer,
-                 constantBuffer = SoftHierConstantBuffer,
-                 structBuffer = SoftHierStructBuffer,
-                 transientBuffer = SoftHierTransientBuffer):
-        super().__init__(engines, variableBuffer, constantBuffer, structBuffer, transientBuffer)
+                 variable_buffer = SoftHierVariableBuffer,
+                 constant_buffer = SoftHierConstantBuffer,
+                 struct_buffer = SoftHierStructBuffer,
+                 transient_buffer = SoftHierTransientBuffer):
+        super().__init__(engines, variable_buffer, constant_buffer, struct_buffer, transient_buffer)

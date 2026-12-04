@@ -2,10 +2,9 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from typing import Tuple
 
 from Deeploy.DeeployTypes import CodeGenVerbosity, CodeTransformationPass, ExecutionBlock, NetworkContext, \
-    NodeTemplate, _NoVerbosity
+    NodeTemplate, _no_verbosity
 
 
 class ProfilingCodeGeneration(CodeTransformationPass):
@@ -36,9 +35,9 @@ class ProfilingCodeGeneration(CodeTransformationPass):
 
     def apply(self,
               ctxt: NetworkContext,
-              executionBlock: ExecutionBlock,
+              execution_block: ExecutionBlock,
               name: str,
-              verbose: CodeGenVerbosity = _NoVerbosity) -> Tuple[NetworkContext, ExecutionBlock]:
+              verbose: CodeGenVerbosity = _no_verbosity) -> tuple[NetworkContext, ExecutionBlock]:
         """
         Apply cycle measurement profiling to an execution block.
 
@@ -51,7 +50,7 @@ class ProfilingCodeGeneration(CodeTransformationPass):
         ctxt : NetworkContext
             The network context for code generation. This parameter is passed
             through unchanged as cycle measurement doesn't modify the context.
-        executionBlock : ExecutionBlock
+        execution_block : ExecutionBlock
             The execution block to instrument with cycle measurement code.
             The original block remains unchanged, with profiling code added
             around it.
@@ -70,12 +69,12 @@ class ProfilingCodeGeneration(CodeTransformationPass):
             - The unchanged network context
             - The modified execution block with profiling code added
         """
-        executionBlock.addLeft(NodeTemplate("""
+        execution_block.add_left(NodeTemplate("""
         uint32_t ${op}_cycles = getCycles();
         """), {"op": name})
-        executionBlock.addRight(
+        execution_block.add_right(
             NodeTemplate("""
         uint32_t ${op}_endCycles = getCycles();
         printf("${op} took %u cycles \\n", ${op}_endCycles - ${op}_cycles);
         """), {"op": name})
-        return ctxt, executionBlock
+        return ctxt, execution_block

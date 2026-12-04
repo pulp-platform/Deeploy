@@ -3,12 +3,11 @@
 # SPDX-License-Identifier: Apache-2.0
 
 import math
-from typing import Tuple
 
 import onnx_graphsurgeon as gs
 
 from Deeploy.CommonExtensions.OptimizationPasses.TopologyOptimizationPasses.LoweringOptimizationPasses import \
-    isPULPPointwise, isPULPStemConv
+    is_pulp_pointwise, is_pulp_stem_conv
 from Deeploy.DeeployTypes import NetworkContext
 from Deeploy.Targets.Generic.Parsers import Conv2DParser, ConvTranspose2DParser, GEMMParser, ReduceMeanParser, \
     RQSConv1DParser, RQSConv2DParser, RQSParserInterface
@@ -16,50 +15,50 @@ from Deeploy.Targets.Generic.Parsers import Conv2DParser, ConvTranspose2DParser,
 
 class PULPConv2DParser(RQSConv2DParser):
 
-    def __init__(self, noBiasHoisting = True):
-        super().__init__(noBiasHoisting)
+    def __init__(self, no_bias_hoisting = True):
+        super().__init__(no_bias_hoisting)
 
-    def parseNode(self, node: gs.Node) -> (bool):
+    def parse_node(self, node: gs.Node) -> (bool):
 
-        wellFormed = super().parseNode(node)
-        if wellFormed:
+        well_formed = super().parse_node(node)
+        if well_formed:
             ret = all([
                 # Make sure padding is square
-                self.operatorRepresentation['group'] == 1,
-                self.operatorRepresentation['pads'][0] == self.operatorRepresentation['pads'][2],
-                self.operatorRepresentation['pads'][1] == self.operatorRepresentation['pads'][3],
-                self.operatorRepresentation['pads'][0] == self.operatorRepresentation['pads'][1],
+                self.op_repr['group'] == 1,
+                self.op_repr['pads'][0] == self.op_repr['pads'][2],
+                self.op_repr['pads'][1] == self.op_repr['pads'][3],
+                self.op_repr['pads'][0] == self.op_repr['pads'][1],
                 len(node.inputs) == 4,
                 'shift' in node.attrs,
             ])
 
-            self.operatorRepresentation['dim_kernel_x'] = int(self.operatorRepresentation['kernel_shape'][0])
-            self.operatorRepresentation['dim_kernel_y'] = int(self.operatorRepresentation['kernel_shape'][1])
-            self.operatorRepresentation['dilation_x'] = int(self.operatorRepresentation['dilations'][0])
-            self.operatorRepresentation['dilation_y'] = int(self.operatorRepresentation['dilations'][1])
-            self.operatorRepresentation['padding_y_top'] = int(self.operatorRepresentation['pads'][0])
-            self.operatorRepresentation['padding_x_left'] = int(self.operatorRepresentation['pads'][1])
-            self.operatorRepresentation['padding_y_bottom'] = int(self.operatorRepresentation['pads'][2])
-            self.operatorRepresentation['padding_x_right'] = int(self.operatorRepresentation['pads'][3])
-            self.operatorRepresentation['stride_x'] = int(self.operatorRepresentation['strides'][0])
-            self.operatorRepresentation['stride_y'] = int(self.operatorRepresentation['strides'][1])
+            self.op_repr['dim_kernel_x'] = int(self.op_repr['kernel_shape'][0])
+            self.op_repr['dim_kernel_y'] = int(self.op_repr['kernel_shape'][1])
+            self.op_repr['dilation_x'] = int(self.op_repr['dilations'][0])
+            self.op_repr['dilation_y'] = int(self.op_repr['dilations'][1])
+            self.op_repr['padding_y_top'] = int(self.op_repr['pads'][0])
+            self.op_repr['padding_x_left'] = int(self.op_repr['pads'][1])
+            self.op_repr['padding_y_bottom'] = int(self.op_repr['pads'][2])
+            self.op_repr['padding_x_right'] = int(self.op_repr['pads'][3])
+            self.op_repr['stride_x'] = int(self.op_repr['strides'][0])
+            self.op_repr['stride_y'] = int(self.op_repr['strides'][1])
 
             return ret
         return False
 
-    def parseNodeCtxt(self,
-                      ctxt: NetworkContext,
-                      node: gs.Node,
-                      channels_first: bool = True) -> Tuple[NetworkContext, bool]:
+    def parse_node_ctxt(self,
+                        ctxt: NetworkContext,
+                        node: gs.Node,
+                        channels_first: bool = True) -> tuple[NetworkContext, bool]:
 
-        newCtxt, ret = super().parseNodeCtxt(ctxt, node, channels_first)
+        new_ctxt, ret = super().parse_node_ctxt(ctxt, node, channels_first)
 
         if ret:
             inputs = ['data_in', 'weight', 'mul', 'add']
-            for idx, inputNode in enumerate(node.inputs):
-                self.operatorRepresentation[inputs[idx]] = ctxt.lookup(inputNode.name).name
+            for idx, input_node in enumerate(node.inputs):
+                self.op_repr[inputs[idx]] = ctxt.lookup(input_node.name).name
 
-            return newCtxt, True
+            return new_ctxt, True
 
         return ctxt, False
 
@@ -69,72 +68,72 @@ class PULPPWConv2DParser(PULPConv2DParser):
 
     Rejecting here is the safety net: anything this turns down falls through to
     PULPConv2DParser, which keeps the channels-last output and its transpose.
-    The predicate has to match isPULPPointwise, which the lowering pass used to
+    The predicate has to match is_pulp_pointwise, which the lowering pass used to
     decide whether to emit that transpose at all.
     """
 
-    def parseNode(self, node: gs.Node) -> (bool):
-        if not isPULPPointwise(node):
+    def parse_node(self, node: gs.Node) -> (bool):
+        if not is_pulp_pointwise(node):
             return False
-        if not super().parseNode(node):
+        if not super().parse_node(node):
             return False
-        self.operatorRepresentation['channels_first_output'] = True
+        self.op_repr['channels_first_output'] = True
         return True
 
-    def parseNodeCtxt(self,
-                      ctxt: NetworkContext,
-                      node: gs.Node,
-                      channels_first: bool = True) -> Tuple[NetworkContext, bool]:
+    def parse_node_ctxt(self,
+                        ctxt: NetworkContext,
+                        node: gs.Node,
+                        channels_first: bool = True) -> tuple[NetworkContext, bool]:
 
-        newCtxt, ret = super().parseNodeCtxt(ctxt, node, channels_first)
+        new_ctxt, ret = super().parse_node_ctxt(ctxt, node, channels_first)
 
         if ret:
             # the base parser read the output as channels-last
-            data_out = newCtxt.lookup(self.operatorRepresentation['data_out'])
-            self.operatorRepresentation['ch_im_out'] = data_out.shape[1]
-            self.operatorRepresentation['dim_im_out_x'] = data_out.shape[2]
-            self.operatorRepresentation['dim_im_out_y'] = data_out.shape[3]
+            data_out = new_ctxt.lookup(self.op_repr['data_out'])
+            self.op_repr['ch_im_out'] = data_out.shape[1]
+            self.op_repr['dim_im_out_x'] = data_out.shape[2]
+            self.op_repr['dim_im_out_y'] = data_out.shape[3]
 
-        return newCtxt, ret
+        return new_ctxt, ret
 
 
 class PULPStemConv2DParser(PULPConv2DParser):
-    """Gate for the channels-first stem kernel; matches isPULPStemConv, which the
+    """Gate for the channels-first stem kernel; matches is_pulp_stem_conv, which the
     lowering pass used to leave this node's layout alone."""
 
-    def parseNode(self, node: gs.Node) -> (bool):
-        if not isPULPStemConv(node):
+    def parse_node(self, node: gs.Node) -> (bool):
+        if not is_pulp_stem_conv(node):
             return False
-        if not super().parseNode(node):
+        if not super().parse_node(node):
             return False
-        self.operatorRepresentation['channels_first_output'] = True
+        self.op_repr['channels_first_output'] = True
         return True
 
-    def parseNodeCtxt(self,
-                      ctxt: NetworkContext,
-                      node: gs.Node,
-                      channels_first: bool = True) -> Tuple[NetworkContext, bool]:
+    def parse_node_ctxt(self,
+                        ctxt: NetworkContext,
+                        node: gs.Node,
+                        channels_first: bool = True) -> tuple[NetworkContext, bool]:
         # both sides of this node kept the channels-first order
-        return super().parseNodeCtxt(ctxt, node, True)
+        return super().parse_node_ctxt(ctxt, node, True)
 
 
 class PULPFPConv2DParser(Conv2DParser):
 
-    def __init__(self, noBiasHoisting = True):
-        super().__init__(noBiasHoisting)
+    def __init__(self, no_bias_hoisting = True):
+        super().__init__(no_bias_hoisting)
 
-    def parseNode(self, node: gs.Node) -> (bool):
+    def parse_node(self, node: gs.Node) -> (bool):
 
-        wellFormed = super().parseNode(node)
-        if wellFormed:
+        well_formed = super().parse_node(node)
+        if well_formed:
             ret = all([
                 # Current PULP kernel only supports grouping of 1
-                self.operatorRepresentation['group'] == 1,
+                self.op_repr['group'] == 1,
 
                 # Make sure padding is square
-                self.operatorRepresentation['pads'][0] == self.operatorRepresentation['pads'][2],
-                self.operatorRepresentation['pads'][1] == self.operatorRepresentation['pads'][3],
-                self.operatorRepresentation['pads'][0] == self.operatorRepresentation['pads'][1],
+                self.op_repr['pads'][0] == self.op_repr['pads'][2],
+                self.op_repr['pads'][1] == self.op_repr['pads'][3],
+                self.op_repr['pads'][0] == self.op_repr['pads'][1],
 
                 # Check number of inputs
                 # 2 inputs if no bias, 3 if layer has bias
@@ -142,20 +141,20 @@ class PULPFPConv2DParser(Conv2DParser):
             ])
 
             # Extract additional attributes
-            self.operatorRepresentation['padding_y_top'] = int(self.operatorRepresentation['pads'][0])
-            self.operatorRepresentation['padding_x_left'] = int(self.operatorRepresentation['pads'][1])
-            self.operatorRepresentation['padding_y_bottom'] = int(self.operatorRepresentation['pads'][2])
-            self.operatorRepresentation['padding_x_right'] = int(self.operatorRepresentation['pads'][3])
+            self.op_repr['padding_y_top'] = int(self.op_repr['pads'][0])
+            self.op_repr['padding_x_left'] = int(self.op_repr['pads'][1])
+            self.op_repr['padding_y_bottom'] = int(self.op_repr['pads'][2])
+            self.op_repr['padding_x_right'] = int(self.op_repr['pads'][3])
 
             return ret
         return False
 
-    def parseNodeCtxt(self,
-                      ctxt: NetworkContext,
-                      node: gs.Node,
-                      channels_first: bool = True) -> Tuple[NetworkContext, bool]:
+    def parse_node_ctxt(self,
+                        ctxt: NetworkContext,
+                        node: gs.Node,
+                        channels_first: bool = True) -> tuple[NetworkContext, bool]:
 
-        newCtxt, ret = super().parseNodeCtxt(ctxt, node, channels_first)
+        new_ctxt, ret = super().parse_node_ctxt(ctxt, node, channels_first)
 
         if ret:
             # Set inputs names
@@ -163,36 +162,36 @@ class PULPFPConv2DParser(Conv2DParser):
 
             # Handle bias, if present
             if len(node.inputs) == 2:
-                self.operatorRepresentation["has_bias"] = "false"
-                self.operatorRepresentation["bias"] = "NULL"
+                self.op_repr["has_bias"] = "false"
+                self.op_repr["bias"] = "NULL"
             else:
                 inputs.append("bias")
-                self.operatorRepresentation["has_bias"] = "true"
+                self.op_repr["has_bias"] = "true"
 
-            for idx, inputNode in enumerate(node.inputs):
-                self.operatorRepresentation[inputs[idx]] = ctxt.lookup(inputNode.name).name
+            for idx, input_node in enumerate(node.inputs):
+                self.op_repr[inputs[idx]] = ctxt.lookup(input_node.name).name
 
-            return newCtxt, True
+            return new_ctxt, True
 
         return ctxt, False
 
 
 class PULPFPDWConv2DParser(Conv2DParser):
 
-    def __init__(self, noBiasHoisting = True):
-        super().__init__(noBiasHoisting)
+    def __init__(self, no_bias_hoisting = True):
+        super().__init__(no_bias_hoisting)
 
-    def parseNode(self, node: gs.Node) -> (bool):
+    def parse_node(self, node: gs.Node) -> (bool):
         # Parse root conv 2D information
-        wellFormed = super().parseNode(node)
+        well_formed = super().parse_node(node)
 
-        if wellFormed:
+        if well_formed:
             # Check if the node is a depthwise convolution
             ret = all([
                 # Make sure padding is square
-                self.operatorRepresentation['pads'][0] == self.operatorRepresentation['pads'][2],
-                self.operatorRepresentation['pads'][1] == self.operatorRepresentation['pads'][3],
-                self.operatorRepresentation['pads'][0] == self.operatorRepresentation['pads'][1],
+                self.op_repr['pads'][0] == self.op_repr['pads'][2],
+                self.op_repr['pads'][1] == self.op_repr['pads'][3],
+                self.op_repr['pads'][0] == self.op_repr['pads'][1],
 
                 # Check number of inputs
                 # 2 inputs if no bias, 3 if layer has bias
@@ -200,20 +199,20 @@ class PULPFPDWConv2DParser(Conv2DParser):
             ])
 
             # Extract additional attributes
-            self.operatorRepresentation['padding_y_top'] = int(self.operatorRepresentation['pads'][0])
-            self.operatorRepresentation['padding_x_left'] = int(self.operatorRepresentation['pads'][1])
-            self.operatorRepresentation['padding_y_bottom'] = int(self.operatorRepresentation['pads'][2])
-            self.operatorRepresentation['padding_x_right'] = int(self.operatorRepresentation['pads'][3])
+            self.op_repr['padding_y_top'] = int(self.op_repr['pads'][0])
+            self.op_repr['padding_x_left'] = int(self.op_repr['pads'][1])
+            self.op_repr['padding_y_bottom'] = int(self.op_repr['pads'][2])
+            self.op_repr['padding_x_right'] = int(self.op_repr['pads'][3])
 
             return ret
         return False
 
-    def parseNodeCtxt(self,
-                      ctxt: NetworkContext,
-                      node: gs.Node,
-                      channels_first: bool = True) -> Tuple[NetworkContext, bool]:
+    def parse_node_ctxt(self,
+                        ctxt: NetworkContext,
+                        node: gs.Node,
+                        channels_first: bool = True) -> tuple[NetworkContext, bool]:
         # Parse node context for 2D conv
-        newCtxt, ret = super().parseNodeCtxt(ctxt, node, channels_first)
+        new_ctxt, ret = super().parse_node_ctxt(ctxt, node, channels_first)
 
         if ret:
             # Define input names
@@ -221,19 +220,19 @@ class PULPFPDWConv2DParser(Conv2DParser):
 
             # Handle bias, if present
             if len(node.inputs) == 2:
-                self.operatorRepresentation["has_bias"] = "false"
-                self.operatorRepresentation["bias"] = "NULL"
+                self.op_repr["has_bias"] = "false"
+                self.op_repr["bias"] = "NULL"
             else:
                 inputs.append("bias")
-                self.operatorRepresentation["has_bias"] = "true"
+                self.op_repr["has_bias"] = "true"
 
             # Map input nodes to operator representation
-            for idx, inputNode in enumerate(node.inputs):
-                self.operatorRepresentation[inputs[idx]] = ctxt.lookup(inputNode.name).name
+            for idx, input_node in enumerate(node.inputs):
+                self.op_repr[inputs[idx]] = ctxt.lookup(input_node.name).name
 
             # Check if DW
-            if self.operatorRepresentation['group'] == self.operatorRepresentation['ch_im_in']:
-                return newCtxt, True
+            if self.op_repr['group'] == self.op_repr['ch_im_in']:
+                return new_ctxt, True
 
         return ctxt, False
 
@@ -243,31 +242,31 @@ class PULPConvTranspose2DParser(ConvTranspose2DParser):
     def __init__(self):
         super().__init__()
 
-    def parseNode(self, node: gs.Node) -> bool:
-        wellFormed = super().parseNode(node)
+    def parse_node(self, node: gs.Node) -> bool:
+        well_formed = super().parse_node(node)
 
-        if wellFormed:
+        if well_formed:
             # ConvTranspose kernels on PULP/Siracusa are emitted in CHW layout.
             # This must be visible before broadcast() runs, otherwise output shapes
             # are reinterpreted as NHWC and the last dimension gets clobbered.
-            self.operatorRepresentation['channels_first'] = True
+            self.op_repr['channels_first'] = True
 
-        return wellFormed
+        return well_formed
 
-    def parseNodeCtxt(self,
-                      ctxt: NetworkContext,
-                      node: gs.Node,
-                      channels_first: bool = True) -> Tuple[NetworkContext, bool]:
+    def parse_node_ctxt(self,
+                        ctxt: NetworkContext,
+                        node: gs.Node,
+                        channels_first: bool = True) -> tuple[NetworkContext, bool]:
         if node.attrs.get("channels_first", True) == False:
             return ctxt, False
 
-        newCtxt, ret = super().parseNodeCtxt(ctxt, node, True)
+        new_ctxt, ret = super().parse_node_ctxt(ctxt, node, True)
         if not ret:
             return ctxt, False
 
         # The PULP template and tile constraint follow the PULPOpen Conv naming. The ``x`` fields refer to the
         # height axis and the ``y`` fields to the width axis.
-        rep = self.operatorRepresentation
+        rep = self.op_repr
         rep['batch'] = rep['batch_size']
         rep['ch_im_in'] = rep['channels']
         rep['ch_im_out'] = rep['feature_maps']
@@ -281,21 +280,21 @@ class PULPConvTranspose2DParser(ConvTranspose2DParser):
         # The PULP template and tile constraint expect a C boolean literal
         rep['has_bias'] = "true" if rep['has_bias'] else "false"
 
-        return newCtxt, True
+        return new_ctxt, True
 
 
 class PULPDWConv1DParser(RQSConv1DParser):
 
-    def __init__(self, noBiasHoisting = True):
-        super().__init__(noBiasHoisting)
+    def __init__(self, no_bias_hoisting = True):
+        super().__init__(no_bias_hoisting)
 
-    def parseNode(self, node: gs.Node) -> (bool):
+    def parse_node(self, node: gs.Node) -> (bool):
 
-        wellFormed = super().parseNode(node)
-        if wellFormed:
+        well_formed = super().parse_node(node)
+        if well_formed:
             ret = all([
                 # Make sure padding is square
-                self.operatorRepresentation['pads'][0] == self.operatorRepresentation['pads'][1],
+                self.op_repr['pads'][0] == self.op_repr['pads'][1],
                 #self.operatorRepresentation['pads'][0] == 0,
                 # Don't support dilations
                 #all([coeff == 1 for coeff in self.operatorRepresentation['dilations']]),
@@ -304,36 +303,35 @@ class PULPDWConv1DParser(RQSConv1DParser):
 
             if ret:
 
-                self.operatorRepresentation['dim_kernel_y'] = int(self.operatorRepresentation['kernel_shape'][0])
-                self.operatorRepresentation['dilation_y'] = int(self.operatorRepresentation['dilations'][0])
-                self.operatorRepresentation['padding_y_top'] = int(self.operatorRepresentation['pads'][0])
-                self.operatorRepresentation['padding_y_bottom'] = int(self.operatorRepresentation['pads'][1])
-                self.operatorRepresentation['stride_y'] = int(self.operatorRepresentation['strides'][0])
+                self.op_repr['dim_kernel_y'] = int(self.op_repr['kernel_shape'][0])
+                self.op_repr['dilation_y'] = int(self.op_repr['dilations'][0])
+                self.op_repr['padding_y_top'] = int(self.op_repr['pads'][0])
+                self.op_repr['padding_y_bottom'] = int(self.op_repr['pads'][1])
+                self.op_repr['stride_y'] = int(self.op_repr['strides'][0])
 
                 if 'n_levels' in node.attrs:
-                    self.operatorRepresentation['n_levels'] = int(node.attrs['n_levels'].values)
+                    self.op_repr['n_levels'] = int(node.attrs['n_levels'].values.item())
                 else:
-                    self.operatorRepresentation['n_levels'] = int(node.attrs['n_levels_out'].values)
+                    self.op_repr['n_levels'] = int(node.attrs['n_levels_out'].values.item())
 
-                self.operatorRepresentation['signed'] = int(node.attrs['signed'].values)
-                self.operatorRepresentation['log2D'] = int(math.log2(node.attrs['div'].values))
+                self.op_repr['signed'] = int(node.attrs['signed'].values.item())
+                self.op_repr['log2D'] = int(math.log2(node.attrs['div'].values))
             return ret
 
-    def parseNodeCtxt(self,
-                      ctxt: NetworkContext,
-                      node: gs.Node,
-                      channels_first: bool = True) -> Tuple[NetworkContext, bool]:
+    def parse_node_ctxt(self,
+                        ctxt: NetworkContext,
+                        node: gs.Node,
+                        channels_first: bool = True) -> tuple[NetworkContext, bool]:
 
-        newCtxt, ret = super().parseNodeCtxt(ctxt, node, channels_first)
+        new_ctxt, ret = super().parse_node_ctxt(ctxt, node, channels_first)
 
         if ret:
 
             inputs = ['data_in', 'weight', 'mul', 'add']
-            for idx, inputNode in enumerate(node.inputs):
-                self.operatorRepresentation[inputs[idx]] = newCtxt.lookup(inputNode.name).name
+            for idx, input_node in enumerate(node.inputs):
+                self.op_repr[inputs[idx]] = new_ctxt.lookup(input_node.name).name
 
-            if not self.operatorRepresentation['group'] == newCtxt.lookup(
-                    self.operatorRepresentation['weight']).shape[0]:
+            if not self.op_repr['group'] == new_ctxt.lookup(self.op_repr['weight']).shape[0]:
                 return ctxt, False
 
             # if not newCtxt.is_global(self.operatorRepresentation['weight']):
@@ -342,26 +340,26 @@ class PULPDWConv1DParser(RQSConv1DParser):
             # SCHEREMO: Transpose weights to be num filters last
             # newCtxt.globalObjects[self.operatorRepresentation['weight']].values = np.transpose(weight.values, list(range(len(weight.shape)))[1:] + [0])
 
-            return newCtxt, True
+            return new_ctxt, True
 
         return ctxt, False
 
 
 class PULPDWConv2DParser(RQSConv2DParser):
 
-    def __init__(self, noBiasHoisting = True):
-        super().__init__(noBiasHoisting)
+    def __init__(self, no_bias_hoisting = True):
+        super().__init__(no_bias_hoisting)
 
-    def parseNode(self, node: gs.Node) -> (bool):
+    def parse_node(self, node: gs.Node) -> (bool):
 
-        wellFormed = super().parseNode(node)
-        if wellFormed:
+        well_formed = super().parse_node(node)
+        if well_formed:
             ret = all([
                 # Make sure padding is square
                 node.op == 'RequantizedConv',
-                self.operatorRepresentation['pads'][0] == self.operatorRepresentation['pads'][2],
-                self.operatorRepresentation['pads'][1] == self.operatorRepresentation['pads'][3],
-                self.operatorRepresentation['pads'][0] == self.operatorRepresentation['pads'][1],
+                self.op_repr['pads'][0] == self.op_repr['pads'][2],
+                self.op_repr['pads'][1] == self.op_repr['pads'][3],
+                self.op_repr['pads'][0] == self.op_repr['pads'][1],
                 #self.operatorRepresentation['pads'][0] == 0,
                 # Don't support dilations
                 #all([coeff == 1 for coeff in self.operatorRepresentation['dilations']]),
@@ -372,47 +370,46 @@ class PULPDWConv2DParser(RQSConv2DParser):
             ])
 
             if ret:
-                self.operatorRepresentation['dim_kernel_x'] = int(self.operatorRepresentation['kernel_shape'][0])
-                self.operatorRepresentation['dim_kernel_y'] = int(self.operatorRepresentation['kernel_shape'][1])
-                self.operatorRepresentation['dilation_x'] = int(self.operatorRepresentation['dilations'][0])
-                self.operatorRepresentation['dilation_y'] = int(self.operatorRepresentation['dilations'][1])
-                self.operatorRepresentation['padding_y_top'] = int(self.operatorRepresentation['pads'][0])
-                self.operatorRepresentation['padding_x_left'] = int(self.operatorRepresentation['pads'][1])
-                self.operatorRepresentation['padding_y_bottom'] = int(self.operatorRepresentation['pads'][2])
-                self.operatorRepresentation['padding_x_right'] = int(self.operatorRepresentation['pads'][3])
-                self.operatorRepresentation['stride_x'] = int(self.operatorRepresentation['strides'][0])
-                self.operatorRepresentation['stride_y'] = int(self.operatorRepresentation['strides'][1])
+                self.op_repr['dim_kernel_x'] = int(self.op_repr['kernel_shape'][0])
+                self.op_repr['dim_kernel_y'] = int(self.op_repr['kernel_shape'][1])
+                self.op_repr['dilation_x'] = int(self.op_repr['dilations'][0])
+                self.op_repr['dilation_y'] = int(self.op_repr['dilations'][1])
+                self.op_repr['padding_y_top'] = int(self.op_repr['pads'][0])
+                self.op_repr['padding_x_left'] = int(self.op_repr['pads'][1])
+                self.op_repr['padding_y_bottom'] = int(self.op_repr['pads'][2])
+                self.op_repr['padding_x_right'] = int(self.op_repr['pads'][3])
+                self.op_repr['stride_x'] = int(self.op_repr['strides'][0])
+                self.op_repr['stride_y'] = int(self.op_repr['strides'][1])
 
                 if 'n_levels' in node.attrs:
-                    self.operatorRepresentation['n_levels'] = int(node.attrs['n_levels'].values)
+                    self.op_repr['n_levels'] = int(node.attrs['n_levels'].values.item())
                 else:
-                    self.operatorRepresentation['n_levels'] = int(node.attrs['n_levels_out'].values)
-                self.operatorRepresentation['signed'] = int(node.attrs['signed'].values)
-                self.operatorRepresentation['log2D'] = int(math.log2(node.attrs['div'].values))
+                    self.op_repr['n_levels'] = int(node.attrs['n_levels_out'].values.item())
+                self.op_repr['signed'] = int(node.attrs['signed'].values.item())
+                self.op_repr['log2D'] = int(math.log2(node.attrs['div'].values))
 
             return ret
         return False
 
-    def parseNodeCtxt(self,
-                      ctxt: NetworkContext,
-                      node: gs.Node,
-                      channels_first: bool = True) -> Tuple[NetworkContext, bool]:
+    def parse_node_ctxt(self,
+                        ctxt: NetworkContext,
+                        node: gs.Node,
+                        channels_first: bool = True) -> tuple[NetworkContext, bool]:
 
-        newCtxt, ret = super().parseNodeCtxt(ctxt, node)
+        new_ctxt, ret = super().parse_node_ctxt(ctxt, node)
 
         if ret:
 
             inputs = ['data_in', 'weight', 'mul', 'add']
-            for idx, inputNode in enumerate(node.inputs):
-                self.operatorRepresentation[inputs[idx]] = newCtxt.lookup(inputNode.name).name
+            for idx, input_node in enumerate(node.inputs):
+                self.op_repr[inputs[idx]] = new_ctxt.lookup(input_node.name).name
 
-            if not self.operatorRepresentation['group'] == newCtxt.lookup(
-                    self.operatorRepresentation['weight']).shape[0]:
+            if not self.op_repr['group'] == new_ctxt.lookup(self.op_repr['weight']).shape[0]:
                 return ctxt, False
 
-            data_in = newCtxt.lookup(self.operatorRepresentation['data_in'])
-            data_out = newCtxt.lookup(self.operatorRepresentation['data_out'])
-            _ = newCtxt.lookup(self.operatorRepresentation['weight'])
+            data_in = new_ctxt.lookup(self.op_repr['data_in'])
+            data_out = new_ctxt.lookup(self.op_repr['data_out'])
+            _ = new_ctxt.lookup(self.op_repr['weight'])
 
             # if not newCtxt.is_global(self.operatorRepresentation['weight']):
             #     return ctxt, False
@@ -421,65 +418,65 @@ class PULPDWConv2DParser(RQSConv2DParser):
             # newCtxt.globalObjects[self.operatorRepresentation['weight']].values = np.transpose(weight.values, list(range(len(weight.shape)))[1:] + [0])
 
             if channels_first:
-                self.operatorRepresentation['ch_im_in'] = data_in.shape[1]
-                self.operatorRepresentation['dim_im_in_x'] = data_in.shape[2]
-                self.operatorRepresentation['dim_im_in_y'] = data_in.shape[3]
-                self.operatorRepresentation['ch_im_out'] = data_out.shape[1]
-                self.operatorRepresentation['dim_im_out_x'] = data_out.shape[2]
-                self.operatorRepresentation['dim_im_out_y'] = data_out.shape[3]
+                self.op_repr['ch_im_in'] = data_in.shape[1]
+                self.op_repr['dim_im_in_x'] = data_in.shape[2]
+                self.op_repr['dim_im_in_y'] = data_in.shape[3]
+                self.op_repr['ch_im_out'] = data_out.shape[1]
+                self.op_repr['dim_im_out_x'] = data_out.shape[2]
+                self.op_repr['dim_im_out_y'] = data_out.shape[3]
             else:
-                self.operatorRepresentation['ch_im_in'] = data_in.shape[1]
-                self.operatorRepresentation['dim_im_in_x'] = data_in.shape[2]
-                self.operatorRepresentation['dim_im_in_y'] = data_in.shape[3]
-                self.operatorRepresentation['ch_im_out'] = data_out.shape[3]
-                self.operatorRepresentation['dim_im_out_x'] = data_out.shape[1]
-                self.operatorRepresentation['dim_im_out_y'] = data_out.shape[2]
+                self.op_repr['ch_im_in'] = data_in.shape[1]
+                self.op_repr['dim_im_in_x'] = data_in.shape[2]
+                self.op_repr['dim_im_in_y'] = data_in.shape[3]
+                self.op_repr['ch_im_out'] = data_out.shape[3]
+                self.op_repr['dim_im_out_x'] = data_out.shape[1]
+                self.op_repr['dim_im_out_y'] = data_out.shape[2]
 
-            return newCtxt, True
+            return new_ctxt, True
 
         return ctxt, False
 
 
 class PULPConv1DParser(RQSConv1DParser):
 
-    def __init__(self, noBiasHoisting = True):
-        super().__init__(noBiasHoisting)
+    def __init__(self, no_bias_hoisting = True):
+        super().__init__(no_bias_hoisting)
 
-    def parseNode(self, node: gs.Node) -> (bool):
+    def parse_node(self, node: gs.Node) -> (bool):
 
-        wellFormed = super().parseNode(node)
-        if wellFormed:
+        well_formed = super().parse_node(node)
+        if well_formed:
             ret = all([
                 # Make sure padding is square
-                self.operatorRepresentation['group'] == 1,
-                self.operatorRepresentation['pads'][0] == self.operatorRepresentation['pads'][1],
+                self.op_repr['group'] == 1,
+                self.op_repr['pads'][0] == self.op_repr['pads'][1],
                 #self.operatorRepresentation['pads'][0] == 0,
                 # Don't support dilations
                 #all([coeff == 1 for coeff in self.operatorRepresentation['dilations']]),
                 len(node.inputs) == 4,
             ])
 
-            self.operatorRepresentation['dim_kernel_y'] = int(self.operatorRepresentation['kernel_shape'][0])
-            self.operatorRepresentation['dilation_y'] = int(self.operatorRepresentation['dilations'][0])
-            self.operatorRepresentation['padding_y_top'] = int(self.operatorRepresentation['pads'][0])
-            self.operatorRepresentation['padding_y_bottom'] = int(self.operatorRepresentation['pads'][1])
-            self.operatorRepresentation['stride_y'] = int(self.operatorRepresentation['strides'][0])
+            self.op_repr['dim_kernel_y'] = int(self.op_repr['kernel_shape'][0])
+            self.op_repr['dilation_y'] = int(self.op_repr['dilations'][0])
+            self.op_repr['padding_y_top'] = int(self.op_repr['pads'][0])
+            self.op_repr['padding_y_bottom'] = int(self.op_repr['pads'][1])
+            self.op_repr['stride_y'] = int(self.op_repr['strides'][0])
 
             return ret
 
-    def parseNodeCtxt(self,
-                      ctxt: NetworkContext,
-                      node: gs.Node,
-                      channels_first: bool = True) -> Tuple[NetworkContext, bool]:
+    def parse_node_ctxt(self,
+                        ctxt: NetworkContext,
+                        node: gs.Node,
+                        channels_first: bool = True) -> tuple[NetworkContext, bool]:
 
-        newCtxt, ret = super().parseNodeCtxt(ctxt, node, channels_first)
+        new_ctxt, ret = super().parse_node_ctxt(ctxt, node, channels_first)
 
         if ret:
             inputs = ['data_in', 'weight', 'mul', 'add']
-            for idx, inputNode in enumerate(node.inputs):
-                self.operatorRepresentation[inputs[idx]] = ctxt.lookup(inputNode.name).name
+            for idx, input_node in enumerate(node.inputs):
+                self.op_repr[inputs[idx]] = ctxt.lookup(input_node.name).name
 
-            return newCtxt, True
+            return new_ctxt, True
 
         return ctxt, False
 
@@ -487,12 +484,12 @@ class PULPConv1DParser(RQSConv1DParser):
 class PULPGEMMParser(GEMMParser, RQSParserInterface):
 
     def __init__(self):
-        super().__init__(noBiasHoisting = True)
+        super().__init__(no_bias_hoisting = True)
 
-    def parseNode(self, node: gs.Node) -> (bool):
+    def parse_node(self, node: gs.Node) -> (bool):
 
-        ret_rqs = RQSParserInterface.parseNode(self, node)
-        ret_matmul = GEMMParser.parseNode(self, node)
+        ret_rqs = RQSParserInterface.parse_node(self, node)
+        ret_matmul = GEMMParser.parse_node(self, node)
 
         ret = all([
             ret_rqs == True,
@@ -502,23 +499,23 @@ class PULPGEMMParser(GEMMParser, RQSParserInterface):
         ])
 
         if ret:
-            self.operatorRepresentation['shift'] = int(node.attrs['shift'].values)
+            self.op_repr['shift'] = int(node.attrs['shift'].values.item())
 
         return ret
 
-    def parseNodeCtxt(self,
-                      ctxt: NetworkContext,
-                      node: gs.Node,
-                      channels_first: bool = True) -> Tuple[NetworkContext, bool]:
+    def parse_node_ctxt(self,
+                        ctxt: NetworkContext,
+                        node: gs.Node,
+                        channels_first: bool = True) -> tuple[NetworkContext, bool]:
 
-        newCtxt, ret = super().parseNodeCtxt(ctxt, node, channels_first)
+        new_ctxt, ret = super().parse_node_ctxt(ctxt, node, channels_first)
 
         if ret:
             inputs = ['A', 'B', 'C', 'mul']
-            for idx, inputNode in enumerate(node.inputs):
-                self.operatorRepresentation[inputs[idx]] = newCtxt.lookup(inputNode.name).name
+            for idx, input_node in enumerate(node.inputs):
+                self.op_repr[inputs[idx]] = new_ctxt.lookup(input_node.name).name
 
-            return newCtxt, True
+            return new_ctxt, True
 
         else:
             return ctxt, False
@@ -526,64 +523,64 @@ class PULPGEMMParser(GEMMParser, RQSParserInterface):
 
 class PULPMatrixVecParser(PULPGEMMParser):
 
-    def parseNodeCtxt(self,
-                      ctxt: NetworkContext,
-                      node: gs.Node,
-                      channels_first: bool = True) -> Tuple[NetworkContext, bool]:
+    def parse_node_ctxt(self,
+                        ctxt: NetworkContext,
+                        node: gs.Node,
+                        channels_first: bool = True) -> tuple[NetworkContext, bool]:
 
-        newCtxt, ret = super().parseNodeCtxt(ctxt, node, channels_first)
+        new_ctxt, ret = super().parse_node_ctxt(ctxt, node, channels_first)
 
         if not ret:
             return ctxt, False
 
-        if not (self.operatorRepresentation['M'] == 1 and self.operatorRepresentation['batch'] >= 8):
+        if not (self.op_repr['M'] == 1 and self.op_repr['batch'] >= 8):
             return ctxt, False
 
-        return newCtxt, True
+        return new_ctxt, True
 
 
 class PULPTallGEMMParser(PULPGEMMParser):
 
-    def parseNodeCtxt(self,
-                      ctxt: NetworkContext,
-                      node: gs.Node,
-                      channels_first: bool = True) -> Tuple[NetworkContext, bool]:
+    def parse_node_ctxt(self,
+                        ctxt: NetworkContext,
+                        node: gs.Node,
+                        channels_first: bool = True) -> tuple[NetworkContext, bool]:
 
-        newCtxt, ret = super().parseNodeCtxt(ctxt, node, channels_first)
+        new_ctxt, ret = super().parse_node_ctxt(ctxt, node, channels_first)
 
         if not ret:
             return ctxt, False
 
         ret = all([
-            self.operatorRepresentation['batch'] < 8,
-            self.operatorRepresentation['M'] >= 8,
-            self.operatorRepresentation['M'] % 8 < self.operatorRepresentation['O'] % 8,
+            self.op_repr['batch'] < 8,
+            self.op_repr['M'] >= 8,
+            self.op_repr['M'] % 8 < self.op_repr['O'] % 8,
         ])
 
         if not ret:
             return ctxt, False
 
-        return newCtxt, True
+        return new_ctxt, True
 
 
 class PULPReduceMeanParser(ReduceMeanParser):
 
-    def parseNodeCtxt(self,
-                      ctxt: NetworkContext,
-                      node: gs.Node,
-                      channels_first: bool = True) -> Tuple[NetworkContext, bool]:
+    def parse_node_ctxt(self,
+                        ctxt: NetworkContext,
+                        node: gs.Node,
+                        channels_first: bool = True) -> tuple[NetworkContext, bool]:
         # Inherit the generic ReduceMean parsing
-        newCtxt, ret = super().parseNodeCtxt(ctxt, node, channels_first)
+        new_ctxt, ret = super().parse_node_ctxt(ctxt, node, channels_first)
 
         if ret:
             # Add to operator representation the non-reduced dimensions for tiling purposes
-            originalInputShape = newCtxt.lookup(self.operatorRepresentation['data_in']).shape
-            reducedAxes = self.operatorRepresentation['axes']
+            original_input_shape = new_ctxt.lookup(self.op_repr['data_in']).shape
+            reduced_axes = self.op_repr['axes']
 
-            for ax in range(len(originalInputShape)):
-                if ax not in reducedAxes:
-                    self.operatorRepresentation['dim_in_' + str(ax)] = originalInputShape[ax]
+            for ax in range(len(original_input_shape)):
+                if ax not in reduced_axes:
+                    self.op_repr['dim_in_' + str(ax)] = original_input_shape[ax]
 
-            return newCtxt, True
+            return new_ctxt, True
         else:
             return ctxt, False

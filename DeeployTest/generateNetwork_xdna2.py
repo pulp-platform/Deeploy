@@ -17,19 +17,19 @@ import os
 import numpy as np
 import onnx
 import onnx_graphsurgeon as gs
-from testUtils.platformMapping import mapDeployer
+from testUtils.platformMapping import map_deployer
 from testUtils.testRunner import TestGeneratorArgumentParser
 
-from Deeploy.AbstractDataTypes import PointerClass
+from Deeploy.AbstractDataTypes import pointer_class
 from Deeploy.CommonExtensions.DataTypes import bfloat16_t
 from Deeploy.Logging import DEFAULT_LOGGER as log
 from Deeploy.MemoryLevelExtension.MemoryLevels import MemoryHierarchy, MemoryLevel
 from Deeploy.MemoryLevelExtension.NetworkDeployers.MemoryLevelDeployer import MemoryDeployerWrapper
-from Deeploy.Targets.XDNA2.Platform import MemoryXDNA2Platform, XDNA2AIECoreEngine, XDNA2TilingMapping
+from Deeploy.Targets.XDNA2.Platform import MemoryXDNA2Platform, XDNA2AIECoreEngine, xdna2_tiling_mapping
 from Deeploy.TilingExtension.TilerExtension import TilerDeployerWrapper
 
 
-def _tilingScheduler(graph: gs.Graph):
+def _tiling_scheduler(graph: gs.Graph):
     return [[node] for node in graph.nodes]
 
 
@@ -111,7 +111,7 @@ def _generate_xdna2_outputs_header(output_arrays: list) -> str:
     return "\n".join(lines)
 
 
-def generateNetworkXDNA2(args):
+def generate_network_xdna2(args):
     log.debug("Arguments: %s", args)
 
     onnx_graph = onnx.load_model(f'{args.dir}/network.onnx')
@@ -123,8 +123,8 @@ def generateNetworkXDNA2(args):
     test_inputs_f32 = [inputs_npz[x] for x in inputs_npz.files]
     test_outputs_f32 = [outputs_npz[x] for x in outputs_npz.files]
 
-    inputTypes = {}
-    inputOffsets = {}
+    input_types = {}
+    input_offsets = {}
 
     for index, (name, values) in enumerate(zip(inputs_npz.files, test_inputs_f32)):
         if np.prod(values.shape) == 0:
@@ -133,10 +133,10 @@ def generateNetworkXDNA2(args):
         # inferred as float32_t by minimalFloatType, but the XDNA2 kernel
         # requires bfloat16_t inputs.
         # JUNGVI: TODO: Align minimalFloatType to properly handle bf16 and don't force types.
-        inputTypes[f"input_{index}"] = PointerClass(bfloat16_t)
-        inputOffsets[f"input_{index}"] = 0
+        input_types[f"input_{index}"] = pointer_class(bfloat16_t)
+        input_offsets[f"input_{index}"] = 0
 
-    _DEEPLOYSTATEDIR = os.path.join(args.dumpdir, "deeployStates")
+    _deeploy_state_dir = os.path.join(args.dumpdir, "deeployStates")
 
     # JUNGVI: TODO: Extend with the whole NPU array
     # Define memory hierarchy: L1 (AIE core local) and L3 (shared)
@@ -145,33 +145,33 @@ def generateNetworkXDNA2(args):
 
     log.info(f"[XDNA2] Using MemoryXDNA2Platform with L1={l1_size}, L3={l3_size}")
 
-    l1_level = MemoryLevel("L1", neighbourNames = ["L3"], size = l1_size)
-    l3_level = MemoryLevel("L3", neighbourNames = ["L1"], size = l3_size)
+    l1_level = MemoryLevel("L1", neighbour_names = ["L3"], size = l1_size)
+    l3_level = MemoryLevel("L3", neighbour_names = ["L1"], size = l3_size)
     memory_hierarchy = MemoryHierarchy([l1_level, l3_level])
-    memory_hierarchy.setDefaultMemoryLevel("L3")  # Tensors default to L3
+    memory_hierarchy.set_default_memory_level("L3")  # Tensors default to L3
 
     # Create memory-aware platform with AIE core engines
     mem_platform = MemoryXDNA2Platform(
-        memoryHierarchy = memory_hierarchy,
-        defaultTargetMemoryLevel = l1_level,
-        engines = [XDNA2AIECoreEngine(Mapping = XDNA2TilingMapping, preferredMemoryLevel = "L1")])
+        memory_hierarchy = memory_hierarchy,
+        default_target_memory_level = l1_level,
+        engines = [XDNA2AIECoreEngine(mapping = xdna2_tiling_mapping, preferred_memory_level = "L1")])
 
     # Create base deployer with memory platform
-    deployer = mapDeployer(mem_platform,
-                           graph,
-                           inputTypes,
-                           scheduler = _tilingScheduler,
-                           deeployStateDir = _DEEPLOYSTATEDIR,
-                           inputOffsets = inputOffsets)
+    deployer = map_deployer(mem_platform,
+                            graph,
+                            input_types,
+                            scheduler = _tiling_scheduler,
+                            deeploy_state_dir = _deeploy_state_dir,
+                            input_offsets = input_offsets)
 
     # Wrap with MemoryDeployerWrapper (adds memory level annotation)
     deployer = MemoryDeployerWrapper(deployer)
 
     # Wrap with TilerDeployerWrapper (adds tiling)
-    deployer = TilerDeployerWrapper(deployer, workDir = _DEEPLOYSTATEDIR)
+    deployer = TilerDeployerWrapper(deployer, work_dir = _deeploy_state_dir)
 
     # frontEnd() parses the graph; bind() triggers tiling via wrappers
-    deployer.frontEnd()
+    deployer.front_end()
     deployer.bind()
     deployer.prepared = True
     log.info("[XDNA2] Tiling completed, proceeding with MLIR generation")
@@ -180,9 +180,9 @@ def generateNetworkXDNA2(args):
     os.makedirs(args.dumpdir, exist_ok = True)
 
     # Write testinputs.h (raw BF16 bit patterns as uint16_t)
-    testInputStr = _generate_xdna2_inputs_header(test_inputs_f32)
+    test_input_str = _generate_xdna2_inputs_header(test_inputs_f32)
     with open(f'{args.dumpdir}/testinputs.h', 'w') as f:
-        f.write(testInputStr)
+        f.write(test_input_str)
 
     # JUNGVI: TODO: Move this in ONNX4Deeploy
     # Recompute golden outputs from the actual BF16 inputs the hardware will
@@ -196,12 +196,12 @@ def generateNetworkXDNA2(args):
     test_outputs_bf16 = [golden_f32.reshape(arr.shape) for arr in test_outputs_f32]
 
     # Write testoutputs.h (raw BF16 bit patterns as uint16_t)
-    testOutputStr = _generate_xdna2_outputs_header(test_outputs_bf16)
+    test_output_str = _generate_xdna2_outputs_header(test_outputs_bf16)
     with open(f'{args.dumpdir}/testoutputs.h', 'w') as f:
-        f.write(testOutputStr)
+        f.write(test_output_str)
 
     # Write network.mlir
-    mlir_str = deployer.generateMLIR()
+    mlir_str = deployer.generate_mlir()
     with open(f'{args.dumpdir}/network.mlir', 'w') as f:
         f.write(mlir_str)
 
@@ -216,4 +216,4 @@ if __name__ == '__main__':
     if args.platform != 'XDNA2':
         parser.error(f"This script is for the XDNA2 platform. Got: {args.platform}")
 
-    generateNetworkXDNA2(args)
+    generate_network_xdna2(args)
