@@ -16,8 +16,9 @@ def _merge_conv_rq_fun(graph: gs.Graph, match: Match, name: str):
 
     totalShift = 31 - np.log2(rqs.attrs['div'].values)
 
-    add = rqs.inputs[-1].values.astype(np.float64)
-    mul = rqs.inputs[-2].values.astype(np.float64)
+    add, mul = rqs.inputs[-1].values, rqs.inputs[-2].values
+    if add.ndim == 0 and mul.ndim == 0:
+        add, mul = add.astype(np.float64), mul.astype(np.float64)
     rqs.inputs[-1].values = np.round(add / (mul + 1e-3))  # normalize add
 
     # Reweight multiplicators:
@@ -67,8 +68,9 @@ def _merge_gemm_rq_fun(graph: gs.Graph, match: Match, name: str):
 
     totalShift = 31 - np.log2(rqs.attrs['div'].values)
 
-    add = rqs.inputs[-1].values.astype(np.float64)
-    mul = rqs.inputs[-2].values.astype(np.float64)
+    add, mul = rqs.inputs[-1].values, rqs.inputs[-2].values
+    if add.ndim == 0 and mul.ndim == 0:
+        add, mul = add.astype(np.float64), mul.astype(np.float64)
     rqs.inputs[-1].values = np.round(add / (mul + 1e-3))  # normalize add
 
     # Reweight multiplicators:
@@ -85,8 +87,9 @@ def _merge_gemm_rq_fun(graph: gs.Graph, match: Match, name: str):
     # GEMM has add
     if len(list(gemm.inputs)) == 3:
 
-        add = rqs.inputs[2].values.astype(np.float64)
-        mul = rqs.inputs[1].values.astype(np.float64)
+        add, mul = rqs.inputs[2].values, rqs.inputs[1].values
+        if add.ndim == 0 and mul.ndim == 0:
+            add, mul = add.astype(np.float64), mul.astype(np.float64)
         offset = np.round(add / (mul + 1e-3))
         bias = gemm.inputs[2].values
         if offset.ndim == 0 and bias.ndim > 0 and np.issubdtype(bias.dtype, np.floating):
