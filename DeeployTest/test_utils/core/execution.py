@@ -9,6 +9,7 @@ import subprocess
 from pathlib import Path
 
 from deeploy.logging import DEFAULT_LOGGER as log
+from deeploy.plugins import get_platform_plugin
 
 from .config import DeeployTestConfig
 from .output_parser import TestResult, parse_test_output
@@ -84,6 +85,11 @@ def configure_cmake(config: DeeployTestConfig) -> None:
         f"-DTESTNAME={config.test_name}",
         f"-B{config.build_dir}",
     ]
+
+    # Plugin platforms bring their own CMake files
+    plugin = get_platform_plugin(config.platform)
+    if plugin is not None and plugin.cmake_dir is not None:
+        cmd.append(f"-DDEEPLOY_PLATFORM_CMAKE_DIR={plugin.cmake_dir}")
 
     # Add GVSOC_INSTALL_DIR if available
     if config.gvsoc_install_dir:

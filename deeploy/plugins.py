@@ -20,6 +20,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from functools import lru_cache
 from importlib.metadata import EntryPoint, entry_points
+from pathlib import Path
 
 from deeploy.deeploy_types import DeploymentPlatform, NetworkDeployer, TopologyOptimizer
 
@@ -62,6 +63,11 @@ class PlatformPlugin:
         Whether tests must emulate CMSIS requantization to match the
         golden outputs. False only for platforms that implement it
         natively.
+    cmake_dir : Path | None
+        Directory holding the platform's ``platform.cmake``, which the
+        top-level ``CMakeLists.txt`` includes to set the toolchain,
+        call ``project()`` and add the platform's libraries. It may set
+        ``DEEPLOY_PLATFORM_TEST_DIR`` to the test application.
     api_version : int
         Plugin API version the platform was written against.
     """
@@ -74,6 +80,7 @@ class PlatformPlugin:
     default_channels_first: bool
     sign_prop: bool
     emulate_cmsis_requant: bool = True
+    cmake_dir: Path | None = None
     api_version: int = API_VERSION
 
     def handles(self, platform: DeploymentPlatform) -> bool:
