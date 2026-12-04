@@ -23,11 +23,13 @@ message(STATUS "[cMake  ]   FPU                    = " ${FPU})
 message(STATUS "===============================================================================")
 message(STATUS "")
 
+get_filename_component(CORTEXM_DIR ${CMAKE_CURRENT_LIST_DIR} DIRECTORY)
+
 # Test application, added by DeeployTest/CMakeLists.txt
-set(DEEPLOY_PLATFORM_TEST_DIR ${CMAKE_SOURCE_DIR}/DeeployTest/Platforms/QEMU_ARM)
+set(DEEPLOY_PLATFORM_TEST_DIR ${CORTEXM_DIR}/test_app)
 
 add_subdirectory(${CMAKE_SOURCE_DIR}/TargetLibraries/Generic)
-add_subdirectory(${CMAKE_SOURCE_DIR}/TargetLibraries/CMSIS)
+add_subdirectory(${CORTEXM_DIR}/lib ${CMAKE_BINARY_DIR}/cortexm/lib)
 add_subdirectory(${CMAKE_SOURCE_DIR}/DeeployTest)
 
 target_include_directories(deeploycmsis PUBLIC ${CMAKE_SOURCE_DIR}/TargetLibraries/Generic/inc)

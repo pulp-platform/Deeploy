@@ -75,7 +75,7 @@ extend-ignore-names = [
 
 [tool.setuptools.packages.find]
 include = ["deeploy*"]
-exclude = ["DeeployTest*"]
+exclude = ["DeeployTest*", "deeploy.targets.cortexm.third_party*"]
 
 [tool.importlinter]
 root_packages = ["deeploy", "test_utils"]  # scripts in DeeployTest/ are not checked

@@ -14,7 +14,7 @@ target_include_directories(deeploycmsis
 )
 
 # SCHEREMO: CMSIS-NN
-add_subdirectory(third_party/CMSIS-NN)
+add_subdirectory(${CMAKE_CURRENT_LIST_DIR}/../third_party/CMSIS-NN ${CMAKE_BINARY_DIR}/cortexm/cmsis-nn)
 target_compile_options(cmsis-nn
   PRIVATE
   -DARM_MATH_DSP
