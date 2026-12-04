@@ -76,3 +76,12 @@ extend-ignore-names = [
 [tool.setuptools.packages.find]
 include = ["deeploy*"]
 exclude = ["DeeployTest*"]
+
+[tool.importlinter]
+root_packages = ["deeploy", "test_utils"]  # scripts in DeeployTest/ are not checked
+
+[[tool.importlinter.contracts]]
+name = "Only Cortex-M imports Cortex-M"
+type = "protected"
+protected_modules = ["deeploy.targets.cortexm"]
+allowed_importers = ["deeploy.targets.cortexm"]

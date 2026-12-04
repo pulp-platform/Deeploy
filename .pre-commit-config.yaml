@@ -36,6 +36,15 @@ repos:
         stages: [pre-commit, pre-merge-commit, pre-push, manual]
         types: [text]
         exclude_types: [batch, svg, json, markdown]
+      - id: import-linter
+        name: Check Platform Import Boundaries
+        entry: env PYTHONPATH=DeeployTest lint-imports
+        additional_dependencies: ["import-linter==2.17"]
+        language: python
+        language_version: python3.12
+        pass_filenames: false
+        types: [python]
+        stages: [pre-commit, pre-merge-commit, pre-push, manual]
   - repo: https://github.com/google/yapf
     rev: v0.43.0
     hooks:
