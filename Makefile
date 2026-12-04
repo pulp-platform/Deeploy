@@ -54,7 +54,7 @@ SOFTHIER_COMMIT_HASH ?= 99b60c3b367673c05c970e7db60b1e69bdbfaf49
 GVSOC_COMMIT_HASH ?= edfcd8398840ceb1e151711befa06678b05f06a0
 MINIMALLOC_COMMMIT_HASH ?= e9eaf54094025e1c246f9ec231b905f8ef42a29d
 CHIMERA_SDK_COMMIT_HASH ?= b2392f6efcff75c03f4c65eaf3e12104442b22ea
-# chimera-sdk fetches picolibc at `main`; pin it (picolibc 9df5a9c0bc hangs PULP clang 15 on mktemp.c)
+# chimera-sdk fetches picolibc at `main`. Here, we pin it for reproducible image builds
 CHIMERA_PICOLIBC_TAG ?= 1.8.12
 XTL_VERSION ?= 0.7.5
 XSIMD_VERSION ?= 13.2.0

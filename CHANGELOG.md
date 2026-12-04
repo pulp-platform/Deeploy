@@ -28,6 +28,7 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - Add support for the X-HEEP platform [#200](https://github.com/pulp-platform/Deeploy/pull/200)
 - Add support for Operators for Generic target needed in MAGIA (again) [#195]( https://github.com/pulp-platform/Deeploy/pull/195)
 - REFACTOR: Break PULPOpen ↔ GAP9 cycle and core → Generic import [#224](https://github.com/pulp-platform/Deeploy/pull/224)
+- Remove the Chimera CI image workarounds [#231](https://github.com/pulp-platform/Deeploy/pull/231)
 - Make tiled code generation deterministic [#228](https://github.com/pulp-platform/Deeploy/pull/228)
 - Ubuntu 24.04, Python 3.12 and clang 20 toolchain [#225](https://github.com/pulp-platform/Deeploy/pull/225)
 
@@ -140,8 +141,7 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - Fix `ConvTranspose` layer: output buffer shape computation.
 - `--cores` is now applied to GAP9 cluster engines (previously GAP9 always used the default 8 cores)
 - GAP9 tests (pytest and `deeployRunner_*gap9.py`) now pass `--cores` to the code generator, so the generated code and the C build (`NUM_CORES`) agree on the core count. Without it, FP32 Conv im2col buffers were sized for 1 core while 8 cores ran.
-- Pin the picolibc version used by chimera-sdk (`CHIMERA_PICOLIBC_TAG`, default `1.8.12`). chimera-sdk fetches picolibc at `main`, where `mktemp.c` (picolibc 9df5a9c0bc) makes PULP clang 15 hang. The Chimera CI applies the pin to the current image until it is rebuilt.
-- Chimera CI: force `http.version HTTP/1.1` for git, since git 2.34 / libcurl 7.81 in the image get a 401 from GitHub over HTTP/2.
+- Pin the picolibc version used by chimera-sdk (`CHIMERA_PICOLIBC_TAG`, default `1.8.12`) to keep image builds reproducible.
 - Tiled code generation is now reproducible, independent of `PYTHONHASHSEED`: the DMA futures are kept in insertion order and the live tensors are sorted by name.
 - Code that clang 20 rejects or miscompiles: missing prototypes and includes (Snitch, Chimera, Siracusa), `volatile` completion flag in the MemPool test harness, Snitch timer arrays no longer placed in the undefined `.l1` section, Reshape assignment executed on all cores, Snitch FPU fence at the end of compute-core code
 - Image builds on Ubuntu 24.04 / Python 3.12: QEMU built with `--disable-werror` (GCC 13 warnings), `torch==2.1` dropped from the Snitch requirements (no Python 3.12 build, unused by Deeploy), pip's own `packaging` installed over the apt copy, and `numpy<2`/`pandas<3` kept in the GVSoC requirements install (pandas 3 needs numpy 2)
