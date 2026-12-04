@@ -72,6 +72,12 @@ exclude = ["DeeployTest*"]
 root_packages = ["deeploy", "test_utils"]  # scripts in DeeployTest/ are not checked
 
 [[tool.importlinter.contracts]]
+name = "Only Cortex-M imports Cortex-M"
+type = "protected"
+protected_modules = ["deeploy.targets.cortexm"]
+allowed_importers = ["deeploy.targets.cortexm", "test_utils.platform_plugins"]
+
+[[tool.importlinter.contracts]]
 name = "Tier 1 never imports deeploy.stdlib"
 type = "forbidden"
 source_modules = [
@@ -85,6 +91,7 @@ source_modules = [
   "deeploy.memory_hierarchy",
   "deeploy.futures",
   "deeploy.engines",
+  "deeploy.plugins",
   "deeploy.logging",
 ]
 forbidden_modules = ["deeploy.stdlib"]
