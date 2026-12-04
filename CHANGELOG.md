@@ -29,6 +29,7 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - Add support for Operators for Generic target needed in MAGIA (again) [#195]( https://github.com/pulp-platform/Deeploy/pull/195)
 - REFACTOR: Break PULPOpen ↔ GAP9 cycle and core → Generic import [#224](https://github.com/pulp-platform/Deeploy/pull/224)
 - Make tiled code generation deterministic [#228](https://github.com/pulp-platform/Deeploy/pull/228)
+- Ubuntu 24.04, Python 3.12 and clang 20 toolchain [#225](https://github.com/pulp-platform/Deeploy/pull/225)
 
 ### Added
 - tests for Regular and DW Conv2D with 3x3 kernel
@@ -64,6 +65,9 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - Kernel tests `Kernels/FP32/BatchNorm/{ChannelsFirst,ChannelsLast,NonDefaultEpsilon}` and `Kernels/FP32/Conv/Transpose_2D`, and unit tests `test_mul_layer.py` and `test_reduce_log_sum_exp_parser.py`
 - Siracusa L3-tiled kernel tests `Kernels/FP32/Slice/{StartStep2,NegativeStep}` (input larger than L2, non-zero starts on tiled axes, strided and reversed slices)
 - Siracusa tiled Pad2D kernel tests `Kernels/FP32/Pad2D/PaddingTail` and `Kernels/Integer/Pad/PaddingTail_2D` (L1 budgets that leave a tail tile made only of bottom padding) and the L3-tiled `Kernels/FP32/Pad2D/L3`
+- `cmake/clang_resource_dir.cmake`: toolchain files find compiler-rt with `clang -print-resource-dir` instead of a hard-coded `lib/clang/15.0.0` path
+- `.dockerignore`: allow-list of the files the Dockerfiles copy, so local image builds match CI
+- `toolchain/softhier_gvsoc_core.patch` (temporary): replaces `pkg_resources`, which Python 3.12 environments no longer provide, with the standard library in the SoftHier GVSoC fork's `core/models/reggen`
 
 ### Changed
 - Refactor the topology optimization pass `NeurekaReshapePointwiseConvolutionPass` and Neureka's Tile constraints
@@ -97,6 +101,12 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - Add `pre-commit` to `requirements-dev.txt` and run the reuse hook serially
 - `GAP9ClusterEngine` now subclasses `PULPClusterEngine`, so `PULPDeployer` no longer imports from the GAP9 target (removes the PULPOpen ↔ GAP9 import cycle)
 - Move `UntiledTileConstraint` from `Deeploy.Targets.Generic.TileConstraints` to `Deeploy.TilingExtension`, so core no longer imports from `Deeploy.Targets`
+- Docker images on Ubuntu 24.04 (toolchain, Deeploy, GAP9 and X-HEEP), with Bender's Ubuntu 24.04 build and `PIP_BREAK_SYSTEM_PACKAGES=1`
+- Cortex-M emulation uses Ubuntu's `qemu-system-arm` (QEMU 8.2) instead of a source build of QEMU 6.1
+- Python 3.12 is the minimum version (`requires-python >= 3.12`); CI lint and docs run on 3.12
+- LLVM toolchain: clang 15 → clang 20.1.8 (`albsposito/llvm-project` `port/20` @ `2dcfd2de`, from #216), selectable with `LLVM_REPO`, built with `LLVM_DISABLE_ASSEMBLY_FILES=ON`
+- LLVM toolchain files for clang 20 (chimera, cmsis, mempool, snitch, pulp): compiler-rt linked explicitly, `-nostartfiles` where the runtime provides the startup code, the MemPool scheduler option renamed in LLVM 19, and GlobalMerge disabled for MemPool
+- Pin the SoftHier GVSoC fork (`SOFTHIER_COMMIT_HASH`, previously unpinned) to the current `bowwang-dev/softhier-deeploy` head
 
 ### Fixed
 - Reject non-finite outputs in the PULPOpen/Siracusa floating-point test comparison.
@@ -133,6 +143,8 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - Pin the picolibc version used by chimera-sdk (`CHIMERA_PICOLIBC_TAG`, default `1.8.12`). chimera-sdk fetches picolibc at `main`, where `mktemp.c` (picolibc 9df5a9c0bc) makes PULP clang 15 hang. The Chimera CI applies the pin to the current image until it is rebuilt.
 - Chimera CI: force `http.version HTTP/1.1` for git, since git 2.34 / libcurl 7.81 in the image get a 401 from GitHub over HTTP/2.
 - Tiled code generation is now reproducible, independent of `PYTHONHASHSEED`: the DMA futures are kept in insertion order and the live tensors are sorted by name.
+- Code that clang 20 rejects or miscompiles: missing prototypes and includes (Snitch, Chimera, Siracusa), `volatile` completion flag in the MemPool test harness, Snitch timer arrays no longer placed in the undefined `.l1` section, Reshape assignment executed on all cores, Snitch FPU fence at the end of compute-core code
+- Image builds on Ubuntu 24.04 / Python 3.12: QEMU built with `--disable-werror` (GCC 13 warnings), `torch==2.1` dropped from the Snitch requirements (no Python 3.12 build, unused by Deeploy), pip's own `packaging` installed over the apt copy, and `numpy<2`/`pandas<3` kept in the GVSoC requirements install (pandas 3 needs numpy 2)
 
 ### Removed
 - removed experimental `enable3x3` flag, from Neureka Engine. Now, 3x3 mode is enabled by default.

@@ -1,0 +1,82 @@
+diff --git a/models/reggen/gen_dv.py b/models/reggen/gen_dv.py
+--- a/models/reggen/gen_dv.py
++++ b/models/reggen/gen_dv.py
+@@ -11,7 +11,6 @@
+
+ from mako import exceptions  # type: ignore
+ from mako.lookup import TemplateLookup  # type: ignore
+-from pkg_resources import resource_filename
+
+ from .ip_block import IpBlock
+ from .register import Register
+@@ -74,7 +73,7 @@
+ def gen_dv(block: IpBlock, dv_base_prefix: str, outdir: str) -> int:
+     '''Generate DV files for an IpBlock'''
+
+-    lookup = TemplateLookup(directories=[resource_filename('reggen', '.')])
++    lookup = TemplateLookup(directories=[os.path.join(os.path.dirname(os.path.abspath(__file__)), '.')])
+     uvm_reg_tpl = lookup.get_template('uvm_reg.sv.tpl')
+
+     # Generate the RAL package(s). For a device interface with no name we
+diff --git a/models/reggen/gen_fpv.py b/models/reggen/gen_fpv.py
+--- a/models/reggen/gen_fpv.py
++++ b/models/reggen/gen_fpv.py
+@@ -12,7 +12,6 @@
+ import yaml
+ from mako import exceptions
+ from mako.template import Template
+-from pkg_resources import resource_filename
+
+ from .ip_block import IpBlock
+
+@@ -20,7 +19,7 @@
+ def gen_fpv(block: IpBlock, outdir):
+     # Read Register templates
+     fpv_csr_tpl = Template(
+-        filename=resource_filename('reggen', 'fpv_csr.sv.tpl'))
++        filename=os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fpv_csr.sv.tpl'))
+
+     # Generate a module with CSR assertions for each device interface. For a
+     # device interface with no name, we generate <block>_csr_assert_fpv. For a
+diff --git a/models/reggen/gen_rtl.py b/models/reggen/gen_rtl.py
+--- a/models/reggen/gen_rtl.py
++++ b/models/reggen/gen_rtl.py
+@@ -9,7 +9,6 @@
+
+ from mako import exceptions  # type: ignore
+ from mako.template import Template  # type: ignore
+-from pkg_resources import resource_filename
+
+ from .ip_block import IpBlock
+ from .multi_register import MultiRegister
+@@ -93,9 +92,9 @@
+ def gen_rtl(block: IpBlock, outdir: str) -> int:
+     # Read Register templates
+     reg_top_tpl = Template(
+-        filename=resource_filename('reggen', 'reg_top.sv.tpl'))
++        filename=os.path.join(os.path.dirname(os.path.abspath(__file__)), 'reg_top.sv.tpl'))
+     reg_pkg_tpl = Template(
+-        filename=resource_filename('reggen', 'reg_pkg.sv.tpl'))
++        filename=os.path.join(os.path.dirname(os.path.abspath(__file__)), 'reg_pkg.sv.tpl'))
+
+     # Generate <block>_reg_pkg.sv
+     #
+diff --git a/models/reggen/version.py b/models/reggen/version.py
+--- a/models/reggen/version.py
++++ b/models/reggen/version.py
+@@ -7,7 +7,7 @@
+ import subprocess
+ import sys
+
+-import pkg_resources  # part of setuptools
++import importlib.metadata
+
+
+ def show_and_exit(clitool, packages):
+@@ -20,5 +20,5 @@
+         ver = 'not found (not in Git repository?)'
+     sys.stderr.write(clitool + " Git version " + ver + '\n')
+     for p in packages:
+-        sys.stderr.write(p + ' ' + pkg_resources.require(p)[0].version + '\n')
++        sys.stderr.write(p + ' ' + importlib.metadata.version(p) + '\n')
+     exit(0)

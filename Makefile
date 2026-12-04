@@ -11,12 +11,13 @@ DEEPLOY_INSTALL_DIR           ?= ${ROOT_DIR}/${INSTALL_PREFIX}
 TOOLCHAIN_DIR         := ${ROOT_DIR}/toolchain
 
 LLVM_INSTALL_DIR      ?= ${DEEPLOY_INSTALL_DIR}/llvm
-LLVM_CLANG_RT_ARM      ?= ${LLVM_INSTALL_DIR}/lib/clang/15.0.0/lib/baremetal/libclang_rt.builtins-armv7m.a
-LLVM_CLANG_RT_RISCV_RV32IMAFD      ?= ${LLVM_INSTALL_DIR}/lib/clang/15.0.0/lib/baremetal/rv32imafd/libclang_rt.builtins-riscv32.a
-LLVM_CLANG_RT_RISCV_RV32IMC      ?= ${LLVM_INSTALL_DIR}/lib/clang/15.0.0/lib/baremetal/rv32imc/libclang_rt.builtins-riscv32.a
-LLVM_CLANG_RT_RISCV_RV32IMA		 ?= ${LLVM_INSTALL_DIR}/lib/clang/15.0.0/lib/baremetal/rv32ima/libclang_rt.builtins-riscv32.a
-LLVM_CLANG_RT_RISCV_RV32IM      ?= ${LLVM_INSTALL_DIR}/lib/clang/15.0.0/lib/baremetal/rv32im/libclang_rt.builtins-riscv32.a
-LLVM_CLANG_RT_RISCV_RV32IMF      ?= ${LLVM_INSTALL_DIR}/lib/clang/15.0.0/lib/baremetal/rv32imf/libclang_rt.builtins-riscv32.a
+LLVM_CLANG_RT_DIR ?= ${LLVM_INSTALL_DIR}/lib/clang/20
+LLVM_CLANG_RT_ARM             ?= ${LLVM_CLANG_RT_DIR}/lib/baremetal/libclang_rt.builtins-armv7m.a
+LLVM_CLANG_RT_RISCV_RV32IMAFD ?= ${LLVM_CLANG_RT_DIR}/lib/baremetal/rv32imafd/libclang_rt.builtins-riscv32.a
+LLVM_CLANG_RT_RISCV_RV32IMC   ?= ${LLVM_CLANG_RT_DIR}/lib/baremetal/rv32imc/libclang_rt.builtins-riscv32.a
+LLVM_CLANG_RT_RISCV_RV32IMA   ?= ${LLVM_CLANG_RT_DIR}/lib/baremetal/rv32ima/libclang_rt.builtins-riscv32.a
+LLVM_CLANG_RT_RISCV_RV32IM    ?= ${LLVM_CLANG_RT_DIR}/lib/baremetal/rv32im/libclang_rt.builtins-riscv32.a
+LLVM_CLANG_RT_RISCV_RV32IMF   ?= ${LLVM_CLANG_RT_DIR}/lib/baremetal/rv32imf/libclang_rt.builtins-riscv32.a
 PICOLIBC_ARM_INSTALL_DIR      ?= ${LLVM_INSTALL_DIR}/picolibc/arm
 PICOLIBC_RV32IM_INSTALL_DIR      ?= ${LLVM_INSTALL_DIR}/picolibc/riscv/rv32im
 PICOLIBC_RV32IMC_INSTALL_DIR      ?= ${LLVM_INSTALL_DIR}/picolibc/riscv/rv32imc
@@ -30,7 +31,6 @@ GAP_RISCV_GCC_INSTALL_DIR ?= ${GCC_INSTALL_DIR}/gap9
 CHIMERA_SDK_INSTALL_DIR ?= ${DEEPLOY_INSTALL_DIR}/chimera-sdk
 PULP_SDK_INSTALL_DIR ?= ${DEEPLOY_INSTALL_DIR}/pulp-sdk
 SNITCH_INSTALL_DIR ?= ${DEEPLOY_INSTALL_DIR}/snitch_cluster
-QEMU_INSTALL_DIR ?= ${DEEPLOY_INSTALL_DIR}/qemu
 BANSHEE_INSTALL_DIR ?= ${DEEPLOY_INSTALL_DIR}/banshee
 MEMPOOL_INSTALL_DIR ?= ${DEEPLOY_INSTALL_DIR}/mempool
 GVSOC_INSTALL_DIR ?= ${DEEPLOY_INSTALL_DIR}/gvsoc
@@ -43,12 +43,14 @@ GAP9_SDK_INSTALL_DIR ?= ${DEEPLOY_INSTALL_DIR}/gap9-sdk
 
 CMAKE ?= cmake
 
-LLVM_COMMIT_HASH ?= 1ccb97ef1789b8c574e3fcab0de674e11b189b96
+LLVM_REPO ?= https://github.com/albsposito/llvm-project.git
+LLVM_COMMIT_HASH ?= 2dcfd2de54d93d239bde88dd0a57fce15396810e
 PICOLIBC_COMMIT_HASH ?= 31ff1b3601b379e4cab63837f253f59729ce1fef
 PULP_SDK_COMMIT_HASH ?= 7f4f22516157a1b7c55bcbbc72ca81326180b3b4
 MEMPOOL_COMMIT_HASH ?= affd45d94e05e375a6966af6a762deeb182a7bd6
 SNITCH_COMMIT_HASH ?= e02cc9e3f24b92d4607455d5345caba3eb6273b2
-SOFTHIER_COMMIT_HASH ?= 0       # bowwang: to be updated
+# Head of the bowwang-dev/softhier-deeploy branch (2026-07-31); pinned so toolchain/softhier_gvsoc_core.patch applies.
+SOFTHIER_COMMIT_HASH ?= 99b60c3b367673c05c970e7db60b1e69bdbfaf49
 GVSOC_COMMIT_HASH ?= edfcd8398840ceb1e151711befa06678b05f06a0
 MINIMALLOC_COMMMIT_HASH ?= e9eaf54094025e1c246f9ec231b905f8ef42a29d
 CHIMERA_SDK_COMMIT_HASH ?= b2392f6efcff75c03f4c65eaf3e12104442b22ea
@@ -101,7 +103,7 @@ echo-bash:
 	@echo "export LLVM_INSTALL_DIR=${LLVM_INSTALL_DIR}"
 	@echo "export MEMPOOL_HOME=${MEMPOOL_INSTALL_DIR}"
 	@echo "export CMAKE=$$(which cmake)"
-	@echo "export PATH=${QEMU_INSTALL_DIR}/bin:${BANSHEE_INSTALL_DIR}:\$$PATH"
+	@echo "export PATH=${BANSHEE_INSTALL_DIR}:\$$PATH"
 	@echo "export PATH=~/.cargo/bin:\$$PATH"
 	@echo ""
 	@echo "Additionally you need to source the following script:"
@@ -110,13 +112,13 @@ echo-bash:
 
 toolchain: llvm llvm-compiler-rt-riscv llvm-compiler-rt-arm picolibc-arm picolibc-riscv
 
-emulators: snitch_runtime pulp-sdk qemu banshee mempool
+emulators: snitch_runtime pulp-sdk banshee mempool
 
 ${TOOLCHAIN_DIR}/llvm-project:
 	cd ${TOOLCHAIN_DIR} && \
 	git init llvm-project && \
 	cd ${TOOLCHAIN_DIR}/llvm-project && \
-	git remote add origin https://github.com/pulp-platform/llvm-project.git && \
+	git remote add origin ${LLVM_REPO} && \
 	git fetch --depth=1 origin ${LLVM_COMMIT_HASH} && \
 	git checkout ${LLVM_COMMIT_HASH} && \
 	git submodule update --init --recursive
@@ -133,6 +135,7 @@ ${LLVM_INSTALL_DIR}: ${TOOLCHAIN_DIR}/llvm-project
 	-DLLVM_ENABLE_TERMINFO="0" \
 	-DLLVM_OPTIMIZED_TABLEGEN=ON \
 	-DLLVM_PARALLEL_LINK_JOBS=2 \
+	-DLLVM_DISABLE_ASSEMBLY_FILES=ON \
 	-DCMAKE_BUILD_TYPE=Release \
 	-DCMAKE_C_COMPILER_LAUNCHER=ccache \
 	-DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
@@ -150,7 +153,7 @@ ${LLVM_CLANG_RT_RISCV_RV32IM}: ${TOOLCHAIN_DIR}/llvm-project
 	-DCMAKE_C_COMPILER_WORKS=1 \
 	-DCMAKE_CXX_COMPILER_WORKS=1 \
 	-DCMAKE_AR=${LLVM_INSTALL_DIR}/bin/llvm-ar \
-	-DCMAKE_INSTALL_PREFIX=${LLVM_INSTALL_DIR}/lib/clang/15.0.0 \
+	-DCMAKE_INSTALL_PREFIX=${LLVM_CLANG_RT_DIR} \
 	-DCMAKE_ASM_COMPILER_TARGET="riscv32-unknown-elf" \
 	-DCMAKE_C_COMPILER=${LLVM_INSTALL_DIR}/bin/clang \
 	-DCMAKE_ASM_COMPILER=${LLVM_INSTALL_DIR}/bin/clang \
@@ -182,7 +185,7 @@ ${LLVM_CLANG_RT_RISCV_RV32IMA}: ${TOOLCHAIN_DIR}/llvm-project
 	-DCMAKE_C_COMPILER_WORKS=1 \
 	-DCMAKE_CXX_COMPILER_WORKS=1 \
 	-DCMAKE_AR=${LLVM_INSTALL_DIR}/bin/llvm-ar \
-	-DCMAKE_INSTALL_PREFIX=${LLVM_INSTALL_DIR}/lib/clang/15.0.0 \
+	-DCMAKE_INSTALL_PREFIX=${LLVM_CLANG_RT_DIR} \
 	-DCMAKE_ASM_COMPILER_TARGET="riscv32-unknown-elf" \
 	-DCMAKE_C_COMPILER=${LLVM_INSTALL_DIR}/bin/clang \
 	-DCMAKE_ASM_COMPILER=${LLVM_INSTALL_DIR}/bin/clang \
@@ -214,7 +217,7 @@ ${LLVM_CLANG_RT_RISCV_RV32IMC}: ${TOOLCHAIN_DIR}/llvm-project
 	-DCMAKE_C_COMPILER_WORKS=1 \
 	-DCMAKE_CXX_COMPILER_WORKS=1 \
 	-DCMAKE_AR=${LLVM_INSTALL_DIR}/bin/llvm-ar \
-	-DCMAKE_INSTALL_PREFIX=${LLVM_INSTALL_DIR}/lib/clang/15.0.0 \
+	-DCMAKE_INSTALL_PREFIX=${LLVM_CLANG_RT_DIR} \
 	-DCMAKE_ASM_COMPILER_TARGET="riscv32-unknown-elf" \
 	-DCMAKE_C_COMPILER=${LLVM_INSTALL_DIR}/bin/clang \
 	-DCMAKE_ASM_COMPILER=${LLVM_INSTALL_DIR}/bin/clang \
@@ -246,7 +249,7 @@ ${LLVM_CLANG_RT_RISCV_RV32IMAFD}: ${TOOLCHAIN_DIR}/llvm-project
 	-DCMAKE_C_COMPILER_WORKS=1 \
 	-DCMAKE_CXX_COMPILER_WORKS=1 \
 	-DCMAKE_AR=${LLVM_INSTALL_DIR}/bin/llvm-ar \
-	-DCMAKE_INSTALL_PREFIX=${LLVM_INSTALL_DIR}/lib/clang/15.0.0 \
+	-DCMAKE_INSTALL_PREFIX=${LLVM_CLANG_RT_DIR} \
 	-DCMAKE_ASM_COMPILER_TARGET="riscv32-unknown-elf" \
 	-DCMAKE_C_COMPILER=${LLVM_INSTALL_DIR}/bin/clang \
 	-DCMAKE_ASM_COMPILER=${LLVM_INSTALL_DIR}/bin/clang \
@@ -279,7 +282,7 @@ ${LLVM_CLANG_RT_RISCV_RV32IMF}: ${TOOLCHAIN_DIR}/llvm-project
 	-DCMAKE_C_COMPILER_WORKS=1 \
 	-DCMAKE_CXX_COMPILER_WORKS=1 \
 	-DCMAKE_AR=${LLVM_INSTALL_DIR}/bin/llvm-ar \
-	-DCMAKE_INSTALL_PREFIX=${LLVM_INSTALL_DIR}/lib/clang/15.0.0 \
+	-DCMAKE_INSTALL_PREFIX=${LLVM_CLANG_RT_DIR} \
 	-DCMAKE_ASM_COMPILER_TARGET="riscv32-unknown-elf" \
 	-DCMAKE_C_COMPILER=${LLVM_INSTALL_DIR}/bin/clang \
 	-DCMAKE_ASM_COMPILER=${LLVM_INSTALL_DIR}/bin/clang \
@@ -314,7 +317,7 @@ ${LLVM_CLANG_RT_ARM}: ${TOOLCHAIN_DIR}/llvm-project
 	-DCMAKE_C_COMPILER_WORKS=1 \
 	-DCMAKE_CXX_COMPILER_WORKS=1 \
 	-DCMAKE_AR=${LLVM_INSTALL_DIR}/bin/llvm-ar \
-	-DCMAKE_INSTALL_PREFIX=${LLVM_INSTALL_DIR}/lib/clang/15.0.0 \
+	-DCMAKE_INSTALL_PREFIX=${LLVM_CLANG_RT_DIR} \
 	-DCMAKE_ASM_COMPILER_TARGET="armv7m-none-eabi" \
 	-DCMAKE_C_COMPILER=${LLVM_INSTALL_DIR}/bin/clang \
 	-DCMAKE_ASM_COMPILER=${LLVM_INSTALL_DIR}/bin/clang \
@@ -482,6 +485,9 @@ ${TOOLCHAIN_DIR}/softhier:
 	cd ${TOOLCHAIN_DIR} && \
 	git clone https://github.com/gvsoc/gvsoc.git -b bowwang-dev/softhier-deeploy softhier && \
 	cd ${TOOLCHAIN_DIR}/softhier && \
+	git checkout ${SOFTHIER_COMMIT_HASH} && \
+	git submodule update --init --recursive && \
+	git -C core apply ${TOOLCHAIN_DIR}/softhier_gvsoc_core.patch && \
 	rm ${TOOLCHAIN_DIR}/softhier/soft_hier/flex_cluster_sdk/runtime/flex_memory.ld && \
 	rm ${TOOLCHAIN_DIR}/softhier/soft_hier/flex_cluster_sdk/runtime/include/flex_alloc.h && \
 	rm ${TOOLCHAIN_DIR}/softhier/soft_hier/flex_cluster_sdk/runtime/include/flex_runtime.h && \
@@ -529,20 +535,6 @@ ${XTENSOR_INSTALL_DIR}: ${XTL_INSTALL_DIR}
 	make install
 
 xtensor: ${XTENSOR_INSTALL_DIR} ${XSIMD_INSTALL_DIR}
-
-${TOOLCHAIN_DIR}/qemu:
-	cd ${TOOLCHAIN_DIR} && \
-	git clone https://github.com/qemu/qemu.git --depth 1 -b stable-6.1
-
-${QEMU_INSTALL_DIR}: ${TOOLCHAIN_DIR}/qemu
-	cd ${TOOLCHAIN_DIR}/qemu/ && \
-	mkdir -p build && cd build && \
-	../configure --target-list=arm-softmmu,arm-linux-user,riscv32-softmmu,riscv32-linux-user \
-	--prefix=${QEMU_INSTALL_DIR} && \
-	make -j && \
-	make install
-
-qemu: ${QEMU_INSTALL_DIR}
 
 ${BANSHEE_INSTALL_DIR}:
 	export LLVM_SYS_150_PREFIX=${LLVM_INSTALL_DIR} && \

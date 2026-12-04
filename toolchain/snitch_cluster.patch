@@ -99,6 +99,14 @@ index d363059..4a84955 100644
  RISCV_LDFLAGS += -L$(LLVM_BINROOT)/../lib/clang/$(LLVM_VER)/lib/
  RISCV_LDFLAGS += -lclang_rt.builtins-riscv32
 +RISCV_LDFLAGS += -isystem ${LLVM_INSTALL_DIR}/picolibc/riscv/rv32imafd/include
- 
+
  # Archiver flags
  RISCV_ARFLAGS = rcs
+diff --git a/sw/dnn/requirements.txt b/sw/dnn/requirements.txt
+--- a/sw/dnn/requirements.txt
++++ b/sw/dnn/requirements.txt
+@@ -4,4 +4,3 @@
+
+ numpy
+-torch==2.1
+ json5

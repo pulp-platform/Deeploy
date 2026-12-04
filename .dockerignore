@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: 2026 ETH Zurich and University of Bologna
+#
+# SPDX-License-Identifier: Apache-2.0
+
+# Used as an allow-list: `*` ignores everything, and each `!` line
+# below brings back one path that a Container/Dockerfile.* COPYs.
+# This keeps local files, such as the toolchain clones in toolchain/,
+# out of the build context. When a Dockerfile COPYs a new path, add a
+# `!` line for it here.
+*
+!Makefile
+!pyproject.toml
+!requirements-dev.txt
+!requirements-xdna.txt
+!toolchain/*.patch
+!toolchain/*.txt
+!Container/.zshrc
+!Container/gap9-*.patch
+!scripts/gap9-build_sdk.sh

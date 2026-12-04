@@ -41,5 +41,5 @@ class _ReshapeTemplate(NodeTemplate):
 
 referenceTemplate = _ReshapeTemplate("""
 // Reshape (Name: ${nodeName}, Op: ${nodeOp})
-SINGLE_CORE ${data_out} = ${data_in};
+${data_out} = ${data_in};
 """)
