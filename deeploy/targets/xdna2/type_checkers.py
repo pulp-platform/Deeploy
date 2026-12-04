@@ -1,0 +1,27 @@
+# SPDX-FileCopyrightText: 2025 ETH Zurich and University of Bologna
+#
+# SPDX-License-Identifier: Apache-2.0
+
+from collections.abc import Sequence
+
+from deeploy.abstract_data_types import Pointer
+from deeploy.common.type_checkers.sign_prop_type_checker import SignPropTypeChecker
+from deeploy.deeploy_types import OperatorRepresentation, VariableBuffer
+
+
+class XDNA2AddChecker(SignPropTypeChecker):
+    """Type checker for BF16 elementwise Add on XDNA2.
+
+    Both inputs and the output are bfloat16_t pointers.
+    """
+
+    def __init__(self, input_types: Sequence[type[Pointer]], output_types: Sequence[type[Pointer]]):
+        super().__init__(input_types, output_types)
+
+    def _infer_num_levels(self, inputs: list[VariableBuffer], op_repr: OperatorRepresentation) -> list[int] | None:
+        # Float types do not have a meaningful nLevels — return 1 as a neutral value.
+        return [1]
+
+    def _infer_signedness(self, inputs: list[VariableBuffer], op_repr: OperatorRepresentation) -> list[bool] | None:
+        # BF16 is a signed floating-point type.
+        return [True]

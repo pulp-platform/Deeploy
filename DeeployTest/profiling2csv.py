@@ -7,26 +7,26 @@ import csv
 import dataclasses
 
 from prettytable import PrettyTable
-from testUtils.ProfilingTraceParser import LayerProfiling, ProfilingTraceParser
+from test_utils.profiling_trace_parser import LayerProfiling, ProfilingTraceParser
 
 
 @dataclasses.dataclass
 class LayerInfo:
     name: str
-    bufferingMode: str
+    buffering_mode: str
     ops: int
-    totalKernelCycles: int
-    totalInputDmaCycles: int
-    totalOutputDmaCycles: int
+    total_kernel_cycles: int
+    total_input_dma_cycles: int
+    total_output_dma_cycles: int
 
 
-def layerInfoFromProfiling(name: str, profiling: LayerProfiling) -> LayerInfo:
+def layer_info_from_profiling(name: str, profiling: LayerProfiling) -> LayerInfo:
     return LayerInfo(name = name,
-                     bufferingMode = profiling.bufferingMode,
+                     buffering_mode = profiling.buffering_mode,
                      ops = profiling.ops,
-                     totalKernelCycles = sum(profiling.kernelCycles),
-                     totalInputDmaCycles = sum(profiling.inputDmaCycles),
-                     totalOutputDmaCycles = sum(profiling.outputDmaCycles))
+                     total_kernel_cycles = sum(profiling.kernel_cycles),
+                     total_input_dma_cycles = sum(profiling.input_dma_cycles),
+                     total_output_dma_cycles = sum(profiling.output_dma_cycles))
 
 
 if __name__ == "__main__":
@@ -43,23 +43,23 @@ if __name__ == "__main__":
                         help = 'Print a table of the profiled results.')
     args = parser.parse_args()
 
-    profilingParser = ProfilingTraceParser()
+    profiling_parser = ProfilingTraceParser()
 
     with open(args.trace_path, "r") as f:
-        layerProfilings = profilingParser.parse(f.read())
+        layer_profilings = profiling_parser.parse(f.read())
 
     fieldnames = [field.name for field in dataclasses.fields(LayerInfo)]
-    layerInfos = [layerInfoFromProfiling(name, profiling) for name, profiling in layerProfilings.items()]
+    layer_infos = [layer_info_from_profiling(name, profiling) for name, profiling in layer_profilings.items()]
 
     with open(args.output_path, 'w', newline = '') as csvfile:
         writer = csv.DictWriter(csvfile, fieldnames = fieldnames)
 
         writer.writeheader()
-        for info in layerInfos:
+        for info in layer_infos:
             writer.writerow(dataclasses.asdict(info))
 
     if args.table:
         table = PrettyTable(field_names = fieldnames)
-        for info in layerInfos:
+        for info in layer_infos:
             table.add_row(dataclasses.astuple(info))
         print(table)

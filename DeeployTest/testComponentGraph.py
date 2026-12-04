@@ -6,9 +6,9 @@ import os
 
 import onnx
 import onnx_graphsurgeon as gs
-from testUtils.graphColoring import graph_coloring
+from test_utils.graph_coloring import graph_coloring
 
-from Deeploy.ComponentGraph import extractComponentGraph, extractComponentsFromComponentGraph
+from deeploy.ComponentGraph import extractComponentGraph, extractComponentsFromComponentGraph
 
 if __name__ == "__main__":
     test_dir = "Tests/Models/WaveFormer"
@@ -36,43 +36,43 @@ if __name__ == "__main__":
     for node in graph.nodes:
         assert color_attr in node.attrs
 
-    componentGraph = extractComponentGraph(graph, lambda node: node.attrs[color_attr] == component_color)
+    component_graph = extractComponentGraph(graph, lambda node: node.attrs[color_attr] == component_color)
 
-    model = gs.export_onnx(componentGraph)
+    model = gs.export_onnx(component_graph)
     onnx.save_model(model, "component_graph.onnx")
 
     # Check that all the nodes in the components are of the component_color
-    for node in componentGraph.nodes:
+    for node in component_graph.nodes:
         assert node.attrs[
             color_attr] == component_color, f"Node {node.name} is not of {component_color} but {node.attrs['color']}"
 
     # Check that all the component_color nodes from the original graph exist in the components
     for node in graph.nodes:
         if node.attrs[color_attr] == component_color:
-            assert any(node.name == componentNode.name for componentNode in componentGraph.nodes
+            assert any(node.name == component_node.name for component_node in component_graph.nodes
                       ), f"Node {node.name} of color {component_color} does not exist in any of the components"
 
     # Check for duplicates in the inputs
-    inputNames = [tensor.name for tensor in componentGraph.inputs]
-    assert len(inputNames) == len(set(inputNames))
+    input_names = [tensor.name for tensor in component_graph.inputs]
+    assert len(input_names) == len(set(input_names))
 
     # Check for duplicates in the outputs
-    outputNames = [tensor.name for tensor in componentGraph.outputs]
-    assert len(outputNames) == len(set(outputNames))
+    output_names = [tensor.name for tensor in component_graph.outputs]
+    assert len(output_names) == len(set(output_names))
 
-    components = extractComponentsFromComponentGraph(componentGraph)
+    components = extractComponentsFromComponentGraph(component_graph)
 
-    componentNodes = []
+    component_nodes = []
     for component in components:
-        componentNodes += list(component.nodes)
+        component_nodes += list(component.nodes)
 
     # Check components contain all the nodes from the componentGraph
-    for node in componentGraph.nodes:
-        assert any(node.name == componentNode.name
-                   for componentNode in componentNodes), f"Node {node.name} is not present in any of the components"
+    for node in component_graph.nodes:
+        assert any(node.name == component_node.name
+                   for component_node in component_nodes), f"Node {node.name} is not present in any of the components"
 
     # Check if there are nodes that are in multiple components
-    nodeNames = [node.name for node in componentNodes]
-    assert len(nodeNames) == len(set(nodeNames))
+    node_names = [node.name for node in component_nodes]
+    assert len(node_names) == len(set(node_names))
 
     print("Test passed")
