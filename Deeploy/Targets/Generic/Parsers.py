@@ -2808,19 +2808,19 @@ class GenericGEMMParser(GEMMParser):
                 if newCtxt.is_global(nameA) and isinstance(newCtxt.lookup(nameA), ConstantBuffer):
                     A = newCtxt.lookup(nameA)
                     npA = np.asarray(A.values).reshape(A.shape)
-                    newA = npA * self.operatorRepresentation['beta']
+                    newA = npA * self.operatorRepresentation['alpha']
                     newCtxt.globalObjects[nameA].values = newA
                     self.operatorRepresentation['alpha'] = 1.0
                 else:
                     return newCtxt, False
-            # Try to scale B offline if possible, else fail
+            # Try to scale C offline if possible, else fail
             if not self.operatorRepresentation['beta'].is_integer():
-                nameB = self.operatorRepresentation['B']
-                if newCtxt.is_global(nameB) and isinstance(newCtxt.lookup(nameB), ConstantBuffer):
-                    B = newCtxt.lookup(nameB)
-                    npB = np.asarray(B.values).reshape(B.shape)
-                    newB = npB * self.operatorRepresentation['beta']
-                    newCtxt.globalObjects[nameB].values = newB
+                nameC = self.operatorRepresentation.get('C')
+                if nameC is not None and newCtxt.is_global(nameC) and isinstance(newCtxt.lookup(nameC), ConstantBuffer):
+                    C = newCtxt.lookup(nameC)
+                    npC = np.asarray(C.values).reshape(C.shape)
+                    newC = npC * self.operatorRepresentation['beta']
+                    newCtxt.globalObjects[nameC].values = newC
                     self.operatorRepresentation['beta'] = 1.0
                 else:
                     return newCtxt, False
