@@ -17,6 +17,11 @@ class PULPFloatGEMMTemplate(NodeTemplate):
     def alignToContext(self, ctxt: NetworkContext,
                        operatorRepresentation: OperatorRepresentation) -> Tuple[NetworkContext, Dict, List[str]]:
 
+        hasC = operatorRepresentation.get('C') is not None
+        if operatorRepresentation['alpha'] != 1 or (hasC and operatorRepresentation['beta'] != 1):
+            raise ValueError(f"Float GEMM {operatorRepresentation['nodeName']} supports only alpha = 1 and beta = 1, "
+                             f"got alpha = {operatorRepresentation['alpha']}, beta = {operatorRepresentation['beta']}")
+
         if 'C' not in operatorRepresentation or operatorRepresentation['C'] is None:
             # No bias case - set C to NULL and provide a default type
             operatorRepresentation['C'] = None
