@@ -2730,13 +2730,6 @@ class GenericConv2DParser(Conv2DParser):
         else:
             return ctxt, False
 
-        assert len(node.inputs
-                  ) == 2, f'Supports only parsing 2 input tensors, data_in and weight. Received: {len(node.inputs)}'
-        for node, sym_name in zip(node.inputs, ['data_in', 'weight']):
-            self.operatorRepresentation[sym_name] = ctxt.lookup(node.name).name
-
-        return newCtxt, True
-
 
 class GenericDWConv2DParser(Conv2DParser):
 
