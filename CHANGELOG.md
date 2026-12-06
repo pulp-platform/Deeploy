@@ -149,6 +149,7 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - `GenericGEMMParser` folds a non-integer `alpha` into A by `alpha` (it used `beta`) and a non-integer `beta` into C (it scaled B).
 - An unknown memory allocation strategy in `MemoryScheduler` raises a `ValueError` instead of failing with a `TypeError`.
 - Deployers and platforms no longer share state through default arguments: `SignPropDeployer`'s input offsets, the memory-level annotation passes and the platforms' default engines are created per instance, and each engine copies its operator mapping. Before, a second deployment in the same process could reuse the first one's offsets, memory hierarchy, engines or mapping changes.
+- The test harness logs a warning when `clang-format` fails on a generated file, instead of ignoring the failure and leaving the file unformatted without notice.
 
 ### Removed
 - removed experimental `enable3x3` flag, from Neureka Engine. Now, 3x3 mode is enabled by default.
