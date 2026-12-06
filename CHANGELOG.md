@@ -31,6 +31,7 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - Remove the Chimera CI image workarounds [#231](https://github.com/pulp-platform/Deeploy/pull/231)
 - Make tiled code generation deterministic [#228](https://github.com/pulp-platform/Deeploy/pull/228)
 - Ubuntu 24.04, Python 3.12 and clang 20 toolchain [#225](https://github.com/pulp-platform/Deeploy/pull/225)
+- Small fixes [#233](https://github.com/pulp-platform/Deeploy/pull/233)
 
 ### Added
 - tests for Regular and DW Conv2D with 3x3 kernel
@@ -145,11 +146,15 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - Tiled code generation is now reproducible, independent of `PYTHONHASHSEED`: the DMA futures are kept in insertion order and the live tensors are sorted by name.
 - Code that clang 20 rejects or miscompiles: missing prototypes and includes (Snitch, Chimera, Siracusa), `volatile` completion flag in the MemPool test harness, Snitch timer arrays no longer placed in the undefined `.l1` section, Reshape assignment executed on all cores, Snitch FPU fence at the end of compute-core code
 - Image builds on Ubuntu 24.04 / Python 3.12: QEMU built with `--disable-werror` (GCC 13 warnings), `torch==2.1` dropped from the Snitch requirements (no Python 3.12 build, unused by Deeploy), pip's own `packaging` installed over the apt copy, and `numpy<2`/`pandas<3` kept in the GVSoC requirements install (pandas 3 needs numpy 2)
+- `GenericGEMMParser` folds a non-integer `alpha` into A by `alpha` (it used `beta`) and a non-integer `beta` into C (it scaled B).
+- An unknown memory allocation strategy in `MemoryScheduler` raises a `ValueError` instead of failing with a `TypeError`.
+- Deployers and platforms no longer share state through default arguments: `SignPropDeployer`'s input offsets, the memory-level annotation passes and the platforms' default engines are created per instance, and each engine copies its operator mapping. Before, a second deployment in the same process could reuse the first one's offsets, memory hierarchy, engines or mapping changes.
 
 ### Removed
 - removed experimental `enable3x3` flag, from Neureka Engine. Now, 3x3 mode is enabled by default.
 - `testDMA.py` was an old test; we now have `test_dmas.py` instead.
 - Legacy `_alias` workaround in Generic/PULPOpen `ReshapeTemplate` (tiling now uses `alias_of`)
+- Snitch's unused import of PULPOpen's `RQAddMapper` and unreachable code in `GenericConv2DParser`
 
 ## Release v0.2.1 (2026-02-05) [#158](https://github.com/pulp-platform/Deeploy/pull/158)
 
