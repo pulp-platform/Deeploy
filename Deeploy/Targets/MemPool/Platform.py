@@ -194,9 +194,11 @@ class MemPoolEngine(DeploymentEngine):
 class MemPoolPlatform(DeploymentPlatform):
 
     def __init__(self,
-                 engines = [MemPoolEngine("MemPool")],
+                 engines = None,
                  variableBuffer = MemPoolVariableBuffer,
                  constantBuffer = MemPoolConstantBuffer,
                  structBuffer = MemPoolStructBuffer,
                  transientBuffer = MemPoolTransientBuffer):
+        if engines is None:
+            engines = [MemPoolEngine("MemPool")]
         super().__init__(engines, variableBuffer, constantBuffer, structBuffer, transientBuffer)

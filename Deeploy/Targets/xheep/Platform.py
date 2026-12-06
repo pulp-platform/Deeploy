@@ -215,9 +215,11 @@ class XHeepEngine(DeploymentEngine):
 class XHeepPlatform(GenericPlatform):
 
     def __init__(self,
-                 engines = [XHeepEngine("XHeep")],
+                 engines = None,
                  variableBuffer = XHeepVariableBuffer,
                  constantBuffer = XHeepConstantBuffer,
                  structBuffer = XHeepStructBuffer,
                  transientBuffer = XHeepTransientBuffer):
+        if engines is None:
+            engines = [XHeepEngine("XHeep")]
         super().__init__(engines, variableBuffer, constantBuffer, structBuffer, transientBuffer)

@@ -242,9 +242,11 @@ class GenericEngine(DeploymentEngine):
 class GenericPlatform(DeploymentPlatform):
 
     def __init__(self,
-                 engines = [GenericEngine("Generic")],
+                 engines = None,
                  variableBuffer = GenericVariableBuffer,
                  constantBuffer = GenericConstantBuffer,
                  structBuffer = GenericStructBuffer,
                  transientBuffer = GenericTransientBuffer):
+        if engines is None:
+            engines = [GenericEngine("Generic")]
         super().__init__(engines, variableBuffer, constantBuffer, structBuffer, transientBuffer)

@@ -183,10 +183,12 @@ class SnitchClusterEngine(DeploymentEngine):
 class SnitchPlatform(DeploymentPlatform):
 
     def __init__(self,
-                 engines = [SnitchClusterEngine("SnitchCluster")],
+                 engines = None,
                  variableBuffer = SnitchVariableBuffer,
                  constantBuffer = SnitchConstantBuffer,
                  structBuffer = SnitchStructBuffer,
                  transientBuffer = SnitchTransientBuffer,
                  includeList: List[str] = _includeList):
+        if engines is None:
+            engines = [SnitchClusterEngine("SnitchCluster")]
         super().__init__(engines, variableBuffer, constantBuffer, structBuffer, transientBuffer)
