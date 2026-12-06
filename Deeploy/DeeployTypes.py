@@ -2393,7 +2393,7 @@ class DeploymentEngine():
 
         """
         self.name = name  #: str: Name of this compute engine; must be unique per deployemnt
-        self.Mapping = Mapping  #: Mapping between operator names and ONNXLayer implementations
+        self.Mapping = dict(Mapping)  #: Mapping between operator names and ONNXLayer implementations
         self.initCode = initCode  # str: Static initialization code for this engine
         self.includeList = includeList  #: List[str]: List of header files to be included with `#include` directives
 
