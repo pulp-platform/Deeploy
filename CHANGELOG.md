@@ -76,7 +76,6 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - `toolchain/softhier_gvsoc_core.patch` (temporary): replaces `pkg_resources`, which Python 3.12 environments no longer provide, with the standard library in the SoftHier GVSoC fork's `core/models/reggen`
 - `scripts/pep8_rename/`: inventory, reviewed rename map and LibCST codemod used for the PEP 8 rename; the codemod also migrates out-of-tree code that uses Deeploy's API
 - `scripts/pep8_rename/module_rename.py`: derives the PEP 8 module and package names and applies them; also migrates branches and out-of-tree code
-- `Deeploy.py` (deprecated, removed in the next release): keeps `import Deeploy.X.Y` working and warns once per old module with the new name
 - PEP 8 naming check in pre-commit (ruff `N` rules); the `i` prefix of integer variants and names that mirror C types are exempt
 
 ### Changed
@@ -119,7 +118,7 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - Pin the SoftHier GVSoC fork (`SOFTHIER_COMMIT_HASH`, previously unpinned) to the current `bowwang-dev/softhier-deeploy` head
 - Move to numpy 2 (`numpy>=2`, previously `numpy<2.0.0`), with explicit scalar conversions and type promotion so the generated code stays identical to numpy 1
 - **Breaking:** functions, methods, attributes, variables and parameters renamed to PEP 8 `snake_case` (e.g. `alignToContext` -> `align_to_context`, `operatorRepresentation` -> `op_repr`); class and module names unchanged. Type hints use the built-in generics and `X | None` syntax. Generated code is unchanged
-- **Breaking:** the package is `deeploy` and its modules and packages are `snake_case` (e.g. `Deeploy.DeeployTypes` -> `deeploy.deeploy_types`); the extension packages are `deeploy.common`, `engines`, `futures`, `memory_hierarchy` and `tiling`. Old import paths still work for one release through `Deeploy.py`. Generated code is unchanged
+- **Breaking:** the package is `deeploy` and its modules and packages are `snake_case` (e.g. `Deeploy.DeeployTypes` -> `deeploy.deeploy_types`); the extension packages are `deeploy.common`, `engines`, `futures`, `memory_hierarchy` and `tiling`. `scripts/pep8_rename/` migrates out-of-tree code to the new names. Generated code is unchanged
 - PyPI distribution renamed from `deeploy-pulp` to `deeploy-core`
 - Part III lab: the template and tile constraint files are `i_leaky_relu_template.py` and `i_leaky_relu_tile_constraint.py`
 
