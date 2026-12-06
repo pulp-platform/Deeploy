@@ -429,8 +429,6 @@ class ConstantBuffer(VariableBuffer):
         elif self._type.typeName == 'int8_t*':
             strValues = [f'{int(value)}' for value in values]
         else:
-            # Positional notation for floats in [1e-4, 1e16), as numpy 1 printed them (numpy 2 switches float32 to
-            # scientific notation from 1e6 on)
             strValues = [
                 np.format_float_positional(value, trim = '0')
                 if isinstance(value, np.floating) and 1e-4 <= abs(value) < 1e16 else str(value) for value in values
@@ -1183,7 +1181,7 @@ class NodeParser():
     def _unpack_const(attr) -> Union[int, float]:
         """DON'T OVERRIDE - Helper function to get a Python scalar from an ONNX attribute.
         The attributes can be a Python or numpy scalar, a string, a numpy array or a Constant tensor.
-        Arrays and tensors must hold exactly one value (numpy 2 no longer converts them implicitly).
+        Arrays and tensors must hold exactly one value.
         """
         if isinstance(attr, gs.Constant):
             attr = attr.values

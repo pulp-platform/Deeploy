@@ -37,8 +37,7 @@ def _convert_requant_to_cmsis_fun(graph: gs.Graph, match: Match, name: str):
     # WIESEP: Because CMSIS performs add-multiply-divide and we normally do multiply-add-divide
     #         we can emulate the same behavior by rounding the MUL value
     add, mul = rqs.inputs[-1].values, rqs.inputs[-2].values
-    # Compute 0-d values in float64 and arrays in their own type, as numpy 1 did; this keeps the generated test
-    # constants unchanged (numpy 2 would keep 0-d float32 values in float32)
+    # keep numpy 1 promotion: scalars in float64, while arrays in their own type.
     if add.ndim == 0 and mul.ndim == 0:
         add, mul = add.astype(np.float64), mul.astype(np.float64)
     rqs.inputs[-1].values = np.round(add / (mul + 1e-3)) * mul
