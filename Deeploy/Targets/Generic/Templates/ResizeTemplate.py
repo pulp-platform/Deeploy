@@ -58,8 +58,6 @@ class _ResizeTemplate(NodeTemplate):
 
         if rep.get('roi', None) is not None:
             raise ValueError("Resize: 'roi' input is not supported.")
-        if rep.get('scales', None) is not None:
-            raise ValueError("Resize: 'scales' input is not supported; use 'sizes' instead. ")
         if rep.get('antialias', 0) != 0:
             raise ValueError(f"Resize: antialias={rep['antialias']} is not supported by this kernel.")
         if rep.get('exclude_outside', 0) != 0:

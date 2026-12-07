@@ -31,6 +31,7 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - Remove the Chimera CI image workarounds [#231](https://github.com/pulp-platform/Deeploy/pull/231)
 - Make tiled code generation deterministic [#228](https://github.com/pulp-platform/Deeploy/pull/228)
 - Ubuntu 24.04, Python 3.12 and clang 20 toolchain [#225](https://github.com/pulp-platform/Deeploy/pull/225)
+- Fix ResizeTemplate to allow 'scales' input [#XXX](https://github.com/pulp-platform/Deeploy/pull/XXX)
 
 ### Added
 - tests for Regular and DW Conv2D with 3x3 kernel
@@ -145,6 +146,7 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - Tiled code generation is now reproducible, independent of `PYTHONHASHSEED`: the DMA futures are kept in insertion order and the live tensors are sorted by name.
 - Code that clang 20 rejects or miscompiles: missing prototypes and includes (Snitch, Chimera, Siracusa), `volatile` completion flag in the MemPool test harness, Snitch timer arrays no longer placed in the undefined `.l1` section, Reshape assignment executed on all cores, Snitch FPU fence at the end of compute-core code
 - Image builds on Ubuntu 24.04 / Python 3.12: QEMU built with `--disable-werror` (GCC 13 warnings), `torch==2.1` dropped from the Snitch requirements (no Python 3.12 build, unused by Deeploy), pip's own `packaging` installed over the apt copy, and `numpy<2`/`pandas<3` kept in the GVSoC requirements install (pandas 3 needs numpy 2)
+- Fixed `ResizeTemplate` incorrectly rejecting models with `scales` input when the kernel already supports it.
 
 ### Removed
 - removed experimental `enable3x3` flag, from Neureka Engine. Now, 3x3 mode is enabled by default.
