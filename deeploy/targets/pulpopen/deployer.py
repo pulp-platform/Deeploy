@@ -9,7 +9,6 @@ import onnx_graphsurgeon as gs
 
 from deeploy.abstract_data_types import Pointer
 from deeploy.common.network_deployers.sign_prop_deployer import SignPropDeployer
-from deeploy.common.optimization_passes.bindings_optimization_passes.auto_transpose import AutoTransposeMergePass
 from deeploy.common.optimization_passes.topology_optimization_passes.lowering_optimization_passes import \
     PULPNCHWtoNHWCPass, RemoveGlobalOutputReshapePass, TransposeMatmulInputsPass
 from deeploy.deeploy_types import ConstantBuffer, DeploymentPlatform, NodeTemplate, TopologyOptimizer, VariableBuffer
@@ -73,14 +72,6 @@ class PULPDeployer(SignPropDeployer):
                 op_repr["n_cores"] = engine.n_cores
 
     def bind(self) -> bool:
-        # SCHEREMO: THIS IS A STOP GAP SOLUTION. DONT REUSE. I MEAN IT. I WILL FIND YOU.
-        # SCHEREMO: The BindingOptimizationPass system is fairly fragile;
-        # it was designed this way because implementing further topology optimizations after
-        # parsing is very involved. If there are further use-cases, we should consider making this effort,
-        # but if there is only very few cases, this solution is okay.
-        auto_transpose_pass = AutoTransposeMergePass()
-        #self.ctxt, self.layerBinding = autoTransposePass.apply(self.ctxt, self.graph, self.layerBinding)
-
         # LMACAN: THIS IS A STOP GAP SOLUTION. DONT REUSE. I MEAN IT. I WILL FIND YOU.
         self.annotate_n_cores()
 

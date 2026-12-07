@@ -36,6 +36,7 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - Move to numpy 2 [#226](https://github.com/pulp-platform/Deeploy/pull/226)
 - REFACTOR: PEP 8 rename and modern type hints [#227](https://github.com/pulp-platform/Deeploy/pull/227)
 - REFACTOR: PEP 8 module and package names, PyPI name `deeploy-core` [#229](https://github.com/pulp-platform/Deeploy/pull/229)
+- REFACTOR: public API v1 [#232](https://github.com/pulp-platform/Deeploy/pull/232)
 
 ### Added
 - tests for Regular and DW Conv2D with 3x3 kernel
@@ -171,6 +172,7 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - `testDMA.py` was an old test; we now have `test_dmas.py` instead.
 - Legacy `_alias` workaround in Generic/PULPOpen `ReshapeTemplate` (tiling now uses `alias_of`)
 - Snitch's unused import of PULPOpen's `RQAddMapper` and unreachable code in `GenericConv2DParser`
+- The bindings optimization passes (`AutoTransposeMergePass` and its framework), whose only use in the PULPOpen deployer was commented out, and PULPOpen's `auto_transpose_utils.py` (its transposed DMA), unused since #105
 
 ## Release v0.2.1 (2026-02-05) [#158](https://github.com/pulp-platform/Deeploy/pull/158)
 
