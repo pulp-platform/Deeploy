@@ -146,7 +146,7 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - Tiled code generation is now reproducible, independent of `PYTHONHASHSEED`: the DMA futures are kept in insertion order and the live tensors are sorted by name.
 - Code that clang 20 rejects or miscompiles: missing prototypes and includes (Snitch, Chimera, Siracusa), `volatile` completion flag in the MemPool test harness, Snitch timer arrays no longer placed in the undefined `.l1` section, Reshape assignment executed on all cores, Snitch FPU fence at the end of compute-core code
 - Image builds on Ubuntu 24.04 / Python 3.12: QEMU built with `--disable-werror` (GCC 13 warnings), `torch==2.1` dropped from the Snitch requirements (no Python 3.12 build, unused by Deeploy), pip's own `packaging` installed over the apt copy, and `numpy<2`/`pandas<3` kept in the GVSoC requirements install (pandas 3 needs numpy 2)
-- Fixed `ResizeTemplate` to accept `scales` input only when it equals `output_shape/input_shape` exactly, matching the kernel's coordinate derivation. Non-exact scales are rejected with a clear error; previously they were rejected outright.
+- Fixed `ResizeTemplate` to reject spatial ranks above the kernel's limit (`RESIZE_MAX_SPATIAL_DIMS = 4`) for both `sizes` and `scales`, and to accept `scales` only when the ratio equals `output_shape/input_shape` exactly. Previously, ranks above the limit compiled and silently produced no output, and all `scales` were rejected outright.
 
 ### Removed
 - removed experimental `enable3x3` flag, from Neureka Engine. Now, 3x3 mode is enabled by default.

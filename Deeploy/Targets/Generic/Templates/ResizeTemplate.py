@@ -8,6 +8,10 @@ from typing import Dict, List, Tuple
 from Deeploy.AbstractDataTypes import FloatImmediate
 from Deeploy.DeeployTypes import NetworkContext, NodeTemplate, OperatorRepresentation
 
+# Must match RESIZE_MAX_SPATIAL_DIMS in TargetLibraries/Generic/inc/kernel/Resize.h.
+# The kernel returns without writing the output for more spatial dims than this.
+_RESIZE_MAX_SPATIAL_DIMS = 4
+
 _TYPE_TAG_MAP = {
     'fp32': 'RESIZE_TYPE_FLOAT32',
     's8': 'RESIZE_TYPE_INT8',
@@ -59,6 +63,9 @@ class _ResizeTemplate(NodeTemplate):
 
         if rep.get('roi', None) is not None:
             raise ValueError("Resize: 'roi' input is not supported.")
+        if len(rep['input_shape']) > _RESIZE_MAX_SPATIAL_DIMS:
+            raise ValueError(f"Resize: {len(rep['input_shape'])} spatial dimensions are not supported; "
+                             f"the kernel handles at most {_RESIZE_MAX_SPATIAL_DIMS}.")
         scales = rep.get('scales', None)
         if scales is not None:
             # The kernel only receives input_shape/output_shape and derives its coordinate
