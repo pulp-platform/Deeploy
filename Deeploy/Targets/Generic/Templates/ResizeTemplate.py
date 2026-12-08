@@ -2,6 +2,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
+from fractions import Fraction
 from typing import Dict, List, Tuple
 
 from Deeploy.AbstractDataTypes import FloatImmediate
@@ -58,6 +59,30 @@ class _ResizeTemplate(NodeTemplate):
 
         if rep.get('roi', None) is not None:
             raise ValueError("Resize: 'roi' input is not supported.")
+        scales = rep.get('scales', None)
+        if scales is not None:
+            # The kernel only receives input_shape/output_shape and derives its coordinate
+            # scale as output_shape / input_shape. It never reads the ONNX 'scales' input.
+            # A 'scales' input is therefore only accepted when it is *exactly* equal to
+            # output_shape / input_shape on every axis, so that the kernel's mapping
+            # (x_original = x_resized / scale) is identical to the one ONNX uses.
+            # Anything else is rejected.
+
+            # 'scales' has one entry per axis (N, C, spatial...), while input_shape/output_shape
+            # only hold the spatial dims. Batch and channels are never resized by this kernel.
+            inShape = [int(rep['batch_size']), int(rep['channels'])] + [int(d) for d in rep['input_shape']]
+            outShape = [int(rep['batch_size']), int(rep['channels'])] + [int(d) for d in rep['output_shape']]
+
+            if not (len(scales) == len(inShape) == len(outShape)):
+                raise ValueError(
+                    f"Resize: 'scales' has {len(scales)} entries but the tensor has {len(inShape)} dimensions.")
+
+            for axis, (scale, i, o) in enumerate(zip(scales, inShape, outShape)):
+                # Exact rational comparison: the (float32) scale must equal o / i with no rounding error.
+                if Fraction(float(scale)) != Fraction(o, i):
+                    raise ValueError(
+                        f"Resize: scales[{axis}]={float(scale)!r} does not equal output_shape[{axis}]/input_shape[{axis}] "
+                        f"= {o}/{i}; use 'sizes' or an exact ratio.")
         if rep.get('antialias', 0) != 0:
             raise ValueError(f"Resize: antialias={rep['antialias']} is not supported by this kernel.")
         if rep.get('exclude_outside', 0) != 0:
