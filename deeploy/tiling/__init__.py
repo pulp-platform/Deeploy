@@ -4,22 +4,20 @@
 
 from deeploy.tiling.async_dma import AsyncDma, BlockingDmaFromAsyncDmaAdapter, DirectionWaitingStrategy, DmaDirection, \
     DmaFuture, PerTensorWaitingStrategy
-from deeploy.tiling.code_transformation_passes.double_buffering_tiling_code_generation import \
-    DoubleBufferingTilingCodeGeneration, ProfilingDoubleBufferingTilingMixIn
-from deeploy.tiling.code_transformation_passes.single_buffering_tiling_code_generation import \
-    ProfilingSingleBufferingTilingMixIn, SingleBufferingTilingCodeGeneration
-from deeploy.tiling.code_transformation_passes.tiling_variable_replacement import TilingVariableReplacement, \
-    TilingVariableReplacementUpdate
-from deeploy.tiling.memory_constraints import MemoryConstraint, NodeMemoryConstraint, PatternMemoryConstraints, \
+from deeploy.tiling.codegen.double_buffering import DoubleBufferingTilingCodeGeneration, \
+    ProfilingDoubleBufferingTilingMixIn
+from deeploy.tiling.codegen.single_buffering import ProfilingSingleBufferingTilingMixIn, \
+    SingleBufferingTilingCodeGeneration
+from deeploy.tiling.codegen.variable_replacement import TilingVariableReplacement, TilingVariableReplacementUpdate
+from deeploy.tiling.constraints.base import TileConstraint
+from deeploy.tiling.constraints.memory import MemoryConstraint, NodeMemoryConstraint, PatternMemoryConstraints, \
     TensorMemoryConstraint
+from deeploy.tiling.constraints.untiled import UntiledTileConstraint
 from deeploy.tiling.memory_scheduler import MemoryBlock
-from deeploy.tiling.tile_constraint import TileConstraint
-from deeploy.tiling.tiler_extension import MemoryMap, Tiler, TilerDeployerWrapper, TilingSolution, \
-    tiling_ready_node_bindings
+from deeploy.tiling.schedule import AbsoluteHyperRectangle, HyperRectangle, TilingSchedule, VariableReplacementScheme, \
+    calculate_flat_offset_in_bytes, permute_hyper_rectangle
+from deeploy.tiling.tiler import MemoryMap, Tiler, TilerDeployerWrapper, TilingSolution, tiling_ready_node_bindings
 from deeploy.tiling.tiler_model import PerformanceHint, TilerModel
-from deeploy.tiling.tiling_codegen import AbsoluteHyperRectangle, HyperRectangle, TilingSchedule, \
-    VariableReplacementScheme, calculate_flat_offset_in_bytes, permute_hyper_rectangle
-from deeploy.tiling.untiled_tile_constraint import UntiledTileConstraint
 
 __all__ = [
     "AbsoluteHyperRectangle",

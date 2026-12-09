@@ -6,13 +6,12 @@ from deeploy.data_types.abstract import VoidType
 from deeploy.ir.context import CodeSnippet, ExecutionBlock, NetworkContext, OperatorRepresentation, VariableBuffer, \
     _ReferenceBuffer
 from deeploy.tiling.async_dma import AsyncDma, DmaDirection, DmaFuture
-from deeploy.tiling.code_transformation_passes.tiling_code_generation import TilingCodeGeneration
-from deeploy.tiling.code_transformation_passes.tiling_hoisting_mixin import dict_of_arrays
-from deeploy.tiling.code_transformation_passes.tiling_prototypes import ProfilingPrototypeMixIn, PrototypeTilingMixIn, \
-    TilingMetaInfo
-from deeploy.tiling.memory_constraints import NodeMemoryConstraint, TensorMemoryConstraint
-from deeploy.tiling.tiling_codegen import HyperRectangle, TilingSchedule, VariableReplacementScheme, \
-    calculate_flat_offset, strides_from_shape
+from deeploy.tiling.codegen.code_generation import TilingCodeGeneration
+from deeploy.tiling.codegen.hoisting_mixin import dict_of_arrays
+from deeploy.tiling.codegen.prototypes import ProfilingPrototypeMixIn, PrototypeTilingMixIn, TilingMetaInfo
+from deeploy.tiling.constraints.memory import NodeMemoryConstraint, TensorMemoryConstraint
+from deeploy.tiling.schedule import HyperRectangle, TilingSchedule, VariableReplacementScheme, calculate_flat_offset, \
+    strides_from_shape
 
 
 class SingleBufferingTilingCodeGeneration(TilingCodeGeneration):

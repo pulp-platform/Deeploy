@@ -5,11 +5,10 @@
 from ortools.constraint_solver.pywrapcp import IntVar
 
 from deeploy.ir.context import NetworkContext, OperatorRepresentation, TransientBuffer
-from deeploy.tiling.memory_constraints import NodeMemoryConstraint
-from deeploy.tiling.tile_constraint import TileConstraint
+from deeploy.tiling.constraints.base import TileConstraint
+from deeploy.tiling.constraints.memory import NodeMemoryConstraint
+from deeploy.tiling.schedule import AbsoluteHyperRectangle, HyperRectangle, TilingSchedule, VariableReplacementScheme
 from deeploy.tiling.tiler_model import TilerModel
-from deeploy.tiling.tiling_codegen import AbsoluteHyperRectangle, HyperRectangle, TilingSchedule, \
-    VariableReplacementScheme
 
 
 class UntiledTileConstraint(TileConstraint):

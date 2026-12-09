@@ -15,12 +15,11 @@ from deeploy.codegen.memory_allocation import ArgumentStructGeneration
 from deeploy.ir.context import NO_VERBOSITY, CodeGenVerbosity, CodeSnippet, CodeTransformationPass, ExecutionBlock, \
     NetworkContext, NodeTemplate, OperatorRepresentation, VariableBuffer
 from deeploy.tiling.async_dma import AnydimAsyncDmaTransferAdapter, AsyncDma, DmaDirection, DmaFuture
-from deeploy.tiling.code_transformation_passes.tiling_hoisting_mixin import TilingHoistingMixIn
-from deeploy.tiling.code_transformation_passes.tiling_prototypes import PrototypeTilingMixIn
-from deeploy.tiling.memory_constraints import NodeMemoryConstraint, TensorMemoryConstraint
-from deeploy.tiling.tiling_codegen import HyperRectangle, TilingSchedule, VariableReplacementScheme, \
-    calculate_flat_offset, minimize_rectangle, minimize_variable_replacement, pad_offset, pad_shape, \
-    strides_from_shape
+from deeploy.tiling.codegen.hoisting_mixin import TilingHoistingMixIn
+from deeploy.tiling.codegen.prototypes import PrototypeTilingMixIn
+from deeploy.tiling.constraints.memory import NodeMemoryConstraint, TensorMemoryConstraint
+from deeploy.tiling.schedule import HyperRectangle, TilingSchedule, VariableReplacementScheme, calculate_flat_offset, \
+    minimize_rectangle, minimize_variable_replacement, pad_offset, pad_shape, strides_from_shape
 
 T = TypeVar('T')
 

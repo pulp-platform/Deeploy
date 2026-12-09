@@ -8,7 +8,7 @@ from typing import Literal
 
 from deeploy.ir.context import CodeSnippet, NetworkContext, NodeTemplate, OperatorRepresentation, VariableBuffer, \
     _ReferenceBuffer
-from deeploy.tiling.tiling_codegen import pad_shape, pad_stride
+from deeploy.tiling.schedule import pad_shape, pad_stride
 
 DmaDirection = Literal["ExternalToLocal", "LocalToExternal"]
 

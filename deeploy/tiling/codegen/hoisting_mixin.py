@@ -10,8 +10,8 @@ import deeploy.data_types.basic as basic_data_types
 from deeploy.data_types.abstract import BaseType, VoidType, pointer_class
 from deeploy.ir.context import ConstantBuffer, NetworkContext, NodeTemplate, OperatorRepresentation, VariableBuffer, \
     _ReferenceBuffer
-from deeploy.tiling.memory_constraints import TensorMemoryConstraint
-from deeploy.tiling.tiling_codegen import TilingSchedule
+from deeploy.tiling.constraints.memory import TensorMemoryConstraint
+from deeploy.tiling.schedule import TilingSchedule
 
 KT = TypeVar('KT')
 vt = TypeVar('vt')

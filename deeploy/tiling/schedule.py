@@ -11,7 +11,7 @@ import numpy as np
 
 from deeploy.data_types.abstract import Pointer
 from deeploy.ir.context import OperatorRepresentation, VariableBuffer
-from deeploy.tiling.memory_constraints import MemoryConstraint
+from deeploy.tiling.constraints.memory import MemoryConstraint
 
 
 @dataclass

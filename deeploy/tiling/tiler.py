@@ -29,13 +29,13 @@ from deeploy.logging import SUCCESS_MARK
 from deeploy.memory_hierarchy.memory_levels import MemoryHierarchy, MemoryLevel
 from deeploy.memory_hierarchy.network_deployers.memory_level_deployer import MemoryDeployerWrapper, \
     MemoryLevelAwareDeployer, MemoryPlatform, MemoryPlatformWrapper, TargetMemoryLevelMapping
-from deeploy.tiling.generic_flow import GenericFlowState
-from deeploy.tiling.memory_constraint_flows import GraphMemoryConstraintFlow, TensorMemLevelTuple, \
+from deeploy.tiling.constraints.base import TileConstraint
+from deeploy.tiling.constraints.flows import GraphMemoryConstraintFlow, TensorMemLevelTuple, \
     convert_flow_state2_node_memory_constraint
-from deeploy.tiling.memory_constraints import MemoryConstraint, NodeMemoryConstraint, PatternMemoryConstraints, \
+from deeploy.tiling.constraints.generic_flow import GenericFlowState
+from deeploy.tiling.constraints.memory import MemoryConstraint, NodeMemoryConstraint, PatternMemoryConstraints, \
     TensorMemoryConstraint
 from deeploy.tiling.memory_scheduler import MemoryBlock, MemoryScheduler
-from deeploy.tiling.tile_constraint import TileConstraint
 from deeploy.tiling.tiler_model import TilerModel
 
 TilingSolution = list[PatternMemoryConstraints]

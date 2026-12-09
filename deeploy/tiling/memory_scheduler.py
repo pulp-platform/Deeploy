@@ -14,7 +14,7 @@ from ortools.constraint_solver.pywrapcp import IntVar
 
 from deeploy.ir.context import ConstantBuffer, NetworkContext, TransientBuffer
 from deeploy.memory_hierarchy.memory_levels import MemoryHierarchy
-from deeploy.tiling.memory_constraints import PatternMemoryConstraints, TensorMemoryConstraint
+from deeploy.tiling.constraints.memory import PatternMemoryConstraints, TensorMemoryConstraint
 from deeploy.tiling.tiler_model import TilerModel
 
 
