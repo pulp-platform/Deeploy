@@ -21,6 +21,8 @@ BEGIN_SINGLE_CORE
             ${M},
             ${N},
             ${O},
+            ${alpha},
+            ${beta},
             ${transA},
             ${transB}
         );

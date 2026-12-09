@@ -282,11 +282,13 @@ class PULPClusterEngine(DeploymentEngine):
 class PULPPlatform(DeploymentPlatform):
 
     def __init__(self,
-                 engines = [PULPClusterEngine("PULPCluster")],
+                 engines = None,
                  variableBuffer = PULPVariableBuffer,
                  constantBuffer = PULPConstantBuffer,
                  structBuffer = PULPStructBuffer,
                  transientBuffer = PULPTransientBuffer) -> None:
+        if engines is None:
+            engines = [PULPClusterEngine("PULPCluster")]
         super().__init__(engines, variableBuffer, constantBuffer, structBuffer, transientBuffer)
 
 
@@ -297,11 +299,13 @@ class MemoryPULPPlatform(MemoryPlatform):
     def __init__(self,
                  memoryHierarchy: MemoryHierarchy,
                  defaultTargetMemoryLevel: MemoryLevel,
-                 engines = [PULPClusterEngine("PULPCluster")],
+                 engines = None,
                  variableBuffer = PULPVariableBuffer,
                  constantBuffer = PULPConstantBuffer,
                  structBuffer = PULPStructBuffer,
                  transientBuffer = PULPTransientBuffer) -> None:
+        if engines is None:
+            engines = [PULPClusterEngine("PULPCluster")]
         super().__init__(memoryHierarchy, defaultTargetMemoryLevel, engines, variableBuffer, constantBuffer,
                          structBuffer, transientBuffer)
 

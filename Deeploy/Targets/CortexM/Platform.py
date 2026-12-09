@@ -150,9 +150,11 @@ class CMSISEngine(DeploymentEngine):
 class CMSISPlatform(DeploymentPlatform):
 
     def __init__(self,
-                 engines = [CMSISEngine("cmsis")],
+                 engines = None,
                  variableBuffer = CMSISVariableBuffer,
                  constantBuffer = CMSISConstantBuffer,
                  structBuffer = CMSISStructBuffer,
                  transientBuffer = CMSISTransientBuffer):
+        if engines is None:
+            engines = [CMSISEngine("cmsis")]
         super().__init__(engines, variableBuffer, constantBuffer, structBuffer, transientBuffer)

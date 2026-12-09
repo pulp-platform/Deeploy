@@ -21,7 +21,6 @@ from Deeploy.Targets.Generic.Templates import AllocateTemplate as BasicAllocateT
 from Deeploy.Targets.Generic.TopologyOptimizationPasses.Passes import AddRequantMergePass, GEMMRequantMergePass, \
     IntegerDivRequantMergePass, MergeConstAddAndRequantPass, MergeTrueIntegerDivRequantShiftPass, RQSSplitPass, \
     SkipEmptyConcatPass, SkipUnityRequantPass, iGELURequantMergePass, iHardswishRequantMergePass
-from Deeploy.Targets.PULPOpen.Platform import RQAddMapper
 from Deeploy.Targets.Snitch.Parsers import SnitchAddParser, SnitchDivParser, SnitchGEMMParser, SnitchHardSwishParser, \
     SnitchMulParser, SnitchRMSNormParser, SnitchRQGEMMParser
 from Deeploy.Targets.Snitch.Templates import AllocateTemplate, FreeTemplate
@@ -183,10 +182,12 @@ class SnitchClusterEngine(DeploymentEngine):
 class SnitchPlatform(DeploymentPlatform):
 
     def __init__(self,
-                 engines = [SnitchClusterEngine("SnitchCluster")],
+                 engines = None,
                  variableBuffer = SnitchVariableBuffer,
                  constantBuffer = SnitchConstantBuffer,
                  structBuffer = SnitchStructBuffer,
                  transientBuffer = SnitchTransientBuffer,
                  includeList: List[str] = _includeList):
+        if engines is None:
+            engines = [SnitchClusterEngine("SnitchCluster")]
         super().__init__(engines, variableBuffer, constantBuffer, structBuffer, transientBuffer)

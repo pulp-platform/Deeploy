@@ -68,10 +68,12 @@ class ChimeraHostEngine(DeploymentEngine):
 class ChimeraPlatform(DeploymentPlatform):
 
     def __init__(self,
-                 engines = [ChimeraHostEngine("ChimeraHost")],
+                 engines = None,
                  variableBuffer = ChimeraVariableBuffer,
                  constantBuffer = ChimeraConstantBuffer,
                  structBuffer = ChimeraStructBuffer,
                  transientBuffer = ChimeraTransientBuffer,
                  includeList: List[str] = _includeList):
+        if engines is None:
+            engines = [ChimeraHostEngine("ChimeraHost")]
         super().__init__(engines, variableBuffer, constantBuffer, structBuffer, transientBuffer)
