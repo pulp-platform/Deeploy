@@ -8,7 +8,7 @@ from abc import abstractmethod
 import numpy as np
 from ortools.constraint_solver.pywrapcp import IntVar
 
-from deeploy.deeploy_types import NetworkContext, OperatorRepresentation
+from deeploy.ir.context import NetworkContext, OperatorRepresentation
 from deeploy.tiling.memory_constraints import MemoryConstraint, NodeMemoryConstraint, TensorMemoryConstraint
 from deeploy.tiling.tiler_model import TilerModel
 from deeploy.tiling.tiling_codegen import AbsoluteHyperRectangle, HyperRectangle, MemoryTransfer, TilingSchedule, \

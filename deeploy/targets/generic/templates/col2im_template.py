@@ -2,8 +2,8 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from deeploy.abstract_data_types import FloatImmediate
-from deeploy.deeploy_types import NetworkContext, NodeTemplate, OperatorRepresentation
+from deeploy import NetworkContext, NodeTemplate, OperatorRepresentation
+from deeploy.data_types import FloatImmediate
 
 
 def _type_suffix(ref_type) -> str:

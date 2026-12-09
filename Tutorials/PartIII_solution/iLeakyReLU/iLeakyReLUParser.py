@@ -11,7 +11,7 @@
 
 # (in generic/parsers.py the following imports already exist:
 #  import math; import numpy as np; import onnx_graphsurgeon as gs;
-#  from deeploy.deeploy_types import NodeParser, NetworkContext)
+#  from deeploy import NetworkContext, NodeParser)
 
 
 class iLeakyReLUParser(NodeParser):

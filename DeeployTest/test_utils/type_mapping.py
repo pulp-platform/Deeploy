@@ -5,9 +5,8 @@
 import numpy as np
 import numpy.typing as npt
 
-from deeploy.abstract_data_types import BaseType, IntegerImmediate, Pointer, pointer_class
-from deeploy.common.data_types import float32_t, float_data_types, int8_t, int16_t, int32_t, integer_data_types, \
-    minimal_float_type, minimal_integer_type, uint8_t, uint16_t, uint32_t
+from deeploy.data_types import BaseType, IntegerImmediate, Pointer, float32_t, float_data_types, int8_t, int16_t, \
+    int32_t, integer_data_types, minimal_float_type, minimal_integer_type, pointer_class, uint8_t, uint16_t, uint32_t
 
 _ALL_DTYPES: dict[str, type] = {t.type_name: t for t in (*integer_data_types, *float_data_types)}
 

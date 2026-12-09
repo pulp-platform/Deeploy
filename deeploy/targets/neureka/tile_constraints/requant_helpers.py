@@ -2,9 +2,8 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from deeploy.deeploy_types import NetworkContext, OperatorRepresentation
-from deeploy.tiling.tiler_model import TilerModel
-from deeploy.tiling.tiling_codegen import AbsoluteHyperRectangle, HyperRectangle
+from deeploy import NetworkContext, OperatorRepresentation
+from deeploy.tiling import AbsoluteHyperRectangle, HyperRectangle, TilerModel
 
 
 def requant_add_geometrical_constraint(tiler_model: TilerModel, op_repr: OperatorRepresentation,

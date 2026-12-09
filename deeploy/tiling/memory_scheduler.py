@@ -12,8 +12,7 @@ from typing import Literal
 import numpy as np
 from ortools.constraint_solver.pywrapcp import IntVar
 
-from deeploy.common.optimization_passes.topology_optimization_passes.lowering_optimization_passes import _permute
-from deeploy.deeploy_types import ConstantBuffer, NetworkContext, TransientBuffer
+from deeploy.ir.context import ConstantBuffer, NetworkContext, TransientBuffer
 from deeploy.memory_hierarchy.memory_levels import MemoryHierarchy
 from deeploy.tiling.memory_constraints import PatternMemoryConstraints, TensorMemoryConstraint
 from deeploy.tiling.tiler_model import TilerModel
@@ -639,7 +638,7 @@ class MemoryScheduler():
                 perm_list = perm_matrix2perm_list(_permutation_matrix)
 
                 if pattern != [] and len(pattern) > 1:
-                    perm_pattern = _permute(pattern, perm_list)
+                    perm_pattern = [pattern[i] for i in perm_list]
                 else:
                     perm_pattern = pattern
 

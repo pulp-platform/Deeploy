@@ -9,8 +9,8 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from deeploy.abstract_data_types import Pointer
-from deeploy.deeploy_types import OperatorRepresentation, VariableBuffer
+from deeploy.data_types.abstract import Pointer
+from deeploy.ir.context import OperatorRepresentation, VariableBuffer
 from deeploy.tiling.memory_constraints import MemoryConstraint
 
 
@@ -109,6 +109,11 @@ class HyperRectangle():
 
         self.offset = tuple(offset) if not isinstance(offset, tuple) else offset
         self.dims = tuple(dims) if not isinstance(dims, tuple) else dims
+
+
+def permute_hyper_rectangle(rect: HyperRectangle, permutation: list[int]) -> HyperRectangle:
+    assert len(rect.dims) == len(permutation), "Permutation list and HyperRectangle must have equal dimensionality!"
+    return HyperRectangle(tuple(rect.offset[i] for i in permutation), tuple(rect.dims[i] for i in permutation))
 
 
 @dataclass

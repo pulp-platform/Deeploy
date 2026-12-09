@@ -2,12 +2,9 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-
-from deeploy.common.code_transformation_passes.introspective_code_transformation import \
-    IntrospectiveCodeTransformationMixIn
-from deeploy.deeploy_types import CodeGenVerbosity, CodeTransformationPass, ExecutionBlock, NetworkContext, \
-    _no_verbosity
+from deeploy.codegen.introspective_code_transformation import IntrospectiveCodeTransformationMixIn
 from deeploy.futures.future import Future
+from deeploy.ir.context import NO_VERBOSITY, CodeGenVerbosity, CodeTransformationPass, ExecutionBlock, NetworkContext
 
 
 class FutureGeneration(CodeTransformationPass, IntrospectiveCodeTransformationMixIn):
@@ -16,7 +13,7 @@ class FutureGeneration(CodeTransformationPass, IntrospectiveCodeTransformationMi
               ctxt: NetworkContext,
               execution_block: ExecutionBlock,
               name: str,
-              verbose: CodeGenVerbosity = _no_verbosity) -> tuple[NetworkContext, ExecutionBlock]:
+              verbose: CodeGenVerbosity = NO_VERBOSITY) -> tuple[NetworkContext, ExecutionBlock]:
         ctxt, execution_block = self._dispatch_futures(ctxt, execution_block, name)
         ctxt, execution_block = self._resolve_futures(ctxt, execution_block, name)
         return ctxt, execution_block

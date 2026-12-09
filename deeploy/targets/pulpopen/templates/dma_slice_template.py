@@ -4,7 +4,7 @@
 
 import numpy as np
 
-from deeploy.deeploy_types import NetworkContext, NodeTemplate, OperatorRepresentation
+from deeploy import NetworkContext, NodeTemplate, OperatorRepresentation
 from deeploy.targets.pulpopen.data_types import PULPStructDataTypes
 
 

@@ -4,10 +4,10 @@
 
 import math
 
-from deeploy.abstract_data_types import VoidType
-from deeploy.deeploy_types import CodeSnippet, ExecutionBlock, NetworkContext, NodeTemplate, OperatorRepresentation, \
+from deeploy.data_types.abstract import VoidType
+from deeploy.ir.context import CodeSnippet, ExecutionBlock, NetworkContext, NodeTemplate, OperatorRepresentation, \
     VariableBuffer, _ReferenceBuffer
-from deeploy.tiling.async_dma import AnydimAsyncDmaTransferAdapter, AsyncDma, Future
+from deeploy.tiling.async_dma import AnydimAsyncDmaTransferAdapter, AsyncDma, DmaFuture
 from deeploy.tiling.code_transformation_passes.tiling_code_generation import TilingCodeGeneration
 from deeploy.tiling.code_transformation_passes.tiling_hoisting_mixin import dict_of_arrays
 from deeploy.tiling.code_transformation_passes.tiling_prototypes import ProfilingPrototypeMixIn, PrototypeTilingMixIn, \
@@ -102,10 +102,10 @@ class DoubleBufferingTilingCodeGeneration(TilingCodeGeneration):
         open_loop_statements: list[CodeSnippet] = [CodeSnippet(self._open_tile_loop_template, {**op_repr})]
 
         ingress_dma_statements: list[CodeSnippet] = []
-        ingress_futures: dict[Future, None] = {}
+        ingress_futures: dict[DmaFuture, None] = {}
 
         egress_dma_statements: list[CodeSnippet] = []
-        egress_futures: dict[Future, None] = {}
+        egress_futures: dict[DmaFuture, None] = {}
 
         close_loop_statements: list[CodeSnippet] = [CodeSnippet(self._close_tile_loop_template, {**op_repr})]
         teardown_statements: list[CodeSnippet] = []

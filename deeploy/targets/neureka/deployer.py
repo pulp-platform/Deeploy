@@ -6,13 +6,12 @@ from collections.abc import Callable
 
 import onnx_graphsurgeon as gs
 
-from deeploy.abstract_data_types import Pointer
-from deeploy.common.optimization_passes.topology_optimization_passes.lowering_optimization_passes import \
-    PULPNCHWtoNHWCPass
-from deeploy.deeploy_types import DeploymentPlatform, TopologyOptimizer
+from deeploy import DeploymentPlatform, TopologyOptimizer
+from deeploy.data_types import Pointer
 from deeploy.targets.neureka.topology_optimization_passes.passes import ConvEngineDiscolorationPass, \
     NeurekaNCHWtoNHWCPass, NeurekaOptimizationPass
 from deeploy.targets.pulpopen.deployer import PULPDeployer
+from deeploy.targets.pulpopen.topology_optimization_passes.layout_passes import PULPNCHWtoNHWCPass
 
 
 class NeurekaDeployer(PULPDeployer):

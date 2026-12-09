@@ -6,10 +6,10 @@ import math
 from collections.abc import Mapping, Sequence
 from typing import TypeVar
 
-import deeploy.common.data_types as basic_data_types
-from deeploy.abstract_data_types import BaseType, VoidType, pointer_class
-from deeploy.deeploy_types import ConstantBuffer, NetworkContext, NodeTemplate, OperatorRepresentation, \
-    VariableBuffer, _ReferenceBuffer
+import deeploy.data_types.basic as basic_data_types
+from deeploy.data_types.abstract import BaseType, VoidType, pointer_class
+from deeploy.ir.context import ConstantBuffer, NetworkContext, NodeTemplate, OperatorRepresentation, VariableBuffer, \
+    _ReferenceBuffer
 from deeploy.tiling.memory_constraints import TensorMemoryConstraint
 from deeploy.tiling.tiling_codegen import TilingSchedule
 

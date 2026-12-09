@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from deeploy.deeploy_types import NodeTemplate
+from deeploy import NodeTemplate
 
 # Plain multi-core element-wise add. Works regardless of where operands
 # live (L1/L2), so it is the default reference path.

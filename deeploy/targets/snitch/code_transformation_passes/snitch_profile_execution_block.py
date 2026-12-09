@@ -2,9 +2,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-
-from deeploy.deeploy_types import CodeGenVerbosity, CodeTransformationPass, ExecutionBlock, NetworkContext, \
-    NodeTemplate, _no_verbosity
+from deeploy import NO_VERBOSITY, CodeGenVerbosity, CodeTransformationPass, ExecutionBlock, NetworkContext, NodeTemplate
 
 _dump_cycle_cnt_template = NodeTemplate("""
         snrt_cluster_hw_barrier();
@@ -24,7 +22,7 @@ class SnitchProfileExecutionBlockPass(CodeTransformationPass):
               ctxt: NetworkContext,
               execution_block: ExecutionBlock,
               name: str,
-              verbose: CodeGenVerbosity = _no_verbosity) -> tuple[NetworkContext, ExecutionBlock]:
+              verbose: CodeGenVerbosity = NO_VERBOSITY) -> tuple[NetworkContext, ExecutionBlock]:
         execution_block.add_left(_dump_cycle_cnt_template, {"position": "Start", "nodeName": name})
         execution_block.add_right(_dump_cycle_cnt_template, {"position": "End", "nodeName": name})
         return ctxt, execution_block

@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from deeploy.deeploy_types import NetworkContext, NodeTemplate, OperatorRepresentation, _Template
+from deeploy import CopyableTemplate, NetworkContext, NodeTemplate, OperatorRepresentation
 
 # Two-stage header: <%text>${</%text> escapes produce ${dimLen_N} template variables
 # that survive the first render and get resolved during the second render
@@ -32,7 +32,7 @@ for(uint32_t i_${i} = 0; i_${i} < dimLen_${i}; i_${i}++) {
 class SnitchTransposeTemplate(NodeTemplate):
 
     def __init__(self, template_str: str):
-        self._indirect_template = _Template(template_str)
+        self._indirect_template = CopyableTemplate(template_str)
         self.sub_templates = {}
         self.sub_template_generators = {}
 
@@ -57,7 +57,7 @@ class SnitchTransposeTemplate(NodeTemplate):
         f_rep['forLoops'] = for_loops
         f_rep['tileHeader'] = _tile_header.generate({"numDims": len(perm), "dimLenPtr": dim_len_ptrs})
 
-        self.template = _Template(self._indirect_template.render(**f_rep))
+        self.template = CopyableTemplate(self._indirect_template.render(**f_rep))
 
         return ctxt, op_repr, []
 

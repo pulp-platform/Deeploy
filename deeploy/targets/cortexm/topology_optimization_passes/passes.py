@@ -5,8 +5,7 @@
 import numpy as np
 import onnx_graphsurgeon as gs
 
-from deeploy.common.optimization_passes.matchers import Match
-from deeploy.common.optimization_passes.pass_classes import ReplaceSequentialPatternPass, contextagnostic
+from deeploy.passes import Match, ReplaceSequentialPatternPass, contextagnostic
 
 
 def _merge_conv_rq_fun(graph: gs.Graph, match: Match, name: str):

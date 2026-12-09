@@ -14,11 +14,10 @@ from test_utils.platform_mapping import map_deployer, map_platform
 from test_utils.testRunner import TestGeneratorArgumentParser
 from test_utils.type_mapping import infer_type_and_offset, parse_data_type
 
-from deeploy.abstract_data_types import pointer_class
-from deeploy.common.data_types import integer_data_types
-from deeploy.common.optimization_passes.topology_optimization_passes.debug_passes import EmulateCMSISRequantPass
-from deeploy.deeploy_types import _no_verbosity
+from deeploy import NO_VERBOSITY
+from deeploy.data_types import integer_data_types, pointer_class
 from deeploy.logging import DEFAULT_LOGGER as log
+from deeploy.reference import EmulateCMSISRequantPass
 from deeploy.targets.cortexm.platform import CMSISPlatform
 from deeploy.targets.pulpopen.platform import PULPClusterEngine, PULPPlatform
 
@@ -146,7 +145,7 @@ def generate_network(args):
     ) and not "CNN_Linear1" in args.dir and not "GEMM/Regular_RQPerRow" in args.dir and not "MatMul/Regular_RQ" in args.dir:
         deployer.lowering_optimizer.passes.insert(0, EmulateCMSISRequantPass())
 
-    verbosity_cfg = _no_verbosity
+    verbosity_cfg = NO_VERBOSITY
     if isinstance(platform, PULPPlatform):
         verbosity_cfg.untiled_profiling = args.profile_untiled
         verbosity_cfg.microbenchmark_profiling = args.profileMicrobenchmark

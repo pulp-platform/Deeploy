@@ -6,13 +6,10 @@ from collections.abc import Callable
 
 import onnx_graphsurgeon as gs
 
-from deeploy.abstract_data_types import Pointer
-from deeploy.common.network_deployers.sign_prop_deployer import SignPropDeployer
-from deeploy.common.optimization_passes.topology_optimization_passes.debug_passes import DebugPrintMergePass
-from deeploy.common.optimization_passes.topology_optimization_passes.lowering_optimization_passes import \
-    NCHWtoNHWCPass, TransposeMatmulInputsPass
-from deeploy.deeploy_types import DeploymentPlatform, TopologyOptimizer
-from deeploy.targets.generic.topology_optimization_passes.passes import TransposeConstOptPass, TransposeMergePass
+from deeploy import DeploymentPlatform, SignPropDeployer, TopologyOptimizer
+from deeploy.data_types import Pointer
+from deeploy.reference import DebugPrintMergePass, NCHWtoNHWCPass, TransposeConstOptPass, TransposeMatmulInputsPass, \
+    TransposeMergePass
 
 
 class CMSISDeployer(SignPropDeployer):

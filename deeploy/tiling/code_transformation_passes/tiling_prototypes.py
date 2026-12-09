@@ -6,7 +6,7 @@ from abc import ABC
 from dataclasses import dataclass
 from typing import Literal
 
-from deeploy.deeploy_types import CodeSnippet, ExecutionBlock, NodeTemplate
+from deeploy.ir.context import CodeSnippet, ExecutionBlock, NodeTemplate
 
 
 @dataclass

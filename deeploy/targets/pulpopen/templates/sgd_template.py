@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from deeploy.deeploy_types import NodeTemplate
+from deeploy import NodeTemplate
 
 reference_template = NodeTemplate("""
 // SGD Weight Update with Separated Multiplication and Subtraction Unrolling

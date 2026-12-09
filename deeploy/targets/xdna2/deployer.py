@@ -27,11 +27,10 @@ from aie.dialects import aie as aie_d
 from aie.dialects import aiex as aiex_d
 from aie.extras.context import mlir_mod_ctx
 
-from deeploy.abstract_data_types import Pointer
-from deeploy.common.network_deployers.sign_prop_deployer import SignPropDeployer
-from deeploy.deeploy_types import DeploymentPlatform, TopologyOptimizer
+from deeploy import DeploymentPlatform, SignPropDeployer, TopologyOptimizer
+from deeploy.data_types import Pointer
 from deeploy.logging import DEFAULT_LOGGER as log
-from deeploy.mlir_aie_types import MLIRCodeTransformation, MLIRExecutionBlock, MLIRNodeTemplate
+from deeploy.targets.xdna2.mlir import MLIRCodeTransformation, MLIRExecutionBlock, MLIRNodeTemplate
 
 
 class XDNA2Deployer(SignPropDeployer):

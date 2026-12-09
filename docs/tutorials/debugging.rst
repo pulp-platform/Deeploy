@@ -17,7 +17,7 @@ Deeploy provides two primary approaches for printing the input and output tensor
 Topology Pass
 ~~~~~~~~~~~~~
 
-.. currentmodule:: deeploy.common.optimization_passes.topology_optimization_passes.debug_passes
+.. currentmodule:: deeploy.reference.passes.debug
 
 The :py:class:`DebugPrint` topology pass modifies the graph by inserting print nodes either before or after specified operators. The target operator(s) can be selected using a regular expression pattern.
 
@@ -35,7 +35,7 @@ To enable this, extend the optimization passes by adding :py:class:`DebugPrintPa
 Code Transformation
 ~~~~~~~~~~~~~~~~~~~
 
-.. currentmodule:: deeploy.common.code_transformation_passes.print_inputs
+.. currentmodule:: deeploy.codegen.print_inputs
 
 The :py:class:`PrintInputGeneration` and :py:class:`PrintOutputGeneration` code transformations offer a flexible way to insert print statements directly into the generated code. These transformations allow you to log tensor values at any point during execution, making them useful for in-depth debugging.
 For cases where memory layout is important, such as debugging tiled execution, Deeploy also provides memory-aware variants: :py:class:`MemoryAwarePrintInputGeneration` and :py:class:`MemoryAwarePrintOutputGeneration`.

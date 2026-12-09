@@ -4,9 +4,9 @@
 
 import re
 
-from deeploy.common.code_transformation_passes.print_inputs import PrintConstantGeneration, PrintInputGeneration, \
-    PrintOutputGeneration, _debug_print_template
-from deeploy.deeploy_types import CodeGenVerbosity, ExecutionBlock, NetworkContext, _no_verbosity
+from deeploy.codegen.print_inputs import PrintConstantGeneration, PrintInputGeneration, PrintOutputGeneration, \
+    _debug_print_template
+from deeploy.ir.context import NO_VERBOSITY, CodeGenVerbosity, ExecutionBlock, NetworkContext
 
 
 class _MemoryAwareGeneration():
@@ -124,7 +124,7 @@ class MemoryAwarePrintInputGeneration(_MemoryAwareGeneration, PrintInputGenerati
               ctxt: NetworkContext,
               execution_block: ExecutionBlock,
               name: str,
-              verbose: CodeGenVerbosity = _no_verbosity) -> tuple[NetworkContext, ExecutionBlock]:
+              verbose: CodeGenVerbosity = NO_VERBOSITY) -> tuple[NetworkContext, ExecutionBlock]:
         """
         Apply memory-aware input tensor printing transformation.
 
@@ -198,7 +198,7 @@ class MemoryAwarePrintOutputGeneration(_MemoryAwareGeneration, PrintOutputGenera
               ctxt: NetworkContext,
               execution_block: ExecutionBlock,
               name: str,
-              verbose: CodeGenVerbosity = _no_verbosity) -> tuple[NetworkContext, ExecutionBlock]:
+              verbose: CodeGenVerbosity = NO_VERBOSITY) -> tuple[NetworkContext, ExecutionBlock]:
         """
         Apply memory-aware output tensor printing transformation.
 
@@ -277,7 +277,7 @@ class MemoryAwarePrintConstantGeneration(_MemoryAwareGeneration, PrintConstantGe
               ctxt: NetworkContext,
               execution_block: ExecutionBlock,
               name: str,
-              verbose: CodeGenVerbosity = _no_verbosity) -> tuple[NetworkContext, ExecutionBlock]:
+              verbose: CodeGenVerbosity = NO_VERBOSITY) -> tuple[NetworkContext, ExecutionBlock]:
         """
         Apply memory-aware constant tensor printing transformation.
 

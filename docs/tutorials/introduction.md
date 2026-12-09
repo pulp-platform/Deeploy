@@ -481,8 +481,8 @@ Three small pieces wire the parser to the kernel.
 
  > Imports near the existing Hardswish ones:
  > ```python
- > from deeploy.targets.generic.parsers import iLeakyReLUParser   # add to the list
- > from deeploy.targets.generic.layers  import iHardswishLayer    # already imported
+ > from deeploy.reference.parsers import iLeakyReLUParser   # add to the list
+ > from deeploy.reference.layers  import iHardswishLayer    # already imported
  > from deeploy.targets.pulpopen.bindings import pulp_i_leaky_relu_bindings  # add to the list
  > ```
  > ⚠️ All three imports are required. The parser import in particular is easy to

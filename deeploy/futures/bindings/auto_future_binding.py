@@ -4,9 +4,10 @@
 
 from typing import Optional
 
-from deeploy.deeploy_types import CodeTransformation, NetworkContext, NodeTemplate, NodeTypeChecker
 from deeploy.futures.bindings.future_binding import FutureBinding
 from deeploy.futures.future import Future
+from deeploy.ir.context import CodeTransformation, NetworkContext, NodeTemplate
+from deeploy.ir.nodes import NodeTypeChecker
 from deeploy.logging import DEFAULT_LOGGER as log
 
 

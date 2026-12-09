@@ -5,10 +5,9 @@
 from dataclasses import dataclass
 from functools import partial
 
-from deeploy.abstract_data_types import Struct, VoidType, pointer_class
-from deeploy.common.data_types import int32_t, uint8_t, uint16_t, uint32_t
-from deeploy.deeploy_types import NodeTemplate
-from deeploy.futures.future import future_class
+from deeploy import NodeTemplate
+from deeploy.data_types import Struct, VoidType, int32_t, pointer_class, uint8_t, uint16_t, uint32_t
+from deeploy.futures import future_class
 
 _dma_resolve_template = NodeTemplate("""
 // PULP CLUSTER DMA Resolve

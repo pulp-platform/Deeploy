@@ -4,9 +4,8 @@
 
 from ortools.constraint_solver.pywrapcp import IntVar
 
-from deeploy.deeploy_types import NetworkContext, SubGraph, TransientBuffer
-from deeploy.tiling.tiler_extension import Tiler
-from deeploy.tiling.tiler_model import TilerModel
+from deeploy import NetworkContext, SubGraph, TransientBuffer
+from deeploy.tiling import Tiler, TilerModel
 
 
 class DBOnlyL3Tiler(Tiler):

@@ -14,9 +14,9 @@
 
 from typing import Dict
 
-from deeploy.deeploy_types import NetworkContext
-from deeploy.targets.generic.tile_constraints.unary_tile_constraint import UnaryTileConstraint
-from deeploy.tiling.tiler_model import TilerModel
+from deeploy import NetworkContext
+from deeploy.reference import UnaryTileConstraint
+from deeploy.tiling import TilerModel
 
 
 class iLeakyReLUTileConstraint(UnaryTileConstraint):

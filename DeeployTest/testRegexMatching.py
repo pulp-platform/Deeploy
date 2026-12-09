@@ -7,9 +7,8 @@ import re
 import onnx
 import onnx_graphsurgeon as gs
 
-from deeploy.common.optimization_passes.matchers import Match, NonBranchingMatcher
-from deeploy.common.optimization_passes.pass_classes import ReplaceSequentialPatternPass, contextagnostic
-from deeploy.deeploy_types import TopologyOptimizer
+from deeploy import TopologyOptimizer
+from deeploy.passes import Match, NonBranchingMatcher, ReplaceSequentialPatternPass, contextagnostic
 
 # Match any operation that contains conv in it's name
 test_regex = r'.*[Cc]onv.*'

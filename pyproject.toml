@@ -67,3 +67,58 @@ extend-ignore-names = [
 [tool.setuptools.packages.find]
 include = ["deeploy*"]
 exclude = ["DeeployTest*"]
+
+[tool.importlinter]
+root_packages = ["deeploy", "test_utils"]  # scripts in DeeployTest/ are not checked
+
+[[tool.importlinter.contracts]]
+name = "Tier 1 never imports the reference backend"
+type = "forbidden"
+source_modules = [
+  "deeploy.ir",
+  "deeploy.common",
+  "deeploy.data_types",
+  "deeploy.passes",
+  "deeploy.codegen",
+  "deeploy.tiling",
+  "deeploy.memory_hierarchy",
+  "deeploy.futures",
+  "deeploy.engines",
+  "deeploy.logging",
+]
+forbidden_modules = ["deeploy.reference"]
+
+[[tool.importlinter.contracts]]
+name = "The reference backend uses only the public core API"
+type = "forbidden"
+source_modules = ["deeploy.reference"]
+forbidden_modules = [
+  "deeploy.ir",
+  "deeploy.common",
+  "deeploy.data_types.*",
+  "deeploy.passes.*",
+  "deeploy.codegen.*",
+  "deeploy.tiling.*",
+  "deeploy.memory_hierarchy.*",
+  "deeploy.futures.*",
+  "deeploy.engines.*",
+]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "Targets and the test harness use only the public core API"
+type = "forbidden"
+source_modules = ["deeploy.targets", "test_utils"]
+forbidden_modules = [
+  "deeploy.ir",
+  "deeploy.common",
+  "deeploy.data_types.*",
+  "deeploy.passes.*",
+  "deeploy.codegen.*",
+  "deeploy.tiling.*",
+  "deeploy.memory_hierarchy.*",
+  "deeploy.futures.*",
+  "deeploy.engines.*",
+  "deeploy.reference.*",
+]
+allow_indirect_imports = true

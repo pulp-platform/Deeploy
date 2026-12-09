@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from deeploy.deeploy_types import NodeTemplate
+from deeploy import NodeTemplate
 
 pulp_l2_init_template = NodeTemplate("${type.type_name} ${name};\n")
 

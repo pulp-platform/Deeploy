@@ -4,9 +4,8 @@
 
 import numpy as np
 
-from deeploy.abstract_data_types import pointer_class
-from deeploy.common.data_types import int8_t, int32_t, uint8_t
-from deeploy.deeploy_types import NetworkContext, NodeTemplate, OperatorRepresentation
+from deeploy import NetworkContext, NodeTemplate, OperatorRepresentation
+from deeploy.data_types import int8_t, int32_t, pointer_class, uint8_t
 from deeploy.targets.mempool.data_types import MemPoolStructDataTypes
 
 # ITA Configuration

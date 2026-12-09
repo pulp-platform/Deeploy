@@ -6,10 +6,24 @@
 # Author: Mohammad Hossein Nikkhah
 # Description:
 
-
-from deeploy.common.optimization_passes.topology_optimization_passes.lowering_optimization_passes import \
-    RemoveEmptyConvBiasPass, RemoveOnlySingletonReduceMeanPass
-from deeploy.deeploy_types import DeploymentEngine, NodeMapper, TopologyOptimizer
+from deeploy import DeploymentEngine, NodeMapper, TopologyOptimizer
+from deeploy.reference import AddLayer, AddParser, AveragePool1DParser, AveragePool2DParser, AveragePoolLayer, \
+    BatchNormalizationLayer, BatchNormParser, CeilLayer, CeilParser, ClipLayer, ClipParser, ConcatLayer, ConcatParser, \
+    ConvLayer, ConvTranspose1DParser, ConvTranspose2DParser, ConvTransposeLayer, DebugParser, DebugPrintLayer, \
+    DequantLayer, DequantParser, DequantPatternPass, DivLayer, DivParser, ExpLayer, ExpParser, \
+    ExtractPaddingFromConvPass, ExtractPaddingFromPoolPass, FlattenParser, FloorLayer, FloorParser, GatherLayer, \
+    GatherParser, GELULayer, GELUParser, GEMMLayer, GlobalAveragePoolLayer, GlobalAveragePoolParser, \
+    GlobalMaxPoolLayer, GlobalMaxPoolParser, GroupNormLayer, GroupNormParser, HardSigmoidParser, HardSwishParser, \
+    InstanceNormLayer, InstanceNormParser, IntegerDivParser, ITAMaxLayer, ITAMaxParser, ITAPartialMaxParser, \
+    LayerNormLayer, LayerNormParser, MatMulAddMergePass, MatMulLayer, MatMulParser, MaxPool1DParser, MaxPoolLayer, \
+    MergeConstAddAndRequantPass, MulLayer, MulParser, Pad1DParser, Pad2DParser, PadLayer, PowLayer, PowParser, \
+    QuantLayer, QuantParser, QuantPatternPass, ReduceMeanLayer, ReduceMeanParser, ReduceSumLayer, ReduceSumParser, \
+    ReferenceConstantBuffer, ReferenceStructBuffer, ReferenceTransientBuffer, ReferenceVariableBuffer, ReluLayer, \
+    ReluParser, RemoveEmptyConvBiasPass, RemoveOnlySingletonReduceMeanPass, RequantShiftLayer, RequantShiftParser, \
+    ReshapeLayer, ReshapeParser, RQIntegerDivLayer, RQIntegerDivParser, RQSiGELULayer, RQSiGELUParser, SigmoidLayer, \
+    SigmoidParser, SliceLayer, SliceParser, SoftmaxLayer, SoftmaxParser, SqrtLayer, SqrtParser, SubLayer, SubParser, \
+    SwishLayer, SwishParser, TransposeLayer, TransposeParser, UnsqueezeParser, iGELURequantMergePass, \
+    iLayerNormParser, iSoftmaxParser
 from deeploy.targets.generic.bindings import basic_add_bindings, basic_average_pool1d_bindings, \
     basic_average_pool2d_bindings, basic_batch_norm_bindings, basic_ceil_bindings, basic_clip_bindings, \
     basic_concat_bindings, basic_conv1d_bindings, basic_conv2d_bindings, basic_conv_transpose1d_bindings, \
@@ -24,27 +38,9 @@ from deeploy.targets.generic.bindings import basic_add_bindings, basic_average_p
     basic_rq_integer_div_binding, basic_rqs_bindings, basic_rqs_gelu_binding, basic_sigmoid_bindings, \
     basic_slice_bindings, basic_softmax_bindings, basic_sqrt_bindings, basic_sub_bindings, basic_swish_bindings, \
     basic_transpose_bindings
-from deeploy.targets.generic.layers import AddLayer, AveragePoolLayer, BatchNormalizationLayer, CeilLayer, ClipLayer, \
-    ConcatLayer, ConvLayer, ConvTransposeLayer, DebugPrintLayer, DequantLayer, DivLayer, ExpLayer, FloorLayer, \
-    GatherLayer, GELULayer, GEMMLayer, GlobalAveragePoolLayer, GlobalMaxPoolLayer, GroupNormLayer, InstanceNormLayer, \
-    ITAMaxLayer, LayerNormLayer, MatMulLayer, MaxPoolLayer, MulLayer, PadLayer, PowLayer, QuantLayer, ReduceMeanLayer, \
-    ReduceSumLayer, ReluLayer, RequantShiftLayer, ReshapeLayer, RQIntegerDivLayer, RQSiGELULayer, SigmoidLayer, \
-    SliceLayer, SoftmaxLayer, SqrtLayer, SubLayer, SwishLayer, TransposeLayer
-from deeploy.targets.generic.parsers import AddParser, AveragePool1DParser, AveragePool2DParser, BatchNormParser, \
-    CeilParser, ClipParser, ConcatParser, ConvTranspose1DParser, ConvTranspose2DParser, DebugParser, DequantParser, \
-    DivParser, ExpParser, FlattenParser, FloorParser, GatherParser, GELUParser, GenericConv1DParser, \
-    GenericConv2DParser, GenericDWConv1DParser, GenericDWConv2DParser, GenericGEMMParser, GenericMaxPool2DParser, \
-    GlobalAveragePoolParser, GlobalMaxPoolParser, GroupNormParser, HardSigmoidParser, HardSwishParser, \
-    InstanceNormParser, IntegerDivParser, ITAMaxParser, ITAPartialMaxParser, LayerNormParser, MatMulParser, \
-    MaxPool1DParser, MulParser, Pad1DParser, Pad2DParser, PowParser, QuantParser, ReduceMeanParser, ReduceSumParser, \
-    ReluParser, RequantShiftParser, ReshapeParser, RQIntegerDivParser, RQSiGELUParser, SigmoidParser, SliceParser, \
-    SoftmaxParser, SqrtParser, SubParser, SwishParser, TransposeParser, UnsqueezeParser, iLayerNormParser, \
-    iSoftmaxParser
-from deeploy.targets.generic.platform import GenericConstantBuffer, GenericPlatform, GenericStructBuffer, \
-    GenericTransientBuffer, GenericVariableBuffer
-from deeploy.targets.generic.topology_optimization_passes.passes import DequantPatternPass, \
-    ExtractPaddingFromConvPass, ExtractPaddingFromPoolPass, MatMulAddMergePass, MergeConstAddAndRequantPass, \
-    QuantPatternPass, iGELURequantMergePass
+from deeploy.targets.generic.generic_parsers import GenericConv1DParser, GenericConv2DParser, GenericDWConv1DParser, \
+    GenericDWConv2DParser, GenericGEMMParser, GenericMaxPool2DParser
+from deeploy.targets.generic.platform import GenericPlatform
 
 add_mapper = NodeMapper(AddParser(), basic_add_bindings)
 sub_mapper = NodeMapper(SubParser(), basic_sub_bindings)
@@ -162,25 +158,25 @@ xheep_mapping = {
 }
 
 
-class XHeepVariableBuffer(GenericVariableBuffer):
+class XHeepVariableBuffer(ReferenceVariableBuffer):
 
     def __init__(self, name = '', shape = ..., aliases = None):
         super().__init__(name, shape, aliases)
 
 
-class XHeepTransientBuffer(GenericTransientBuffer):
+class XHeepTransientBuffer(ReferenceTransientBuffer):
 
     def __init__(self, name = '', size = 0):
         super().__init__(name, size)
 
 
-class XHeepConstantBuffer(GenericConstantBuffer):
+class XHeepConstantBuffer(ReferenceConstantBuffer):
 
     def __init__(self, name = '', shape = ..., values = ...):
         super().__init__(name, shape, values)
 
 
-class XHeepStructBuffer(GenericStructBuffer):
+class XHeepStructBuffer(ReferenceStructBuffer):
 
     def __init__(self, name, struct_dict):
         super().__init__(name, struct_dict)

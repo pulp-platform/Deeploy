@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from deeploy.deeploy_types import NetworkContext, NodeTemplate, OperatorRepresentation
+from deeploy import NetworkContext, NodeTemplate, OperatorRepresentation
 
 from .cmsis_utils import bind_fc_params
 

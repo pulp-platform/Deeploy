@@ -5,13 +5,11 @@
 import copy
 import itertools
 
-from deeploy.abstract_data_types import Struct
-from deeploy.common.code_transformation_passes.closure import ClosureExecutionBlock
-from deeploy.common.code_transformation_passes.introspective_code_transformation import \
-    IntrospectiveCodeTransformationMixIn
-from deeploy.deeploy_types import CodeGenVerbosity, CodeSnippet, CodeTransformationPass, ExecutionBlock, \
-    NetworkContext, NodeTemplate, OperatorRepresentation, TransientBuffer, VariableBuffer, _no_verbosity, \
-    _ReferenceBuffer
+from deeploy.codegen.closure import ClosureExecutionBlock
+from deeploy.codegen.introspective_code_transformation import IntrospectiveCodeTransformationMixIn
+from deeploy.data_types.abstract import Struct
+from deeploy.ir.context import NO_VERBOSITY, CodeGenVerbosity, CodeSnippet, CodeTransformationPass, ExecutionBlock, \
+    NetworkContext, NodeTemplate, OperatorRepresentation, TransientBuffer, VariableBuffer, _ReferenceBuffer
 from deeploy.tiling.code_transformation_passes.tiling_hoisting_mixin import TilingHoistingMixIn
 from deeploy.tiling.memory_constraints import NodeMemoryConstraint
 from deeploy.tiling.tiler_extension import Tiler
@@ -99,7 +97,7 @@ class TilingVariableReplacement(CodeTransformationPass, IntrospectiveCodeTransfo
               ctxt: NetworkContext,
               execution_block: ExecutionBlock,
               name: str,
-              verbose: CodeGenVerbosity = _no_verbosity) -> tuple[NetworkContext, ExecutionBlock]:
+              verbose: CodeGenVerbosity = NO_VERBOSITY) -> tuple[NetworkContext, ExecutionBlock]:
         self._init_prefix(name)
 
         if isinstance(execution_block, ClosureExecutionBlock):
@@ -203,7 +201,7 @@ class TilingVariableReplacementUpdate(CodeTransformationPass, IntrospectiveCodeT
               ctxt: NetworkContext,
               execution_block: ExecutionBlock,
               name: str,
-              verbose: CodeGenVerbosity = _no_verbosity) -> tuple[NetworkContext, ExecutionBlock]:
+              verbose: CodeGenVerbosity = NO_VERBOSITY) -> tuple[NetworkContext, ExecutionBlock]:
         if isinstance(execution_block, ClosureExecutionBlock):
             base_execution_block = execution_block.base_block
         else:

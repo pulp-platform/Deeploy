@@ -9,7 +9,7 @@ from collections.abc import Iterable
 import numpy as np
 import onnx_graphsurgeon as gs
 
-from deeploy.deeploy_types import ConstantBuffer, NetworkContext
+from deeploy.ir.context import ConstantBuffer, NetworkContext
 from deeploy.memory_hierarchy.network_deployers.memory_level_deployer import TargetMemoryLevelMapping
 from deeploy.tiling.generic_flow import GenericFlow, GenericFlowState
 from deeploy.tiling.memory_constraints import MemoryConstraint, NodeMemoryConstraint, TensorMemoryConstraint

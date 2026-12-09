@@ -4,11 +4,11 @@
 
 import math
 
-from deeploy.deeploy_types import NetworkContext, NodeTemplate, OperatorRepresentation, VariableBuffer
-from deeploy.tiling.async_dma import AsyncDma, DirectionWaitingStrategy, DmaDirection, Future
+from deeploy import NetworkContext, NodeTemplate, OperatorRepresentation, VariableBuffer
+from deeploy.tiling import AsyncDma, DirectionWaitingStrategy, DmaDirection, DmaFuture
 
 
-class MchanChannelFuture(Future):
+class MchanChannelFuture(DmaFuture):
 
     _init_template = NodeTemplate("uint32_t ${name} = (uint32_t) -1;")
 
@@ -51,7 +51,7 @@ class MchanDma(AsyncDma):
 
     def transfer_op_repr(self, external_buffer: VariableBuffer, local_buffer: VariableBuffer, shape: tuple[int, ...],
                          stride_ext: tuple[int, ...], stride_loc: tuple[int, ...], direction: DmaDirection,
-                         future: Future) -> OperatorRepresentation:
+                         future: DmaFuture) -> OperatorRepresentation:
         op_repr = super().transfer_op_repr(external_buffer, local_buffer, shape, stride_ext, stride_loc, direction,
                                            future)
 

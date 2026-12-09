@@ -6,9 +6,9 @@ import pickle
 
 import pytest
 
-from deeploy.abstract_data_types import pointer_class, struct_class
-from deeploy.common.data_types import bfloat16_t, float32_t, int8_t, int16_t, int32_t, integer_data_types
-from deeploy.deeploy_types import ConstantBuffer, NetworkContext, StructBuffer, TransientBuffer, VariableBuffer
+from deeploy import ConstantBuffer, NetworkContext, StructBuffer, TransientBuffer, VariableBuffer
+from deeploy.data_types import bfloat16_t, float32_t, int8_t, int16_t, int32_t, integer_data_types, pointer_class, \
+    struct_class
 
 
 def test_immediate_serialization():

@@ -10,6 +10,9 @@ instead of the low-level MCHAN API.
 
 import copy
 
+from deeploy.reference import AddTileConstraint, ConcatTileConstraint, MulTileConstraint, NOPTileConstraint, \
+    RQSiGELUTileConstraint, RQSiHardswishTileConstraint, TransposeTileConstraint, UnaryTileConstraint, \
+    iHardswishTileConstraint, iRMSNormTileConstraint
 from deeploy.targets.gap9.bindings import gap9_add_bindings, gap9_concat_bindings, gap9_float_conv2d_bindings, \
     gap9_float_dw_conv2d_bindings, gap9_float_gelu_binding, gap9_float_gemm_bindings, gap9_gather_bindings, \
     gap9_layernorm_binding, gap9_mat_mul_bindings, gap9_max_pool2d_bindings, gap9_mul_bindings, \
@@ -19,16 +22,6 @@ from deeploy.targets.gap9.bindings import gap9_add_bindings, gap9_concat_binding
     gap9_rqs_tall_gemm_bindings, gap9_sgd_bindings, gap9_softmax_bindings, gap9_softmax_cross_entropy_loss_bindings, \
     gap9_softmax_cross_entropy_loss_grad_bindings, gap9_softmax_grad_bindings, gap9_transpose_bindings, \
     gap9_uniform_rqs_bindings, gap9i_hardswish_bindings, gap9i_rms_norm_bindings, gap9i_rqs_gelu_bindings
-from deeploy.targets.generic.tile_constraints.add_tile_constraint import AddTileConstraint
-from deeploy.targets.generic.tile_constraints.concat_tile_constraint import ConcatTileConstraint
-from deeploy.targets.generic.tile_constraints.i_hardswish_tile_constraint import iHardswishTileConstraint
-from deeploy.targets.generic.tile_constraints.i_rms_norm_tile_constraint import iRMSNormTileConstraint
-from deeploy.targets.generic.tile_constraints.mul_tile_constraint import MulTileConstraint
-from deeploy.targets.generic.tile_constraints.nop_tile_constraint import NOPTileConstraint
-from deeploy.targets.generic.tile_constraints.rqs_i_gelu_tile_constraint import RQSiGELUTileConstraint
-from deeploy.targets.generic.tile_constraints.rqs_i_hardswish_tile_constraint import RQSiHardswishTileConstraint
-from deeploy.targets.generic.tile_constraints.transpose_tile_constraint import TransposeTileConstraint
-from deeploy.targets.generic.tile_constraints.unary_tile_constraint import UnaryTileConstraint
 from deeploy.targets.pulpopen.tile_constraints.conv_tile_constraint import Conv2DTileConstraint, RQConv2DTileConstraint
 from deeploy.targets.pulpopen.tile_constraints.dw_conv_tile_constraint import DWConv2DTileConstraint, \
     RQDWConv2DTileConstraint
@@ -44,8 +37,7 @@ from deeploy.targets.pulpopen.tile_constraints.sgd_tile_constraint import SGDTil
 from deeploy.targets.pulpopen.tile_constraints.softmax_cross_entropy_tile_constraint import \
     SoftmaxCrossEntropyGradTileConstraint, SoftmaxCrossEntropyTileConstraint
 from deeploy.targets.pulpopen.tile_constraints.stem_conv_tile_constraint import RQStemConv2DTileConstraint
-from deeploy.tiling.tiler_extension import tiling_ready_node_bindings
-from deeploy.tiling.untiled_tile_constraint import UntiledTileConstraint
+from deeploy.tiling import UntiledTileConstraint, tiling_ready_node_bindings
 
 # GAP9-specific tiling ready bindings using ClDma
 gap9_rqs_conv2d_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = gap9_rqs_conv2d_bindings,

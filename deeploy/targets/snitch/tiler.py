@@ -2,13 +2,8 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from deeploy.targets.generic.tile_constraints.add_tile_constraint import AddTileConstraint
-from deeploy.targets.generic.tile_constraints.concat_tile_constraint import ConcatTileConstraint
-from deeploy.targets.generic.tile_constraints.i_hardswish_tile_constraint import iHardswishTileConstraint
-from deeploy.targets.generic.tile_constraints.i_rms_norm_tile_constraint import iRMSNormTileConstraint
-from deeploy.targets.generic.tile_constraints.mul_tile_constraint import MulTileConstraint
-from deeploy.targets.generic.tile_constraints.nop_tile_constraint import NOPTileConstraint
-from deeploy.targets.generic.tile_constraints.transpose_tile_constraint import TransposeTileConstraint
+from deeploy.reference import AddTileConstraint, ConcatTileConstraint, MulTileConstraint, NOPTileConstraint, \
+    TransposeTileConstraint, iHardswishTileConstraint, iRMSNormTileConstraint
 from deeploy.targets.pulpopen.tile_constraints.gather_tile_constraint import GatherTileConstraint
 from deeploy.targets.pulpopen.tile_constraints.mat_mul_tile_constraint import MatMulTileConstraint
 from deeploy.targets.snitch.bindings import snitch_add_bindings, snitch_concat_bindings, snitch_div_bindings, \
@@ -18,7 +13,7 @@ from deeploy.targets.snitch.bindings import snitch_add_bindings, snitch_concat_b
 from deeploy.targets.snitch.tile_constraints import iNoNormTileConstraint, iSoftmaxTileConstraint
 from deeploy.targets.snitch.tile_constraints.gemm_tile_constraint import GemmTileConstraint
 from deeploy.targets.snitch.tile_constraints.rq_gemm_tile_constraint import RqGemmTileConstraint
-from deeploy.tiling.tiler_extension import tiling_ready_node_bindings
+from deeploy.tiling import tiling_ready_node_bindings
 
 snitch_i_softmax_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = snitch_i_softmax_bindings,
                                                                     tile_constraint = iSoftmaxTileConstraint())

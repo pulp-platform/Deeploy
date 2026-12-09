@@ -20,13 +20,11 @@ import onnx_graphsurgeon as gs
 from test_utils.platform_mapping import map_deployer
 from test_utils.testRunner import TestGeneratorArgumentParser
 
-from deeploy.abstract_data_types import pointer_class
-from deeploy.common.data_types import bfloat16_t
+from deeploy.data_types import bfloat16_t, pointer_class
 from deeploy.logging import DEFAULT_LOGGER as log
-from deeploy.memory_hierarchy.memory_levels import MemoryHierarchy, MemoryLevel
-from deeploy.memory_hierarchy.network_deployers.memory_level_deployer import MemoryDeployerWrapper
+from deeploy.memory_hierarchy import MemoryDeployerWrapper, MemoryHierarchy, MemoryLevel
 from deeploy.targets.xdna2.platform import MemoryXDNA2Platform, XDNA2AIECoreEngine, xdna2_tiling_mapping
-from deeploy.tiling.tiler_extension import TilerDeployerWrapper
+from deeploy.tiling import TilerDeployerWrapper
 
 
 def _tiling_scheduler(graph: gs.Graph):

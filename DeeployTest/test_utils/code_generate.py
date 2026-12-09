@@ -6,7 +6,7 @@ import os
 
 import numpy as np
 
-from deeploy.deeploy_types import CodeGenVerbosity, ConstantBuffer, NetworkDeployer, VariableBuffer
+from deeploy import CodeGenVerbosity, ConstantBuffer, NetworkDeployer, VariableBuffer
 from deeploy.logging import DEFAULT_LOGGER as log
 from deeploy.targets.mempool.platform import MemPoolPlatform
 from deeploy.targets.pulpopen.platform import MemoryPULPPlatform, MemoryPULPPlatformWrapper, PULPPlatform

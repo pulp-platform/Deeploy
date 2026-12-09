@@ -19,11 +19,11 @@ import plotly.graph_objects as go
 import plotly.io as pio
 from ortools.constraint_solver.pywrapcp import IntVar, SolutionCollector
 
-import deeploy.common.data_types as basic_data_types
-from deeploy.abstract_data_types import pointer_class
+import deeploy.data_types.basic as basic_data_types
 from deeploy.common.network_deployers.network_deployer_wrapper import NetworkDeployerWrapper
-from deeploy.deeploy_types import ConstantBuffer, NetworkContext, NodeBinding, NodeTemplate, ONNXLayer, Schedule, \
-    SubGraph, TransientBuffer
+from deeploy.data_types.abstract import pointer_class
+from deeploy.ir.context import ConstantBuffer, NetworkContext, NodeTemplate, Schedule, SubGraph, TransientBuffer
+from deeploy.ir.nodes import NodeBinding, ONNXLayer
 from deeploy.logging import DEFAULT_LOGGER as log
 from deeploy.logging import SUCCESS_MARK
 from deeploy.memory_hierarchy.memory_levels import MemoryHierarchy, MemoryLevel

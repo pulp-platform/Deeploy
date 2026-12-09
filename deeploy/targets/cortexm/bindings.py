@@ -2,16 +2,14 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from deeploy.abstract_data_types import pointer_class
-from deeploy.common.code_transformation_passes.memory_allocation import ArgumentStructGeneration, \
-    MemoryManagementGeneration
-from deeploy.common.data_types import int8_t, int16_t, int32_t, int64_t
-from deeploy.deeploy_types import CodeTransformation, NodeBinding
-from deeploy.futures.code_transformation_passes.future_code_transformation import FutureGeneration
+from deeploy import CodeTransformation, NodeBinding
+from deeploy.codegen import ArgumentStructGeneration, MemoryManagementGeneration
+from deeploy.data_types import int8_t, int16_t, int32_t, int64_t, pointer_class
+from deeploy.futures import FutureGeneration
+from deeploy.reference import CLCAChecker, LinearAttentionChecker
 from deeploy.targets.cortexm.templates import clca_template, conv_template, dw_conv_template, gemm_template, \
     linear_attention_template, max_pool2d_template
 from deeploy.targets.cortexm.type_checkers import CMSISConvChecker, CMSISLinearChecker, CMSISMaxPoolChecker
-from deeploy.targets.generic.type_checkers import CLCAChecker, LinearAttentionChecker
 
 basic_transformer = CodeTransformation([ArgumentStructGeneration(), MemoryManagementGeneration(), FutureGeneration()])
 

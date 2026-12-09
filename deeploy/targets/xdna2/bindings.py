@@ -2,13 +2,12 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from deeploy.abstract_data_types import pointer_class
-from deeploy.common.data_types import bfloat16_t
-from deeploy.deeploy_types import NodeBinding
-from deeploy.mlir_aie_types import MLIRCodeTransformation
+from deeploy import NodeBinding
+from deeploy.data_types import bfloat16_t, pointer_class
 from deeploy.targets.xdna2.code_transformation_passes.mlir_compute_core_pass import MLIRComputeCorePass
 from deeploy.targets.xdna2.code_transformation_passes.mlir_object_fifo_pass import MLIRObjectFifoPass
 from deeploy.targets.xdna2.code_transformation_passes.mlir_runtime_sequence_pass import MLIRRuntimeSequencePass
+from deeploy.targets.xdna2.mlir import MLIRCodeTransformation
 from deeploy.targets.xdna2.templates import add_template
 from deeploy.targets.xdna2.type_checkers import XDNA2AddChecker
 

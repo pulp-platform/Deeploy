@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from deeploy.deeploy_types import NetworkContext, NodeTemplate, OperatorRepresentation
+from deeploy import NetworkContext, NodeTemplate, OperatorRepresentation
 from deeploy.targets.cortexm.data_types import cmsis_nn_context, cmsis_nn_dims, cmsis_nn_pool_params
 
 

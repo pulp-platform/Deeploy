@@ -10,7 +10,7 @@ from typing import Literal
 
 from ortools.constraint_solver.pywrapcp import IntVar
 
-from deeploy.deeploy_types import NetworkContext
+from deeploy.ir.context import NetworkContext
 
 
 class MemoryConstraint():

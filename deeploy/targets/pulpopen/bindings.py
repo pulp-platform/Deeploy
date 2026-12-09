@@ -5,24 +5,20 @@
 import itertools
 from functools import partial
 
-from deeploy.abstract_data_types import pointer_class
-from deeploy.common.code_transformation_passes.closure import ClosureGeneration
-from deeploy.common.code_transformation_passes.memory_allocation import ArgumentStructGeneration, \
-    MemoryManagementGeneration, MemoryPassthroughGeneration
-from deeploy.common.data_types import float32_t, float_data_types, int8_t, int32_t, int64_t, integer_data_types, \
-    signed_integer_data_types, uint8_t
-from deeploy.deeploy_types import CodeTransformation, NodeBinding, NodeTemplate
-from deeploy.futures.bindings.auto_future_binding import AutoFutureBinding
-from deeploy.futures.code_transformation_passes.future_code_transformation import FutureGeneration
-from deeploy.memory_hierarchy.code_transformation_passes.closure import MemoryAwareClosureGeneration
+from deeploy import CodeTransformation, NodeBinding, NodeTemplate
+from deeploy.codegen import ArgumentStructGeneration, ClosureGeneration, MemoryManagementGeneration, \
+    MemoryPassthroughGeneration
+from deeploy.data_types import float32_t, float_data_types, int8_t, int32_t, int64_t, integer_data_types, \
+    pointer_class, signed_integer_data_types, uint8_t
+from deeploy.futures import AutoFutureBinding, FutureGeneration
+from deeploy.memory_hierarchy import MemoryAwareClosureGeneration
+from deeploy.reference import AddChecker, BatchNormChecker, ConcatChecker, ConvChecker, DequantChecker, GatherChecker, \
+    GELUChecker, GEMMChecker, HardswishChecker, LayerNormChecker, MatMulChecker, MulChecker, PadChecker, QuantChecker, \
+    ReduceLogSumExpChecker, ReduceMeanChecker, ReluChecker, ReshapeChecker, RQAddChecker, RQHardswishChecker, \
+    SGDChecker, SliceChecker, SoftmaxChecker, SoftmaxCrossEntropyLossChecker, TransposeChecker
 from deeploy.targets.generic.templates import add_template, batch_normalization_template, concat_template, \
     dequant_template, float_pad_template, float_reduce_log_sum_exp_template, float_reduce_sum_template, \
     gather_template, i_hardswish_template, pad_template, quant_template, rqs_i_gelu_template
-from deeploy.targets.generic.type_checkers import AddChecker, BatchNormChecker, ConcatChecker, ConvChecker, \
-    DequantChecker, GatherChecker, GELUChecker, GEMMChecker, HardswishChecker, LayerNormChecker, MatMulChecker, \
-    MulChecker, PadChecker, QuantChecker, ReduceLogSumExpChecker, ReduceMeanChecker, ReluChecker, ReshapeChecker, \
-    RQAddChecker, RQHardswishChecker, SGDChecker, SliceChecker, SoftmaxChecker, SoftmaxCrossEntropyLossChecker, \
-    TransposeChecker
 from deeploy.targets.pulpopen.code_transformation_passes.pulp_cluster_synch import PULPSynchCoresPass
 from deeploy.targets.pulpopen.code_transformation_passes.pulp_cluster_tiling import PULPClusterTiling
 from deeploy.targets.pulpopen.code_transformation_passes.pulp_l3_tiling import PULPL3Tiling
@@ -40,8 +36,7 @@ from deeploy.targets.pulpopen.templates import conv_template, conv_transpose_tem
     softmax_cross_entropy_loss_template, tall_gemm_template, transpose_template, uniform_requant_shift_template
 from deeploy.targets.pulpopen.type_checkers import PULPConvChecker, PULPLinearChecker, PULPMaxPoolChecker, \
     PULPRequantShiftChecker
-from deeploy.tiling.code_transformation_passes.tiling_variable_replacement import TilingVariableReplacement, \
-    TilingVariableReplacementUpdate
+from deeploy.tiling import TilingVariableReplacement, TilingVariableReplacementUpdate
 
 _cluster_entry_closure_call_template = NodeTemplate("""
 // ${closureName} CLOSURE CALL

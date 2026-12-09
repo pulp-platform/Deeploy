@@ -4,9 +4,9 @@
 
 import onnx_graphsurgeon as gs
 
-from deeploy.abstract_data_types import IntegerImmediate
-from deeploy.deeploy_types import ConstantBuffer, NetworkContext, NodeTypeChecker, OperatorRepresentation, \
-    VariableBuffer
+from deeploy.data_types.abstract import IntegerImmediate
+from deeploy.ir.context import ConstantBuffer, NetworkContext, OperatorRepresentation, VariableBuffer
+from deeploy.ir.nodes import NodeTypeChecker
 from deeploy.logging import DEFAULT_LOGGER as log
 
 

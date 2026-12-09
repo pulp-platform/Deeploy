@@ -27,10 +27,10 @@ import aie.ir as ir
 import numpy as np
 from aie.dialects import aie as aie_d
 
-from deeploy.mlir_aie_types import MLIRCodeTransformationPass, MLIRExecutionBlock
+from deeploy.targets.xdna2.mlir import MLIRCodeTransformationPass, MLIRExecutionBlock
 
 if TYPE_CHECKING:
-    from deeploy.deeploy_types import NetworkContext
+    from deeploy import NetworkContext
 
 MAX_TILE_SIZE = 1024
 

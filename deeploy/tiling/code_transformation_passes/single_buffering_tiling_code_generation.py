@@ -2,10 +2,10 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from deeploy.abstract_data_types import VoidType
-from deeploy.deeploy_types import CodeSnippet, ExecutionBlock, NetworkContext, OperatorRepresentation, VariableBuffer, \
+from deeploy.data_types.abstract import VoidType
+from deeploy.ir.context import CodeSnippet, ExecutionBlock, NetworkContext, OperatorRepresentation, VariableBuffer, \
     _ReferenceBuffer
-from deeploy.tiling.async_dma import AsyncDma, DmaDirection, Future
+from deeploy.tiling.async_dma import AsyncDma, DmaDirection, DmaFuture
 from deeploy.tiling.code_transformation_passes.tiling_code_generation import TilingCodeGeneration
 from deeploy.tiling.code_transformation_passes.tiling_hoisting_mixin import dict_of_arrays
 from deeploy.tiling.code_transformation_passes.tiling_prototypes import ProfilingPrototypeMixIn, PrototypeTilingMixIn, \
@@ -24,9 +24,9 @@ class SingleBufferingTilingCodeGeneration(TilingCodeGeneration):
             self, ctxt: NetworkContext, op_repr: OperatorRepresentation, transfer_schedule: list[dict[str,
                                                                                                       HyperRectangle]],
             tensor_memory_constraint_dict: dict[str, TensorMemoryConstraint], tile_idx_var: str,
-            direction: DmaDirection) -> tuple[NetworkContext, list[CodeSnippet], dict[Future, None]]:
+            direction: DmaDirection) -> tuple[NetworkContext, list[CodeSnippet], dict[DmaFuture, None]]:
         call_stack: list[CodeSnippet] = []
-        futures: dict[Future, None] = {}
+        futures: dict[DmaFuture, None] = {}
         transferred_rectangles: dict[str, list[HyperRectangle]] = {}
 
         for tensor_name, rectangles in dict_of_arrays(transfer_schedule).items():

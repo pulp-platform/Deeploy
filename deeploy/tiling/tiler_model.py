@@ -10,7 +10,7 @@ from typing import Literal
 import numpy as np
 from ortools.constraint_solver.pywrapcp import IntExpr, IntVar, SolutionCollector, Solver
 
-from deeploy.deeploy_types import NetworkContext, OperatorRepresentation
+from deeploy.ir.context import NetworkContext, OperatorRepresentation
 from deeploy.logging import DEFAULT_LOGGER as log
 from deeploy.memory_hierarchy.memory_levels import MemoryLevel
 

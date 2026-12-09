@@ -6,8 +6,9 @@ from collections.abc import Callable
 
 import onnx_graphsurgeon as gs
 
-from deeploy.abstract_data_types import Pointer
-from deeploy.deeploy_types import DeploymentPlatform, NetworkDeployer, TopologyOptimizer
+from deeploy.data_types.abstract import Pointer
+from deeploy.ir.deployment import DeploymentPlatform, NetworkDeployer
+from deeploy.ir.optimizers import TopologyOptimizer
 from deeploy.logging import DEFAULT_LOGGER as log
 
 

@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from deeploy.deeploy_types import NodeTemplate
+from deeploy import NodeTemplate
 from deeploy.targets.generic.templates.slice_template import _SliceTemplate
 from deeploy.targets.pulpopen.tile_constraints.slice_constraint import SliceTileConstraint
 

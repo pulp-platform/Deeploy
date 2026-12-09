@@ -4,7 +4,7 @@
 
 from ortools.constraint_solver.pywrapcp import IntVar
 
-from deeploy.deeploy_types import NetworkContext, NodeTemplate, OperatorRepresentation
+from deeploy import NetworkContext, NodeTemplate, OperatorRepresentation
 
 
 class PULP2DConvTemplate(NodeTemplate):

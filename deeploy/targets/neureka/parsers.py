@@ -5,8 +5,8 @@
 import numpy as np
 import onnx_graphsurgeon as gs
 
-from deeploy.deeploy_types import NetworkContext
-from deeploy.targets.generic.parsers import Conv2DParser, ConvParser, RQSParserInterface
+from deeploy import NetworkContext
+from deeploy.reference import Conv2DParser, ConvParser, RQSParserInterface
 
 
 class NeurekaConv2DBaseParser(Conv2DParser):

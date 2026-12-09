@@ -7,14 +7,13 @@ from collections.abc import Callable
 import numpy as np
 import onnx_graphsurgeon as gs
 
-from deeploy.abstract_data_types import Pointer
-from deeploy.common.network_deployers.sign_prop_deployer import SignPropDeployer
-from deeploy.common.optimization_passes.topology_optimization_passes.lowering_optimization_passes import \
-    PULPNCHWtoNHWCPass, RemoveGlobalOutputReshapePass, TransposeMatmulInputsPass
-from deeploy.deeploy_types import ConstantBuffer, DeploymentPlatform, NodeTemplate, TopologyOptimizer, VariableBuffer
-from deeploy.targets.generic.topology_optimization_passes.passes import ReshapeConstOptPass, TransposeConstOptPass, \
-    TransposeMergePass, TransposeNoPermOptPass, TransposeSplitPass
+from deeploy import ConstantBuffer, DeploymentPlatform, NodeTemplate, SignPropDeployer, TopologyOptimizer, \
+    VariableBuffer
+from deeploy.data_types import Pointer
+from deeploy.reference import RemoveGlobalOutputReshapePass, ReshapeConstOptPass, TransposeConstOptPass, \
+    TransposeMatmulInputsPass, TransposeMergePass, TransposeNoPermOptPass, TransposeSplitPass
 from deeploy.targets.pulpopen.platform import PULPClusterEngine
+from deeploy.targets.pulpopen.topology_optimization_passes.layout_passes import PULPNCHWtoNHWCPass
 from deeploy.targets.pulpopen.topology_optimization_passes.passes import RQAddTransposeSquashPass
 
 _l3_alloc_template = NodeTemplate("""

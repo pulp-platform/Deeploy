@@ -2,9 +2,9 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from deeploy.abstract_data_types import VoidType, pointer_class, struct_class
-from deeploy.common.code_transformation_passes.closure import ClosureGeneration, _closure_call_template
-from deeploy.deeploy_types import ExecutionBlock, NetworkContext, NodeTemplate, StructBuffer, TransientBuffer
+from deeploy.codegen.closure import ClosureGeneration, _closure_call_template
+from deeploy.data_types.abstract import VoidType, pointer_class, struct_class
+from deeploy.ir.context import ExecutionBlock, NetworkContext, NodeTemplate, StructBuffer, TransientBuffer
 
 
 class MemoryAwareClosureGeneration(ClosureGeneration):

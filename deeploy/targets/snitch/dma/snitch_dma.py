@@ -2,11 +2,11 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from deeploy.deeploy_types import NetworkContext, NodeTemplate, OperatorRepresentation, VariableBuffer
-from deeploy.tiling.async_dma import AsyncDma, DmaDirection, Future, PerTensorWaitingStrategy
+from deeploy import NetworkContext, NodeTemplate, OperatorRepresentation, VariableBuffer
+from deeploy.tiling import AsyncDma, DmaDirection, DmaFuture, PerTensorWaitingStrategy
 
 
-class SnitchBarrierFuture(Future):
+class SnitchBarrierFuture(DmaFuture):
     _init_template = NodeTemplate("")
     _deinit_template = NodeTemplate("")
     _alloc_template = NodeTemplate("")
@@ -14,7 +14,7 @@ class SnitchBarrierFuture(Future):
 
 
 # LMACAN: TODO: Add single transfer waiting
-class SnitchFuture(Future):
+class SnitchFuture(DmaFuture):
     _init_template = NodeTemplate("snrt_dma_txid_t ${name} = (snrt_dma_txid_t) -1;")
 
     _deinit_template = NodeTemplate("")
@@ -50,7 +50,7 @@ class SnitchDma(AsyncDma):
 
     def transfer_op_repr(self, external_buffer: VariableBuffer, local_buffer: VariableBuffer, shape: tuple[int, ...],
                          stride_ext: tuple[int, ...], stride_loc: tuple[int, ...], direction: DmaDirection,
-                         future: Future) -> OperatorRepresentation:
+                         future: DmaFuture) -> OperatorRepresentation:
         op_repr: OperatorRepresentation = {
             "dest": local_buffer.name if direction == "ExternalToLocal" else external_buffer.name,
             "src": external_buffer.name if direction == "ExternalToLocal" else local_buffer.name,

@@ -6,7 +6,7 @@ from abc import abstractmethod
 
 import numpy as np
 
-from deeploy.deeploy_types import ConstantBuffer, NetworkContext, NodeTemplate, OperatorRepresentation
+from deeploy import ConstantBuffer, NetworkContext, NodeTemplate, OperatorRepresentation
 
 
 def _get_num_tiles(full_dim: int, tile_dim: int) -> int:

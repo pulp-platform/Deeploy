@@ -12,15 +12,12 @@ from test_utils.platform_mapping import default_scheduler, map_deployer, map_pla
 from test_utils.testRunner import TestGeneratorArgumentParser, get_paths
 from test_utils.type_mapping import infer_type_and_offset
 
-from deeploy.common.optimization_passes.topology_optimization_passes.lowering_optimization_passes import \
-    NCHWtoNHWCPass, TransposeMatmulInputsPass
-from deeploy.deeploy_types import StructBuffer, VariableBuffer
-from deeploy.memory_hierarchy.memory_levels import MemoryHierarchy, MemoryLevel
-from deeploy.memory_hierarchy.network_deployers.memory_level_deployer import MemoryDeployerWrapper, \
+from deeploy import StructBuffer, VariableBuffer
+from deeploy.memory_hierarchy import MemoryDeployerWrapper, MemoryHierarchy, MemoryLevel, \
     MemoryLevelAwareSignPropDeployer
+from deeploy.reference import NCHWtoNHWCPass, TransposeConstOptPass, TransposeMatmulInputsPass, TransposeMergePass
 from deeploy.targets.cortexm.platform import CMSISEngine, CMSISPlatform, cmsis_mapping, cmsis_optimizer
 from deeploy.targets.generic.platform import GenericEngine, GenericPlatform, generic_mapping, generic_optimizer
-from deeploy.targets.generic.topology_optimization_passes.passes import TransposeConstOptPass, TransposeMergePass
 from deeploy.targets.mempool.platform import MemPoolEngine, MemPoolPlatform, mempool_mapping, mempool_optimizer
 from deeploy.targets.pulpopen.platform import PULPClusterEngine, PULPPlatform, pulp_mapping, pulp_optimizer
 

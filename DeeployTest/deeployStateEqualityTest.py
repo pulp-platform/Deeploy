@@ -12,10 +12,9 @@ import onnx_graphsurgeon as gs
 from test_utils.platform_mapping import map_deployer, map_platform, setup_memory_platform
 from test_utils.type_mapping import infer_type_and_offset
 
-from deeploy.deeploy_types import NetworkContext, StructBuffer, VariableBuffer, _backend_post_binding_filename, \
-    _middleware_pre_lowering_filename
-from deeploy.memory_hierarchy.memory_levels import MemoryHierarchy, MemoryLevel
-from deeploy.memory_hierarchy.network_deployers.memory_level_deployer import MemoryDeployerWrapper
+from deeploy import BACKEND_POST_BINDING_FILENAME, MIDDLEWARE_PRE_LOWERING_FILENAME, NetworkContext, StructBuffer, \
+    VariableBuffer
+from deeploy.memory_hierarchy import MemoryDeployerWrapper, MemoryHierarchy, MemoryLevel
 
 if __name__ == '__main__':
 
@@ -81,9 +80,9 @@ if __name__ == '__main__':
     deployer.generate_function()
 
     ctxt_post_binding_imported = NetworkContext.import_network_context(_deeploy_state_dir,
-                                                                       _backend_post_binding_filename)
+                                                                       BACKEND_POST_BINDING_FILENAME)
     ctxt_pre_lowering_imported = NetworkContext.import_network_context(_deeploy_state_dir,
-                                                                       _middleware_pre_lowering_filename)
+                                                                       MIDDLEWARE_PRE_LOWERING_FILENAME)
 
     memory_hierarchy = deployer.platform.memory_hierarchy
     default_memory_level = deployer.platform.memory_hierarchy.get_default_memory_level()

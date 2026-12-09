@@ -4,7 +4,8 @@
 
 import onnx_graphsurgeon as gs
 
-from deeploy.deeploy_types import CodeGenVerbosity, DeploymentEngine, NetworkContext, NetworkDeployer, _no_verbosity
+from deeploy.ir.context import NO_VERBOSITY, CodeGenVerbosity, NetworkContext
+from deeploy.ir.deployment import DeploymentEngine, NetworkDeployer
 
 
 class NetworkDeployerWrapper(NetworkDeployer):
@@ -58,7 +59,7 @@ class NetworkDeployerWrapper(NetworkDeployer):
         return self._innerObject.lower(graph)
 
     # MemoryAwareDeployer augment
-    def code_transform(self, verbose: CodeGenVerbosity = _no_verbosity):
+    def code_transform(self, verbose: CodeGenVerbosity = NO_VERBOSITY):
         return self._innerObject.code_transform(verbose)
 
     # PULPDeployer augment

@@ -23,10 +23,10 @@ import numpy as np
 from aie.dialects import arith as arith_d
 from aie.dialects import func as func_d
 
-from deeploy.mlir_aie_types import MLIRNodeTemplate
+from deeploy.targets.xdna2.mlir import MLIRNodeTemplate
 
 if TYPE_CHECKING:
-    from deeploy.deeploy_types import OperatorRepresentation
+    from deeploy import OperatorRepresentation
 
 
 class XDNA2AddTemplate(MLIRNodeTemplate):

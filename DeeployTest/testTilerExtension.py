@@ -13,12 +13,10 @@ from test_utils.platform_mapping import map_deployer, map_platform, setup_memory
 from test_utils.testRunner import TestGeneratorArgumentParser
 from test_utils.type_mapping import infer_type_and_offset
 
-from deeploy.deeploy_types import GlobalDefinition, NetworkDeployer, ONNXLayer, Schedule, TransientBuffer
-from deeploy.memory_hierarchy.memory_levels import MemoryHierarchy, MemoryLevel
-from deeploy.memory_hierarchy.network_deployers.memory_level_deployer import MemoryDeployerWrapper
-from deeploy.memory_hierarchy.optimization_passes.memory_level_annotation_passes import AnnotateDefaultMemoryLevel, \
-    AnnotateIOMemoryLevel
-from deeploy.tiling.tiler_extension import TilerDeployerWrapper
+from deeploy import GlobalDefinition, NetworkDeployer, ONNXLayer, Schedule, TransientBuffer
+from deeploy.memory_hierarchy import AnnotateDefaultMemoryLevel, AnnotateIOMemoryLevel, MemoryDeployerWrapper, \
+    MemoryHierarchy, MemoryLevel
+from deeploy.tiling import TilerDeployerWrapper
 
 # Mock of the Global Scheduler's inteface
 # Returns a list of list of nodes instead of simply a list

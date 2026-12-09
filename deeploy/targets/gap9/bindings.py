@@ -10,24 +10,21 @@ the PMSIS standard cl_dma API for better portability and cleaner code.
 
 import itertools
 
-from deeploy.abstract_data_types import pointer_class
-from deeploy.common.code_transformation_passes.memory_allocation import ArgumentStructGeneration, \
-    MemoryManagementGeneration, MemoryPassthroughGeneration
-from deeploy.common.data_types import float32_t, float_data_types, int8_t, int32_t, int64_t, integer_data_types, \
-    signed_integer_data_types, uint8_t
-from deeploy.deeploy_types import CodeTransformation, NodeBinding
-from deeploy.futures.bindings.auto_future_binding import AutoFutureBinding
-from deeploy.futures.code_transformation_passes.future_code_transformation import FutureGeneration
+from deeploy import CodeTransformation, NodeBinding
+from deeploy.codegen import ArgumentStructGeneration, MemoryManagementGeneration, MemoryPassthroughGeneration
+from deeploy.data_types import float32_t, float_data_types, int8_t, int32_t, int64_t, integer_data_types, \
+    pointer_class, signed_integer_data_types, uint8_t
+from deeploy.futures import AutoFutureBinding, FutureGeneration
+from deeploy.reference import AddChecker, ConcatChecker, ConvChecker, DequantChecker, GatherChecker, GELUChecker, \
+    GEMMChecker, HardswishChecker, LayerNormChecker, MatMulChecker, MulChecker, QuantChecker, ReduceMeanChecker, \
+    ReluChecker, ReshapeChecker, RQAddChecker, RQHardswishChecker, SGDChecker, SliceChecker, SoftmaxChecker, \
+    SoftmaxCrossEntropyLossChecker, TransposeChecker
 from deeploy.targets.gap9.dma.l3_dma import gap9_l3_dma_hack
 from deeploy.targets.gap9.dma.mchan_dma import GAP9MchanDma
 # Import templates from PULPOpen and Generic
 from deeploy.targets.generic.templates import add_template, concat_template, dequant_template, \
     float_reduce_mean_template, float_reduce_sum_template, gather_template, i_hardswish_template, quant_template, \
     rqs_i_gelu_template, slice_template
-from deeploy.targets.generic.type_checkers import AddChecker, ConcatChecker, ConvChecker, DequantChecker, \
-    GatherChecker, GELUChecker, GEMMChecker, HardswishChecker, LayerNormChecker, MatMulChecker, MulChecker, \
-    QuantChecker, ReduceMeanChecker, ReluChecker, ReshapeChecker, RQAddChecker, RQHardswishChecker, SGDChecker, \
-    SliceChecker, SoftmaxChecker, SoftmaxCrossEntropyLossChecker, TransposeChecker
 from deeploy.targets.pulpopen.bindings import fork_closure, l3_memory_aware_function_call_closure, \
     memory_aware_fork_transformer, memory_aware_function_call_closure, tiling_call_closure
 from deeploy.targets.pulpopen.code_transformation_passes.pulp_cluster_synch import PULPSynchCoresPass
@@ -44,8 +41,7 @@ from deeploy.targets.pulpopen.templates import conv_template, dma_slice_template
     uniform_requant_shift_template
 from deeploy.targets.pulpopen.type_checkers import PULPConvChecker, PULPLinearChecker, PULPMaxPoolChecker, \
     PULPRequantShiftChecker
-from deeploy.tiling.code_transformation_passes.tiling_variable_replacement import TilingVariableReplacement, \
-    TilingVariableReplacementUpdate
+from deeploy.tiling import TilingVariableReplacement, TilingVariableReplacementUpdate
 
 # GAP9-specific transformer using cl_dma.h API
 gap9_transformer = CodeTransformation([

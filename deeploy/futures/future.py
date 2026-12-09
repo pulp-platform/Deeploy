@@ -2,8 +2,8 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from deeploy.abstract_data_types import BaseType, Pointer
-from deeploy.deeploy_types import NetworkContext, NodeTemplate, StructBuffer
+from deeploy.data_types.abstract import BaseType, Pointer
+from deeploy.ir.context import NetworkContext, NodeTemplate, StructBuffer
 
 
 class Future(Pointer):

@@ -4,12 +4,11 @@
 
 import math
 
-from deeploy.deeploy_types import NetworkContext, NodeTemplate, OperatorRepresentation, VariableBuffer
-from deeploy.tiling.async_dma import AsyncDma, BlockingDmaFromAsyncDmaAdapter, DmaDirection, Future, \
-    PerTensorWaitingStrategy
+from deeploy import NetworkContext, NodeTemplate, OperatorRepresentation, VariableBuffer
+from deeploy.tiling import AsyncDma, BlockingDmaFromAsyncDmaAdapter, DmaDirection, DmaFuture, PerTensorWaitingStrategy
 
 
-class GAP9L3DmaFuture(Future):
+class GAP9L3DmaFuture(DmaFuture):
 
     _init_template = NodeTemplate("pi_cl_ram_req_t ${name} = {0};")
 
@@ -47,7 +46,7 @@ class GAP9L3Dma(AsyncDma):
 
     def transfer_op_repr(self, external_buffer: VariableBuffer, local_buffer: VariableBuffer, shape: tuple[int, ...],
                          stride_ext: tuple[int, ...], stride_loc: tuple[int, ...], direction: DmaDirection,
-                         future: Future) -> OperatorRepresentation:
+                         future: DmaFuture) -> OperatorRepresentation:
         op_repr = super().transfer_op_repr(external_buffer, local_buffer, shape, stride_ext, stride_loc, direction,
                                            future)
         op_repr.update({

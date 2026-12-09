@@ -9,13 +9,12 @@ from typing import TypeVar
 
 import numpy as np
 
-from deeploy.common.code_transformation_passes.closure import ClosureExecutionBlock
-from deeploy.common.code_transformation_passes.introspective_code_transformation import \
-    IntrospectiveCodeTransformationMixIn
-from deeploy.common.code_transformation_passes.memory_allocation import ArgumentStructGeneration
-from deeploy.deeploy_types import CodeGenVerbosity, CodeSnippet, CodeTransformationPass, ExecutionBlock, \
-    NetworkContext, NodeTemplate, OperatorRepresentation, VariableBuffer, _no_verbosity
-from deeploy.tiling.async_dma import AnydimAsyncDmaTransferAdapter, AsyncDma, DmaDirection, Future
+from deeploy.codegen.closure import ClosureExecutionBlock
+from deeploy.codegen.introspective_code_transformation import IntrospectiveCodeTransformationMixIn
+from deeploy.codegen.memory_allocation import ArgumentStructGeneration
+from deeploy.ir.context import NO_VERBOSITY, CodeGenVerbosity, CodeSnippet, CodeTransformationPass, ExecutionBlock, \
+    NetworkContext, NodeTemplate, OperatorRepresentation, VariableBuffer
+from deeploy.tiling.async_dma import AnydimAsyncDmaTransferAdapter, AsyncDma, DmaDirection, DmaFuture
 from deeploy.tiling.code_transformation_passes.tiling_hoisting_mixin import TilingHoistingMixIn
 from deeploy.tiling.code_transformation_passes.tiling_prototypes import PrototypeTilingMixIn
 from deeploy.tiling.memory_constraints import NodeMemoryConstraint, TensorMemoryConstraint
@@ -118,7 +117,7 @@ class TilingCodeGeneration(CodeTransformationPass, IntrospectiveCodeTransformati
 
     def _generate_dma_transfer_calls(self, ctxt: NetworkContext, tensor_name: str, transfers: list[HyperRectangle],
                                      tile_idx_var: str, local_buffer: VariableBuffer, external_buffer: VariableBuffer,
-                                     direction: DmaDirection, future: Future) -> list[CodeSnippet]:
+                                     direction: DmaDirection, future: DmaFuture) -> list[CodeSnippet]:
         assert all(len(transfers[0].dims) == len(rect.dims) for rect in transfers), \
             "Currently supporting only rectangles of same rank"
 
@@ -245,7 +244,7 @@ Old minOuterShape produced by outerDims: {outer_shape} and rects:
               ctxt: NetworkContext,
               execution_block: ExecutionBlock,
               name: str,
-              verbose: CodeGenVerbosity = _no_verbosity) -> tuple[NetworkContext, ExecutionBlock]:
+              verbose: CodeGenVerbosity = NO_VERBOSITY) -> tuple[NetworkContext, ExecutionBlock]:
         if isinstance(execution_block, ClosureExecutionBlock):
             base_execution_block = execution_block.base_block
         else:

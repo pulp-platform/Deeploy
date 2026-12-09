@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from deeploy.deeploy_types import NodeTemplate
+from deeploy import NodeTemplate
 
 snitch_l2_local_template = NodeTemplate("")
 snitch_l2_global_template = NodeTemplate("")

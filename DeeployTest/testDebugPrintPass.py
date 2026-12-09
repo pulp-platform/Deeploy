@@ -11,8 +11,8 @@ from test_utils.platform_mapping import map_deployer, map_platform
 from test_utils.testRunner import TestGeneratorArgumentParser, get_paths
 from test_utils.type_mapping import infer_type_and_offset
 
-from deeploy.common.optimization_passes.topology_optimization_passes.debug_passes import DebugPrintPass
-from deeploy.memory_hierarchy.memory_levels import MemoryHierarchy, MemoryLevel
+from deeploy.memory_hierarchy import MemoryHierarchy, MemoryLevel
+from deeploy.reference import DebugPrintPass
 
 if __name__ == "__main__":
 

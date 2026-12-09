@@ -6,10 +6,9 @@ from collections.abc import Callable
 
 import onnx_graphsurgeon as gs
 
-from deeploy.abstract_data_types import Pointer
-from deeploy.deeploy_types import DeploymentPlatform, NetworkDeployer, TopologyOptimizer
-from deeploy.memory_hierarchy.memory_levels import MemoryHierarchy, MemoryLevel
-from deeploy.memory_hierarchy.network_deployers.memory_level_deployer import MemoryPlatform, MemoryPlatformWrapper
+from deeploy import DeploymentPlatform, NetworkDeployer, TopologyOptimizer
+from deeploy.data_types import Pointer
+from deeploy.memory_hierarchy import MemoryHierarchy, MemoryLevel, MemoryPlatform, MemoryPlatformWrapper
 from deeploy.targets.chimera.deployer import ChimeraDeployer
 from deeploy.targets.chimera.platform import ChimeraPlatform, chimera_optimizer
 from deeploy.targets.cortexm.deployer import CMSISDeployer

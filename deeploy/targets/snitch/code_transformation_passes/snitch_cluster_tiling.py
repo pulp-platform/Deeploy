@@ -2,13 +2,8 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-
-from deeploy.deeploy_types import CodeGenVerbosity, CodeTransformationPass, ExecutionBlock, NetworkContext, \
-    NodeTemplate, _no_verbosity
-from deeploy.tiling.async_dma import AsyncDma
-from deeploy.tiling.code_transformation_passes.double_buffering_tiling_code_generation import \
-    DoubleBufferingTilingCodeGeneration, ProfilingDoubleBufferingTilingMixIn
-from deeploy.tiling.code_transformation_passes.single_buffering_tiling_code_generation import \
+from deeploy import NO_VERBOSITY, CodeGenVerbosity, CodeTransformationPass, ExecutionBlock, NetworkContext, NodeTemplate
+from deeploy.tiling import AsyncDma, DoubleBufferingTilingCodeGeneration, ProfilingDoubleBufferingTilingMixIn, \
     ProfilingSingleBufferingTilingMixIn, SingleBufferingTilingCodeGeneration
 
 
@@ -47,7 +42,7 @@ class SnitchClusterTiling(CodeTransformationPass):
               ctxt: NetworkContext,
               execution_block: ExecutionBlock,
               name: str,
-              verbose: CodeGenVerbosity = _no_verbosity) -> tuple[NetworkContext, ExecutionBlock]:
+              verbose: CodeGenVerbosity = NO_VERBOSITY) -> tuple[NetworkContext, ExecutionBlock]:
         if verbose.tiling_profiling:
             ctxt, execution_block = self.profiling_sb.apply(ctxt, execution_block, name)
             ctxt, execution_block = self.profiling_db.apply(ctxt, execution_block, name)

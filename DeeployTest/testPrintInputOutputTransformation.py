@@ -11,11 +11,9 @@ from test_utils.platform_mapping import map_deployer, map_platform
 from test_utils.testRunner import TestGeneratorArgumentParser, get_paths
 from test_utils.type_mapping import infer_type_and_offset
 
-from deeploy.common.code_transformation_passes.print_inputs import PrintInputGeneration, PrintOutputGeneration
-from deeploy.memory_hierarchy.code_transformation_passes.print_inputs import MemoryAwarePrintInputGeneration, \
-    MemoryAwarePrintOutputGeneration
-from deeploy.memory_hierarchy.memory_levels import MemoryHierarchy, MemoryLevel
-from deeploy.memory_hierarchy.network_deployers.memory_level_deployer import MemoryPlatform
+from deeploy.codegen import PrintInputGeneration, PrintOutputGeneration
+from deeploy.memory_hierarchy import MemoryAwarePrintInputGeneration, MemoryAwarePrintOutputGeneration, \
+    MemoryHierarchy, MemoryLevel, MemoryPlatform
 
 if __name__ == "__main__":
 
