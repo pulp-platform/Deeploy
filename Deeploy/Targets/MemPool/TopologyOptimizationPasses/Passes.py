@@ -263,10 +263,10 @@ def _fuse_mhsa_fun(graph: gs.Graph, match: Match, name: str, batchedMatMul = Fal
             RequantShift_Po = get_named_node(match.nodes_map, f'RequantShift_Po_{h}')
             outputs.append(RequantShift_Po.outputs[0])
 
-            attrs['wo_requant_mul'][index_h] = RequantShift_Po.inputs[1].values.reshape(-1)
-            attrs['wo_requant_div'][index_h] = RequantShift_Po.attrs['div'].values.reshape(-1)
-            attrs['wo_requant_add'][index_h] = RequantShift_Po.inputs[2].values.reshape(
-                -1) // attrs['wo_requant_div'][index_h]
+            attrs['wo_requant_mul'][index_h] = RequantShift_Po.inputs[1].values.item()
+            attrs['wo_requant_div'][index_h] = RequantShift_Po.attrs['div'].values.item()
+            attrs['wo_requant_add'][index_h] = RequantShift_Po.inputs[2].values.item(
+            ) // attrs['wo_requant_div'][index_h]
             wo_weight[index_h] = get_constant_input(MatMul_Po)
             wo_bias[index_h] = get_constant_input_or_zeros(Bias_Po, (1, attrs['E']))
 
@@ -412,10 +412,10 @@ def _split_mhsa_fun(graph: gs.Graph, match: Match, name: str):
     _outputs = RequantShift.outputs
 
     # Calculate the number of heads
-    H = int(MHSA.attrs['heads'])
-    S = int(MHSA.attrs['dim'])
+    H = int(np.asarray(MHSA.attrs['heads']).item())
+    S = int(np.asarray(MHSA.attrs['dim']).item())
     E = input_kv.shape[-1]
-    P = int(MHSA.attrs['dim_head'])
+    P = int(np.asarray(MHSA.attrs['dim_head']).item())
 
     if H == 1:
         return graph

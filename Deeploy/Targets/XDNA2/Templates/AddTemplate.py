@@ -19,6 +19,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import aie.ir as ir
+import numpy as np
 from aie.dialects import arith as arith_d
 from aie.dialects import func as func_d
 
@@ -48,7 +49,7 @@ class XDNA2AddTemplate(MLIRNodeTemplate):
     def emit(self, operatorRepresentation: OperatorRepresentation, **kwargs) -> None:
         """Emit a single ``func.call`` to the vectorised Add kernel."""
         i32 = ir.IntegerType.get_signless(32)
-        sizeVal = arith_d.constant(i32, int(operatorRepresentation['size']))
+        sizeVal = arith_d.constant(i32, int(np.asarray(operatorRepresentation['size']).item()))
         func_d.call([], self.KERNEL_FN, [
             operatorRepresentation['data_in_1'],
             operatorRepresentation['data_in_2'],

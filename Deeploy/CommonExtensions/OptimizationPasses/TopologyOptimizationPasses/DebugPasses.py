@@ -2,7 +2,6 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-import copy
 from functools import partial
 from typing import Literal
 
@@ -37,8 +36,11 @@ def _convert_requant_to_cmsis_fun(graph: gs.Graph, match: Match, name: str):
 
     # WIESEP: Because CMSIS performs add-multiply-divide and we normally do multiply-add-divide
     #         we can emulate the same behavior by rounding the MUL value
-    rqs.inputs[-1].values = np.round(copy.deepcopy(rqs.inputs[-1].values) /
-                                     (rqs.inputs[-2].values + 1e-3)) * rqs.inputs[-2].values
+    add, mul = rqs.inputs[-1].values, rqs.inputs[-2].values
+    # keep numpy 1 promotion: scalars in float64, while arrays in their own type.
+    if add.ndim == 0 and mul.ndim == 0:
+        add, mul = add.astype(np.float64), mul.astype(np.float64)
+    rqs.inputs[-1].values = np.round(add / (mul + 1e-3)) * mul
     rqs.attrs['emulate_CMSIS_requantShift'] = True
 
     return graph

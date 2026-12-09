@@ -429,7 +429,10 @@ class ConstantBuffer(VariableBuffer):
         elif self._type.typeName == 'int8_t*':
             strValues = [f'{int(value)}' for value in values]
         else:
-            strValues = [str(value) for value in values]
+            strValues = [
+                np.format_float_positional(value, trim = '0')
+                if isinstance(value, np.floating) and 1e-4 <= abs(value) < 1e16 else str(value) for value in values
+            ]
         valueString = ', '.join(strValues)
         return valueString
 
@@ -1177,17 +1180,12 @@ class NodeParser():
     @staticmethod
     def _unpack_const(attr) -> Union[int, float]:
         """DON'T OVERRIDE - Helper function to get a Python scalar from an ONNX attribute.
-        The attributes can either be a numpy scalar value or a Constant tensor.
-        This expects the numpy value to be of size 1.
+        The attributes can be a Python or numpy scalar, a string, a numpy array or a Constant tensor.
+        Arrays and tensors must hold exactly one value.
         """
         if isinstance(attr, gs.Constant):
-            value = attr.values
-        elif isinstance(attr, np.ndarray):
-            value = attr
-        else:
-            assert False, f"Unsupported attribute type {type(attr)}"
-        assert value.size == 1, f"Expected attribute of size 1. Got an array of shape {value.shape}"
-        return value.item()
+            attr = attr.values
+        return np.asarray(attr).item()
 
     # Don't touch this
     def parse(self,

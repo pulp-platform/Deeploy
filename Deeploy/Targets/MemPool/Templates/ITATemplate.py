@@ -125,12 +125,12 @@ class _1HSATemplate(NodeTemplate):
         nameList += [data_in.name]
 
         requant_mult_data = np.array([
-            int(operatorRepresentation['wq_requant_mul']),
-            int(operatorRepresentation['wk_requant_mul']),
-            int(operatorRepresentation['preattn_requant_mul']),
-            int(operatorRepresentation['wv_requant_mul']),
-            int(operatorRepresentation['postattn_requant_mul']),
-            int(operatorRepresentation['wo_requant_mul']),
+            int(np.asarray(operatorRepresentation['wq_requant_mul']).item()),
+            int(np.asarray(operatorRepresentation['wk_requant_mul']).item()),
+            int(np.asarray(operatorRepresentation['preattn_requant_mul']).item()),
+            int(np.asarray(operatorRepresentation['wv_requant_mul']).item()),
+            int(np.asarray(operatorRepresentation['postattn_requant_mul']).item()),
+            int(np.asarray(operatorRepresentation['wo_requant_mul']).item()),
             0,
             0,
         ])
@@ -143,12 +143,12 @@ class _1HSATemplate(NodeTemplate):
         nameList += [requant_mult.name]
 
         requant_shift_data = np.array([
-            int(np.log2(operatorRepresentation['wq_requant_div'])),
-            int(np.log2(operatorRepresentation['wk_requant_div'])),
-            int(np.log2(operatorRepresentation['preattn_requant_div'])),
-            int(np.log2(operatorRepresentation['wv_requant_div'])),
-            int(np.log2(operatorRepresentation['postattn_requant_div'])),
-            int(np.log2(operatorRepresentation['wo_requant_div'])),
+            int(np.log2(np.asarray(operatorRepresentation['wq_requant_div']).item())),
+            int(np.log2(np.asarray(operatorRepresentation['wk_requant_div']).item())),
+            int(np.log2(np.asarray(operatorRepresentation['preattn_requant_div']).item())),
+            int(np.log2(np.asarray(operatorRepresentation['wv_requant_div']).item())),
+            int(np.log2(np.asarray(operatorRepresentation['postattn_requant_div']).item())),
+            int(np.log2(np.asarray(operatorRepresentation['wo_requant_div']).item())),
             0,
             0,
         ])
@@ -161,12 +161,12 @@ class _1HSATemplate(NodeTemplate):
         nameList += [requant_shift.name]
 
         requant_add_data = np.array([
-            int(operatorRepresentation['wq_requant_add']),
-            int(operatorRepresentation['wk_requant_add']),
-            int(operatorRepresentation['preattn_requant_add']),
-            int(operatorRepresentation['wv_requant_add']),
-            int(operatorRepresentation['postattn_requant_add']),
-            int(operatorRepresentation['wo_requant_add']),
+            int(np.asarray(operatorRepresentation['wq_requant_add']).item()),
+            int(np.asarray(operatorRepresentation['wk_requant_add']).item()),
+            int(np.asarray(operatorRepresentation['preattn_requant_add']).item()),
+            int(np.asarray(operatorRepresentation['wv_requant_add']).item()),
+            int(np.asarray(operatorRepresentation['postattn_requant_add']).item()),
+            int(np.asarray(operatorRepresentation['wo_requant_add']).item()),
             0,
             0,
         ])
