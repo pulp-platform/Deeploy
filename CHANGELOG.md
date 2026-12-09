@@ -32,6 +32,7 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - Make tiled code generation deterministic [#228](https://github.com/pulp-platform/Deeploy/pull/228)
 - Ubuntu 24.04, Python 3.12 and clang 20 toolchain [#225](https://github.com/pulp-platform/Deeploy/pull/225)
 - Small fixes [#233](https://github.com/pulp-platform/Deeploy/pull/233)
+- Fix/resize scales support [#234](https://github.com/pulp-platform/Deeploy/pull/234)
 
 ### Added
 - tests for Regular and DW Conv2D with 3x3 kernel
@@ -152,6 +153,7 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - An unknown memory allocation strategy in `MemoryScheduler` raises a `ValueError` instead of failing with a `TypeError`.
 - Deployers and platforms no longer share state through default arguments: `SignPropDeployer`'s input offsets, the memory-level annotation passes and the platforms' default engines are created per instance, and each engine copies its operator mapping. Before, a second deployment in the same process could reuse the first one's offsets, memory hierarchy, engines or mapping changes.
 - The test harness logs a warning when `clang-format` fails on a generated file, instead of ignoring the failure and leaving the file unformatted without notice.
+- Fixed `ResizeTemplate` to reject spatial ranks above the kernel's limit (`RESIZE_MAX_SPATIAL_DIMS = 4`) for both `sizes` and `scales`, and to accept `scales` only when the ratio equals `output_shape/input_shape` exactly. Previously, ranks above the limit compiled and silently produced no output, and all `scales` were rejected outright.
 
 ### Removed
 - removed experimental `enable3x3` flag, from Neureka Engine. Now, 3x3 mode is enabled by default.

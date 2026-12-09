@@ -2,10 +2,15 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
+from fractions import Fraction
 from typing import Dict, List, Tuple
 
 from Deeploy.AbstractDataTypes import FloatImmediate
 from Deeploy.DeeployTypes import NetworkContext, NodeTemplate, OperatorRepresentation
+
+# Must match RESIZE_MAX_SPATIAL_DIMS in TargetLibraries/Generic/inc/kernel/Resize.h.
+# The kernel returns without writing the output for more spatial dims than this.
+_RESIZE_MAX_SPATIAL_DIMS = 4
 
 _TYPE_TAG_MAP = {
     'fp32': 'RESIZE_TYPE_FLOAT32',
@@ -58,8 +63,33 @@ class _ResizeTemplate(NodeTemplate):
 
         if rep.get('roi', None) is not None:
             raise ValueError("Resize: 'roi' input is not supported.")
-        if rep.get('scales', None) is not None:
-            raise ValueError("Resize: 'scales' input is not supported; use 'sizes' instead. ")
+        if len(rep['input_shape']) > _RESIZE_MAX_SPATIAL_DIMS:
+            raise ValueError(f"Resize: {len(rep['input_shape'])} spatial dimensions are not supported; "
+                             f"the kernel handles at most {_RESIZE_MAX_SPATIAL_DIMS}.")
+        scales = rep.get('scales', None)
+        if scales is not None:
+            # The kernel only receives input_shape/output_shape and derives its coordinate
+            # scale as output_shape / input_shape. It never reads the ONNX 'scales' input.
+            # A 'scales' input is therefore only accepted when it is *exactly* equal to
+            # output_shape / input_shape on every axis, so that the kernel's mapping
+            # (x_original = x_resized / scale) is identical to the one ONNX uses.
+            # Anything else is rejected.
+
+            # 'scales' has one entry per axis (N, C, spatial...), while input_shape/output_shape
+            # only hold the spatial dims. Batch and channels are never resized by this kernel.
+            inShape = [int(rep['batch_size']), int(rep['channels'])] + [int(d) for d in rep['input_shape']]
+            outShape = [int(rep['batch_size']), int(rep['channels'])] + [int(d) for d in rep['output_shape']]
+
+            if not (len(scales) == len(inShape) == len(outShape)):
+                raise ValueError(
+                    f"Resize: 'scales' has {len(scales)} entries but the tensor has {len(inShape)} dimensions.")
+
+            for axis, (scale, i, o) in enumerate(zip(scales, inShape, outShape)):
+                # Exact rational comparison: the (float32) scale must equal o / i with no rounding error.
+                if Fraction(float(scale)) != Fraction(o, i):
+                    raise ValueError(
+                        f"Resize: scales[{axis}]={float(scale)!r} does not equal output_shape[{axis}]/input_shape[{axis}] "
+                        f"= {o}/{i}; use 'sizes' or an exact ratio.")
         if rep.get('antialias', 0) != 0:
             raise ValueError(f"Resize: antialias={rep['antialias']} is not supported by this kernel.")
         if rep.get('exclude_outside', 0) != 0:
