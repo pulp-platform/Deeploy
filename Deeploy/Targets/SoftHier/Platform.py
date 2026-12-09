@@ -104,9 +104,11 @@ class SoftHierEngine(DeploymentEngine):
 class SoftHierPlatform(DeploymentPlatform):
 
     def __init__(self,
-                 engines = [SoftHierEngine("SoftHier")],
+                 engines = None,
                  variableBuffer = SoftHierVariableBuffer,
                  constantBuffer = SoftHierConstantBuffer,
                  structBuffer = SoftHierStructBuffer,
                  transientBuffer = SoftHierTransientBuffer):
+        if engines is None:
+            engines = [SoftHierEngine("SoftHier")]
         super().__init__(engines, variableBuffer, constantBuffer, structBuffer, transientBuffer)

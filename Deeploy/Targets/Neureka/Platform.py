@@ -36,11 +36,13 @@ class NeurekaConstantBuffer(ConstantBuffer):
 class NeurekaPlatform(PULPPlatform):
 
     def __init__(self,
-                 engines = [NeurekaEngine("Neureka"), PULPClusterEngine("PULPCluster")],
+                 engines = None,
                  variableBuffer = PULPVariableBuffer,
                  constantBuffer = NeurekaConstantBuffer,
                  structBuffer = PULPStructBuffer,
                  transientBuffer = PULPTransientBuffer) -> None:
+        if engines is None:
+            engines = [NeurekaEngine("Neureka"), PULPClusterEngine("PULPCluster")]
         super().__init__(engines, variableBuffer, constantBuffer, structBuffer, transientBuffer)
 
 
@@ -50,11 +52,13 @@ class MemoryNeurekaPlatform(MemoryPULPPlatform):
                  memoryHierarchy: MemoryHierarchy,
                  defaultTargetMemoryLevel: MemoryLevel,
                  weightMemoryLevel: Optional[MemoryLevel] = None,
-                 engines = [NeurekaEngine("Neureka"), PULPClusterEngine("PULPCluster")],
+                 engines = None,
                  variableBuffer = PULPVariableBuffer,
                  constantBuffer = NeurekaConstantBuffer,
                  structBuffer = PULPStructBuffer,
                  transientBuffer = PULPTransientBuffer) -> None:
+        if engines is None:
+            engines = [NeurekaEngine("Neureka"), PULPClusterEngine("PULPCluster")]
         super().__init__(memoryHierarchy, defaultTargetMemoryLevel, engines, variableBuffer, constantBuffer,
                          structBuffer, transientBuffer)
         self.weightMemoryLevel = weightMemoryLevel

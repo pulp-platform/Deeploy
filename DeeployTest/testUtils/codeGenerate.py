@@ -8,6 +8,7 @@ from typing import List, Tuple
 import numpy as np
 
 from Deeploy.DeeployTypes import CodeGenVerbosity, ConstantBuffer, NetworkDeployer, VariableBuffer
+from Deeploy.Logging import DEFAULT_LOGGER as log
 from Deeploy.Targets.MemPool.Platform import MemPoolPlatform
 from Deeploy.Targets.PULPOpen.Platform import MemoryPULPPlatform, MemoryPULPPlatformWrapper, PULPPlatform
 from Deeploy.Targets.Snitch.Platform import SnitchPlatform
@@ -294,7 +295,7 @@ def generateTestNetwork(deployer: NetworkDeployer, test_inputs: List[np.ndarray]
     generateL3HexDump(deployer, os.path.join(f'{dumpdir}', 'hex'), test_inputs, test_outputs)
 
     clang_format = "{BasedOnStyle: llvm, IndentWidth: 2, ColumnLimit: 160}"
-    os.system(f'clang-format -i --style="{clang_format}" {dumpdir}/Network.c')
-    os.system(f'clang-format -i --style="{clang_format}" {dumpdir}/Network.h')
-    os.system(f'clang-format -i --style="{clang_format}" {dumpdir}/testoutputs.h')
-    os.system(f'clang-format -i --style="{clang_format}" {dumpdir}/testinputs.h')
+    for fileName in ("Network.c", "Network.h", "testoutputs.h", "testinputs.h"):
+        status = os.system(f'clang-format -i --style="{clang_format}" {dumpdir}/{fileName}')
+        if status != 0:
+            log.warning(f"clang-format failed on {dumpdir}/{fileName} (status {status}); left unformatted")

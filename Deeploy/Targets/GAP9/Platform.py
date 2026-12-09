@@ -268,11 +268,13 @@ class GAP9ClusterEngine(PULPClusterEngine):
 class GAP9Platform(DeploymentPlatform):
 
     def __init__(self,
-                 engines = [GAP9ClusterEngine("GAP9Cluster")],
+                 engines = None,
                  variableBuffer = GAP9VariableBuffer,
                  constantBuffer = GAP9ConstantBuffer,
                  structBuffer = GAP9StructBuffer,
                  transientBuffer = GAP9TransientBuffer) -> None:
+        if engines is None:
+            engines = [GAP9ClusterEngine("GAP9Cluster")]
         super().__init__(engines, variableBuffer, constantBuffer, structBuffer, transientBuffer)
 
 
@@ -283,11 +285,13 @@ class MemoryGAP9Platform(MemoryPlatform):
     def __init__(self,
                  memoryHierarchy: MemoryHierarchy,
                  defaultTargetMemoryLevel: MemoryLevel,
-                 engines = [GAP9ClusterEngine("GAP9Cluster")],
+                 engines = None,
                  variableBuffer = GAP9VariableBuffer,
                  constantBuffer = GAP9ConstantBuffer,
                  structBuffer = GAP9StructBuffer,
                  transientBuffer = GAP9TransientBuffer) -> None:
+        if engines is None:
+            engines = [GAP9ClusterEngine("GAP9Cluster")]
         super().__init__(memoryHierarchy, defaultTargetMemoryLevel, engines, variableBuffer, constantBuffer,
                          structBuffer, transientBuffer)
 

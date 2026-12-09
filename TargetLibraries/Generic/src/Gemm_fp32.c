@@ -10,8 +10,8 @@ void Gemm_fp32_fp32_fp32_fp32(const float32_t *__restrict__ pSrcA,
                               const float32_t *__restrict__ pSrcB,
                               const float32_t *__restrict__ pDstC,
                               float32_t *__restrict__ pDstY, uint32_t M,
-                              uint32_t N, uint32_t O, int32_t transA,
-                              int32_t transB) {
+                              uint32_t N, uint32_t O, float32_t alpha,
+                              float32_t beta, int32_t transA, int32_t transB) {
   for (uint32_t i = 0; i < M; ++i) {
     for (uint32_t j = 0; j < O; ++j) {
       float32_t sum = 0.0f;
@@ -21,7 +21,7 @@ void Gemm_fp32_fp32_fp32_fp32(const float32_t *__restrict__ pSrcA,
 
         sum += pSrcA[a_idx] * pSrcB[b_idx];
       }
-      pDstY[i * O + j] = sum + pDstC[i * O + j];
+      pDstY[i * O + j] = alpha * sum + beta * pDstC[i * O + j];
     }
   }
 }

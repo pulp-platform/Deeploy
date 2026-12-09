@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 from types import MappingProxyType
-from typing import Any, Callable, Dict, List, Tuple, Type, Union
+from typing import Any, Callable, Dict, List, Optional, Tuple, Type, Union
 
 import onnx_graphsurgeon as gs
 
@@ -116,11 +116,11 @@ class MemoryLevelAwareDeployer(NetworkDeployer, MemorySummaryMixin):
                  name: str = 'DeeployNetwork',
                  default_channels_first: bool = True,
                  deeployStateDir: str = "DeeployState",
-                 memoryLevelAnnotationPasses: List[NetworkOptimizationPass] = []):
+                 memoryLevelAnnotationPasses: Optional[List[NetworkOptimizationPass]] = None):
         super().__init__(graph, deploymentPlatform, inputTypes, loweringOptimizer, scheduler, name,
                          default_channels_first, deeployStateDir)
-        if len(memoryLevelAnnotationPasses) == 0:
-            memoryLevelAnnotationPasses.append(AnnotateDefaultMemoryLevel(self.Platform.memoryHierarchy))
+        if not memoryLevelAnnotationPasses:
+            memoryLevelAnnotationPasses = [AnnotateDefaultMemoryLevel(self.Platform.memoryHierarchy)]
         self.memoryLevelAnnotationOptimizer = NetworkOptimizer(memoryLevelAnnotationPasses)
 
     def getTargetMemoryLevelMapping(self) -> TargetMemoryLevelMapping:
@@ -160,11 +160,11 @@ class MemoryLevelAwareSignPropDeployer(SignPropDeployer, MemorySummaryMixin):
                  default_channels_first: bool = True,
                  deeployStateDir: str = "DeeployState",
                  inputOffsets: Dict[str, int] = {},
-                 memoryLevelAnnotationPasses: List[NetworkOptimizationPass] = []):
+                 memoryLevelAnnotationPasses: Optional[List[NetworkOptimizationPass]] = None):
         super().__init__(graph, deploymentPlatform, inputTypes, loweringOptimizer, scheduler, name,
                          default_channels_first, deeployStateDir, inputOffsets)
-        if len(memoryLevelAnnotationPasses) == 0:
-            memoryLevelAnnotationPasses.append(AnnotateDefaultMemoryLevel(self.Platform.memoryHierarchy))
+        if not memoryLevelAnnotationPasses:
+            memoryLevelAnnotationPasses = [AnnotateDefaultMemoryLevel(self.Platform.memoryHierarchy)]
         self.memoryLevelAnnotationOptimizer = NetworkOptimizer(memoryLevelAnnotationPasses)
 
     def getTargetMemoryLevelMapping(self) -> TargetMemoryLevelMapping:
@@ -194,12 +194,14 @@ class MemoryLevelAwareSignPropDeployer(SignPropDeployer, MemorySummaryMixin):
 
 class MemoryDeployerWrapper(NetworkDeployerWrapper, MemorySummaryMixin):
 
-    def __init__(self, deployer: NetworkDeployer, memoryLevelAnnotationPasses: List[NetworkOptimizationPass] = []):
+    def __init__(self,
+                 deployer: NetworkDeployer,
+                 memoryLevelAnnotationPasses: Optional[List[NetworkOptimizationPass]] = None):
         super().__init__(deployer)
         assert isinstance(deployer.Platform, (MemoryPlatform, MemoryPlatformWrapper)), \
             f"Platform should be a MemoryPlatform or MemoryPlatformWrapper! Got {type(deployer.Platform).__name__}"
-        if len(memoryLevelAnnotationPasses) == 0:
-            memoryLevelAnnotationPasses.append(AnnotateDefaultMemoryLevel(self.Platform.memoryHierarchy))
+        if not memoryLevelAnnotationPasses:
+            memoryLevelAnnotationPasses = [AnnotateDefaultMemoryLevel(self.Platform.memoryHierarchy)]
         self.memoryLevelAnnotationOptimizer = NetworkOptimizer(memoryLevelAnnotationPasses)
 
     def getTargetMemoryLevelMapping(self) -> TargetMemoryLevelMapping:
