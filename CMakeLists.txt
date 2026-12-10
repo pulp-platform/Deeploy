@@ -165,9 +165,10 @@ if(platform STREQUAL Generic)
   message(STATUS "")
 
   add_subdirectory(deeploy/stdlib/lib)
+  add_subdirectory(TargetLibraries/Generic)
   add_subdirectory(DeeployTest)
 
-  target_link_libraries(deeploylib INTERFACE deeploystdlib)
+  target_link_libraries(deeploylib INTERFACE deeploystdlib deeploygeneric)
 
 endif()
 

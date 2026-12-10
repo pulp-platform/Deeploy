@@ -17,6 +17,7 @@
 #include "kernel/ConvTranspose_fp32.h"
 #include "kernel/Convolution.h"
 #include "kernel/DWConvolution.h"
+#include "kernel/DebugPrint.h"
 #include "kernel/Div.h"
 #include "kernel/Elu.h"
 #include "kernel/Exp.h"
