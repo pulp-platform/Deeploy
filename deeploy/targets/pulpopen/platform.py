@@ -8,6 +8,7 @@ import onnx_graphsurgeon as gs
 from deeploy import ConstantBuffer, DeploymentEngine, DeploymentPlatform, NetworkContext, NodeMapper, NodeTemplate, \
     StructBuffer, TopologyOptimizer, TransientBuffer, VariableBuffer
 from deeploy.memory_hierarchy import MemoryHierarchy, MemoryLevel, MemoryPlatform, MemoryPlatformWrapper
+from deeploy.reference.bindings import basic_gemm_bindings, basic_rq_integer_div_binding
 from deeploy.reference.layers import AddLayer, BatchNormalizationLayer, ConcatLayer, ConvLayer, ConvTransposeLayer, \
     GatherLayer, GELUGradLayer, GELULayer, GEMMLayer, LayerNormGradLayer, LayerNormLayer, MatMulLayer, MaxPoolLayer, \
     MulLayer, PadLayer, QuantLayer, ReduceLogSumExpLayer, ReduceMeanLayer, ReduceSumLayer, ReluLayer, \
@@ -25,7 +26,6 @@ from deeploy.reference.passes import DequantPatternPass, IntegerDivRequantMergeP
     MergeTrueIntegerDivRequantShiftPass, QuantPatternPass, RemoveEmptyConvBiasPass, RemoveOnlySingletonReduceMeanPass, \
     RQSSplitPass, SkipEmptyConcatPass, SkipUnityRequantPass, iGELURequantMergePass, iHardswishRequantMergePass
 from deeploy.reference.templates import allocate_template as basic_allocate_template
-from deeploy.targets.generic.bindings import basic_gemm_bindings, basic_rq_integer_div_binding
 from deeploy.targets.pulpopen.bindings import basic_dequant_bindings, basic_quant_bindings, pulp_dma_slice_bindings, \
     pulp_dw_conv1d_binding
 from deeploy.targets.pulpopen.layers import PULPRQSConvLayer, PULPRQSGEMMLayer

@@ -7,6 +7,8 @@ import numpy as np
 from deeploy import ConstantBuffer, DeploymentEngine, DeploymentPlatform, NodeMapper, NodeTemplate, StructBuffer, \
     TopologyOptimizer, TransientBuffer, VariableBuffer
 from deeploy.data_types import Pointer, VoidType, pointer_class
+from deeploy.reference.bindings import basic_layer_norm_bindings, basic_pad1d_bindings, basic_pad2d_bindings, \
+    basic_rq_integer_div_binding
 from deeploy.reference.layers import AddLayer, ConcatLayer, DivLayer, GatherLayer, GEMMLayer, HardSwishLayer, \
     LayerNormLayer, MatMulLayer, MulLayer, PadLayer, ReshapeLayer, RMSNormLayer, RQGEMMLayer, RQIntegerDivLayer, \
     SoftmaxLayer, TransposeLayer, iNoNormLayer
@@ -17,8 +19,6 @@ from deeploy.reference.passes import AddRequantMergePass, GEMMRequantMergePass, 
     MergeConstAddAndRequantPass, MergeTrueIntegerDivRequantShiftPass, RQSSplitPass, SkipEmptyConcatPass, \
     SkipUnityRequantPass, iGELURequantMergePass, iHardswishRequantMergePass
 from deeploy.reference.templates import allocate_template as basic_allocate_template
-from deeploy.targets.generic.bindings import basic_layer_norm_bindings, basic_pad1d_bindings, basic_pad2d_bindings, \
-    basic_rq_integer_div_binding
 from deeploy.targets.snitch.parsers import SnitchAddParser, SnitchDivParser, SnitchGEMMParser, SnitchHardSwishParser, \
     SnitchMulParser, SnitchRMSNormParser, SnitchRQGEMMParser
 from deeploy.targets.snitch.templates import allocate_template, free_template

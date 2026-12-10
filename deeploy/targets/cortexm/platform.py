@@ -4,6 +4,11 @@
 
 from deeploy import ConstantBuffer, DeploymentEngine, DeploymentPlatform, NodeMapper, NodeTemplate, StructBuffer, \
     TopologyOptimizer, TransientBuffer, VariableBuffer
+from deeploy.reference.bindings import basic_add_bindings, basic_debug_print_bindings, basic_div_bindings, \
+    basic_gather_bindings, basic_gelu_bindings, basic_layer_norm_bindings, basic_mat_mul_bindings, basic_mul_bindings, \
+    basic_pad1d_bindings, basic_pad2d_bindings, basic_reduce_mean_bindings, basic_reduce_sum_bindings, \
+    basic_reshape_bindings, basic_rq_integer_div_binding, basic_rqs_bindings, basic_rqs_gelu_binding, \
+    basic_slice_bindings, basic_softmax_bindings, basic_transpose_bindings, dummy_binding
 from deeploy.reference.layers import AddLayer, CLCALayer, DebugPrintLayer, DivLayer, GatherLayer, GELULayer, \
     LayerNormLayer, LinearAttentionLayer, MatMulLayer, MaxPoolLayer, MulLayer, PadLayer, ReduceMeanLayer, \
     ReduceSumLayer, RequantShiftLayer, ReshapeLayer, RQIntegerDivLayer, RQSiGELULayer, SliceLayer, SoftmaxLayer, \
@@ -22,11 +27,6 @@ from deeploy.targets.cortexm.parsers import CMSISCLCAParser, CMSISConv1DParser, 
     CMSISDWConv1DParser, CMSISDWConv2DParser, CMSISGEMMParser, CMSISLinearAttentionParser, CMSISMaxPool2DParser
 from deeploy.targets.cortexm.topology_optimization_passes.passes import ConvRequantMergePass, GEMMRequantMergePass, \
     LinearAttentionAlignmentPass, MatMulRequantMergePass, MHSAAlignmentPass
-from deeploy.targets.generic.bindings import basic_add_bindings, basic_debug_print_bindings, basic_div_bindings, \
-    basic_gather_bindings, basic_gelu_bindings, basic_layer_norm_bindings, basic_mat_mul_bindings, basic_mul_bindings, \
-    basic_pad1d_bindings, basic_pad2d_bindings, basic_reduce_mean_bindings, basic_reduce_sum_bindings, \
-    basic_reshape_bindings, basic_rq_integer_div_binding, basic_rqs_bindings, basic_rqs_gelu_binding, \
-    basic_slice_bindings, basic_softmax_bindings, basic_transpose_bindings, dummy_binding
 
 add_mapper = NodeMapper(AddParser(), basic_add_bindings)
 clca_int8_mapper = NodeMapper(CMSISCLCAParser(), [cmsis_clca_binding])

@@ -8,6 +8,8 @@ import onnx_graphsurgeon as gs
 from deeploy import ConstantBuffer, DeploymentPlatform, NetworkContext, NodeMapper, NodeTemplate, StructBuffer, \
     TransientBuffer, VariableBuffer
 from deeploy.memory_hierarchy import MemoryHierarchy, MemoryLevel, MemoryPlatform, MemoryPlatformWrapper
+from deeploy.reference.bindings import basic_gemm_bindings, basic_pad1d_bindings, basic_pad2d_bindings, \
+    basic_rq_integer_div_binding
 from deeploy.reference.layers import AddLayer, ConcatLayer, ConvLayer, GatherLayer, GELULayer, GEMMLayer, \
     LayerNormLayer, MatMulLayer, MaxPoolLayer, MulLayer, PadLayer, QuantLayer, ReduceMeanLayer, ReduceSumLayer, \
     ReluLayer, RequantShiftLayer, ReshapeLayer, RQIntegerDivLayer, RQSiGELULayer, RQSiHardswishLayer, SGDLayer, \
@@ -36,8 +38,6 @@ from deeploy.targets.gap9.tiler import gap9_add_tiling_ready_bindings, gap9_conc
     gap9_softmax_grad_tiling_ready_bindings, gap9_softmax_tiling_ready_bindings, gap9_transpose_tiling_ready_bindings, \
     gap9_uniform_rqs_tiling_ready_bindings, gap9i_hardswish_tiling_ready_bindings, \
     gap9i_rms_norm_tiling_ready_bindings, gap9i_rqs_gelu_tiling_ready_bindings
-from deeploy.targets.generic.bindings import basic_gemm_bindings, basic_pad1d_bindings, basic_pad2d_bindings, \
-    basic_rq_integer_div_binding
 from deeploy.targets.pulpopen.bindings import basic_dequant_bindings, basic_quant_bindings, pulp_dma_slice_bindings, \
     pulp_dw_conv1d_binding, pulp_reduce_mean_bindings, pulp_rqs_conv1d_bindings, pulp_slice_bindings
 from deeploy.targets.pulpopen.layers import PULPRQSConvLayer, PULPRQSGEMMLayer

@@ -6,6 +6,12 @@ import numpy as np
 
 from deeploy import ConstantBuffer, DeploymentEngine, DeploymentPlatform, NodeMapper, NodeTemplate, StructBuffer, \
     TopologyOptimizer, TransientBuffer, VariableBuffer
+from deeploy.reference.bindings import basic_add_bindings, basic_conv1d_bindings, basic_conv2d_bindings, \
+    basic_debug_print_bindings, basic_div_bindings, basic_dw_conv1d_binding, basic_dw_conv2d_bindings, \
+    basic_gather_bindings, basic_gelu_bindings, basic_layer_norm_bindings, basic_mul_bindings, basic_pad1d_bindings, \
+    basic_pad2d_bindings, basic_reduce_mean_bindings, basic_reduce_sum_bindings, basic_reshape_bindings, \
+    basic_rq_integer_div_binding, basic_rqs_gelu_binding, basic_slice_bindings, basic_softmax_bindings, \
+    basic_transpose_bindings, dummy_binding
 from deeploy.reference.layers import AddLayer, ConvLayer, DebugPrintLayer, DivLayer, GatherLayer, GELULayer, \
     GEMMLayer, ITAMaxLayer, LayerNormLayer, MatMulLayer, MaxPoolLayer, MHSALayer, MulLayer, PadLayer, ReduceMeanLayer, \
     ReduceSumLayer, RequantShiftLayer, ReshapeLayer, RQGEMMLayer, RQIntegerDivLayer, RQMatMulLayer, RQSiGELULayer, \
@@ -17,12 +23,6 @@ from deeploy.reference.parsers import AddParser, DebugParser, DummyParser, Flatt
     RQMatMulParser, RQSiGELUParser, SliceParser, TransposeParser, UnsqueezeParser, iLayerNormParser, iSoftmaxParser
 from deeploy.reference.passes import ExtractPaddingFromConvPass, ExtractPaddingFromPoolPass, MatMulAddMergePass, \
     MergeConstAddAndRequantPass, SplitAddPass, iGELURequantMergePass
-from deeploy.targets.generic.bindings import basic_add_bindings, basic_conv1d_bindings, basic_conv2d_bindings, \
-    basic_debug_print_bindings, basic_div_bindings, basic_dw_conv1d_binding, basic_dw_conv2d_bindings, \
-    basic_gather_bindings, basic_gelu_bindings, basic_layer_norm_bindings, basic_mul_bindings, basic_pad1d_bindings, \
-    basic_pad2d_bindings, basic_reduce_mean_bindings, basic_reduce_sum_bindings, basic_reshape_bindings, \
-    basic_rq_integer_div_binding, basic_rqs_gelu_binding, basic_slice_bindings, basic_softmax_bindings, \
-    basic_transpose_bindings, dummy_binding
 from deeploy.targets.mempool.bindings import mempool_conv1d_8_8_32_binding, mempool_conv2d_8_8_32_binding, \
     mempool_dw_conv1d_8_8_32_binding, mempool_dw_conv2d_8_8_32_binding, mempool_gemm_binding_8_8_32_32, \
     mempool_ita_softmax_binding_8_8, mempool_mat_mul_8_8_32_binding, mempool_max_pool2d_8_8_binding, \

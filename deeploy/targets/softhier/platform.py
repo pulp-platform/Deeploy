@@ -6,9 +6,9 @@ import numpy as np
 
 from deeploy import ConstantBuffer, DeploymentEngine, DeploymentPlatform, NodeMapper, NodeTemplate, StructBuffer, \
     TopologyOptimizer, TransientBuffer, VariableBuffer
+from deeploy.reference.bindings import basic_add_bindings
 from deeploy.reference.layers import AddLayer
 from deeploy.reference.parsers import AddParser
-from deeploy.targets.generic.bindings import basic_add_bindings
 from deeploy.targets.softhier.templates import allocate_template, free_template
 
 # Basic bindings
