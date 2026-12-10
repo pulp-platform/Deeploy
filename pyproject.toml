@@ -123,3 +123,20 @@ forbidden_modules = [
   "deeploy.reference.tile_constraints.*",
 ]
 allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "No other platform imports the Generic platform"
+type = "forbidden"
+source_modules = [
+  "deeploy.targets.chimera",
+  "deeploy.targets.cortexm",
+  "deeploy.targets.gap9",
+  "deeploy.targets.mempool",
+  "deeploy.targets.neureka",
+  "deeploy.targets.pulpopen",
+  "deeploy.targets.snitch",
+  "deeploy.targets.softhier",
+  "deeploy.targets.xdna2",
+  "deeploy.targets.xheep",
+]
+forbidden_modules = ["deeploy.targets.generic"]
