@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 ETH Zurich and University of Bologna
 #
 # SPDX-License-Identifier: Apache-2.0
-from deeploy.targets.generic.templates.float_unary_template import _FloatUnaryTemplate
+from deeploy.reference.templates.float_unary_template import _FloatUnaryTemplate
 
 reference_template = _FloatUnaryTemplate("""
 // Swish (Name: ${nodeName}, Op: ${nodeOp})

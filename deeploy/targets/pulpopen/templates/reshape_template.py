@@ -2,10 +2,10 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from deeploy.targets.generic.templates.reshape_template import _ReshapeTemplate as _GenericReshapeTemplate
+from deeploy.reference import ReshapeTemplate
 
 
-class _ReshapeTemplate(_GenericReshapeTemplate):
+class _ReshapeTemplate(ReshapeTemplate):
 
     def __init__(self, template_str):
         super().__init__(template_str)

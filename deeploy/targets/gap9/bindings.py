@@ -15,16 +15,15 @@ from deeploy.codegen import ArgumentStructGeneration, MemoryManagementGeneration
 from deeploy.data_types import float32_t, float_data_types, int8_t, int32_t, int64_t, integer_data_types, \
     pointer_class, signed_integer_data_types, uint8_t
 from deeploy.futures import AutoFutureBinding, FutureGeneration
+# Import templates from PULPOpen and Generic
 from deeploy.reference import AddChecker, ConcatChecker, ConvChecker, DequantChecker, GatherChecker, GELUChecker, \
     GEMMChecker, HardswishChecker, LayerNormChecker, MatMulChecker, MulChecker, QuantChecker, ReduceMeanChecker, \
     ReluChecker, ReshapeChecker, RQAddChecker, RQHardswishChecker, SGDChecker, SliceChecker, SoftmaxChecker, \
-    SoftmaxCrossEntropyLossChecker, TransposeChecker
-from deeploy.targets.gap9.dma.l3_dma import gap9_l3_dma_hack
-from deeploy.targets.gap9.dma.mchan_dma import GAP9MchanDma
-# Import templates from PULPOpen and Generic
-from deeploy.targets.generic.templates import add_template, concat_template, dequant_template, \
+    SoftmaxCrossEntropyLossChecker, TransposeChecker, add_template, concat_template, dequant_template, \
     float_reduce_mean_template, float_reduce_sum_template, gather_template, i_hardswish_template, quant_template, \
     rqs_i_gelu_template, slice_template
+from deeploy.targets.gap9.dma.l3_dma import gap9_l3_dma_hack
+from deeploy.targets.gap9.dma.mchan_dma import GAP9MchanDma
 from deeploy.targets.pulpopen.bindings import fork_closure, l3_memory_aware_function_call_closure, \
     memory_aware_fork_transformer, memory_aware_function_call_closure, tiling_call_closure
 from deeploy.targets.pulpopen.code_transformation_passes.pulp_cluster_synch import PULPSynchCoresPass

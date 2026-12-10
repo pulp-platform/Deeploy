@@ -7,7 +7,7 @@ import numpy as np
 from deeploy import NetworkContext, NodeTemplate, OperatorRepresentation
 
 
-class _SliceTemplate(NodeTemplate):
+class SliceTemplate(NodeTemplate):
 
     def __init__(self, template_str):
         super().__init__(template_str)
@@ -36,7 +36,7 @@ class _SliceTemplate(NodeTemplate):
         return ctxt, op_repr, []
 
 
-reference_template = _SliceTemplate("""
+reference_template = SliceTemplate("""
 // Slice (Name: ${nodeName}, Op: ${nodeOp})
 <%
 dimSteps = []

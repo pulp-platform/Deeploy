@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from deeploy.targets.generic.templates.rq_add_template import RQAddTemplate
+from deeploy.reference import RQAddTemplate
 
 reference_template = RQAddTemplate("""
 

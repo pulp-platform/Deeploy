@@ -5,7 +5,7 @@
 from deeploy import NetworkContext, NodeTemplate, OperatorRepresentation
 
 
-class _Pad2DTemplate(NodeTemplate):
+class Pad2DTemplate(NodeTemplate):
 
     def __init__(self, template_str):
         super().__init__(template_str)
@@ -22,7 +22,7 @@ class _Pad2DTemplate(NodeTemplate):
         return ctxt, op_repr, []
 
 
-reference2d_template = _Pad2DTemplate("""
+reference2d_template = Pad2DTemplate("""
 <%
     y_offset_out = dim_im_out_ch*(pad_y*dim_im_out_y)
     x_offset_out = dim_im_out_ch*(pad_x)

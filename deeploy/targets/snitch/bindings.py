@@ -12,9 +12,7 @@ from deeploy.futures import FutureGeneration
 from deeploy.memory_hierarchy import MemoryAwareClosureGeneration
 from deeploy.reference import AddChecker, ConcatChecker, DivChecker, GatherChecker, GEMMChecker, HardswishChecker, \
     MatMulChecker, MulChecker, ReshapeChecker, RMSNormChecker, RQAddChecker, SoftmaxChecker, TransposeChecker, \
-    iNoNormChecker
-from deeploy.targets.generic.templates import concat_template, gather_template, i_no_norm_template, mat_mul_template, \
-    reshape_template
+    concat_template, gather_template, i_no_norm_template, iNoNormChecker, mat_mul_template, reshape_template
 from deeploy.targets.snitch.code_transformation_passes import SnitchClusterTiling, SnitchCoreFilterPass, \
     SnitchSynchCoresPass
 from deeploy.targets.snitch.dma.snitch_dma import SnitchDma

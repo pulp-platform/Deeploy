@@ -5,7 +5,7 @@
 from deeploy import NetworkContext, NodeTemplate, OperatorRepresentation, VariableBuffer
 
 
-class _ReshapeTemplate(NodeTemplate):
+class ReshapeTemplate(NodeTemplate):
 
     def __init__(self, template_str):
         super().__init__(template_str)
@@ -37,7 +37,7 @@ class _ReshapeTemplate(NodeTemplate):
         return ctxt, op_repr, []
 
 
-reference_template = _ReshapeTemplate("""
+reference_template = ReshapeTemplate("""
 // Reshape (Name: ${nodeName}, Op: ${nodeOp})
 ${data_out} = ${data_in};
 """)

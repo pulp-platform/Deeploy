@@ -8,20 +8,20 @@ from deeploy import ConstantBuffer, DeploymentEngine, DeploymentPlatform, NodeMa
     TopologyOptimizer, TransientBuffer, VariableBuffer
 from deeploy.reference import AddLayer, AddParser, ConvLayer, DebugParser, DebugPrintLayer, DivLayer, DummyParser, \
     ExtractPaddingFromConvPass, ExtractPaddingFromPoolPass, FlattenParser, GatherLayer, GatherParser, GELULayer, \
-    GELUParser, GEMMLayer, IntegerDivParser, ITAMaxLayer, ITAMaxParser, LayerNormLayer, MatMulAddMergePass, \
-    MatMulLayer, MatMulParser, MaxPoolLayer, MergeConstAddAndRequantPass, MHSALayer, MulLayer, MulParser, Pad1DParser, \
-    Pad2DParser, PadLayer, ReduceMeanLayer, ReduceMeanParser, ReduceSumLayer, ReduceSumParser, RequantShiftLayer, \
-    RequantShiftParser, ReshapeLayer, ReshapeParser, RQGEMMLayer, RQGEMMParser, RQIntegerDivLayer, RQIntegerDivParser, \
-    RQMatMulLayer, RQMatMulParser, RQSiGELULayer, RQSiGELUParser, SliceLayer, SliceParser, SoftmaxLayer, SplitAddPass, \
-    TransposeLayer, TransposeParser, UnsqueezeParser, iGELURequantMergePass, iLayerNormParser, iSoftmaxParser
+    GELUParser, GEMMLayer, GenericConv1DParser, GenericConv2DParser, GenericDWConv1DParser, GenericDWConv2DParser, \
+    GenericGEMMParser, GenericMaxPool2DParser, IntegerDivParser, ITAMaxLayer, ITAMaxParser, LayerNormLayer, \
+    MatMulAddMergePass, MatMulLayer, MatMulParser, MaxPoolLayer, MergeConstAddAndRequantPass, MHSALayer, MulLayer, \
+    MulParser, Pad1DParser, Pad2DParser, PadLayer, ReduceMeanLayer, ReduceMeanParser, ReduceSumLayer, ReduceSumParser, \
+    RequantShiftLayer, RequantShiftParser, ReshapeLayer, ReshapeParser, RQGEMMLayer, RQGEMMParser, RQIntegerDivLayer, \
+    RQIntegerDivParser, RQMatMulLayer, RQMatMulParser, RQSiGELULayer, RQSiGELUParser, SliceLayer, SliceParser, \
+    SoftmaxLayer, SplitAddPass, TransposeLayer, TransposeParser, UnsqueezeParser, iGELURequantMergePass, \
+    iLayerNormParser, iSoftmaxParser
 from deeploy.targets.generic.bindings import basic_add_bindings, basic_conv1d_bindings, basic_conv2d_bindings, \
     basic_debug_print_bindings, basic_div_bindings, basic_dw_conv1d_binding, basic_dw_conv2d_bindings, \
     basic_gather_bindings, basic_gelu_bindings, basic_layer_norm_bindings, basic_mul_bindings, basic_pad1d_bindings, \
     basic_pad2d_bindings, basic_reduce_mean_bindings, basic_reduce_sum_bindings, basic_reshape_bindings, \
     basic_rq_integer_div_binding, basic_rqs_gelu_binding, basic_slice_bindings, basic_softmax_bindings, \
     basic_transpose_bindings, dummy_binding
-from deeploy.targets.generic.generic_parsers import GenericConv1DParser, GenericConv2DParser, GenericDWConv1DParser, \
-    GenericDWConv2DParser, GenericGEMMParser, GenericMaxPool2DParser
 from deeploy.targets.mempool.bindings import mempool_conv1d_8_8_32_binding, mempool_conv2d_8_8_32_binding, \
     mempool_dw_conv1d_8_8_32_binding, mempool_dw_conv2d_8_8_32_binding, mempool_gemm_binding_8_8_32_32, \
     mempool_ita_softmax_binding_8_8, mempool_mat_mul_8_8_32_binding, mempool_max_pool2d_8_8_binding, \

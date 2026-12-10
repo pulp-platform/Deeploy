@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from deeploy.targets.generic.templates.i_softmax_pre_allocated_buff_template import iSoftmaxPreAllocatedBuffTemplate
+from deeploy.reference import iSoftmaxPreAllocatedBuffTemplate
 
 reference_template = iSoftmaxPreAllocatedBuffTemplate("""
 <%

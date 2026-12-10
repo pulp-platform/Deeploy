@@ -12,7 +12,8 @@ from deeploy.reference import AddLayer, AddParser, AveragePool1DParser, AverageP
     ConvLayer, ConvTranspose1DParser, ConvTranspose2DParser, ConvTransposeLayer, DebugParser, DebugPrintLayer, \
     DequantLayer, DequantParser, DequantPatternPass, DivLayer, DivParser, ExpLayer, ExpParser, \
     ExtractPaddingFromConvPass, ExtractPaddingFromPoolPass, FlattenParser, FloorLayer, FloorParser, GatherLayer, \
-    GatherParser, GELULayer, GELUParser, GEMMLayer, GlobalAveragePoolLayer, GlobalAveragePoolParser, \
+    GatherParser, GELULayer, GELUParser, GEMMLayer, GenericConv1DParser, GenericConv2DParser, GenericDWConv1DParser, \
+    GenericDWConv2DParser, GenericGEMMParser, GenericMaxPool2DParser, GlobalAveragePoolLayer, GlobalAveragePoolParser, \
     GlobalMaxPoolLayer, GlobalMaxPoolParser, GroupNormLayer, GroupNormParser, HardSigmoidParser, HardSwishParser, \
     InstanceNormLayer, InstanceNormParser, IntegerDivParser, ITAMaxLayer, ITAMaxParser, ITAPartialMaxParser, \
     LayerNormLayer, LayerNormParser, MatMulAddMergePass, MatMulLayer, MatMulParser, MaxPool1DParser, MaxPoolLayer, \
@@ -38,8 +39,6 @@ from deeploy.targets.generic.bindings import basic_add_bindings, basic_average_p
     basic_rq_integer_div_binding, basic_rqs_bindings, basic_rqs_gelu_binding, basic_sigmoid_bindings, \
     basic_slice_bindings, basic_softmax_bindings, basic_sqrt_bindings, basic_sub_bindings, basic_swish_bindings, \
     basic_transpose_bindings
-from deeploy.targets.generic.generic_parsers import GenericConv1DParser, GenericConv2DParser, GenericDWConv1DParser, \
-    GenericDWConv2DParser, GenericGEMMParser, GenericMaxPool2DParser
 
 add_mapper = NodeMapper(AddParser(), basic_add_bindings)
 sub_mapper = NodeMapper(SubParser(), basic_sub_bindings)
