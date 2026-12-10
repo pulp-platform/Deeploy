@@ -95,11 +95,10 @@ if(platform STREQUAL MemPool)
 
   add_subdirectory(TargetLibraries/MemPool)
   add_subdirectory(deeploy/stdlib/lib)
-  add_subdirectory(TargetLibraries/Generic)
   add_subdirectory(DeeployTest)
-  target_include_directories(deeploymempool PUBLIC TargetLibraries/Generic/inc deeploy/stdlib/lib/inc)
+  target_include_directories(deeploymempool PUBLIC deeploy/stdlib/lib/inc)
 
-  target_link_libraries(deeploylib INTERFACE deeploymempool deeploybasic)
+  target_link_libraries(deeploylib INTERFACE deeploymempool deeploystdlib)
 
   message(STATUS "============================= MemPool Configuration ============================")
   message(STATUS "[cMake  ]   mempool_flavour        = " ${mempool_flavour})
@@ -141,9 +140,8 @@ if(platform STREQUAL SoftHier)
   project(deeploy LANGUAGES C ASM)
 
   add_subdirectory(deeploy/stdlib/lib)
-  add_subdirectory(TargetLibraries/Generic)
   add_subdirectory(TargetLibraries/SoftHier)
-  target_include_directories(deeploysofthier PUBLIC TargetLibraries/Generic/inc deeploy/stdlib/lib/inc)
+  target_include_directories(deeploysofthier PUBLIC deeploy/stdlib/lib/inc)
 
   add_subdirectory(DeeployTest)
 
@@ -167,10 +165,9 @@ if(platform STREQUAL Generic)
   message(STATUS "")
 
   add_subdirectory(deeploy/stdlib/lib)
-  add_subdirectory(TargetLibraries/Generic)
   add_subdirectory(DeeployTest)
 
-  target_link_libraries(deeploylib INTERFACE deeploybasic)
+  target_link_libraries(deeploylib INTERFACE deeploystdlib)
 
 endif()
 
@@ -195,12 +192,11 @@ if(platform STREQUAL QEMU-ARM)
   message(STATUS "")
 
   add_subdirectory(deeploy/stdlib/lib)
-  add_subdirectory(TargetLibraries/Generic)
   add_subdirectory(TargetLibraries/CMSIS)
   add_subdirectory(DeeployTest)
 
-  target_include_directories(deeploycmsis PUBLIC TargetLibraries/Generic/inc deeploy/stdlib/lib/inc)
-  target_link_libraries(deeploylib INTERFACE deeploybasic deeploycmsis)
+  target_include_directories(deeploycmsis PUBLIC deeploy/stdlib/lib/inc)
+  target_link_libraries(deeploylib INTERFACE deeploystdlib deeploycmsis)
 
 endif()
 
@@ -231,12 +227,11 @@ if(platform STREQUAL Siracusa OR platform STREQUAL Siracusa_w_neureka OR platfor
   message(STATUS "")
 
   add_subdirectory(deeploy/stdlib/lib)
-  add_subdirectory(TargetLibraries/Generic)
   add_subdirectory(TargetLibraries/PULPOpen)
-  target_include_directories(deeploypulp PUBLIC TargetLibraries/Generic/inc deeploy/stdlib/lib/inc)
+  target_include_directories(deeploypulp PUBLIC deeploy/stdlib/lib/inc)
 
   add_subdirectory(DeeployTest)
-  target_link_libraries(deeploylib INTERFACE deeploybasic deeploypulp)
+  target_link_libraries(deeploylib INTERFACE deeploystdlib deeploypulp)
 
 endif()
 
@@ -253,13 +248,12 @@ if(platform STREQUAL GAP9)
   )
 
   add_subdirectory(deeploy/stdlib/lib)
-  add_subdirectory(TargetLibraries/Generic)
   add_subdirectory(DeeployTest)
   setupos(${TESTNAME})
   add_subdirectory(TargetLibraries/GAP9)
-  target_include_directories(deeploygap9 PUBLIC TargetLibraries/Generic/inc deeploy/stdlib/lib/inc)
+  target_include_directories(deeploygap9 PUBLIC deeploy/stdlib/lib/inc)
 
-  target_link_libraries(deeploylib INTERFACE deeploybasic deeploygap9)
+  target_link_libraries(deeploylib INTERFACE deeploystdlib deeploygap9)
 
 endif()
 
@@ -283,12 +277,11 @@ if(platform STREQUAL Snitch)
   message(STATUS "")
 
   add_subdirectory(deeploy/stdlib/lib)
-  add_subdirectory(TargetLibraries/Generic)
   add_subdirectory(TargetLibraries/Snitch)
-  target_include_directories(deeploysnitch PUBLIC TargetLibraries/Generic/inc deeploy/stdlib/lib/inc)
+  target_include_directories(deeploysnitch PUBLIC deeploy/stdlib/lib/inc)
 
   add_subdirectory(DeeployTest)
-  target_link_libraries(deeploylib INTERFACE deeploybasic deeploysnitch)
+  target_link_libraries(deeploylib INTERFACE deeploystdlib deeploysnitch)
 
 endif()
 
@@ -312,12 +305,11 @@ if(platform STREQUAL Chimera)
   message(STATUS "")
 
   add_subdirectory(deeploy/stdlib/lib)
-  add_subdirectory(TargetLibraries/Generic)
   add_subdirectory(TargetLibraries/Chimera)
-  target_include_directories(deeploychimera PUBLIC TargetLibraries/Generic/inc deeploy/stdlib/lib/inc)
+  target_include_directories(deeploychimera PUBLIC deeploy/stdlib/lib/inc)
 
   add_subdirectory(DeeployTest)
-  target_link_libraries(deeploylib INTERFACE deeploybasic deeploychimera)
+  target_link_libraries(deeploylib INTERFACE deeploystdlib deeploychimera)
 
 endif()
 
@@ -355,11 +347,10 @@ if(platform STREQUAL Xheep)
   message(STATUS "")
 
   add_subdirectory(deeploy/stdlib/lib)
-  add_subdirectory(TargetLibraries/Generic)
   add_subdirectory(TargetLibraries/xheep)
   add_subdirectory(DeeployTest)
 
-  target_link_libraries(deeploylib INTERFACE deeploybasic deeployxheep)
+  target_link_libraries(deeploylib INTERFACE deeploystdlib deeployxheep)
 endif()
 
 

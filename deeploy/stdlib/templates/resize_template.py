@@ -7,7 +7,7 @@ from fractions import Fraction
 from deeploy import NetworkContext, NodeTemplate, OperatorRepresentation
 from deeploy.data_types import FloatImmediate
 
-# Must match RESIZE_MAX_SPATIAL_DIMS in TargetLibraries/Generic/inc/kernel/Resize.h.
+# Must match RESIZE_MAX_SPATIAL_DIMS in deeploy/stdlib/lib/inc/kernel/Resize.h.
 # The kernel returns without writing the output for more spatial dims than this.
 _RESIZE_MAX_SPATIAL_DIMS = 4
 
