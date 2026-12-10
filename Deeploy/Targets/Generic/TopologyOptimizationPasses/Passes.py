@@ -5,7 +5,6 @@
 import copy
 from collections import OrderedDict
 from functools import partial
-from typing import List
 
 import numpy as np
 import onnx_graphsurgeon as gs
@@ -18,40 +17,40 @@ def _merge_trueintegerdiv_rq_fun(graph: gs.Graph, match: Match, name: str):
 
     matched_nodes = [m for k, m in match.nodes_map.items()]
 
-    integerDiv = matched_nodes[0]
+    integer_div = matched_nodes[0]
     rqs2 = matched_nodes[1]
 
-    rqs2Add = rqs2.inputs[2]
-    rqs2Mul = rqs2.inputs[1]
-    rqs2Div = rqs2.attrs["div"]
+    rqs2_add = rqs2.inputs[2]
+    rqs2_mul = rqs2.inputs[1]
+    rqs2_div = rqs2.attrs["div"]
 
-    if not isinstance(rqs2Add, gs.Constant) or np.prod(rqs2Add.shape) > 1:
+    if not isinstance(rqs2_add, gs.Constant) or np.prod(rqs2_add.shape) > 1:
         return graph
 
-    if not rqs2Add.values.item() == 0:
+    if not rqs2_add.values.item() == 0:
         return graph
 
-    if not isinstance(rqs2Mul, gs.Constant) or np.prod(rqs2Mul.shape) > 1:
+    if not isinstance(rqs2_mul, gs.Constant) or np.prod(rqs2_mul.shape) > 1:
         return graph
 
-    Delta = integerDiv.attrs['Delta']
-    eta = integerDiv.attrs['eta']
-    eps = integerDiv.attrs['eps']
-    y = integerDiv.attrs['y']
+    delta = integer_div.attrs['Delta']
+    eta = integer_div.attrs['eta']
+    eps = integer_div.attrs['eps']
+    y = integer_div.attrs['y']
 
     stretch = 2**8
 
-    coeff = np.floor(((Delta * eta) / (y * eta + eps))) * stretch
+    coeff = np.floor(((delta * eta) / (y * eta + eps))) * stretch
 
-    rqs2Mul.values = np.round(rqs2Mul.values * coeff)
+    rqs2_mul.values = np.round(rqs2_mul.values * coeff)
     rqs2.attrs['div'].values = rqs2.attrs['div'].values * stretch
 
-    _inputs = [*integerDiv.inputs[:1], *rqs2.inputs[1:]]
+    _inputs = [*integer_div.inputs[:1], *rqs2.inputs[1:]]
     _outputs = rqs2.outputs
 
-    newRQS = gs.Node(op = "RequantShift", name = rqs2.name + "_repl", attrs = {**rqs2.attrs})
+    new_rqs = gs.Node(op = "RequantShift", name = rqs2.name + "_repl", attrs = {**rqs2.attrs})
 
-    graph.replaceInsertNode(_inputs, _outputs, newRQS)
+    graph.replace_insert_node(_inputs, _outputs, new_rqs)
 
     return graph
 
@@ -80,19 +79,19 @@ def _merge_integerdiv_rq_fun(graph: gs.Graph, match: Match, name: str):
     matched_nodes = [m for k, m in match.nodes_map.items()]
     integerdiv = matched_nodes[0]
     rqs = matched_nodes[1]
-    totalShift = np.round(np.log2(rqs.attrs['div'].values))
+    total_shift = np.round(np.log2(rqs.attrs['div'].values))
 
     normalized_add = rqs.inputs[-1].values / rqs.inputs[-2].values
     if normalized_add.ndim == 0:
         normalized_add = normalized_add.astype(np.float64)
     rqs.inputs[-1].values = np.round(normalized_add + 1e-3)  # normalize add
 
-    shiftNode = gs.Constant(f'{integerdiv.name}_shift', np.array(totalShift))
-    _inputs = list(integerdiv.inputs) + list(rqs.inputs[1:]) + [shiftNode]
+    shift_node = gs.Constant(f'{integerdiv.name}_shift', np.array(total_shift))
+    _inputs = list(integerdiv.inputs) + list(rqs.inputs[1:]) + [shift_node]
     _outputs = rqs.outputs
 
-    rqsIntegerDiv = gs.Node(op = 'RQIntegerDiv', name = name, attrs = {**integerdiv.attrs, **rqs.attrs})
-    graph.replaceInsertNode(_inputs, _outputs, rqsIntegerDiv)
+    rqs_integer_div = gs.Node(op = 'RQIntegerDiv', name = name, attrs = {**integerdiv.attrs, **rqs.attrs})
+    graph.replace_insert_node(_inputs, _outputs, rqs_integer_div)
 
     return graph
 
@@ -117,7 +116,7 @@ def _merge_ihardswish_rq_fun(graph: gs.Graph, match: Match, name: str):
     matched_nodes = [m for k, m in match.nodes_map.items()]
     ihardswish = matched_nodes[0]
     rqs = matched_nodes[1]
-    totalShift = np.round(np.log2(rqs.attrs['div'].values))
+    total_shift = np.round(np.log2(rqs.attrs['div'].values))
 
     if not len(rqs.inputs) == 3:
         return
@@ -139,19 +138,19 @@ def _merge_ihardswish_rq_fun(graph: gs.Graph, match: Match, name: str):
         normalized_add = normalized_add.astype(np.float64)
     rqs.inputs[-1].values = np.round(normalized_add + 1e-3)  # normalize add
 
-    requantArgs = {"mul": rqs.inputs[1].values.item(), "add": rqs.inputs[2].values.item(), "shift": totalShift}
+    requant_args = {"mul": rqs.inputs[1].values.item(), "add": rqs.inputs[2].values.item(), "shift": total_shift}
 
     _inputs = list(ihardswish.inputs)
     _outputs = rqs.outputs
 
-    rqsiHardswish = gs.Node(op = 'RequantizediHardswish',
-                            name = name,
-                            attrs = {
-                                **ihardswish.attrs,
-                                **rqs.attrs,
-                                **requantArgs
-                            })
-    graph.replaceInsertNode(_inputs, _outputs, rqsiHardswish)
+    rqs_i_hardswish = gs.Node(op = 'RequantizediHardswish',
+                              name = name,
+                              attrs = {
+                                  **ihardswish.attrs,
+                                  **rqs.attrs,
+                                  **requant_args
+                              })
+    graph.replace_insert_node(_inputs, _outputs, rqs_i_hardswish)
 
     return graph
 
@@ -175,19 +174,19 @@ def _merge_igelu_rq_fun(graph: gs.Graph, match: Match, name: str):
     matched_nodes = [m for k, m in match.nodes_map.items()]
     igelu = matched_nodes[0]
     rqs = matched_nodes[1]
-    totalShift = np.round(np.log2(rqs.attrs['div'].values))
+    total_shift = np.round(np.log2(rqs.attrs['div'].values))
 
     normalized_add = rqs.inputs[-1].values / rqs.inputs[-2].values
     if normalized_add.ndim == 0:
         normalized_add = normalized_add.astype(np.float64)
     rqs.inputs[-1].values = np.round(normalized_add + 1e-3)  # normalize add
 
-    shiftNode = gs.Constant(f'{igelu.name}_shift', np.array(totalShift))
-    _inputs = list(igelu.inputs) + list(rqs.inputs[1:]) + [shiftNode]
+    shift_node = gs.Constant(f'{igelu.name}_shift', np.array(total_shift))
+    _inputs = list(igelu.inputs) + list(rqs.inputs[1:]) + [shift_node]
     _outputs = rqs.outputs
 
-    rqsiGELU = gs.Node(op = 'RequantizediGELU', name = name, attrs = {**igelu.attrs, **rqs.attrs})
-    graph.replaceInsertNode(_inputs, _outputs, rqsiGELU)
+    rqs_i_gelu = gs.Node(op = 'RequantizediGELU', name = name, attrs = {**igelu.attrs, **rqs.attrs})
+    graph.replace_insert_node(_inputs, _outputs, rqs_i_gelu)
 
     return graph
 
@@ -217,12 +216,12 @@ def _merge_rqs_add_fun(graph: gs.Graph, match: Match, name: str):
             rqs.inputs[2], gs.Constant):
         if isinstance(add.inputs[0], gs.Constant):
             idx = 1  # Non-constant idx
-            constantTensor = add.inputs[0]
+            constant_tensor = add.inputs[0]
         else:
             idx = 0  # non-constant idx
-            constantTensor = add.inputs[1]
-        if constantTensor.values.shape != tuple(add.outputs[0].shape):
-            rqs.inputs[2].values = (rqs.inputs[1].values * constantTensor.values) + rqs.inputs[2].values
+            constant_tensor = add.inputs[1]
+        if constant_tensor.values.shape != tuple(add.outputs[0].shape):
+            rqs.inputs[2].values = (rqs.inputs[1].values * constant_tensor.values) + rqs.inputs[2].values
             add.inputs[(idx + 1) % 2].values = add.inputs[(idx + 1) % 2].values * 0
             rqs.inputs[0] = add.inputs[idx]
         return graph
@@ -255,7 +254,7 @@ def _skip_rqs_fun(graph: gs.Graph, match: Match, name: str):
     add = rqs.inputs[2].values
     if (rqs.attrs['div'].values == mul).all() and (add == 0).all():
         # Remove the requant node
-        graph.replaceInsertNode(node.inputs, rqs.outputs, node)
+        graph.replace_insert_node(node.inputs, rqs.outputs, node)
 
     return graph
 
@@ -296,9 +295,9 @@ def _skip_emptyconcat_fun(graph: gs.Graph, match: Match, name: str):
         for inp in concat.inputs:
             # Check if one of the shapes is non-zero
             if np.prod(inp.shape) != 0:
-                for outputNode in list(concat.outputs[0].outputs):
+                for output_node in list(concat.outputs[0].outputs):
                     # Swap the outputTensor with inputTensor in the downstream nodes
-                    outputNode.inputs[outputNode.inputs.index(concat.outputs[0])] = inp
+                    output_node.inputs[output_node.inputs.index(concat.outputs[0])] = inp
                 concat.inputs.clear()
                 concat.outputs.clear()
 
@@ -369,35 +368,35 @@ def _extract_padding_fun_conv(graph: gs.Graph, match: Match, name: str, value = 
     if 'pads' in conv.attrs and np.sum(conv.attrs['pads']) > 1:
         pads = copy.deepcopy(conv.attrs['pads'])
         shape = copy.deepcopy(conv.inputs[0].shape)
-        newPads = np.zeros(2 * len(shape))
+        new_pads = np.zeros(2 * len(shape))
         assert len(shape) - 2 == len(pads) / 2, "Conv padding dims do not match!"
-        newShape = shape
+        new_shape = shape
 
-        beginPads = pads[0:len(pads) // 2]
-        endPads = pads[len(pads) // 2:]
-        for idx, i in enumerate(beginPads):
-            newShape[2 + idx] = newShape[2 + idx] + i
-            newPads[2 + idx] = i
+        begin_pads = pads[0:len(pads) // 2]
+        end_pads = pads[len(pads) // 2:]
+        for idx, i in enumerate(begin_pads):
+            new_shape[2 + idx] = new_shape[2 + idx] + i
+            new_pads[2 + idx] = i
 
-        for idx, i in enumerate(endPads):
-            newShape[2 + idx] = newShape[2 + idx] + i
-            newPads[len(newPads) // 2 + 2 + idx] = i
+        for idx, i in enumerate(end_pads):
+            new_shape[2 + idx] = new_shape[2 + idx] + i
+            new_pads[len(new_pads) // 2 + 2 + idx] = i
 
-        newConvInput = gs.Variable(name + '_padded_input', dtype = np.float32, shape = newShape)
+        new_conv_input = gs.Variable(name + '_padded_input', dtype = np.float32, shape = new_shape)
         #valConst = gs.Constant('value', np.array(0))
         conv.attrs['pads'] = [0 for pad in conv.attrs['pads']]
-        newPad = gs.Node(op = 'Pad',
-                         name = name + '_pad',
-                         attrs = {
-                             'pads': newPads,
-                             'mode': 'constant',
-                             'value': value
-                         },
-                         inputs = [conv.inputs[0]],
-                         outputs = [newConvInput])
+        new_pad = gs.Node(op = 'Pad',
+                          name = name + '_pad',
+                          attrs = {
+                              'pads': new_pads,
+                              'mode': 'constant',
+                              'value': value
+                          },
+                          inputs = [conv.inputs[0]],
+                          outputs = [new_conv_input])
 
-        conv.inputs[0] = newConvInput
-        graph.nodes.append(newPad)
+        conv.inputs[0] = new_conv_input
+        graph.nodes.append(new_pad)
         graph.cleanup().toposort()
 
     return graph
@@ -411,24 +410,24 @@ def _extract_padding_fun_maxpool(graph: gs.Graph, match: Match, name: str, value
     if 'pads' in pool.attrs and np.sum(pool.attrs['pads']) > 1:
         pads = copy.deepcopy(pool.attrs['pads'])
         shape = copy.deepcopy(pool.inputs[0].shape)
-        newPads = np.zeros(2 * len(shape))
+        new_pads = np.zeros(2 * len(shape))
 
         if len(shape) - 2 != len(pads) / 2:
             raise ValueError(f"MaxPool padding dims do not match! Shape: {shape}, Pads: {pads}")
 
-        newShape = shape
-        beginPads = pads[:len(pads) // 2]
-        endPads = pads[len(pads) // 2:]
+        new_shape = shape
+        begin_pads = pads[:len(pads) // 2]
+        end_pads = pads[len(pads) // 2:]
 
-        for idx, i in enumerate(beginPads):
-            newShape[2 + idx] += i
-            newPads[2 + idx] = i
+        for idx, i in enumerate(begin_pads):
+            new_shape[2 + idx] += i
+            new_pads[2 + idx] = i
 
-        for idx, i in enumerate(endPads):
-            newShape[2 + idx] += i
-            newPads[len(newPads) // 2 + 2 + idx] = i
+        for idx, i in enumerate(end_pads):
+            new_shape[2 + idx] += i
+            new_pads[len(new_pads) // 2 + 2 + idx] = i
 
-        newPoolInput = gs.Variable(name + '_padded_input', dtype = np.float32, shape = newShape)
+        new_pool_input = gs.Variable(name + '_padded_input', dtype = np.float32, shape = new_shape)
         pool.attrs['pads'] = [0 for _ in pool.attrs['pads']]
 
         if pool.inputs[0].dtype == np.float32:
@@ -436,18 +435,18 @@ def _extract_padding_fun_maxpool(graph: gs.Graph, match: Match, name: str, value
         else:
             value = -128
 
-        newPad = gs.Node(op = 'Pad',
-                         name = name + '_pad',
-                         attrs = {
-                             'pads': newPads,
-                             'mode': 'constant',
-                             'value': value
-                         },
-                         inputs = [pool.inputs[0]],
-                         outputs = [newPoolInput])
+        new_pad = gs.Node(op = 'Pad',
+                          name = name + '_pad',
+                          attrs = {
+                              'pads': new_pads,
+                              'mode': 'constant',
+                              'value': value
+                          },
+                          inputs = [pool.inputs[0]],
+                          outputs = [new_pool_input])
 
-        pool.inputs[0] = newPoolInput
-        graph.nodes.append(newPad)
+        pool.inputs[0] = new_pool_input
+        graph.nodes.append(new_pad)
         graph.cleanup().toposort()
 
     return graph
@@ -521,8 +520,8 @@ def _merge_matmul_add_fun(graph: gs.Graph, match: Match, name: str):
     _inputs = gemm.inputs + [_bias]
     _outputs = add.outputs
 
-    rqsGemm = gs.Node(op = 'Gemm', name = name, attrs = {'alpha': 1.0, 'beta': 1.0})
-    graph.replaceInsertNode(_inputs, _outputs, rqsGemm)
+    rqs_gemm = gs.Node(op = 'Gemm', name = name, attrs = {'alpha': 1.0, 'beta': 1.0})
+    graph.replace_insert_node(_inputs, _outputs, rqs_gemm)
 
     return graph
 
@@ -548,33 +547,33 @@ def _propagate_requant_fun(graph: gs.Graph, match: Match, name: str):
     add = matched_nodes[0]
     rqs = matched_nodes[1]
 
-    inputNode1 = add.inputs[0]
-    inputNode2 = add.inputs[1]
+    input_node1 = add.inputs[0]
+    input_node2 = add.inputs[1]
 
-    newAdd1 = gs.Constant(name = name + '_rqs1_add', values = rqs.inputs[2].values)
-    newAdd2 = gs.Constant(name = name + '_rqs2_add', values = rqs.inputs[2].values)
-    newMul1 = gs.Constant(name = name + '_rqs1_mul', values = rqs.inputs[1].values)
-    newMul2 = gs.Constant(name = name + '_rqs2_mul', values = rqs.inputs[1].values)
+    new_add1 = gs.Constant(name = name + '_rqs1_add', values = rqs.inputs[2].values)
+    new_add2 = gs.Constant(name = name + '_rqs2_add', values = rqs.inputs[2].values)
+    new_mul1 = gs.Constant(name = name + '_rqs1_mul', values = rqs.inputs[1].values)
+    new_mul2 = gs.Constant(name = name + '_rqs2_mul', values = rqs.inputs[1].values)
 
-    newAddInput1 = gs.Variable(name + '_add_in_1', dtype = np.float32, shape = inputNode1.shape)
-    newAddInput2 = gs.Variable(name + '_add_in_2', dtype = np.float32, shape = inputNode2.shape)
+    new_add_input1 = gs.Variable(name + '_add_in_1', dtype = np.float32, shape = input_node1.shape)
+    new_add_input2 = gs.Variable(name + '_add_in_2', dtype = np.float32, shape = input_node2.shape)
 
-    newRQS1 = gs.Node(op = 'RequantShift',
-                      name = name + '_rqs1',
-                      attrs = rqs.attrs,
-                      inputs = [inputNode1, newMul1, newAdd1],
-                      outputs = [newAddInput1])
-    newRQS2 = gs.Node(op = 'RequantShift',
-                      name = name + '_rqs2',
-                      attrs = rqs.attrs,
-                      inputs = [inputNode2, newMul2, newAdd2],
-                      outputs = [newAddInput2])
+    new_rqs_1 = gs.Node(op = 'RequantShift',
+                        name = name + '_rqs1',
+                        attrs = rqs.attrs,
+                        inputs = [input_node1, new_mul1, new_add1],
+                        outputs = [new_add_input1])
+    new_rqs_2 = gs.Node(op = 'RequantShift',
+                        name = name + '_rqs2',
+                        attrs = rqs.attrs,
+                        inputs = [input_node2, new_mul2, new_add2],
+                        outputs = [new_add_input2])
 
-    graph.nodes.append(newRQS1)
-    graph.nodes.append(newRQS2)
+    graph.nodes.append(new_rqs_1)
+    graph.nodes.append(new_rqs_2)
 
-    add.inputs = [newAddInput1, newAddInput2]
-    graph.deleteNode(rqs)
+    add.inputs = [new_add_input1, new_add_input2]
+    graph.delete_node(rqs)
 
     return graph
 
@@ -603,13 +602,13 @@ def _merge_requant_fun(graph: gs.Graph, match: Match, name: str):
 
     div1 = rqs1.attrs['div'].values
     div2 = rqs2.attrs['div'].values
-    newDiv = max(div1, div2)
-    minDiv = min(div1, div2)
-    nLevels = max(rqs1.attrs['n_levels_out'].values, rqs2.attrs['n_levels_out'].values)
+    new_div = max(div1, div2)
+    min_div = min(div1, div2)
+    n_levels = max(rqs1.attrs['n_levels_out'].values, rqs2.attrs['n_levels_out'].values)
     signed = max(rqs1.attrs['signed'].values, rqs2.attrs['signed'].values)
 
-    attrs['div'] = gs.Constant(name = 'div', values = newDiv)
-    attrs['n_levels'] = gs.Constant(name = 'n_levels', values = nLevels)
+    attrs['div'] = gs.Constant(name = 'div', values = new_div)
+    attrs['n_levels'] = gs.Constant(name = 'n_levels', values = n_levels)
     attrs['signed'] = gs.Constant(name = 'signed', values = signed)
 
     if isinstance(rqs1.inputs[1], gs.Constant) and isinstance(rqs1.inputs[2], gs.Constant) and \
@@ -619,16 +618,16 @@ def _merge_requant_fun(graph: gs.Graph, match: Match, name: str):
         add1 = rqs1.inputs[2].values
         add2 = rqs2.inputs[2].values
 
-        newMul = (mul1 * mul2)
-        newAdd = (add1 * mul2) + (div1 * add2)
+        new_mul = (mul1 * mul2)
+        new_add = (add1 * mul2) + (div1 * add2)
 
-        newMul = gs.Constant(name = rqs1.name + name + '_mul', values = np.array(np.round(newMul / minDiv)))
-        newAdd = gs.Constant(name = rqs1.name + name + '_add', values = np.array(np.round(newAdd / minDiv)))
+        new_mul = gs.Constant(name = rqs1.name + name + '_mul', values = np.array(np.round(new_mul / min_div)))
+        new_add = gs.Constant(name = rqs1.name + name + '_add', values = np.array(np.round(new_add / min_div)))
 
-        _inputs = [rqs1.inputs[0], newMul, newAdd]
+        _inputs = [rqs1.inputs[0], new_mul, new_add]
         _outputs = rqs2.outputs
-        newTrans = gs.Node(op = 'RequantShift', name = name, attrs = attrs)
-        graph.replaceInsertNode(_inputs, _outputs, newTrans)
+        new_trans = gs.Node(op = 'RequantShift', name = name, attrs = attrs)
+        graph.replace_insert_node(_inputs, _outputs, new_trans)
         return graph
     else:
         return graph
@@ -658,15 +657,15 @@ def _merge_transposes_fun(graph: gs.Graph, match: Match, name: str):
 
     if (t1.inputs[0].shape == t2.outputs[0].shape):
         # Find Nodes-to-be-replaced
-        graph.deleteNode(t2)
-        graph.deleteNode(t1)
+        graph.delete_node(t2)
+        graph.delete_node(t1)
         graph.cleanup().toposort()
         return graph
     # Net the transpose
     else:
         p1 = t1.attrs['perm']
         p2 = t2.attrs['perm']
-        newPerm = [p1[idx] for idx in p2]
+        new_perm = [p1[idx] for idx in p2]
 
     _inputs = list(t1.inputs)
     _outputs = list(t2.outputs)
@@ -676,8 +675,8 @@ def _merge_transposes_fun(graph: gs.Graph, match: Match, name: str):
         if node in graph.outputs:
             return graph
 
-    newTrans = gs.Node(op = 'Transpose', name = name, attrs = {"perm": newPerm})
-    graph.replaceInsertNode(_inputs, _outputs, newTrans)
+    new_trans = gs.Node(op = 'Transpose', name = name, attrs = {"perm": new_perm})
+    graph.replace_insert_node(_inputs, _outputs, new_trans)
 
     graph.cleanup().toposort()
     return graph
@@ -706,35 +705,37 @@ def _split_transposes_fun(graph: gs.Graph, match: Match, name: str):
         return graph
 
     perm = t1.attrs['perm']
-    inputVar = t1.inputs[0]
-    inputNode = t1.inputs[0].inputs[0]
+    input_var = t1.inputs[0]
+    input_node = t1.inputs[0].inputs[0]
 
-    originalNode = t1.outputs[0]
+    original_node = t1.outputs[0]
 
-    postSplitOutput = gs.Variable(name = f"{t1.outputs[0].name}_split", dtype = np.float32, shape = t1.inputs[0].shape)
-    inputNode.outputs = [postSplitOutput]
+    post_split_output = gs.Variable(name = f"{t1.outputs[0].name}_split",
+                                    dtype = np.float32,
+                                    shape = t1.inputs[0].shape)
+    input_node.outputs = [post_split_output]
 
-    for node in originalNode.outputs.copy():
-        nodeName = f"{t1.name}_{node.name}_transpose_in"
-        varName = f"{t1.name}_{node.name}_transpose_in_var"
-        newOutput = gs.Variable(name = varName, dtype = np.float32, shape = t1.outputs[0].shape)
+    for node in original_node.outputs.copy():
+        node_name = f"{t1.name}_{node.name}_transpose_in"
+        var_name = f"{t1.name}_{node.name}_transpose_in_var"
+        new_output = gs.Variable(name = var_name, dtype = np.float32, shape = t1.outputs[0].shape)
 
-        transposeNode = gs.Node(name = nodeName,
-                                op = "Transpose",
-                                inputs = [postSplitOutput],
-                                outputs = [newOutput],
-                                attrs = {'perm': perm})
+        transpose_node = gs.Node(name = node_name,
+                                 op = "Transpose",
+                                 inputs = [post_split_output],
+                                 outputs = [new_output],
+                                 attrs = {'perm': perm})
 
-        graph.nodes.append(transposeNode)
+        graph.nodes.append(transpose_node)
 
-        newNodeInputs = []
+        new_node_inputs = []
         for _input in node.inputs:
-            if _input != originalNode:
-                newNodeInputs.append(_input)
+            if _input != original_node:
+                new_node_inputs.append(_input)
             else:
-                newNodeInputs.append(newOutput)
+                new_node_inputs.append(new_output)
 
-        node.inputs = newNodeInputs
+        node.inputs = new_node_inputs
 
     t1.outputs = []
     t1.inputs = []
@@ -763,7 +764,7 @@ def _const_perm_opt_transposes_fun(graph: gs.Graph, match: Match, name: str):
 
     perm = t1.attrs['perm']
     if all([idx == val for idx, val in enumerate(perm)]):
-        graph.deleteNode(t1)
+        graph.delete_node(t1)
 
     return graph
 
@@ -788,7 +789,7 @@ def _const_opt_transposes_fun(graph: gs.Graph, match: Match, name: str):
 
     if isinstance(t1.inputs[0], gs.Constant):
         t1.inputs[0].values = np.transpose(t1.inputs[0].values, t1.attrs['perm'])
-        graph.deleteNode(t1)
+        graph.delete_node(t1)
 
     return graph
 
@@ -813,7 +814,7 @@ def _const_opt_reshape_fun(graph: gs.Graph, match: Match, name: str):
 
     if isinstance(reshape.inputs[0], gs.Constant):
         reshape.inputs[0].values = reshape.inputs[0].values.reshape(reshape.inputs[1].values)
-        graph.deleteNode(reshape)
+        graph.delete_node(reshape)
 
     return graph
 
@@ -837,7 +838,7 @@ def _merge_reshape_fun(graph: gs.Graph, match: Match, name: str):
     reshape1 = matched_nodes[0]
     reshape2 = matched_nodes[1]
 
-    graph.deleteNode(reshape1)
+    graph.delete_node(reshape1)
 
     graph.cleanup()
 
@@ -859,55 +860,55 @@ class ReshapeMergePass(ReplaceSequentialPatternPass):
         super().__init__(graph, _merge_reshape_fun, name)
 
 
-def _split_rqs_fun(graph: gs.Graph, match: Match, name: str, splitSet: List[str]):
+def _split_rqs_fun(graph: gs.Graph, match: Match, name: str, split_set: list[str]):
     matched_nodes = [m for k, m in match.nodes_map.items()]
     t1 = matched_nodes[0]
 
     if len(t1.outputs[0].outputs) <= 1:
         return graph
 
-    outputOpNames = [node.op for node in t1.outputs[0].outputs]
+    output_op_names = [node.op for node in t1.outputs[0].outputs]
 
-    if not any([name in splitSet for name in outputOpNames]):
+    if not any([name in split_set for name in output_op_names]):
         return graph
 
-    inputVars = t1.inputs
-    inputNode = t1.inputs[0]
+    input_vars = t1.inputs
+    input_node = t1.inputs[0]
 
-    originalNode = t1.outputs[0]
+    original_node = t1.outputs[0]
 
-    userNodes = t1.outputs[0].outputs
+    user_nodes = t1.outputs[0].outputs
 
-    postSplitInputs = []
-    for idx, var in enumerate(inputVars):
+    post_split_inputs = []
+    for idx, var in enumerate(input_vars):
         if isinstance(var, gs.Variable):
-            postSplitInput = var
+            post_split_input = var
         else:
-            postSplitInput = gs.Constant(name = f"{t1.name}_split_{idx}", values = var.values.copy().reshape(-1,))
-        postSplitInputs.append(postSplitInput)
+            post_split_input = gs.Constant(name = f"{t1.name}_split_{idx}", values = var.values.copy().reshape(-1,))
+        post_split_inputs.append(post_split_input)
 
-    for idx, node in enumerate(originalNode.outputs.copy()):
+    for idx, node in enumerate(original_node.outputs.copy()):
 
-        nodeName = node.name + f"_rqs"
-        varName = node.name + f"_rqs_var"
-        newOutput = gs.Variable(name = varName, dtype = np.float32, shape = t1.outputs[0].shape)
+        node_name = node.name + f"_rqs"
+        var_name = node.name + f"_rqs_var"
+        new_output = gs.Variable(name = var_name, dtype = np.float32, shape = t1.outputs[0].shape)
 
-        RQSNode = gs.Node(name = nodeName,
-                          op = "RequantShift",
-                          inputs = postSplitInputs,
-                          outputs = [newOutput],
-                          attrs = t1.attrs)
+        rqs_node = gs.Node(name = node_name,
+                           op = "RequantShift",
+                           inputs = post_split_inputs,
+                           outputs = [new_output],
+                           attrs = t1.attrs)
 
-        graph.nodes.append(RQSNode)
+        graph.nodes.append(rqs_node)
 
-        newNodeInputs = []
+        new_node_inputs = []
         for _input in node.inputs:
-            if _input != originalNode:
-                newNodeInputs.append(_input)
+            if _input != original_node:
+                new_node_inputs.append(_input)
             else:
-                newNodeInputs.append(newOutput)
+                new_node_inputs.append(new_output)
 
-        node.inputs = newNodeInputs
+        node.inputs = new_node_inputs
 
     t1.outputs = []
     t1.inputs = []
@@ -920,7 +921,7 @@ def _split_rqs_fun(graph: gs.Graph, match: Match, name: str, splitSet: List[str]
 @contextagnostic
 class RQSSplitPass(ReplaceSequentialPatternPass):
 
-    splitSet = ["Add", "Concat"]
+    split_set = ["Add", "Concat"]
 
     def __init__(self):
         graph = gs.Graph()
@@ -930,44 +931,44 @@ class RQSSplitPass(ReplaceSequentialPatternPass):
         graph.inputs.append(_input)
 
         name = "_SPLIT_RequantShift_PASS"
-        super().__init__(graph, partial(_split_rqs_fun, splitSet = self.splitSet), name)
+        super().__init__(graph, partial(_split_rqs_fun, split_set = self.split_set), name)
 
 
 def _merge_add_rq_fun(graph: gs.Graph, match: Match, name: str):
 
     nodes_map = match.nodes_map
-    addNode = nodes_map['add']
+    add_node = nodes_map['add']
 
-    rqDict = OrderedDict([("rqs1", None), ("rqs2", None), ("rqsOut", None)])
+    rq_dict = OrderedDict([("rqs1", None), ("rqs2", None), ("rqsOut", None)])
 
     for key, node in nodes_map.items():
 
-        if node.outputs[0].name == addNode.inputs[0].name:
-            rqDict['rqs1'] = node
-        elif node.outputs[0].name == addNode.inputs[1].name:
-            rqDict['rqs2'] = node
-        elif node.inputs[0].name == addNode.outputs[0].name:
-            rqDict['rqsOut'] = node
+        if node.outputs[0].name == add_node.inputs[0].name:
+            rq_dict['rqs1'] = node
+        elif node.outputs[0].name == add_node.inputs[1].name:
+            rq_dict['rqs2'] = node
+        elif node.inputs[0].name == add_node.outputs[0].name:
+            rq_dict['rqsOut'] = node
 
-    newAttrs = copy.copy(addNode.attrs)
-    newInputs = []
+    new_attrs = copy.copy(add_node.attrs)
+    new_inputs = []
 
-    if rqDict['rqsOut'] is not None:
-        newOutputs = rqDict['rqsOut'].outputs
+    if rq_dict['rqsOut'] is not None:
+        new_outputs = rq_dict['rqsOut'].outputs
     else:
-        newOutputs = addNode.outputs
+        new_outputs = add_node.outputs
 
-    defaultAttrs = {
+    default_attrs = {
         "mul": 1,
         "add": 0,
         "div": gs.Constant('div', np.array(1)),
         'shift': gs.Constant('div', np.array(0))
     }
-    guessAttrs = {"n_levels_out": 256, "signed": np.array([True])}
-    for idx, (rqKey, node) in enumerate(rqDict.items()):
+    guess_attrs = {"n_levels_out": 256, "signed": np.array([True])}
+    for idx, (rq_key, node) in enumerate(rq_dict.items()):
         if node.op == "RequantShift":
             for key, attr in node.attrs.items():
-                newAttrs[f"{rqKey}_{key}"] = attr
+                new_attrs[f"{rq_key}_{key}"] = attr
 
             if np.prod(node.inputs[1].values.shape) != 1:
                 return graph
@@ -975,27 +976,28 @@ def _merge_add_rq_fun(graph: gs.Graph, match: Match, name: str):
             if np.prod(node.inputs[2].values.shape) != 1:
                 return graph
 
-            if rqKey != 'rqsOut':
-                newInputs.append(node.inputs[0])
+            if rq_key != 'rqsOut':
+                new_inputs.append(node.inputs[0])
 
-            newAttrs[f"{rqKey}_mul"] = int(node.inputs[1].values.item())
-            newAttrs[f"{rqKey}_add"] = int(node.inputs[2].values.item() + newAttrs[f"{rqKey}_div"].values.item() // 2)
-            newAttrs[f"{rqKey}_shift"] = int(np.log2(newAttrs[f"{rqKey}_div"].values.item()))
+            new_attrs[f"{rq_key}_mul"] = int(node.inputs[1].values.item())
+            new_attrs[f"{rq_key}_add"] = int(node.inputs[2].values.item() +
+                                             new_attrs[f"{rq_key}_div"].values.item() // 2)
+            new_attrs[f"{rq_key}_shift"] = int(np.log2(new_attrs[f"{rq_key}_div"].values.item()))
 
         else:
-            for key, attr in defaultAttrs.items():
-                newAttrs[f"{rqKey}_{key}"] = attr
+            for key, attr in default_attrs.items():
+                new_attrs[f"{rq_key}_{key}"] = attr
 
-            for key, attr in guessAttrs.items():
+            for key, attr in guess_attrs.items():
                 if not key in node.attrs:
-                    newAttrs[f"{rqKey}_{key}"] = attr
+                    new_attrs[f"{rq_key}_{key}"] = attr
                 else:
-                    newAttrs[f"{rqKey}_{key}"] = node.attrs[key]
-            if rqKey != 'rqsOut':
-                newInputs.append(addNode.inputs[idx])
+                    new_attrs[f"{rq_key}_{key}"] = node.attrs[key]
+            if rq_key != 'rqsOut':
+                new_inputs.append(add_node.inputs[idx])
 
-    rqAdd = gs.Node(op = "RequantizedAdd", name = name, attrs = newAttrs)
-    graph.replaceInsertNode(newInputs, newOutputs, rqAdd)
+    rq_add = gs.Node(op = "RequantizedAdd", name = name, attrs = new_attrs)
+    graph.replace_insert_node(new_inputs, new_outputs, rq_add)
 
     return graph
 
@@ -1007,18 +1009,18 @@ class AddRequantMergePass(ReplaceSequentialPatternPass):
     def __init__(self):
         _input1 = gs.Variable(name = 'input_1')
         _input2 = gs.Variable(name = 'input_2')
-        _addIn1 = gs.Variable(name = 'addIn1')
-        _addIn2 = gs.Variable(name = 'addIn2')
-        _addOut = gs.Variable(name = 'addOut')
+        _add_in1 = gs.Variable(name = 'addIn1')
+        _add_in2 = gs.Variable(name = 'addIn2')
+        _add_out = gs.Variable(name = 'addOut')
         _rqs = gs.Variable(name = 'rqs')
 
-        anyIn1 = gs.Node(inputs = [_input1], outputs = [_addIn1], op = r'.*', name = 'any1')
-        anyIn2 = gs.Node(inputs = [_input2], outputs = [_addIn2], op = r'.*', name = 'any2')
+        any_in1 = gs.Node(inputs = [_input1], outputs = [_add_in1], op = r'.*', name = 'any1')
+        any_in2 = gs.Node(inputs = [_input2], outputs = [_add_in2], op = r'.*', name = 'any2')
 
-        addOut = gs.Node(inputs = [_addIn1, _addIn2], outputs = [_addOut], op = 'Add', name = 'add')
-        output = gs.Node(inputs = [_addOut], outputs = [_rqs], op = r'RequantShift', name = 'rqsOut')
+        add_out = gs.Node(inputs = [_add_in1, _add_in2], outputs = [_add_out], op = 'Add', name = 'add')
+        output = gs.Node(inputs = [_add_out], outputs = [_rqs], op = r'RequantShift', name = 'rqsOut')
 
-        graph = gs.Graph(nodes = [anyIn1, anyIn2, addOut, output], inputs = [_input1, _input2], outputs = [_rqs])
+        graph = gs.Graph(nodes = [any_in1, any_in2, add_out, output], inputs = [_input1, _input2], outputs = [_rqs])
 
         super().__init__(graph,
                          replacement_fn = _merge_add_rq_fun,
@@ -1043,8 +1045,8 @@ def merge_gemm_rq_fun(graph: gs.Graph, match: Match, name: str):
     _outputs = rqs.outputs
 
     attrs = {**gemm.attrs, **rqs.attrs}
-    rqsGemm = gs.Node(op = 'RQGemm', name = name, attrs = attrs)
-    graph.replaceInsertNode(_inputs, _outputs, rqsGemm)
+    rqs_gemm = gs.Node(op = 'RQGemm', name = name, attrs = attrs)
+    graph.replace_insert_node(_inputs, _outputs, rqs_gemm)
 
     return graph
 
@@ -1196,7 +1198,7 @@ def _recognize_dequant_fun(graph: gs.Graph, match: Match, name: str):
     _outputs = mul_node.outputs
 
     dequant_node = gs.Node(op = 'Dequant', name = name, attrs = dequant_attrs)
-    graph.replaceInsertNode(_inputs, _outputs, dequant_node)
+    graph.replace_insert_node(_inputs, _outputs, dequant_node)
 
     return graph
 

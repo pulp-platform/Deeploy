@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from typing import Callable, Dict, Type
+from collections.abc import Callable
 
 import onnx_graphsurgeon as gs
 
@@ -19,27 +19,27 @@ class CMSISDeployer(SignPropDeployer):
 
     def __init__(self,
                  graph: gs.Graph,
-                 deploymentPlatform: DeploymentPlatform,
-                 inputTypes: Dict[str, Type[Pointer]],
-                 loweringOptimizer: TopologyOptimizer,
+                 deployment_platform: DeploymentPlatform,
+                 input_types: dict[str, type[Pointer]],
+                 lowering_optimizer: TopologyOptimizer,
                  scheduler: Callable = lambda x: x,
                  name: str = 'DeeployNetwork',
                  default_channels_first = False,
-                 deeployStateDir: str = "DeeployStateDir",
-                 inputOffsets: Dict[str, int] = {}):
+                 deeploy_state_dir: str = "DeeployStateDir",
+                 input_offsets: dict[str, int] = {}):
 
         super().__init__(graph,
-                         deploymentPlatform,
-                         inputTypes,
-                         loweringOptimizer,
+                         deployment_platform,
+                         input_types,
+                         lowering_optimizer,
                          scheduler,
                          name,
                          default_channels_first = default_channels_first,
-                         deeployStateDir = deeployStateDir)
+                         deeploy_state_dir = deeploy_state_dir)
 
-        self.inputOffsets = inputOffsets
+        self.input_offsets = input_offsets
 
-        self.loweringOptimizer.passes += [
+        self.lowering_optimizer.passes += [
             TransposeMatmulInputsPass(),
             NCHWtoNHWCPass(self.default_channels_first),
             TransposeMergePass(),

@@ -4,7 +4,7 @@
 
 from functools import partial
 
-from Deeploy.AbstractDataTypes import PointerClass
+from Deeploy.AbstractDataTypes import pointer_class
 from Deeploy.CommonExtensions.CodeTransformationPasses.Closure import ClosureGeneration
 from Deeploy.CommonExtensions.CodeTransformationPasses.MemoryAllocation import ArgumentStructGeneration, \
     MemoryManagementGeneration, MemoryPassthroughGeneration
@@ -22,24 +22,24 @@ from Deeploy.Targets.Snitch.CodeTransformationPasses import SnitchClusterTiling,
 from Deeploy.Targets.Snitch.DMA.SnitchDma import SnitchDma
 from Deeploy.Targets.Snitch.Templates import AddTemplate, FloatGemmTemplate, FloatMatMulTemplate, RQAddTemplate, \
     TransposeTemplate, iSoftmaxTemplate
-from Deeploy.Targets.Snitch.Templates.FloatAddTemplate import referenceTemplate as FloatAddTemplate
-from Deeploy.Targets.Snitch.Templates.FloatDivTemplate import referenceTemplate as FloatDivTemplate
-from Deeploy.Targets.Snitch.Templates.FloatHardSwishTemplate import referenceTemplate as FloatHardSwishTemplate
-from Deeploy.Targets.Snitch.Templates.FloatMulTemplate import referenceTemplate as FloatMulTemplate
-from Deeploy.Targets.Snitch.Templates.FloatRMSNormTemplate import ssrFrepTemplate as FloatRMSNormTemplate
-from Deeploy.Targets.Snitch.Templates.FloatSoftmaxTemplate import FloatSoftmax_Template
-from Deeploy.Targets.Snitch.Templates.GemmTemplate import SnitchGemm_Template
-from Deeploy.Targets.Snitch.Templates.RqGemmTemplate import SnitchRqGemm_Template
+from Deeploy.Targets.Snitch.Templates.FloatAddTemplate import reference_template as FloatAddTemplate
+from Deeploy.Targets.Snitch.Templates.FloatDivTemplate import reference_template as FloatDivTemplate
+from Deeploy.Targets.Snitch.Templates.FloatHardSwishTemplate import reference_template as FloatHardSwishTemplate
+from Deeploy.Targets.Snitch.Templates.FloatMulTemplate import reference_template as FloatMulTemplate
+from Deeploy.Targets.Snitch.Templates.FloatRMSNormTemplate import ssr_frep_template as FloatRMSNormTemplate
+from Deeploy.Targets.Snitch.Templates.FloatSoftmaxTemplate import float_softmax_template
+from Deeploy.Targets.Snitch.Templates.GemmTemplate import snitch_gemm_template
+from Deeploy.Targets.Snitch.Templates.RqGemmTemplate import snitch_rq_gemm_template
 from Deeploy.TilingExtension.CodeTransformationPasses.TilingVariableReplacement import TilingVariableReplacement, \
     TilingVariableReplacementUpdate
 
-TilingCallClosure = partial(ClosureGeneration, closureSuffix = "_tiling_closure")
-MemoryAwareFunctionCallClosure = partial(MemoryAwareClosureGeneration,
-                                         closureSuffix = "_closure",
-                                         startRegion = "L2",
-                                         endRegion = "L1")
+tiling_call_closure = partial(ClosureGeneration, closure_suffix = "_tiling_closure")
+memory_aware_function_call_closure = partial(MemoryAwareClosureGeneration,
+                                             closure_suffix = "_closure",
+                                             start_region = "L2",
+                                             end_region = "L1")
 
-SkipTransformer = CodeTransformation([
+skip_transformer = CodeTransformation([
     SnitchSynchCoresPass(),
     ArgumentStructGeneration(),
     MemoryPassthroughGeneration("L.*"),
@@ -47,115 +47,116 @@ SkipTransformer = CodeTransformation([
     FutureGeneration()
 ])
 
-TiledTransformer = CodeTransformation([
+tiled_transformer = CodeTransformation([
     SnitchCoreFilterPass("compute"),
     TilingVariableReplacement("L1"),
-    TilingCallClosure(writeback = False),
+    tiling_call_closure(writeback = False),
     SnitchSynchCoresPass(),
     TilingVariableReplacementUpdate("L1"),
     SnitchClusterTiling("L2", "L1", SnitchDma()),
     ArgumentStructGeneration(),
     MemoryManagementGeneration("L1"),
-    MemoryAwareFunctionCallClosure(writeback = False, generateStruct = True),
+    memory_aware_function_call_closure(writeback = False, generate_struct = True),
     MemoryManagementGeneration("L2"),
     MemoryManagementGeneration()
 ])
 
-SnitchiSoftmaxBindings = [
-    NodeBinding(SoftmaxChecker([PointerClass(_type)], [PointerClass(uint8_t)]), iSoftmaxTemplate.referenceTemplate,
-                TiledTransformer) for _type in [int8_t, uint8_t]
+snitch_i_softmax_bindings = [
+    NodeBinding(SoftmaxChecker([pointer_class(_type)], [pointer_class(uint8_t)]), iSoftmaxTemplate.reference_template,
+                tiled_transformer) for _type in [int8_t, uint8_t]
 ] + [
-    NodeBinding(SoftmaxChecker([PointerClass(float32_t)], [PointerClass(float32_t)]), FloatSoftmax_Template,
-                TiledTransformer)
+    NodeBinding(SoftmaxChecker([pointer_class(float32_t)], [pointer_class(float32_t)]), float_softmax_template,
+                tiled_transformer)
 ]
 
-SnitchiNoNormBindings = [
+snitch_i_no_norm_bindings = [
     NodeBinding(
-        iNoNormChecker([PointerClass(_type), PointerClass(int8_t),
-                        PointerClass(int32_t)], [PointerClass(int8_t)]), iNoNormTemplate.referenceTemplate,
-        TiledTransformer) for _type in [int8_t]
+        iNoNormChecker([pointer_class(_type), pointer_class(int8_t),
+                        pointer_class(int32_t)], [pointer_class(int8_t)]), iNoNormTemplate.reference_template,
+        tiled_transformer) for _type in [int8_t]
 ]
-SnitchRQAddBindings = [
-    NodeBinding(RQAddChecker([PointerClass(_type), PointerClass(_type)], [PointerClass(_type)]),
-                RQAddTemplate.referenceTemplate, TiledTransformer) for _type in [int8_t]
+snitch_rq_add_bindings = [
+    NodeBinding(RQAddChecker([pointer_class(_type), pointer_class(_type)], [pointer_class(_type)]),
+                RQAddTemplate.reference_template, tiled_transformer) for _type in [int8_t]
 ]
-SnitchAddBindings = [
-    NodeBinding(AddChecker([PointerClass(_type), PointerClass(_type)], [PointerClass(int32_t)]),
-                AddTemplate.referenceTemplate, TiledTransformer) for _type in [int8_t]
+snitch_add_bindings = [
+    NodeBinding(AddChecker([pointer_class(_type), pointer_class(_type)], [pointer_class(int32_t)]),
+                AddTemplate.reference_template, tiled_transformer) for _type in [int8_t]
 ] + [
     # fp32 support
-    NodeBinding(AddChecker([PointerClass(float32_t), PointerClass(float32_t)], [PointerClass(float32_t)]),
-                FloatAddTemplate, TiledTransformer)
+    NodeBinding(AddChecker([pointer_class(float32_t), pointer_class(float32_t)], [pointer_class(float32_t)]),
+                FloatAddTemplate, tiled_transformer)
 ]
 
-SnitchGemmBindings = [
+snitch_gemm_bindings = [
     NodeBinding(
-        GEMMChecker([PointerClass(int8_t), PointerClass(int8_t),
-                     PointerClass(int32_t)], [PointerClass(int32_t)]), SnitchGemm_Template, TiledTransformer)
+        GEMMChecker([pointer_class(int8_t), pointer_class(int8_t),
+                     pointer_class(int32_t)], [pointer_class(int32_t)]), snitch_gemm_template, tiled_transformer)
 ] + [
     NodeBinding(
-        GEMMChecker([PointerClass(float32_t), PointerClass(float32_t),
-                     PointerClass(float32_t)], [PointerClass(float32_t)]), FloatGemmTemplate.referenceTemplate,
-        TiledTransformer)
+        GEMMChecker(
+            [pointer_class(float32_t), pointer_class(float32_t),
+             pointer_class(float32_t)], [pointer_class(float32_t)]), FloatGemmTemplate.reference_template,
+        tiled_transformer)
 ]
-SnitchRqGemmBindings = [
+snitch_rq_gemm_bindings = [
     NodeBinding(
         GEMMChecker([
-            PointerClass(int8_t),
-            PointerClass(int8_t),
-            PointerClass(int32_t),
-            PointerClass(int32_t),
-            PointerClass(int32_t)
-        ], [PointerClass(int8_t)]), SnitchRqGemm_Template, TiledTransformer)
+            pointer_class(int8_t),
+            pointer_class(int8_t),
+            pointer_class(int32_t),
+            pointer_class(int32_t),
+            pointer_class(int32_t)
+        ], [pointer_class(int8_t)]), snitch_rq_gemm_template, tiled_transformer)
 ]
 
-SnitchRMSNormBindings = [
-    NodeBinding(RMSNormChecker([PointerClass(float32_t), PointerClass(float32_t)], [PointerClass(float32_t)]),
-                FloatRMSNormTemplate, TiledTransformer)
+snitch_rms_norm_bindings = [
+    NodeBinding(RMSNormChecker([pointer_class(float32_t), pointer_class(float32_t)], [pointer_class(float32_t)]),
+                FloatRMSNormTemplate, tiled_transformer)
 ]
 
-SnitchHardSwishBindings = [
-    NodeBinding(HardswishChecker([PointerClass(float32_t)], [PointerClass(float32_t)]), FloatHardSwishTemplate,
-                TiledTransformer)
+snitch_hard_swish_bindings = [
+    NodeBinding(HardswishChecker([pointer_class(float32_t)], [pointer_class(float32_t)]), FloatHardSwishTemplate,
+                tiled_transformer)
 ]
 
-SnitchDivBindings = [
-    NodeBinding(DivChecker([PointerClass(float32_t), PointerClass(float32_t)], [PointerClass(float32_t)]),
-                FloatDivTemplate, TiledTransformer)
+snitch_div_bindings = [
+    NodeBinding(DivChecker([pointer_class(float32_t), pointer_class(float32_t)], [pointer_class(float32_t)]),
+                FloatDivTemplate, tiled_transformer)
 ]
 
-SnitchMulBindings = [
-    NodeBinding(MulChecker([PointerClass(float32_t), PointerClass(float32_t)], [PointerClass(float32_t)]),
-                FloatMulTemplate, TiledTransformer)
+snitch_mul_bindings = [
+    NodeBinding(MulChecker([pointer_class(float32_t), pointer_class(float32_t)], [pointer_class(float32_t)]),
+                FloatMulTemplate, tiled_transformer)
 ]
 
 # MatMul Bindings (Tiled)
-SnitchMatMulBindings = [
-    NodeBinding(MatMulChecker([PointerClass(int8_t), PointerClass(int8_t)], [PointerClass(int32_t)]),
-                MatMulTemplate.referenceTemplate, TiledTransformer),
-    NodeBinding(MatMulChecker([PointerClass(float32_t), PointerClass(float32_t)], [PointerClass(float32_t)]),
-                FloatMatMulTemplate.referenceTemplate, TiledTransformer)
+snitch_mat_mul_bindings = [
+    NodeBinding(MatMulChecker([pointer_class(int8_t), pointer_class(int8_t)], [pointer_class(int32_t)]),
+                MatMulTemplate.reference_template, tiled_transformer),
+    NodeBinding(MatMulChecker([pointer_class(float32_t), pointer_class(float32_t)], [pointer_class(float32_t)]),
+                FloatMatMulTemplate.reference_template, tiled_transformer)
 ]
 
 # Concat Bindings (Tiled)
-SnitchConcatBindings = [
-    NodeBinding(ConcatChecker([PointerClass(float32_t), PointerClass(float32_t)], [PointerClass(float32_t)]),
-                ConcatTemplate.referenceTemplate, TiledTransformer)
+snitch_concat_bindings = [
+    NodeBinding(ConcatChecker([pointer_class(float32_t), pointer_class(float32_t)], [pointer_class(float32_t)]),
+                ConcatTemplate.reference_template, tiled_transformer)
 ]
 
-SnitchTransposeBindings = [
-    NodeBinding(TransposeChecker([PointerClass(float32_t)], [PointerClass(float32_t)]),
-                TransposeTemplate.referenceTemplate, TiledTransformer)
+snitch_transpose_bindings = [
+    NodeBinding(TransposeChecker([pointer_class(float32_t)], [pointer_class(float32_t)]),
+                TransposeTemplate.reference_template, tiled_transformer)
 ]
 
 # Reshape Bindings (pointer passthrough, no DMA needed)
-SnitchReshapeBindings = [
-    NodeBinding(ReshapeChecker([PointerClass(float32_t)], [PointerClass(float32_t)]), ReshapeTemplate.referenceTemplate,
-                SkipTransformer)
+snitch_reshape_bindings = [
+    NodeBinding(ReshapeChecker([pointer_class(float32_t)], [pointer_class(float32_t)]),
+                ReshapeTemplate.reference_template, skip_transformer)
 ]
 
 # Gather Bindings (Tiled)
-SnitchGatherBindings = [
-    NodeBinding(GatherChecker([PointerClass(float32_t), PointerClass(int32_t)], [PointerClass(float32_t)]),
-                GatherTemplate.referenceTemplate, TiledTransformer)
+snitch_gather_bindings = [
+    NodeBinding(GatherChecker([pointer_class(float32_t), pointer_class(int32_t)], [pointer_class(float32_t)]),
+                GatherTemplate.reference_template, tiled_transformer)
 ]

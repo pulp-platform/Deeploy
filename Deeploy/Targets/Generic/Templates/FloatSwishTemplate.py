@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 from Deeploy.Targets.Generic.Templates.FloatUnaryTemplate import _FloatUnaryTemplate
 
-referenceTemplate = _FloatUnaryTemplate("""
+reference_template = _FloatUnaryTemplate("""
 // Swish (Name: ${nodeName}, Op: ${nodeOp})
 Swish_fp${type_width}_fp${type_width}(${data_in}, ${data_out}, ${alpha}, ${size});
 """)

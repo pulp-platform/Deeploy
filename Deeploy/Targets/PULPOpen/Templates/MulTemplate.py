@@ -11,7 +11,7 @@ class _MulTemplate(NodeTemplate, OperatorRepresentation):
 
 # Element-wise, or with a single-element B (sizeB == 1, see MulParser). The chunk bounds are clamped to size so that
 # no core touches index size or beyond.
-referenceTemplate = _MulTemplate("""
+reference_template = _MulTemplate("""
 // Mul (Name: ${nodeName}, Op: ${nodeOp})
 
 uint32_t ${nodeName}_core_id = pi_core_id();

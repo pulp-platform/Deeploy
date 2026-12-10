@@ -2,85 +2,82 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from typing import Dict, List, Tuple
-
 from Deeploy.DeeployTypes import ConstantBuffer, NetworkContext, NodeTemplate, OperatorRepresentation
 
 
 class _RQGemmTemplate(NodeTemplate, OperatorRepresentation):
 
-    def __init__(self, templateStr):
-        super().__init__(templateStr)
+    def __init__(self, template_str):
+        super().__init__(template_str)
 
-    def alignToContext(self, ctxt: NetworkContext,
-                       operatorRepresentation: OperatorRepresentation) -> Tuple[NetworkContext, Dict]:
+    def align_to_context(self, ctxt: NetworkContext, op_repr: OperatorRepresentation) -> tuple[NetworkContext, dict]:
 
-        A = ctxt.lookup(operatorRepresentation['A'])
-        B = ctxt.lookup(operatorRepresentation['B'])
-        C = ctxt.lookup(operatorRepresentation['C'])
-        Y = ctxt.lookup(operatorRepresentation['data_out'])
-        operatorRepresentation['A_offset'] = (A._signed == 0) * int(A.nLevels / 2)
-        operatorRepresentation['B_offset'] = (B._signed == 0) * int(B.nLevels / 2)
-        operatorRepresentation['C_offset'] = -(C._signed == 0) * int(C.nLevels / 2)
-        operatorRepresentation['Y_offset'] = -(Y._signed == 0) * int(Y.nLevels / 2)
+        a = ctxt.lookup(op_repr['A'])
+        b = ctxt.lookup(op_repr['B'])
+        c = ctxt.lookup(op_repr['C'])
+        y = ctxt.lookup(op_repr['data_out'])
+        op_repr['A_offset'] = (a._signed == 0) * int(a.n_levels / 2)
+        op_repr['B_offset'] = (b._signed == 0) * int(b.n_levels / 2)
+        op_repr['C_offset'] = -(c._signed == 0) * int(c.n_levels / 2)
+        op_repr['Y_offset'] = -(y._signed == 0) * int(y.n_levels / 2)
 
-        operatorRepresentation['output_min'] = -(operatorRepresentation['n_levels'] // 2)
-        operatorRepresentation['output_max'] = (operatorRepresentation['n_levels'] // 2) - 1
+        op_repr['output_min'] = -(op_repr['n_levels'] // 2)
+        op_repr['output_max'] = (op_repr['n_levels'] // 2) - 1
 
-        MUL = ctxt.lookup(operatorRepresentation['mul'])
+        mul = ctxt.lookup(op_repr['mul'])
         # WIESEP: Per element and per column quantization is not supported for RQGemm
 
-        if len(MUL.shape) == 1:
-            operatorRepresentation['perRowQuant'] = 0
+        if len(mul.shape) == 1:
+            op_repr['perRowQuant'] = 0
         else:
-            operatorRepresentation['perRowQuant'] = int(MUL.shape[-2] != 1)
+            op_repr['perRowQuant'] = int(mul.shape[-2] != 1)
 
-        return ctxt, operatorRepresentation, []
+        return ctxt, op_repr, []
 
-    def hoistTransientBuffers(self, ctxt: NetworkContext,
-                              operatorRepresentation: OperatorRepresentation) -> Tuple[NetworkContext, Dict, List[str]]:
+    def hoist_transient_buffers(self, ctxt: NetworkContext,
+                                op_repr: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
         # Allocate buffer in L1 if original data lives in L2 to speed up the calculation,
         # by first transferring it to L2 with the DMA.
 
-        A = ctxt.lookup(operatorRepresentation['A'])
-        B = ctxt.lookup(operatorRepresentation['B'])
-        C = ctxt.lookup(operatorRepresentation['C'])
+        a = ctxt.lookup(op_repr['A'])
+        b = ctxt.lookup(op_repr['B'])
+        c = ctxt.lookup(op_repr['C'])
 
         names = []
-        size = operatorRepresentation['M'] * operatorRepresentation['N'] * (A._type.referencedType.typeWidth // 8)
-        name = operatorRepresentation['nodeName'] + f"_buffer_A"
-        operatorRepresentation['ctxtBuffer_A_size'] = size
-        if isinstance(A, ConstantBuffer):
-            bufferName = ctxt.hoistTransientBuffer(name, size)
-            names += [bufferName]
-            operatorRepresentation['ctxtBuffer_A'] = bufferName
+        size = op_repr['M'] * op_repr['N'] * (a._type.referenced_type.type_width // 8)
+        name = op_repr['nodeName'] + f"_buffer_A"
+        op_repr['ctxtBuffer_A_size'] = size
+        if isinstance(a, ConstantBuffer):
+            buffer_name = ctxt.hoist_transient_buffer(name, size)
+            names += [buffer_name]
+            op_repr['ctxtBuffer_A'] = buffer_name
         else:
-            operatorRepresentation['ctxtBuffer_A'] = operatorRepresentation['A']
+            op_repr['ctxtBuffer_A'] = op_repr['A']
 
-        size = operatorRepresentation['N'] * operatorRepresentation['O'] * (B._type.referencedType.typeWidth // 8)
-        name = operatorRepresentation['nodeName'] + f"_buffer_B"
-        operatorRepresentation['ctxtBuffer_B_size'] = size
-        if isinstance(B, ConstantBuffer):
-            bufferName = ctxt.hoistTransientBuffer(name, size)
-            names += [bufferName]
-            operatorRepresentation['ctxtBuffer_B'] = bufferName
+        size = op_repr['N'] * op_repr['O'] * (b._type.referenced_type.type_width // 8)
+        name = op_repr['nodeName'] + f"_buffer_B"
+        op_repr['ctxtBuffer_B_size'] = size
+        if isinstance(b, ConstantBuffer):
+            buffer_name = ctxt.hoist_transient_buffer(name, size)
+            names += [buffer_name]
+            op_repr['ctxtBuffer_B'] = buffer_name
         else:
-            operatorRepresentation['ctxtBuffer_B'] = operatorRepresentation['B']
+            op_repr['ctxtBuffer_B'] = op_repr['B']
 
-        size = operatorRepresentation['M'] * operatorRepresentation['O'] * (C._type.referencedType.typeWidth // 8)
-        name = operatorRepresentation['nodeName'] + f"_buffer_C"
-        operatorRepresentation['ctxtBuffer_C_size'] = size
-        if isinstance(C, ConstantBuffer):
-            bufferName = ctxt.hoistTransientBuffer(name, size)
-            names += [bufferName]
-            operatorRepresentation['ctxtBuffer_C'] = bufferName
+        size = op_repr['M'] * op_repr['O'] * (c._type.referenced_type.type_width // 8)
+        name = op_repr['nodeName'] + f"_buffer_C"
+        op_repr['ctxtBuffer_C_size'] = size
+        if isinstance(c, ConstantBuffer):
+            buffer_name = ctxt.hoist_transient_buffer(name, size)
+            names += [buffer_name]
+            op_repr['ctxtBuffer_C'] = buffer_name
         else:
-            operatorRepresentation['ctxtBuffer_C'] = operatorRepresentation['C']
+            op_repr['ctxtBuffer_C'] = op_repr['C']
 
-        return ctxt, operatorRepresentation, names
+        return ctxt, op_repr, names
 
 
-MemPoolParallelTemplate = _RQGemmTemplate("""
+mempool_parallel_template = _RQGemmTemplate("""
 <%
 if isinstance(log2D, int):
     log2Dstring = log2D
@@ -128,14 +125,14 @@ END_SINGLE_CORE
     mempool_barrier(numThreads);
 %endif
 
-${A_type.typeName} ref_${data_out}_${A} = ${ctxtBuffer_A};
-${B_type.typeName} ref_${data_out}_${B} = ${ctxtBuffer_B};
-${C_type.typeName} ref_${data_out}_${C} = ${ctxtBuffer_C};
-${data_out_type.typeName} ref_${data_out}_${data_out} = ${data_out};
+${A_type.type_name} ref_${data_out}_${A} = ${ctxtBuffer_A};
+${B_type.type_name} ref_${data_out}_${B} = ${ctxtBuffer_B};
+${C_type.type_name} ref_${data_out}_${C} = ${ctxtBuffer_C};
+${data_out_type.type_name} ref_${data_out}_${data_out} = ${data_out};
 
 for(uint32_t i=0;i<${batch};i++){
 %if M%4==0 and N%4==0 and O%4==0:
-    RQGemm_offset_unrolled_2x2_parallel_s${A_type.referencedType.typeWidth}(
+    RQGemm_offset_unrolled_2x2_parallel_s${A_type.referenced_type.type_width}(
         ref_${data_out}_${A},
         ref_${data_out}_${B},
         ref_${data_out}_${C},
@@ -160,7 +157,7 @@ for(uint32_t i=0;i<${batch};i++){
         numThreads
     );
 %else:
-    RQGemm_parallel_s${A_type.referencedType.typeWidth}(
+    RQGemm_parallel_s${A_type.referenced_type.type_width}(
         ref_${data_out}_${A},
         ref_${data_out}_${B},
         ref_${data_out}_${C},

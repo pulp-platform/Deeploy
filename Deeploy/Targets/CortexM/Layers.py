@@ -2,36 +2,32 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from typing import List, Tuple
-
 from Deeploy.DeeployTypes import NodeMapper, Shape
 from Deeploy.Targets.Generic.Layers import RQGEMMLayer, RQSConvLayer
 
 
 class CMSISRQSConvLayer(RQSConvLayer):
 
-    def __init__(self, maps: List[NodeMapper]):
+    def __init__(self, maps: list[NodeMapper]):
         super().__init__(maps)
 
-    def computeShapes(self, inputShapes: Shape, outputShapes: Shape, operatorRepresentation,
-                      channels_first) -> Tuple[Shape, Shape]:
+    def compute_shapes(self, input_shapes: Shape, output_shapes: Shape, op_repr, channels_first) -> tuple[Shape, Shape]:
         if channels_first:
-            inputShapes[2] = outputShapes[0][1]  # Channels out dimension of Kernel
-            inputShapes[3] = outputShapes[0][1]  # Channels out dimension of Kernel
-            inputShapes[4] = outputShapes[0][1]  # Channels out dimension of Kernel
+            input_shapes[2] = output_shapes[0][1]  # Channels out dimension of Kernel
+            input_shapes[3] = output_shapes[0][1]  # Channels out dimension of Kernel
+            input_shapes[4] = output_shapes[0][1]  # Channels out dimension of Kernel
         else:
-            inputShapes[2] = outputShapes[0][-1]  # Channels out dimension of Kernel
-            inputShapes[3] = outputShapes[0][-1]  # Channels out dimension of Kernel
-            inputShapes[4] = outputShapes[0][-1]  # Channels out dimension of Kernel
-        return (inputShapes, outputShapes)
+            input_shapes[2] = output_shapes[0][-1]  # Channels out dimension of Kernel
+            input_shapes[3] = output_shapes[0][-1]  # Channels out dimension of Kernel
+            input_shapes[4] = output_shapes[0][-1]  # Channels out dimension of Kernel
+        return (input_shapes, output_shapes)
 
 
 class CMSISRQSGEMMLayer(RQGEMMLayer):
 
-    def __init__(self, maps: List[NodeMapper]):
+    def __init__(self, maps: list[NodeMapper]):
         super().__init__(maps)
 
-    def computeShapes(self, inputShapes: Shape, outputShapes: Shape, operatorRepresentation,
-                      channels_first) -> Tuple[Shape, Shape]:
-        inputShapes[2] = inputShapes[1][-2]  # Channels out dimension of Kernel
-        return (inputShapes, outputShapes)
+    def compute_shapes(self, input_shapes: Shape, output_shapes: Shape, op_repr, channels_first) -> tuple[Shape, Shape]:
+        input_shapes[2] = input_shapes[1][-2]  # Channels out dimension of Kernel
+        return (input_shapes, output_shapes)

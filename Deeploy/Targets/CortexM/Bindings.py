@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from Deeploy.AbstractDataTypes import PointerClass
+from Deeploy.AbstractDataTypes import pointer_class
 from Deeploy.CommonExtensions.CodeTransformationPasses.MemoryAllocation import ArgumentStructGeneration, \
     MemoryManagementGeneration
 from Deeploy.CommonExtensions.DataTypes import int8_t, int16_t, int32_t, int64_t
@@ -13,85 +13,88 @@ from Deeploy.Targets.CortexM.Templates import CLCATemplate, ConvTemplate, DWConv
 from Deeploy.Targets.CortexM.TypeCheckers import CMSISConvChecker, CMSISLinearChecker, CMSISMaxPoolChecker
 from Deeploy.Targets.Generic.TypeCheckers import CLCAChecker, LinearAttentionChecker
 
-BasicTransformer = CodeTransformation([ArgumentStructGeneration(), MemoryManagementGeneration(), FutureGeneration()])
+basic_transformer = CodeTransformation([ArgumentStructGeneration(), MemoryManagementGeneration(), FutureGeneration()])
 
-CMSISCLCABinding = NodeBinding(
-    CLCAChecker([PointerClass(int8_t), PointerClass(int8_t)] +
-                [PointerClass(int8_t), PointerClass(int32_t)] * 3 +
-                [PointerClass(int32_t), PointerClass(int32_t),
-                 PointerClass(int32_t)] * 7, [PointerClass(int8_t)]), CLCATemplate.referenceTemplate, BasicTransformer)
+cmsis_clca_binding = NodeBinding(
+    CLCAChecker([pointer_class(int8_t), pointer_class(int8_t)] +
+                [pointer_class(int8_t), pointer_class(int32_t)] * 3 +
+                [pointer_class(int32_t), pointer_class(int32_t),
+                 pointer_class(int32_t)] * 7, [pointer_class(int8_t)]), CLCATemplate.reference_template,
+    basic_transformer)
 
-CMSISConv1DBinding_16 = NodeBinding(
+cmsis_conv1d_binding_16 = NodeBinding(
     CMSISConvChecker([
-        PointerClass(int16_t),
-        PointerClass(int8_t),
-        PointerClass(int32_t),
-        PointerClass(int64_t),
-        PointerClass(int32_t)
-    ], [PointerClass(int16_t)]), ConvTemplate.cmsis1D_16_Template, BasicTransformer)
-CMSISConv1DBinding_8 = NodeBinding(
+        pointer_class(int16_t),
+        pointer_class(int8_t),
+        pointer_class(int32_t),
+        pointer_class(int64_t),
+        pointer_class(int32_t)
+    ], [pointer_class(int16_t)]), ConvTemplate.cmsis1d_16_template, basic_transformer)
+cmsis_conv1d_binding_8 = NodeBinding(
     CMSISConvChecker([
-        PointerClass(int8_t),
-        PointerClass(int8_t),
-        PointerClass(int32_t),
-        PointerClass(int32_t),
-        PointerClass(int32_t)
-    ], [PointerClass(int8_t)]), ConvTemplate.cmsis1D_8_Template, BasicTransformer)
-CMSISConv1DBindings = [CMSISConv1DBinding_8, CMSISConv1DBinding_16]
+        pointer_class(int8_t),
+        pointer_class(int8_t),
+        pointer_class(int32_t),
+        pointer_class(int32_t),
+        pointer_class(int32_t)
+    ], [pointer_class(int8_t)]), ConvTemplate.cmsis1d_8_template, basic_transformer)
+cmsis_conv1d_bindings = [cmsis_conv1d_binding_8, cmsis_conv1d_binding_16]
 
-CMSISConv2DBinding = NodeBinding(
+cmsis_conv2d_binding = NodeBinding(
     CMSISConvChecker([
-        PointerClass(int8_t),
-        PointerClass(int8_t),
-        PointerClass(int32_t),
-        PointerClass(int32_t),
-        PointerClass(int32_t)
-    ], [PointerClass(int8_t)]), ConvTemplate.cmsis2D_8_Template, BasicTransformer)
+        pointer_class(int8_t),
+        pointer_class(int8_t),
+        pointer_class(int32_t),
+        pointer_class(int32_t),
+        pointer_class(int32_t)
+    ], [pointer_class(int8_t)]), ConvTemplate.cmsis2d_8_template, basic_transformer)
 
-CMSISDWConv1DBinding_16 = NodeBinding(
+cmsis_dw_conv1d_binding_16 = NodeBinding(
     CMSISConvChecker([
-        PointerClass(int16_t),
-        PointerClass(int8_t),
-        PointerClass(int32_t),
-        PointerClass(int64_t),
-        PointerClass(int32_t)
-    ], [PointerClass(int16_t)]), DWConvTemplate.conv1D_16_Template, BasicTransformer)
-CMSISDWConv1DBinding_8 = NodeBinding(
+        pointer_class(int16_t),
+        pointer_class(int8_t),
+        pointer_class(int32_t),
+        pointer_class(int64_t),
+        pointer_class(int32_t)
+    ], [pointer_class(int16_t)]), DWConvTemplate.conv1d_16_template, basic_transformer)
+cmsis_dw_conv1d_binding_8 = NodeBinding(
     CMSISConvChecker([
-        PointerClass(int8_t),
-        PointerClass(int8_t),
-        PointerClass(int32_t),
-        PointerClass(int32_t),
-        PointerClass(int32_t)
-    ], [PointerClass(int8_t)]), DWConvTemplate.conv1D_8_Template, BasicTransformer)
-CMSISDWConv1DBindings = [CMSISDWConv1DBinding_8, CMSISDWConv1DBinding_16]
+        pointer_class(int8_t),
+        pointer_class(int8_t),
+        pointer_class(int32_t),
+        pointer_class(int32_t),
+        pointer_class(int32_t)
+    ], [pointer_class(int8_t)]), DWConvTemplate.conv1d_8_template, basic_transformer)
+cmsis_dw_conv1d_bindings = [cmsis_dw_conv1d_binding_8, cmsis_dw_conv1d_binding_16]
 
-CMSISDWConv2DBinding = NodeBinding(
+cmsis_dw_conv2d_binding = NodeBinding(
     CMSISConvChecker([
-        PointerClass(int8_t),
-        PointerClass(int8_t),
-        PointerClass(int32_t),
-        PointerClass(int32_t),
-        PointerClass(int32_t)
-    ], [PointerClass(int8_t)]), DWConvTemplate.conv2D_8_Template, BasicTransformer)
+        pointer_class(int8_t),
+        pointer_class(int8_t),
+        pointer_class(int32_t),
+        pointer_class(int32_t),
+        pointer_class(int32_t)
+    ], [pointer_class(int8_t)]), DWConvTemplate.conv2d_8_template, basic_transformer)
 
-CMSISGEMM_16_Binding = NodeBinding(
-    CMSISLinearChecker([PointerClass(int16_t),
-                        PointerClass(int16_t),
-                        PointerClass(int64_t),
-                        PointerClass(int64_t)], [PointerClass(int16_t)]), GEMMTemplate.Linear_16_Template,
-    BasicTransformer)
-CMSISGEMM_8_Binding = NodeBinding(
-    CMSISLinearChecker(
-        [PointerClass(int8_t), PointerClass(int8_t),
-         PointerClass(int32_t),
-         PointerClass(int32_t)], [PointerClass(int8_t)]), GEMMTemplate.Linear_8_Template, BasicTransformer)
-CMSISGEMMBindings = [CMSISGEMM_8_Binding, CMSISGEMM_16_Binding]
+cmsis_gemm_16_binding = NodeBinding(
+    CMSISLinearChecker([pointer_class(int16_t),
+                        pointer_class(int16_t),
+                        pointer_class(int64_t),
+                        pointer_class(int64_t)], [pointer_class(int16_t)]), GEMMTemplate.linear_16_template,
+    basic_transformer)
+cmsis_gemm_8_binding = NodeBinding(
+    CMSISLinearChecker([pointer_class(int8_t),
+                        pointer_class(int8_t),
+                        pointer_class(int32_t),
+                        pointer_class(int32_t)], [pointer_class(int8_t)]), GEMMTemplate.linear_8_template,
+    basic_transformer)
+cmsis_gemm_bindings = [cmsis_gemm_8_binding, cmsis_gemm_16_binding]
 
-CMSISLinearAttentionBinding = NodeBinding(
-    LinearAttentionChecker([PointerClass(int16_t), PointerClass(int16_t),
-                            PointerClass(int16_t)] + [PointerClass(int8_t), PointerClass(int64_t)] * 4,
-                           [PointerClass(int16_t)]), LinearAttentionTemplate.referenceTemplate, BasicTransformer)
+cmsis_linear_attention_binding = NodeBinding(
+    LinearAttentionChecker(
+        [pointer_class(int16_t), pointer_class(int16_t),
+         pointer_class(int16_t)] + [pointer_class(int8_t), pointer_class(int64_t)] * 4, [pointer_class(int16_t)]),
+    LinearAttentionTemplate.reference_template, basic_transformer)
 
-CMSISMaxPool2DBinding = NodeBinding(CMSISMaxPoolChecker([PointerClass(int8_t)], [PointerClass(int8_t)]),
-                                    MaxPool2DTemplate.cmsisTemplate, BasicTransformer)
+cmsis_max_pool2d_binding = NodeBinding(CMSISMaxPoolChecker([pointer_class(int8_t)], [pointer_class(int8_t)]),
+                                       MaxPool2DTemplate.cmsis_template, basic_transformer)

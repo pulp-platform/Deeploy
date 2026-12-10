@@ -32,8 +32,8 @@ def _node(shape, axes_input = None, **attrs):
 def test_reduce_log_sum_exp_parser_accepts_onnx_axes_forms(node, expected_axes, expected_shape):
     parser = ReduceLogSumExpParser()
 
-    assert parser.parseNode(node)
-    assert parser.operatorRepresentation["axes"].tolist() == expected_axes
+    assert parser.parse_node(node)
+    assert parser.op_repr["axes"].tolist() == expected_axes
     assert node.outputs[0].shape == expected_shape
 
 
@@ -47,10 +47,10 @@ def test_reduce_log_sum_exp_parser_accepts_onnx_axes_forms(node, expected_axes, 
     ],
 )
 def test_reduce_log_sum_exp_parser_rejects_unsupported_axes(node):
-    assert not ReduceLogSumExpParser().parseNode(node)
+    assert not ReduceLogSumExpParser().parse_node(node)
 
 
 def test_reduce_log_sum_exp_parser_flattens_consecutive_axes():
-    reduction = ReduceLogSumExpParser._reductionShapeAndSizes((2, 3, 4, 5), [1, 2], keepdims = 0)
+    reduction = ReduceLogSumExpParser._reduction_shape_and_sizes((2, 3, 4, 5), [1, 2], keepdims = 0)
 
     assert reduction == ([2, 5], 2, 12, 5)

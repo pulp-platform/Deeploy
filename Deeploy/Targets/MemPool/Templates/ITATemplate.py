@@ -2,11 +2,9 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from typing import Dict, Tuple
-
 import numpy as np
 
-from Deeploy.AbstractDataTypes import PointerClass
+from Deeploy.AbstractDataTypes import pointer_class
 from Deeploy.CommonExtensions.DataTypes import int8_t, int32_t, uint8_t
 from Deeploy.DeeployTypes import NetworkContext, NodeTemplate, OperatorRepresentation
 from Deeploy.Targets.MemPool.DataTypes import MemPoolStructDataTypes
@@ -15,15 +13,15 @@ from Deeploy.Targets.MemPool.DataTypes import MemPoolStructDataTypes
 _ITA_PE = 16
 
 
-def _transformITAInputs(ctxt: NetworkContext, operatorRepresentation: OperatorRepresentation):
-    wq_bias = ctxt.lookup(operatorRepresentation['wq_bias'])
-    wk_bias = ctxt.lookup(operatorRepresentation['wk_bias'])
-    wv_bias = ctxt.lookup(operatorRepresentation['wv_bias'])
-    wo_bias = ctxt.lookup(operatorRepresentation['wo_bias'])
-    wq_weight = ctxt.lookup(operatorRepresentation['wq_weight'])
-    wk_weight = ctxt.lookup(operatorRepresentation['wk_weight'])
-    wv_weight = ctxt.lookup(operatorRepresentation['wv_weight'])
-    wo_weight = ctxt.lookup(operatorRepresentation['wo_weight'])
+def _transform_ita_inputs(ctxt: NetworkContext, op_repr: OperatorRepresentation):
+    wq_bias = ctxt.lookup(op_repr['wq_bias'])
+    wk_bias = ctxt.lookup(op_repr['wk_bias'])
+    wv_bias = ctxt.lookup(op_repr['wv_bias'])
+    wo_bias = ctxt.lookup(op_repr['wo_bias'])
+    wq_weight = ctxt.lookup(op_repr['wq_weight'])
+    wk_weight = ctxt.lookup(op_repr['wk_weight'])
+    wv_weight = ctxt.lookup(op_repr['wv_weight'])
+    wo_weight = ctxt.lookup(op_repr['wo_weight'])
 
     # Disable buffers
     wq_bias._deploy = False
@@ -35,63 +33,62 @@ def _transformITAInputs(ctxt: NetworkContext, operatorRepresentation: OperatorRe
     wv_weight._deploy = False
     wo_weight._deploy = False
 
-    operatorRepresentation['S'] = operatorRepresentation['dim']
-    operatorRepresentation['P'] = operatorRepresentation['dim_head']
+    op_repr['S'] = op_repr['dim']
+    op_repr['P'] = op_repr['dim_head']
 
-    N = operatorRepresentation['heads']
-    S = operatorRepresentation['S']
-    E = operatorRepresentation['E']
-    P = operatorRepresentation['P']
+    n = op_repr['heads']
+    s = op_repr['S']
+    e = op_repr['E']
+    p = op_repr['P']
 
     # Extract values and transform them to layout required by ITA
-    wq_bias_ita = wq_bias.values.reshape(N, 1, P)
+    wq_bias_ita = wq_bias.values.reshape(n, 1, p)
 
-    wk_bias_ita = wk_bias.values.reshape(N, 1, P)
+    wk_bias_ita = wk_bias.values.reshape(n, 1, p)
 
-    wv_bias_ita = wv_bias.values.reshape(N, 1, P)
+    wv_bias_ita = wv_bias.values.reshape(n, 1, p)
 
-    wo_bias_ita = wo_bias.values.reshape(N, 1, E)
+    wo_bias_ita = wo_bias.values.reshape(n, 1, e)
 
-    wq_weight_ita = wq_weight.values.reshape(N, E, P)
+    wq_weight_ita = wq_weight.values.reshape(n, e, p)
     wq_weight_ita = np.concatenate(
-        [np.concatenate(np.split(np.transpose(wq_weight_ita[i]), E // _ITA_PE, axis = 1)) for i in range(N)])
-    wq_weight_ita = np.reshape(wq_weight_ita, (N, P, E))
+        [np.concatenate(np.split(np.transpose(wq_weight_ita[i]), e // _ITA_PE, axis = 1)) for i in range(n)])
+    wq_weight_ita = np.reshape(wq_weight_ita, (n, p, e))
 
-    wk_weight_ita = wk_weight.values.reshape(N, E, P)
-    wk_weight_ita = np.concatenate([np.transpose(wk_weight_ita[i]) for i in range(N)])
-    wk_weight_ita = np.reshape(wk_weight_ita, (N, P, E))
+    wk_weight_ita = wk_weight.values.reshape(n, e, p)
+    wk_weight_ita = np.concatenate([np.transpose(wk_weight_ita[i]) for i in range(n)])
+    wk_weight_ita = np.reshape(wk_weight_ita, (n, p, e))
 
-    wv_weight_ita = wv_weight.values.reshape(N, E, P)
-    wv_weight_ita = np.concatenate([np.transpose(wv_weight_ita[i]) for i in range(N)])
-    wv_weight_ita = np.reshape(wv_weight_ita, (N, P, E))
+    wv_weight_ita = wv_weight.values.reshape(n, e, p)
+    wv_weight_ita = np.concatenate([np.transpose(wv_weight_ita[i]) for i in range(n)])
+    wv_weight_ita = np.reshape(wv_weight_ita, (n, p, e))
 
-    wo_weight_ita = wo_weight.values.reshape(N, P, E)
-    wo_weight_ita = np.concatenate([np.transpose(wo_weight_ita[i]) for i in range(N)])
-    wo_weight_ita = np.reshape(wo_weight_ita, (N, E, P))
+    wo_weight_ita = wo_weight.values.reshape(n, p, e)
+    wo_weight_ita = np.concatenate([np.transpose(wo_weight_ita[i]) for i in range(n)])
+    wo_weight_ita = np.reshape(wo_weight_ita, (n, e, p))
 
-    q_ita = np.zeros((N, S, E))
-    k_ita = np.zeros((N, S, E))
+    q_ita = np.zeros((n, s, e))
+    k_ita = np.zeros((n, s, e))
 
-    return ctxt, operatorRepresentation, wq_bias_ita, wk_bias_ita, wv_bias_ita, wo_bias_ita, wq_weight_ita, wk_weight_ita, wv_weight_ita, wo_weight_ita, q_ita, k_ita
+    return ctxt, op_repr, wq_bias_ita, wk_bias_ita, wv_bias_ita, wo_bias_ita, wq_weight_ita, wk_weight_ita, wv_weight_ita, wo_weight_ita, q_ita, k_ita
 
 
 class _1HSATemplate(NodeTemplate):
 
-    def __init__(self, templateStr):
-        super().__init__(templateStr)
+    def __init__(self, template_str):
+        super().__init__(template_str)
 
-    def alignToContext(self, ctxt: NetworkContext,
-                       operatorRepresentation: OperatorRepresentation) -> Tuple[NetworkContext, Dict]:
-        nameList = []
+    def align_to_context(self, ctxt: NetworkContext, op_repr: OperatorRepresentation) -> tuple[NetworkContext, dict]:
+        name_list = []
 
-        ctxt, operatorRepresentation, wq_bias_ita, wk_bias_ita, wv_bias_ita, wo_bias_ita, wq_weight_ita, wk_weight_ita, wv_weight_ita, wo_weight_ita, q_ita, k_ita = _transformITAInputs(
-            ctxt, operatorRepresentation)
+        ctxt, op_repr, wq_bias_ita, wk_bias_ita, wv_bias_ita, wo_bias_ita, wq_weight_ita, wk_weight_ita, wv_weight_ita, wo_weight_ita, q_ita, k_ita = _transform_ita_inputs(
+            ctxt, op_repr)
 
-        data_out = ctxt.lookup(operatorRepresentation['data_out'])
-        q = ctxt.lookup(operatorRepresentation['q'])
-        k = ctxt.lookup(operatorRepresentation['k'])
+        data_out = ctxt.lookup(op_repr['data_out'])
+        q = ctxt.lookup(op_repr['q'])
+        k = ctxt.lookup(op_repr['k'])
 
-        nodeName = operatorRepresentation['nodeName']
+        node_name = op_repr['nodeName']
 
         # Fuse all inputs together and store in L2
         wo_weight_ita = np.reshape(wo_weight_ita, (-1,))
@@ -118,108 +115,107 @@ class _1HSATemplate(NodeTemplate):
             wq_bias_ita,
         ])
 
-        data_in = ctxt.ConstantBuffer(name = f'{nodeName}_input', shape = data.shape, values = data)
+        data_in = ctxt.constant_buffer_cls(name = f'{node_name}_input', shape = data.shape, values = data)
         ctxt.add(data_in, 'global')
-        data_in._type = PointerClass(int8_t)
-        operatorRepresentation['data_in'] = data_in.name
-        nameList += [data_in.name]
+        data_in._type = pointer_class(int8_t)
+        op_repr['data_in'] = data_in.name
+        name_list += [data_in.name]
 
         requant_mult_data = np.array([
-            int(np.asarray(operatorRepresentation['wq_requant_mul']).item()),
-            int(np.asarray(operatorRepresentation['wk_requant_mul']).item()),
-            int(np.asarray(operatorRepresentation['preattn_requant_mul']).item()),
-            int(np.asarray(operatorRepresentation['wv_requant_mul']).item()),
-            int(np.asarray(operatorRepresentation['postattn_requant_mul']).item()),
-            int(np.asarray(operatorRepresentation['wo_requant_mul']).item()),
+            int(np.asarray(op_repr['wq_requant_mul']).item()),
+            int(np.asarray(op_repr['wk_requant_mul']).item()),
+            int(np.asarray(op_repr['preattn_requant_mul']).item()),
+            int(np.asarray(op_repr['wv_requant_mul']).item()),
+            int(np.asarray(op_repr['postattn_requant_mul']).item()),
+            int(np.asarray(op_repr['wo_requant_mul']).item()),
             0,
             0,
         ])
-        requant_mult = ctxt.ConstantBuffer(name = f'{nodeName}_requant_mult',
-                                           shape = requant_mult_data.shape,
-                                           values = requant_mult_data)
+        requant_mult = ctxt.constant_buffer_cls(name = f'{node_name}_requant_mult',
+                                                shape = requant_mult_data.shape,
+                                                values = requant_mult_data)
         ctxt.add(requant_mult, 'global')
-        requant_mult._type = PointerClass(uint8_t)
-        operatorRepresentation['requant_mult'] = requant_mult.name
-        nameList += [requant_mult.name]
+        requant_mult._type = pointer_class(uint8_t)
+        op_repr['requant_mult'] = requant_mult.name
+        name_list += [requant_mult.name]
 
         requant_shift_data = np.array([
-            int(np.log2(np.asarray(operatorRepresentation['wq_requant_div']).item())),
-            int(np.log2(np.asarray(operatorRepresentation['wk_requant_div']).item())),
-            int(np.log2(np.asarray(operatorRepresentation['preattn_requant_div']).item())),
-            int(np.log2(np.asarray(operatorRepresentation['wv_requant_div']).item())),
-            int(np.log2(np.asarray(operatorRepresentation['postattn_requant_div']).item())),
-            int(np.log2(np.asarray(operatorRepresentation['wo_requant_div']).item())),
+            int(np.log2(np.asarray(op_repr['wq_requant_div']).item())),
+            int(np.log2(np.asarray(op_repr['wk_requant_div']).item())),
+            int(np.log2(np.asarray(op_repr['preattn_requant_div']).item())),
+            int(np.log2(np.asarray(op_repr['wv_requant_div']).item())),
+            int(np.log2(np.asarray(op_repr['postattn_requant_div']).item())),
+            int(np.log2(np.asarray(op_repr['wo_requant_div']).item())),
             0,
             0,
         ])
-        requant_shift = ctxt.ConstantBuffer(name = f'{nodeName}_requant_shift',
-                                            shape = requant_shift_data.shape,
-                                            values = requant_shift_data)
+        requant_shift = ctxt.constant_buffer_cls(name = f'{node_name}_requant_shift',
+                                                 shape = requant_shift_data.shape,
+                                                 values = requant_shift_data)
         ctxt.add(requant_shift, 'global')
-        requant_shift._type = PointerClass(uint8_t)
-        operatorRepresentation['requant_shift'] = requant_shift.name
-        nameList += [requant_shift.name]
+        requant_shift._type = pointer_class(uint8_t)
+        op_repr['requant_shift'] = requant_shift.name
+        name_list += [requant_shift.name]
 
         requant_add_data = np.array([
-            int(np.asarray(operatorRepresentation['wq_requant_add']).item()),
-            int(np.asarray(operatorRepresentation['wk_requant_add']).item()),
-            int(np.asarray(operatorRepresentation['preattn_requant_add']).item()),
-            int(np.asarray(operatorRepresentation['wv_requant_add']).item()),
-            int(np.asarray(operatorRepresentation['postattn_requant_add']).item()),
-            int(np.asarray(operatorRepresentation['wo_requant_add']).item()),
+            int(np.asarray(op_repr['wq_requant_add']).item()),
+            int(np.asarray(op_repr['wk_requant_add']).item()),
+            int(np.asarray(op_repr['preattn_requant_add']).item()),
+            int(np.asarray(op_repr['wv_requant_add']).item()),
+            int(np.asarray(op_repr['postattn_requant_add']).item()),
+            int(np.asarray(op_repr['wo_requant_add']).item()),
             0,
             0,
         ])
-        requant_add = ctxt.ConstantBuffer(name = f'{nodeName}_requant_add',
-                                          shape = requant_add_data.shape,
-                                          values = requant_add_data)
+        requant_add = ctxt.constant_buffer_cls(name = f'{node_name}_requant_add',
+                                               shape = requant_add_data.shape,
+                                               values = requant_add_data)
         ctxt.add(requant_add, 'global')
-        requant_add._type = PointerClass(int32_t)
-        operatorRepresentation['requant_add'] = requant_add.name
-        nameList += [requant_add.name]
+        requant_add._type = pointer_class(int32_t)
+        op_repr['requant_add'] = requant_add.name
+        name_list += [requant_add.name]
 
         quant_dict = {
-            'eps_mult': operatorRepresentation['requant_mult'],
-            'right_shift': operatorRepresentation['requant_shift'],
-            'add': operatorRepresentation['requant_add']
+            'eps_mult': op_repr['requant_mult'],
+            'right_shift': op_repr['requant_shift'],
+            'add': op_repr['requant_add']
         }
-        nameList += [ctxt.hoistStruct(quant_dict, f'{nodeName}_quant_param', MemPoolStructDataTypes.ita_quant_t)]
-        operatorRepresentation['quant_param'] = ctxt.lookup(f'{nodeName}_quant_param').name
+        name_list += [ctxt.hoist_struct(quant_dict, f'{node_name}_quant_param', MemPoolStructDataTypes.ita_quant_t)]
+        op_repr['quant_param'] = ctxt.lookup(f'{node_name}_quant_param').name
 
-        operatorRepresentation['q_offset'] = (q._signed == 0) * int(q.nLevels // 2)
-        operatorRepresentation['k_offset'] = (k._signed == 0) * int(k.nLevels // 2)
-        operatorRepresentation['output_offset'] = 0
-        if hasattr(data_out, "_signed") and hasattr(data_out, "nLevels"):
-            operatorRepresentation['output_offset'] = -(data_out._signed == 0) * int(data_out.nLevels // 2)
+        op_repr['q_offset'] = (q._signed == 0) * int(q.n_levels // 2)
+        op_repr['k_offset'] = (k._signed == 0) * int(k.n_levels // 2)
+        op_repr['output_offset'] = 0
+        if hasattr(data_out, "_signed") and hasattr(data_out, "n_levels"):
+            op_repr['output_offset'] = -(data_out._signed == 0) * int(data_out.n_levels // 2)
 
-        return ctxt, operatorRepresentation, nameList
+        return ctxt, op_repr, name_list
 
 
 class _MHSATemplate(NodeTemplate):
 
-    def __init__(self, templateStr):
-        super().__init__(templateStr)
+    def __init__(self, template_str):
+        super().__init__(template_str)
 
-    def alignToContext(self, ctxt: NetworkContext,
-                       operatorRepresentation: OperatorRepresentation) -> Tuple[NetworkContext, Dict]:
-        nameList = []
+    def align_to_context(self, ctxt: NetworkContext, op_repr: OperatorRepresentation) -> tuple[NetworkContext, dict]:
+        name_list = []
 
-        ctxt, operatorRepresentation, wq_bias_ita, wk_bias_ita, wv_bias_ita, wo_bias_ita, wq_weight_ita, wk_weight_ita, wv_weight_ita, wo_weight_ita, q_ita, k_ita = _transformITAInputs(
-            ctxt, operatorRepresentation)
+        ctxt, op_repr, wq_bias_ita, wk_bias_ita, wv_bias_ita, wo_bias_ita, wq_weight_ita, wk_weight_ita, wv_weight_ita, wo_weight_ita, q_ita, k_ita = _transform_ita_inputs(
+            ctxt, op_repr)
 
-        data_out = ctxt.lookup(operatorRepresentation['data_out'])
-        q = ctxt.lookup(operatorRepresentation['q'])
-        k = ctxt.lookup(operatorRepresentation['k'])
+        data_out = ctxt.lookup(op_repr['data_out'])
+        q = ctxt.lookup(op_repr['q'])
+        k = ctxt.lookup(op_repr['k'])
 
-        nodeName = operatorRepresentation['nodeName']
-        N = operatorRepresentation['heads']
+        node_name = op_repr['nodeName']
+        n = op_repr['heads']
 
-        data_in = N * [None]
-        requant_mult = N * [None]
-        requant_shift = N * [None]
-        requant_add = N * [None]
+        data_in = n * [None]
+        requant_mult = n * [None]
+        requant_shift = n * [None]
+        requant_add = n * [None]
 
-        for h in range(N):
+        for h in range(n):
             # Create dummy array for key and values
 
             # Fuse all inputs together and store in L2
@@ -236,78 +232,78 @@ class _MHSATemplate(NodeTemplate):
                 np.reshape(wq_bias_ita[h].astype(np.int32), (-1,)).view(np.int8),
             ])
 
-            data_in[h] = ctxt.ConstantBuffer(name = f'{nodeName}_input_head{h}', shape = data.shape, values = data)
+            data_in[h] = ctxt.constant_buffer_cls(name = f'{node_name}_input_head{h}',
+                                                  shape = data.shape,
+                                                  values = data)
             ctxt.add(data_in[h], 'global')
-            data_in[h]._type = PointerClass(int8_t)
-            operatorRepresentation[f'data_in_head{h}'] = data_in[h].name
-            nameList += [data_in[h].name]
+            data_in[h]._type = pointer_class(int8_t)
+            op_repr[f'data_in_head{h}'] = data_in[h].name
+            name_list += [data_in[h].name]
 
             requant_mult_data = np.array([
-                operatorRepresentation['wq_requant_mul'][h], operatorRepresentation['wk_requant_mul'][h],
-                operatorRepresentation['preattn_requant_mul'][h], operatorRepresentation['wv_requant_mul'][h],
-                operatorRepresentation['postattn_requant_mul'][h], operatorRepresentation['wo_requant_mul'][h], 0, 0
+                op_repr['wq_requant_mul'][h], op_repr['wk_requant_mul'][h], op_repr['preattn_requant_mul'][h],
+                op_repr['wv_requant_mul'][h], op_repr['postattn_requant_mul'][h], op_repr['wo_requant_mul'][h], 0, 0
             ])
-            requant_mult[h] = ctxt.ConstantBuffer(name = f'{nodeName}_requant_mult_head{h}',
-                                                  shape = requant_mult_data.shape,
-                                                  values = requant_mult_data)
+            requant_mult[h] = ctxt.constant_buffer_cls(name = f'{node_name}_requant_mult_head{h}',
+                                                       shape = requant_mult_data.shape,
+                                                       values = requant_mult_data)
             ctxt.add(requant_mult[h], 'global')
-            requant_mult[h]._type = PointerClass(uint8_t)
-            operatorRepresentation[f'requant_mult_head{h}'] = requant_mult[h].name
-            nameList += [requant_mult[h].name]
+            requant_mult[h]._type = pointer_class(uint8_t)
+            op_repr[f'requant_mult_head{h}'] = requant_mult[h].name
+            name_list += [requant_mult[h].name]
 
             requant_shift_data = np.array([
-                int(np.log2(operatorRepresentation['wq_requant_div'][h])),
-                int(np.log2(operatorRepresentation['wk_requant_div'][h])),
-                int(np.log2(operatorRepresentation['preattn_requant_div'][h])),
-                int(np.log2(operatorRepresentation['wv_requant_div'][h])),
-                int(np.log2(operatorRepresentation['postattn_requant_div'][h])),
-                int(np.log2(operatorRepresentation['wo_requant_div'][h])), 0, 0
+                int(np.log2(op_repr['wq_requant_div'][h])),
+                int(np.log2(op_repr['wk_requant_div'][h])),
+                int(np.log2(op_repr['preattn_requant_div'][h])),
+                int(np.log2(op_repr['wv_requant_div'][h])),
+                int(np.log2(op_repr['postattn_requant_div'][h])),
+                int(np.log2(op_repr['wo_requant_div'][h])), 0, 0
             ])
-            requant_shift[h] = ctxt.ConstantBuffer(name = f'{nodeName}_requant_shift_head{h}',
-                                                   shape = requant_shift_data.shape,
-                                                   values = requant_shift_data)
+            requant_shift[h] = ctxt.constant_buffer_cls(name = f'{node_name}_requant_shift_head{h}',
+                                                        shape = requant_shift_data.shape,
+                                                        values = requant_shift_data)
             ctxt.add(requant_shift[h], 'global')
-            requant_shift[h]._type = PointerClass(uint8_t)
-            operatorRepresentation[f'requant_shift_head{h}'] = requant_shift[h].name
-            nameList += [requant_shift[h].name]
+            requant_shift[h]._type = pointer_class(uint8_t)
+            op_repr[f'requant_shift_head{h}'] = requant_shift[h].name
+            name_list += [requant_shift[h].name]
 
             requant_add_data = np.array([
-                operatorRepresentation['wq_requant_add'][h], operatorRepresentation['wk_requant_add'][h],
-                operatorRepresentation['preattn_requant_add'][h], operatorRepresentation['wv_requant_add'][h],
-                operatorRepresentation['postattn_requant_add'][h], operatorRepresentation['wo_requant_add'][h], 0, 0
+                op_repr['wq_requant_add'][h], op_repr['wk_requant_add'][h], op_repr['preattn_requant_add'][h],
+                op_repr['wv_requant_add'][h], op_repr['postattn_requant_add'][h], op_repr['wo_requant_add'][h], 0, 0
             ])
-            requant_add[h] = ctxt.ConstantBuffer(name = f'{nodeName}_requant_add_head{h}',
-                                                 shape = requant_add_data.shape,
-                                                 values = requant_add_data)
+            requant_add[h] = ctxt.constant_buffer_cls(name = f'{node_name}_requant_add_head{h}',
+                                                      shape = requant_add_data.shape,
+                                                      values = requant_add_data)
             ctxt.add(requant_add[h], 'global')
-            requant_add[h]._type = PointerClass(int32_t)
-            operatorRepresentation[f'requant_add_head{h}'] = requant_add[h].name
-            nameList += [requant_add[h].name]
+            requant_add[h]._type = pointer_class(int32_t)
+            op_repr[f'requant_add_head{h}'] = requant_add[h].name
+            name_list += [requant_add[h].name]
 
             quant_dict = {
-                'eps_mult': operatorRepresentation[f'requant_mult_head{h}'],
-                'right_shift': operatorRepresentation[f'requant_shift_head{h}'],
-                'add': operatorRepresentation[f'requant_add_head{h}']
+                'eps_mult': op_repr[f'requant_mult_head{h}'],
+                'right_shift': op_repr[f'requant_shift_head{h}'],
+                'add': op_repr[f'requant_add_head{h}']
             }
 
-            nameList += [
-                ctxt.hoistStruct(quant_dict, f'{nodeName}_quant_params_head{h}', MemPoolStructDataTypes.ita_quant_t)
+            name_list += [
+                ctxt.hoist_struct(quant_dict, f'{node_name}_quant_params_head{h}', MemPoolStructDataTypes.ita_quant_t)
             ]
-            operatorRepresentation[f'quant_params_head{h}'] = f'{nodeName}_quant_params_head{h}'
+            op_repr[f'quant_params_head{h}'] = f'{node_name}_quant_params_head{h}'
 
-            operatorRepresentation['q_offset'] = (q._signed == 0) * int(q.nLevels // 2)
-            operatorRepresentation['k_offset'] = (k._signed == 0) * int(k.nLevels // 2)
-            operatorRepresentation['output_offset'] = 0
-            if hasattr(data_out, "_signed") and hasattr(data_out, "nLevels"):
-                operatorRepresentation['output_offset'] = -(data_out._signed == 0) * int(data_out.nLevels // 2)
+            op_repr['q_offset'] = (q._signed == 0) * int(q.n_levels // 2)
+            op_repr['k_offset'] = (k._signed == 0) * int(k.n_levels // 2)
+            op_repr['output_offset'] = 0
+            if hasattr(data_out, "_signed") and hasattr(data_out, "n_levels"):
+                op_repr['output_offset'] = -(data_out._signed == 0) * int(data_out.n_levels // 2)
 
-        operatorRepresentation['data_in_array'] = f"{nodeName}_data_in_array"
-        operatorRepresentation['quant_params_array'] = f"{nodeName}_quant_params_array"
+        op_repr['data_in_array'] = f"{node_name}_data_in_array"
+        op_repr['quant_params_array'] = f"{node_name}_quant_params_array"
 
-        return ctxt, operatorRepresentation, nameList
+        return ctxt, op_repr, name_list
 
 
-MemPoolParallelTemplate_1H = _1HSATemplate("""
+mempool_parallel_template_1h = _1HSATemplate("""
 // ITA M1HSA (Name: ${nodeName}, Op: ${nodeOp})
 mempool_barrier(numThreads);
 M1HSA_s8_ITA(
@@ -322,7 +318,7 @@ M1HSA_s8_ITA(
 mempool_barrier(numThreads);
 """)
 
-MemPoolParallelTemplate_2H = _MHSATemplate("""
+mempool_parallel_template_2h = _MHSATemplate("""
 // ITA M2HSA (Name: ${nodeName}, Op: ${nodeOp})
 mempool_barrier(numThreads);
 
@@ -341,7 +337,7 @@ M2HSA_s8_ITA(
 mempool_barrier(numThreads);
 """)
 
-MemPoolParallelTemplate_4H = _MHSATemplate("""
+mempool_parallel_template_4h = _MHSATemplate("""
 // ITA M4HSA (Name: ${nodeName}, Op: ${nodeOp})
 mempool_barrier(numThreads);
 

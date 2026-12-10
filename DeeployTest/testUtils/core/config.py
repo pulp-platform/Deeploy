@@ -4,7 +4,7 @@
 
 import os
 from dataclasses import dataclass
-from typing import List, Literal, Optional
+from typing import Literal
 
 
 @dataclass
@@ -18,10 +18,10 @@ class DeeployTestConfig:
     gen_dir: str
     build_dir: str
     toolchain: str = "LLVM"
-    toolchain_install_dir: Optional[str] = None
-    gvsoc_install_dir: Optional[str] = None
-    cmake_args: List[str] = None
-    gen_args: List[str] = None
+    toolchain_install_dir: str | None = None
+    gvsoc_install_dir: str | None = None
+    cmake_args: list[str] = None
+    gen_args: list[str] = None
     verbose: int = 0
     debug: bool = False
 

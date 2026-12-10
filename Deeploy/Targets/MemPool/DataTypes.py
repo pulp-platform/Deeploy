@@ -4,16 +4,16 @@
 
 from dataclasses import dataclass
 
-from Deeploy.AbstractDataTypes import PointerClass, Struct
+from Deeploy.AbstractDataTypes import Struct, pointer_class
 from Deeploy.CommonExtensions.DataTypes import int32_t, uint8_t
 
 
 class ita_quant_t(Struct):
-    typeName = "ita_quant_t"
-    structTypeDict = {
-        'eps_mult': PointerClass(uint8_t),
-        'right_shift': PointerClass(uint8_t),
-        'add': PointerClass(int32_t)
+    type_name = "ita_quant_t"
+    struct_type_dict = {
+        'eps_mult': pointer_class(uint8_t),
+        'right_shift': pointer_class(uint8_t),
+        'add': pointer_class(int32_t)
     }
 
 

@@ -5,27 +5,27 @@
 from dataclasses import dataclass
 from functools import partial
 
-from Deeploy.AbstractDataTypes import PointerClass, Struct, VoidType
+from Deeploy.AbstractDataTypes import Struct, VoidType, pointer_class
 from Deeploy.CommonExtensions.DataTypes import int32_t, uint8_t, uint16_t, uint32_t
 from Deeploy.DeeployTypes import NodeTemplate
-from Deeploy.FutureExtension.Future import FutureClass
+from Deeploy.FutureExtension.Future import future_class
 
-_DMAResolveTemplate = NodeTemplate("""
+_dma_resolve_template = NodeTemplate("""
 // PULP CLUSTER DMA Resolve
 dory_dma_barrier(&${stateReference});
 """)
 
-_DMADispatchTemplate = NodeTemplate("""
+_dma_dispatch_template = NodeTemplate("""
 // PULP CLUSTER DMA Dispatch
 // No dispatch necessary
 """)
 
 
 class DMA_copy(Struct):
-    typeName = "DMA_copy"
-    structTypeDict = {
-        "ext": PointerClass(VoidType),
-        "loc": PointerClass(VoidType),
+    type_name = "DMA_copy"
+    struct_type_dict = {
+        "ext": pointer_class(VoidType),
+        "loc": pointer_class(VoidType),
         "hwc_to_chw": uint16_t,
         "stride_2d": uint16_t,
         "number_of_2d_copies": uint16_t,
@@ -39,10 +39,10 @@ class DMA_copy(Struct):
 
 
 class pi_cl_ram_req_t(Struct):
-    typeName = "pi_cl_ram_req_t"
-    structTypeDict = {
-        "addr": PointerClass(VoidType),
-        "pi_ram_addr": PointerClass(VoidType),
+    type_name = "pi_cl_ram_req_t"
+    struct_type_dict = {
+        "addr": pointer_class(VoidType),
+        "pi_ram_addr": pointer_class(VoidType),
         "size": uint32_t,
         "stride": uint32_t,
         "length": uint32_t,
@@ -57,7 +57,7 @@ class PULPStructDataTypes():
     pi_cl_ram_req_t = pi_cl_ram_req_t
 
 
-PULPDMAFuture = partial(FutureClass,
-                        stateReferenceType = PULPStructDataTypes.DMA_copy,
-                        resolveCheckTemplate = _DMAResolveTemplate,
-                        dispatchCheckTemplate = _DMADispatchTemplate)
+pulp_dma_future = partial(future_class,
+                          state_reference_type = PULPStructDataTypes.DMA_copy,
+                          resolve_check_template = _dma_resolve_template,
+                          dispatch_check_template = _dma_dispatch_template)

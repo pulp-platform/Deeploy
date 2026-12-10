@@ -4,15 +4,15 @@
 
 from Deeploy.DeeployTypes import NodeTemplate
 
-MemPoolInitTemplate = NodeTemplate("${type.typeName} ${name} __attribute__((section(\".l1\")));\n")
-MemPoolAllocateTemplate = NodeTemplate("""
+mempool_init_template = NodeTemplate("${type.type_name} ${name} __attribute__((section(\".l1\")));\n")
+mempool_allocate_template = NodeTemplate("""
 if (core_id ==0) {
     ## #if DEEPLOY_TRACE_MALLOC
-    ## deeploy_log("[Deeploy] Alloc ${name} (${type.referencedType.typeName} * ${size})\\r\\n");
+    ## deeploy_log("[Deeploy] Alloc ${name} (${type.referenced_type.type_name} * ${size})\\r\\n");
     ## alloc_dump(get_alloc_l1());
     ## #endif
 
-    ${name} = (${type.typeName}) deeploy_malloc(sizeof(${type.referencedType.typeName}) * ${size});
+    ${name} = (${type.type_name}) deeploy_malloc(sizeof(${type.referenced_type.type_name}) * ${size});
 
     ## #if DEEPLOY_TRACE_MALLOC
     ## deeploy_log("  -> @ %p\\r\\n", ${name});
@@ -21,17 +21,17 @@ if (core_id ==0) {
 }
 """)
 
-MemPoolGlobalInitTemplate = NodeTemplate(
-    "static ${type.referencedType.typeName} ${name}[${size}] __attribute__((section(\".l2\"))) = {${values}};\n")
-MemPoolGlobalAllocateTemplate = NodeTemplate("")
+mempool_global_init_template = NodeTemplate(
+    "static ${type.referenced_type.type_name} ${name}[${size}] __attribute__((section(\".l2\"))) = {${values}};\n")
+mempool_global_allocate_template = NodeTemplate("")
 
-MemPoolStructInitTemplate = NodeTemplate("""
-static ${type.typeName} ${name} __attribute__((section(\".l1\")));
+mempool_struct_init_template = NodeTemplate("""
+static ${type.type_name} ${name} __attribute__((section(\".l1\")));
 """)
 #static const ${type}* ${name} = &${name}_UL;
 
-MemPoolStructAllocateTemplate = NodeTemplate("""
+mempool_struct_allocate_template = NodeTemplate("""
 if (core_id == 0) {
-    ${name} = (${structDict.typeName}) ${str(structDict)};
+    ${name} = (${structDict.type_name}) ${str(structDict)};
 }
 """)

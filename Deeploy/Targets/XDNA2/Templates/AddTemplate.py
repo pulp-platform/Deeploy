@@ -6,7 +6,7 @@
 This template emits **only** a ``func_d.call`` to the vectorised
 ``eltwise_add_bf16_vector`` kernel.  It receives its operands (acquired
 ObjectFifo element memrefs) and tile size through
-``operatorRepresentation``, exactly like a C Mako template receives
+``op_repr``, exactly like a C Mako template receives
 buffer-name strings.
 
 All structural MLIR (``@aie_d.core``, loops, FIFO acquire/release,
@@ -34,7 +34,7 @@ class XDNA2AddTemplate(MLIRNodeTemplate):
 
     ``emit()`` is called by :class:`MLIRComputeCorePass` inside an
     already-open ``@aie_d.core`` + tiling-loop context, with
-    ``operatorRepresentation`` entries replaced by live MLIR values:
+    ``op_repr`` entries replaced by live MLIR values:
 
     * ``data_in_1``, ``data_in_2``, ``data_out`` — acquired memref
       elements (from ObjectFifo acquire).
@@ -46,16 +46,16 @@ class XDNA2AddTemplate(MLIRNodeTemplate):
     def __init__(self):
         super().__init__()
 
-    def emit(self, operatorRepresentation: OperatorRepresentation, **kwargs) -> None:
+    def emit(self, op_repr: OperatorRepresentation, **kwargs) -> None:
         """Emit a single ``func.call`` to the vectorised Add kernel."""
         i32 = ir.IntegerType.get_signless(32)
-        sizeVal = arith_d.constant(i32, int(np.asarray(operatorRepresentation['size']).item()))
+        size_val = arith_d.constant(i32, int(np.asarray(op_repr['size']).item()))
         func_d.call([], self.KERNEL_FN, [
-            operatorRepresentation['data_in_1'],
-            operatorRepresentation['data_in_2'],
-            operatorRepresentation['data_out'],
-            sizeVal,
+            op_repr['data_in_1'],
+            op_repr['data_in_2'],
+            op_repr['data_out'],
+            size_val,
         ])
 
 
-referenceTemplate = XDNA2AddTemplate()
+reference_template = XDNA2AddTemplate()

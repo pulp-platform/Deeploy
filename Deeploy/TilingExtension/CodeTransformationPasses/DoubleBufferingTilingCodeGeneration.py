@@ -3,72 +3,71 @@
 # SPDX-License-Identifier: Apache-2.0
 
 import math
-from typing import Dict, List, Tuple
 
 from Deeploy.AbstractDataTypes import VoidType
 from Deeploy.DeeployTypes import CodeSnippet, ExecutionBlock, NetworkContext, NodeTemplate, OperatorRepresentation, \
     VariableBuffer, _ReferenceBuffer
 from Deeploy.TilingExtension.AsyncDma import AnydimAsyncDmaTransferAdapter, AsyncDma, Future
 from Deeploy.TilingExtension.CodeTransformationPasses.TilingCodeGeneration import TilingCodeGeneration
-from Deeploy.TilingExtension.CodeTransformationPasses.TilingHoistingMixIn import dictOfArrays
+from Deeploy.TilingExtension.CodeTransformationPasses.TilingHoistingMixIn import dict_of_arrays
 from Deeploy.TilingExtension.CodeTransformationPasses.TilingPrototypes import ProfilingPrototypeMixIn, \
     PrototypeTilingMixIn, TilingMetaInfo
 from Deeploy.TilingExtension.MemoryConstraints import NodeMemoryConstraint
 from Deeploy.TilingExtension.TilingCodegen import HyperRectangle, TilingSchedule, VariableReplacementScheme, \
-    calculateFlatOffset, stridesFromShape
+    calculate_flat_offset, strides_from_shape
 
 
 class DoubleBufferingTilingCodeGeneration(TilingCodeGeneration):
 
-    _moveTileInCheckOpenStatement = NodeTemplate("""
+    _move_tile_in_check_open_statement = NodeTemplate("""
     // DOUBLE BUFFERING CHECK TILE LOAD
     if ((${tileIdxVar}) < ${numTiles}[*${tileIdxPtr}+1]) {
     """)
 
-    _moveTileInCheckCloseStatement = NodeTemplate("""
+    _move_tile_in_check_close_statement = NodeTemplate("""
     }
     """)
 
     # LMACAN: The brackets around ${tileIdxVar} are important to ensure correct order
     #         of the modulo operation. Breaking case without the brackets is when we
     #         put "TILING_I + 1" for tileIdxVar.
-    _switchOpen = NodeTemplate("switch((${tileIdxVar}) % ${bufferCount}) {")
-    _caseOpen = NodeTemplate("case ${case}:")
-    _caseClose = NodeTemplate("break;")
+    _switch_open = NodeTemplate("switch((${tileIdxVar}) % ${bufferCount}) {")
+    _case_open = NodeTemplate("case ${case}:")
+    _case_close = NodeTemplate("break;")
 
-    _blockClose = NodeTemplate("""
+    _block_close = NodeTemplate("""
     }
     """)
 
-    _referenceUpdate = NodeTemplate("${reference} = (${type})${update};")
+    _reference_update = NodeTemplate("${reference} = (${type})${update};")
 
-    def __init__(self, externalMemory: str, localMemory: str, dma: AsyncDma):
-        super().__init__(externalMemory, localMemory, dma, 2)
+    def __init__(self, external_memory: str, local_memory: str, dma: AsyncDma):
+        super().__init__(external_memory, local_memory, dma, 2)
 
-    def _switch(self, caseBlocks: List[List[CodeSnippet]], tileIdxVar: str) -> List[CodeSnippet]:
-        assert len(caseBlocks) == self.bufferCount, f"Expected {self.bufferCount} cases, got {len(caseBlocks)}`"
-        callStack = [CodeSnippet(self._switchOpen, {"tileIdxVar": tileIdxVar, "bufferCount": self.bufferCount})]
-        for i, block in enumerate(caseBlocks):
-            callStack.append(CodeSnippet(self._caseOpen, {"case": i}))
-            callStack.extend(block)
-            callStack.append(CodeSnippet(self._caseClose, {}))
-        callStack.append(CodeSnippet(self._blockClose, {}))
-        return callStack
+    def _switch(self, case_blocks: list[list[CodeSnippet]], tile_idx_var: str) -> list[CodeSnippet]:
+        assert len(case_blocks) == self.buffer_count, f"Expected {self.buffer_count} cases, got {len(case_blocks)}`"
+        call_stack = [CodeSnippet(self._switch_open, {"tileIdxVar": tile_idx_var, "bufferCount": self.buffer_count})]
+        for i, block in enumerate(case_blocks):
+            call_stack.append(CodeSnippet(self._case_open, {"case": i}))
+            call_stack.extend(block)
+            call_stack.append(CodeSnippet(self._case_close, {}))
+        call_stack.append(CodeSnippet(self._block_close, {}))
+        return call_stack
 
-    def _generateBufferChoice(self, reference: VariableBuffer,
-                              buffers: List[_ReferenceBuffer]) -> List[List[CodeSnippet]]:
+    def _generate_buffer_choice(self, reference: VariableBuffer,
+                                buffers: list[_ReferenceBuffer]) -> list[list[CodeSnippet]]:
         return [[
-            CodeSnippet(self._referenceUpdate, {
+            CodeSnippet(self._reference_update, {
                 "reference": reference.name,
-                "type": reference._type.typeName,
+                "type": reference._type.type_name,
                 "update": buff.name
             })
         ] for buff in buffers]
 
-    def _tilingLoop(self, ctxt: NetworkContext, executionBlock: ExecutionBlock,
-                    nodeMemoryConstraint: NodeMemoryConstraint, tilingSchedule: TilingSchedule,
-                    variableReplacement: VariableReplacementScheme,
-                    operatorRepresentation: OperatorRepresentation) -> Tuple[NetworkContext, ExecutionBlock, bool]:
+    def _tiling_loop(self, ctxt: NetworkContext, execution_block: ExecutionBlock,
+                     node_memory_constraint: NodeMemoryConstraint, tiling_schedule: TilingSchedule,
+                     variable_replacement: VariableReplacementScheme,
+                     op_repr: OperatorRepresentation) -> tuple[NetworkContext, ExecutionBlock, bool]:
 
         # Double Buffering Tiling Loop Strategy
         # ===================================
@@ -99,289 +98,296 @@ class DoubleBufferingTilingCodeGeneration(TilingCodeGeneration):
         #   - 4.4.2) Start transfer for current output tile
         #   - 4.4.3) Update outut reference for next tile
 
-        setupStatements: List[CodeSnippet] = []
-        openLoopStatements: List[CodeSnippet] = [CodeSnippet(self._openTileLoopTemplate, {**operatorRepresentation})]
+        setup_statements: list[CodeSnippet] = []
+        open_loop_statements: list[CodeSnippet] = [CodeSnippet(self._open_tile_loop_template, {**op_repr})]
 
-        ingressDMAStatements: List[CodeSnippet] = []
-        ingressFutures: Dict[Future, None] = {}
+        ingress_dma_statements: list[CodeSnippet] = []
+        ingress_futures: dict[Future, None] = {}
 
-        egressDMAStatements: List[CodeSnippet] = []
-        egressFutures: Dict[Future, None] = {}
+        egress_dma_statements: list[CodeSnippet] = []
+        egress_futures: dict[Future, None] = {}
 
-        closeLoopStatements: List[CodeSnippet] = [CodeSnippet(self._closeTileLoopTemplate, {**operatorRepresentation})]
-        teardownStatements: List[CodeSnippet] = []
+        close_loop_statements: list[CodeSnippet] = [CodeSnippet(self._close_tile_loop_template, {**op_repr})]
+        teardown_statements: list[CodeSnippet] = []
 
         # 4.2) Input Data Transfers
         # -----------------------------------
 
-        buffer_choices: List[List[CodeSnippet]] = [[], []]
-        transferredInputs: Dict[str, Tuple[List[HyperRectangle], List[_ReferenceBuffer]]] = {}
-        for tensorName, rectangles in dictOfArrays(tilingSchedule.inputLoadSchedule).items():
-            localBuffer = ctxt.lookup(operatorRepresentation[tensorName])
-            assert localBuffer._memoryLevel == self.localMemory
-            assert isinstance(localBuffer, _ReferenceBuffer)
-            externalBuffer = ctxt.lookup(localBuffer._referenceName)
-            assert isinstance(externalBuffer, VariableBuffer)
+        buffer_choices: list[list[CodeSnippet]] = [[], []]
+        transferred_inputs: dict[str, tuple[list[HyperRectangle], list[_ReferenceBuffer]]] = {}
+        for tensor_name, rectangles in dict_of_arrays(tiling_schedule.input_load_schedule).items():
+            local_buffer = ctxt.lookup(op_repr[tensor_name])
+            assert local_buffer._memoryLevel == self.local_memory
+            assert isinstance(local_buffer, _ReferenceBuffer)
+            external_buffer = ctxt.lookup(local_buffer._reference_name)
+            assert isinstance(external_buffer, VariableBuffer)
 
             # Several operands can reference the same external tensor (e.g. Mul(x, x)). They share the same
             # local buffers, so the tiles must be transferred, and the external reference advanced, only once.
             # The duplicate operand only has to follow the buffer switching of the first one.
-            if externalBuffer.name in transferredInputs:
-                firstRectangles, firstL1BuffersReferences = transferredInputs[externalBuffer.name]
-                assert firstRectangles == rectangles, \
-                    f"Operands referencing '{externalBuffer.name}' have different tiling schedules"
-                _buffer_choice = self._generateBufferChoice(localBuffer, firstL1BuffersReferences)
+            if external_buffer.name in transferred_inputs:
+                first_rectangles, first_l1_buffers_references = transferred_inputs[external_buffer.name]
+                assert first_rectangles == rectangles, \
+                    f"Operands referencing '{external_buffer.name}' have different tiling schedules"
+                _buffer_choice = self._generate_buffer_choice(local_buffer, first_l1_buffers_references)
                 for i in range(len(buffer_choices)):
                     buffer_choices[i].extend(_buffer_choice[i])
                 continue
-            originalRectangles = rectangles
+            original_rectangles = rectangles
 
-            tensorMemoryConstraint = nodeMemoryConstraint.inputTensorMemoryConstraints[externalBuffer.name]
-            externalBufferShape = tensorMemoryConstraint.memoryConstraints[self.externalMemory].shape
-            assert externalBufferShape is not None
+            tensor_memory_constraint = node_memory_constraint.input_tensor_memory_constraints[external_buffer.name]
+            external_buffer_shape = tensor_memory_constraint.memory_constraints[self.external_memory].shape
+            assert external_buffer_shape is not None
 
-            rectangles, externalBufferShape = self._legalizeTransfers(rectangles, tuple(externalBufferShape),
-                                                                      localBuffer._type.referencedType.typeWidth,
-                                                                      self.isFinalMemoryLevel(tensorMemoryConstraint))
+            rectangles, external_buffer_shape = self._legalize_transfers(
+                rectangles, tuple(external_buffer_shape), local_buffer._type.referenced_type.type_width,
+                self.is_final_memory_level(tensor_memory_constraint))
 
-            externalBufferRef = self._hoistReference(ctxt,
-                                                     externalBuffer.name + "_ref",
-                                                     externalBuffer,
-                                                     externalBufferShape,
-                                                     offset = calculateFlatOffset(
-                                                         rectangles[0].offset, stridesFromShape(externalBufferShape)),
-                                                     override_type = VoidType)
+            external_buffer_ref = self._hoist_reference(ctxt,
+                                                        external_buffer.name + "_ref",
+                                                        external_buffer,
+                                                        external_buffer_shape,
+                                                        offset = calculate_flat_offset(
+                                                            rectangles[0].offset,
+                                                            strides_from_shape(external_buffer_shape)),
+                                                        override_type = VoidType)
 
-            tensorMemoryConstraint = nodeMemoryConstraint.inputTensorMemoryConstraints[externalBuffer.name]
-            l1BuffersReferences = self._hoistMultibufferReferences(ctxt, localBuffer, tensorMemoryConstraint)
-            transferredInputs[externalBuffer.name] = (originalRectangles, l1BuffersReferences)
+            tensor_memory_constraint = node_memory_constraint.input_tensor_memory_constraints[external_buffer.name]
+            l1_buffers_references = self._hoist_multibuffer_references(ctxt, local_buffer, tensor_memory_constraint)
+            transferred_inputs[external_buffer.name] = (original_rectangles, l1_buffers_references)
 
-            nextLocalBufferReference = self._hoistReference(ctxt, f"{tensorName}_next", l1BuffersReferences[1])
+            next_local_buffer_reference = self._hoist_reference(ctxt, f"{tensor_name}_next", l1_buffers_references[1])
 
-            future = self.dma.getFuture(tensorName, "ExternalToLocal")
+            future = self.dma.get_future(tensor_name, "ExternalToLocal")
 
             # 2) Load initial input tiles
-            anydimAdapter = AnydimAsyncDmaTransferAdapter(self.dma)
-            initialDmaTransferCalls = anydimAdapter.transfer(ctxt, externalBufferRef, localBuffer, rectangles[0].dims,
-                                                             stridesFromShape(externalBufferShape),
-                                                             stridesFromShape(rectangles[0].dims), "ExternalToLocal",
-                                                             future, math.prod(externalBufferShape))
-            if future not in ingressFutures:
-                setupStatements.append(future.alloc())
-            setupStatements.extend(initialDmaTransferCalls)
+            anydim_adapter = AnydimAsyncDmaTransferAdapter(self.dma)
+            initial_dma_transfer_calls = anydim_adapter.transfer(ctxt, external_buffer_ref, local_buffer,
+                                                                 rectangles[0].dims,
+                                                                 strides_from_shape(external_buffer_shape),
+                                                                 strides_from_shape(rectangles[0].dims),
+                                                                 "ExternalToLocal", future,
+                                                                 math.prod(external_buffer_shape))
+            if future not in ingress_futures:
+                setup_statements.append(future.alloc())
+            setup_statements.extend(initial_dma_transfer_calls)
 
             # 4.1) Choose buffers for current tile (inputs and outputs)
-            _buffer_choice = self._generateBufferChoice(localBuffer, l1BuffersReferences)
+            _buffer_choice = self._generate_buffer_choice(local_buffer, l1_buffers_references)
             for i in range(len(buffer_choices)):
                 buffer_choices[i].extend(_buffer_choice[i])
 
             # 4.2.1) Wait for current input tile
-            ingressDMAStatements.append(CodeSnippet(self._lineComment, {"comment": "Wait for current input tile"}))
+            ingress_dma_statements.append(CodeSnippet(self._line_comment, {"comment": "Wait for current input tile"}))
 
-            if future not in ingressFutures:
-                ingressDMAStatements.append(future.wait())
+            if future not in ingress_futures:
+                ingress_dma_statements.append(future.wait())
 
             # 4.2.2) if there is a next tile:
-            ingressDMAStatements.append(
-                CodeSnippet(self._moveTileInCheckOpenStatement, {
-                    **operatorRepresentation, "tileIdxVar": "TILING_I+1"
+            ingress_dma_statements.append(
+                CodeSnippet(self._move_tile_in_check_open_statement, {
+                    **op_repr, "tileIdxVar": "TILING_I+1"
                 }))
 
             # 4.2.3) Choose buffers for next tile
-            ingressDMAStatements += self._switch(
-                self._generateBufferChoice(nextLocalBufferReference, l1BuffersReferences), "TILING_I+1")
+            ingress_dma_statements += self._switch(
+                self._generate_buffer_choice(next_local_buffer_reference, l1_buffers_references), "TILING_I+1")
 
             # 4.2.4) Start transfer for next input tile
-            ingressDMAStatements.append(CodeSnippet(self._lineComment, {"comment": "Transfer next input tile"}))
+            ingress_dma_statements.append(CodeSnippet(self._line_comment, {"comment": "Transfer next input tile"}))
 
             # Allocate the future for the next transfer
-            if future not in ingressFutures:
-                ingressDMAStatements.append(future.alloc())
+            if future not in ingress_futures:
+                ingress_dma_statements.append(future.alloc())
 
-            ingressDMAStatements.extend(
-                self._generateDmaTransferCalls(ctxt, tensorName, rectangles, "TILING_I+1", nextLocalBufferReference,
-                                               externalBufferRef, "ExternalToLocal", future))
+            ingress_dma_statements.extend(
+                self._generate_dma_transfer_calls(ctxt, tensor_name, rectangles, "TILING_I+1",
+                                                  next_local_buffer_reference, external_buffer_ref, "ExternalToLocal",
+                                                  future))
             # 4.2.5) Update external reference for next til
-            referenceUpdate = self._generateExternalReferenceUpdate(ctxt, tensorName, rectangles, "TILING_I+1",
-                                                                    externalBufferRef)
-            if referenceUpdate is not None:
-                ingressDMAStatements.append(referenceUpdate)
+            reference_update = self._generate_external_reference_update(ctxt, tensor_name, rectangles, "TILING_I+1",
+                                                                        external_buffer_ref)
+            if reference_update is not None:
+                ingress_dma_statements.append(reference_update)
 
                 # 3) Update input reference for second tile
-                initialReferenceUpdate = CodeSnippet(referenceUpdate.template,
-                                                     operatorRepresentation = {
-                                                         **referenceUpdate.operatorRepresentation,
-                                                         "tileIdxVar": 0,
-                                                     })
-                setupStatements.append(initialReferenceUpdate)
+                initial_reference_update = CodeSnippet(reference_update.template,
+                                                       op_repr = {
+                                                           **reference_update.op_repr,
+                                                           "tileIdxVar": 0,
+                                                       })
+                setup_statements.append(initial_reference_update)
 
             # Close the "if there is a next tile" block
-            ingressDMAStatements.append(CodeSnippet(self._moveTileInCheckCloseStatement, {}))
+            ingress_dma_statements.append(CodeSnippet(self._move_tile_in_check_close_statement, {}))
 
             # Add future to the set to prevent double wait/allocation
-            ingressFutures[future] = None
+            ingress_futures[future] = None
 
         # 4.4) Output Data Transfers
         # -----------------------------------
-        for tensorName, rectangles in dictOfArrays(tilingSchedule.outputLoadSchedule).items():
-            localBuffer = ctxt.lookup(operatorRepresentation[tensorName])
-            assert localBuffer._memoryLevel == self.localMemory
-            assert isinstance(localBuffer, _ReferenceBuffer)
-            externalBuffer = ctxt.lookup(localBuffer._referenceName)
-            assert isinstance(externalBuffer, VariableBuffer)
-            tensorMemoryConstraint = nodeMemoryConstraint.outputTensorMemoryConstraints[externalBuffer.name]
-            externalBufferShape = tensorMemoryConstraint.memoryConstraints[self.externalMemory].shape
-            assert externalBufferShape is not None
+        for tensor_name, rectangles in dict_of_arrays(tiling_schedule.output_load_schedule).items():
+            local_buffer = ctxt.lookup(op_repr[tensor_name])
+            assert local_buffer._memoryLevel == self.local_memory
+            assert isinstance(local_buffer, _ReferenceBuffer)
+            external_buffer = ctxt.lookup(local_buffer._reference_name)
+            assert isinstance(external_buffer, VariableBuffer)
+            tensor_memory_constraint = node_memory_constraint.output_tensor_memory_constraints[external_buffer.name]
+            external_buffer_shape = tensor_memory_constraint.memory_constraints[self.external_memory].shape
+            assert external_buffer_shape is not None
 
-            rectangles, externalBufferShape = self._legalizeTransfers(rectangles, tuple(externalBufferShape),
-                                                                      localBuffer._type.referencedType.typeWidth,
-                                                                      self.isFinalMemoryLevel(tensorMemoryConstraint))
+            rectangles, external_buffer_shape = self._legalize_transfers(
+                rectangles, tuple(external_buffer_shape), local_buffer._type.referenced_type.type_width,
+                self.is_final_memory_level(tensor_memory_constraint))
 
-            externalBufferRef = self._hoistReference(ctxt,
-                                                     externalBuffer.name + "_ref",
-                                                     externalBuffer,
-                                                     externalBufferShape,
-                                                     offset = calculateFlatOffset(
-                                                         rectangles[0].offset, stridesFromShape(externalBufferShape)),
-                                                     override_type = VoidType)
+            external_buffer_ref = self._hoist_reference(ctxt,
+                                                        external_buffer.name + "_ref",
+                                                        external_buffer,
+                                                        external_buffer_shape,
+                                                        offset = calculate_flat_offset(
+                                                            rectangles[0].offset,
+                                                            strides_from_shape(external_buffer_shape)),
+                                                        override_type = VoidType)
 
-            tensorMemoryConstraint = nodeMemoryConstraint.outputTensorMemoryConstraints[externalBuffer.name]
-            l1BuffersReferences = self._hoistMultibufferReferences(ctxt, localBuffer, tensorMemoryConstraint)
+            tensor_memory_constraint = node_memory_constraint.output_tensor_memory_constraints[external_buffer.name]
+            l1_buffers_references = self._hoist_multibuffer_references(ctxt, local_buffer, tensor_memory_constraint)
 
             # 4.1) Choose buffers for current tile (inputs and outputs)
-            _buffer_choice = self._generateBufferChoice(localBuffer, l1BuffersReferences)
+            _buffer_choice = self._generate_buffer_choice(local_buffer, l1_buffers_references)
             for i in range(len(buffer_choices)):
                 buffer_choices[i].extend(_buffer_choice[i])
 
             # 4.4.1) Wait for previous output tile
-            future = self.dma.getFuture(tensorName, "LocalToExternal")
+            future = self.dma.get_future(tensor_name, "LocalToExternal")
 
-            egressDMAStatements.append(CodeSnippet(self._lineComment, {"comment": "Wait for previous output tile"}))
+            egress_dma_statements.append(CodeSnippet(self._line_comment, {"comment": "Wait for previous output tile"}))
 
-            if future not in egressFutures:
-                egressDMAStatements.append(future.wait())
+            if future not in egress_futures:
+                egress_dma_statements.append(future.wait())
 
             # 4.4.2) Start transfer for current output tile
-            dmaTransferCalls = self._generateDmaTransferCalls(ctxt, tensorName, rectangles, "TILING_I", localBuffer,
-                                                              externalBufferRef, "LocalToExternal", future)
+            dma_transfer_calls = self._generate_dma_transfer_calls(ctxt, tensor_name, rectangles, "TILING_I",
+                                                                   local_buffer, external_buffer_ref, "LocalToExternal",
+                                                                   future)
 
-            egressDMAStatements.append(CodeSnippet(self._lineComment, {"comment": "Transfer current output tile"}))
+            egress_dma_statements.append(CodeSnippet(self._line_comment, {"comment": "Transfer current output tile"}))
             # Allocate the future for the next transfer
-            if future not in egressFutures:
-                egressDMAStatements.append(future.alloc())
+            if future not in egress_futures:
+                egress_dma_statements.append(future.alloc())
 
-            egressDMAStatements.extend(dmaTransferCalls)
+            egress_dma_statements.extend(dma_transfer_calls)
 
             # 4.4.3) Update outut reference for next tile
-            referenceUpdate = self._generateExternalReferenceUpdate(ctxt, tensorName, rectangles, "TILING_I",
-                                                                    externalBufferRef)
-            if referenceUpdate is not None:
-                egressDMAStatements.append(referenceUpdate)
+            reference_update = self._generate_external_reference_update(ctxt, tensor_name, rectangles, "TILING_I",
+                                                                        external_buffer_ref)
+            if reference_update is not None:
+                egress_dma_statements.append(reference_update)
 
             # Add future to the set to prevent double wait/allocation
-            egressFutures[future] = None
+            egress_futures[future] = None
 
         # 4.2.
-        openLoopStatements += self._switch(buffer_choices, "TILING_I")
+        open_loop_statements += self._switch(buffer_choices, "TILING_I")
 
         # 1. Initialize all futures
-        setupStatements = [f.init() for f in ingressFutures | egressFutures] + setupStatements
-        setupStatements = [CodeSnippet(self._lineComment, {"comment": "Initialize DMA future"})] + setupStatements
+        setup_statements = [f.init() for f in ingress_futures | egress_futures] + setup_statements
+        setup_statements = [CodeSnippet(self._line_comment, {"comment": "Initialize DMA future"})] + setup_statements
 
         # 5. Wait for final output tile to be ready
-        teardownStatements.append(CodeSnippet(self._lineComment, {"comment": "Wait for final output tile"}))
-        teardownStatements.extend([f.wait() for f in egressFutures])
+        teardown_statements.append(CodeSnippet(self._line_comment, {"comment": "Wait for final output tile"}))
+        teardown_statements.extend([f.wait() for f in egress_futures])
 
         # 6. Deinitialize all futures
 
-        teardownStatements.append(CodeSnippet(self._lineComment, {"comment": "Deinitialize DMA future"}))
-        teardownStatements.extend(f.deinit() for f in ingressFutures | egressFutures)
+        teardown_statements.append(CodeSnippet(self._line_comment, {"comment": "Deinitialize DMA future"}))
+        teardown_statements.extend(f.deinit() for f in ingress_futures | egress_futures)
 
-        metaInfo = TilingMetaInfo(nodeName = operatorRepresentation['nodeName'] + f"_{self.externalMemory}",
-                                  nodeOps = operatorRepresentation['nodeOps'],
-                                  numTiles = operatorRepresentation['numTiles'],
-                                  totalNumTiles = len(tilingSchedule.outputLoadSchedule),
-                                  tileIdxPtr = operatorRepresentation['tileIdxPtr'],
-                                  tileIdxVar = "TILING_I",
-                                  kernelLevelTiling = True)
+        meta_info = TilingMetaInfo(node_name = op_repr['nodeName'] + f"_{self.external_memory}",
+                                   node_ops = op_repr['nodeOps'],
+                                   num_tiles = op_repr['numTiles'],
+                                   total_num_tiles = len(tiling_schedule.output_load_schedule),
+                                   tile_idx_ptr = op_repr['tileIdxPtr'],
+                                   tile_idx_var = "TILING_I",
+                                   kernel_level_tiling = True)
 
-        executionBlock = self.generateAllTilingCode(executionBlock, metaInfo, ingressDMAStatements, egressDMAStatements,
-                                                    openLoopStatements, closeLoopStatements, setupStatements,
-                                                    teardownStatements)
+        execution_block = self.generate_all_tiling_code(execution_block, meta_info, ingress_dma_statements,
+                                                        egress_dma_statements, open_loop_statements,
+                                                        close_loop_statements, setup_statements, teardown_statements)
 
-        return ctxt, executionBlock, True
+        return ctxt, execution_block, True
 
 
 class ProfilingDoubleBufferingTilingMixIn(PrototypeTilingMixIn, ProfilingPrototypeMixIn):
 
     @classmethod
-    def generateSetupAndTeardownCode(cls, executionBlock: ExecutionBlock, metaInfo: TilingMetaInfo,
-                                     setupStatements: List[CodeSnippet],
-                                     teardownStatements: List[CodeSnippet]) -> ExecutionBlock:
+    def generate_setup_and_teardown_code(cls, execution_block: ExecutionBlock, meta_info: TilingMetaInfo,
+                                         setup_statements: list[CodeSnippet],
+                                         teardown_statements: list[CodeSnippet]) -> ExecutionBlock:
 
-        nodeName = metaInfo.nodeName
-        totalNumTiles = metaInfo.totalNumTiles
+        node_name = meta_info.node_name
+        total_num_tiles = meta_info.total_num_tiles
 
-        executionBlock.addLeft(cls._measureCycles, {
-            "measurements": f"{nodeName}_ingress_dma_wait_start_measurements",
+        execution_block.add_left(cls._measure_cycles, {
+            "measurements": f"{node_name}_ingress_dma_wait_start_measurements",
             "tileIdxVar": 0
         })
 
-        executionBlock = cls.measurementArrayDeclaration(executionBlock, metaInfo, bufferingStr = "DB")
+        execution_block = cls.measurement_array_declaration(execution_block, meta_info, buffering_str = "DB")
 
-        executionBlock = super().generateSetupAndTeardownCode(executionBlock, metaInfo, setupStatements,
-                                                              teardownStatements)
-        executionBlock.addRight(cls._measureCycles, {
-            "measurements": f"{nodeName}_egress_dma_wait_end_measurements",
-            "tileIdxVar": totalNumTiles - 1
+        execution_block = super().generate_setup_and_teardown_code(execution_block, meta_info, setup_statements,
+                                                                   teardown_statements)
+        execution_block.add_right(cls._measure_cycles, {
+            "measurements": f"{node_name}_egress_dma_wait_end_measurements",
+            "tileIdxVar": total_num_tiles - 1
         })
 
-        executionBlock = cls.injectPrintCycleDiff(executionBlock, metaInfo)
+        execution_block = cls.inject_print_cycle_diff(execution_block, meta_info)
 
-        return executionBlock
+        return execution_block
 
     @classmethod
-    def generateLoopCode(cls, executionBlock: ExecutionBlock, metaInfo: TilingMetaInfo,
-                         openLoopStatements: List[CodeSnippet], ingressDMAStatements: List[CodeSnippet],
-                         egressDMAStatements: List[CodeSnippet],
-                         closeLoopStatements: List[CodeSnippet]) -> ExecutionBlock:
+    def generate_loop_code(cls, execution_block: ExecutionBlock, meta_info: TilingMetaInfo,
+                           open_loop_statements: list[CodeSnippet], ingress_dma_statements: list[CodeSnippet],
+                           egress_dma_statements: list[CodeSnippet],
+                           close_loop_statements: list[CodeSnippet]) -> ExecutionBlock:
 
-        nodeName = metaInfo.nodeName
-        tileIdxVar = metaInfo.tileIdxVar
+        node_name = meta_info.node_name
+        tile_idx_var = meta_info.tile_idx_var
 
-        _openLoopStatements = [openLoopStatements[0]]
-        _openLoopStatements.append(CodeSnippet(cls._measureConditionSetup, {"cond": f"{tileIdxVar} > 0"}))
-        _openLoopStatements.append(
-            CodeSnippet(cls._measureCycles, {
-                "measurements": f"{nodeName}_ingress_dma_wait_start_measurements",
-                "tileIdxVar": tileIdxVar
+        _open_loop_statements = [open_loop_statements[0]]
+        _open_loop_statements.append(CodeSnippet(cls._measure_condition_setup, {"cond": f"{tile_idx_var} > 0"}))
+        _open_loop_statements.append(
+            CodeSnippet(cls._measure_cycles, {
+                "measurements": f"{node_name}_ingress_dma_wait_start_measurements",
+                "tileIdxVar": tile_idx_var
             }))
-        _openLoopStatements.append(CodeSnippet(cls._measureConditionEnd, {}))
-        _openLoopStatements += openLoopStatements[1:]
+        _open_loop_statements.append(CodeSnippet(cls._measure_condition_end, {}))
+        _open_loop_statements += open_loop_statements[1:]
 
-        _ingressDMAStatements = []
-        _ingressDMAStatements += ingressDMAStatements
-        _ingressDMAStatements.append(
-            CodeSnippet(cls._measureCycles, {
-                "measurements": f"{nodeName}_ingress_dma_wait_end_measurements",
-                "tileIdxVar": tileIdxVar
-            }))
-
-        executionBlock = cls.kernelProfilingWrap(executionBlock, metaInfo)
-
-        _egressDMAStatements = []
-        _egressDMAStatements.append(
-            CodeSnippet(cls._measureCycles, {
-                "measurements": f"{nodeName}_egress_dma_wait_start_measurements",
-                "tileIdxVar": f"{tileIdxVar}"
-            }))
-        _egressDMAStatements += egressDMAStatements
-        _egressDMAStatements.append(
-            CodeSnippet(cls._measureCycles, {
-                "measurements": f"{nodeName}_egress_dma_wait_end_measurements",
-                "tileIdxVar": f"{tileIdxVar}"
+        _ingress_dma_statements = []
+        _ingress_dma_statements += ingress_dma_statements
+        _ingress_dma_statements.append(
+            CodeSnippet(cls._measure_cycles, {
+                "measurements": f"{node_name}_ingress_dma_wait_end_measurements",
+                "tileIdxVar": tile_idx_var
             }))
 
-        executionBlock = super().generateLoopCode(executionBlock, metaInfo, _openLoopStatements, _ingressDMAStatements,
-                                                  _egressDMAStatements, closeLoopStatements)
-        return executionBlock
+        execution_block = cls.kernel_profiling_wrap(execution_block, meta_info)
+
+        _egress_dma_statements = []
+        _egress_dma_statements.append(
+            CodeSnippet(cls._measure_cycles, {
+                "measurements": f"{node_name}_egress_dma_wait_start_measurements",
+                "tileIdxVar": f"{tile_idx_var}"
+            }))
+        _egress_dma_statements += egress_dma_statements
+        _egress_dma_statements.append(
+            CodeSnippet(cls._measure_cycles, {
+                "measurements": f"{node_name}_egress_dma_wait_end_measurements",
+                "tileIdxVar": f"{tile_idx_var}"
+            }))
+
+        execution_block = super().generate_loop_code(execution_block, meta_info, _open_loop_statements,
+                                                     _ingress_dma_statements, _egress_dma_statements,
+                                                     close_loop_statements)
+        return execution_block

@@ -4,7 +4,7 @@
 
 from Deeploy.DeeployTypes import NodeTemplate
 
-referenceTemplate2D = NodeTemplate("""
+reference_template2d = NodeTemplate("""
 <%
 batch_stride_input = channels * input_height * input_width
 batch_stride_output = feature_maps * output_height * output_width
@@ -12,8 +12,8 @@ batch_stride_output = feature_maps * output_height * output_width
 
 // 2D Transposed Conv (Name: ${nodeName}, Op: ${nodeOp})
 BEGIN_SINGLE_CORE
-    ${data_in_type.typeName} ref_${data_out}_${data_in} = ${data_in};
-    ${data_out_type.typeName} ref_${data_out}_${data_out} = ${data_out};
+    ${data_in_type.type_name} ref_${data_out}_${data_in} = ${data_in};
+    ${data_out_type.type_name} ref_${data_out}_${data_out} = ${data_out};
 
     for (uint32_t n=0; n<${batch_size}; ++n) {
         ConvTranspose2d_fp32(
@@ -31,7 +31,7 @@ BEGIN_SINGLE_CORE
 END_SINGLE_CORE
 """)
 
-referenceTemplate1D = NodeTemplate("""
+reference_template1d = NodeTemplate("""
 <%
 batch_stride_input = channels * input_length
 batch_stride_output = feature_maps * output_length
@@ -39,8 +39,8 @@ batch_stride_output = feature_maps * output_length
 
 // 1D Transposed Conv (Name: ${nodeName}, Op: ${nodeOp})
 BEGIN_SINGLE_CORE
-    ${data_in_type.typeName} ref_${data_out}_${data_in} = ${data_in};
-    ${data_out_type.typeName} ref_${data_out}_${data_out} = ${data_out};
+    ${data_in_type.type_name} ref_${data_out}_${data_in} = ${data_in};
+    ${data_out_type.type_name} ref_${data_out}_${data_out} = ${data_out};
 
     for (uint32_t n=0; n<${batch_size}; ++n) {
         ConvTranspose1d_fp32(

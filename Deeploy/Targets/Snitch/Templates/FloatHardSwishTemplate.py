@@ -2,8 +2,6 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from typing import Dict, List, Tuple
-
 import numpy as np
 
 from Deeploy.DeeployTypes import NetworkContext, NodeTemplate, OperatorRepresentation
@@ -11,20 +9,20 @@ from Deeploy.DeeployTypes import NetworkContext, NodeTemplate, OperatorRepresent
 
 class FloatHardSwishTemplate(NodeTemplate):
 
-    def __init__(self, templateStr):
-        super().__init__(templateStr)
+    def __init__(self, template_str):
+        super().__init__(template_str)
 
-    def alignToContext(self, ctxt: NetworkContext,
-                       operatorRepresentation: OperatorRepresentation) -> Tuple[NetworkContext, Dict, List[str]]:
+    def align_to_context(self, ctxt: NetworkContext,
+                         op_repr: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
 
-        data_in = ctxt.lookup(operatorRepresentation["data_in"])
-        operatorRepresentation["size"] = int(np.prod(data_in.shape))
+        data_in = ctxt.lookup(op_repr["data_in"])
+        op_repr["size"] = int(np.prod(data_in.shape))
 
-        return ctxt, operatorRepresentation, []
+        return ctxt, op_repr, []
 
 
-FloatHardSwishTemplateStr = r"""
+float_hard_swish_template_str = r"""
 HardSwish_fp32(${data_in}, ${data_out}, ${size});
 """
 
-referenceTemplate = FloatHardSwishTemplate(FloatHardSwishTemplateStr)
+reference_template = FloatHardSwishTemplate(float_hard_swish_template_str)

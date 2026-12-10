@@ -4,7 +4,7 @@
 """Runtime-sequence pass that configures shim DMA for L3 ↔ L1 transfers.
 
 Given an :class:`MLIRExecutionBlock` whose device-phase passes have already
-populated ``fifoMap``, ``numElements``, and ``runtimeSequenceArgs``, this
+populated ``fifo_map``, ``num_elements``, and ``runtime_sequence_args``, this
 pass emits ``aiex_d.dma_configure_task_for`` / ``dma_start_task`` /
 ``dma_await_task`` / ``dma_free_task`` operations directly into the current
 ``@aiex_d.runtime_sequence`` insertion point.
@@ -16,7 +16,7 @@ tensor.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Tuple
+from typing import TYPE_CHECKING
 
 import aie.ir as ir
 from aie.dialects import aie as aie_d
@@ -33,59 +33,59 @@ class MLIRRuntimeSequencePass(MLIRCodeTransformationPass):
 
     Parameters
     ----------
-    inputTensorKeys : list of str
-        Keys in ``operatorRepresentation`` that name input tensors.
-    outputTensorKeys : list of str
+    input_tensor_keys : list of str
+        Keys in ``op_repr`` that name input tensors.
+    output_tensor_keys : list of str
         Keys that name output tensors.
     """
 
-    def __init__(self, inputTensorKeys: list, outputTensorKeys: list) -> None:
-        self.inputTensorKeys = inputTensorKeys
-        self.outputTensorKeys = outputTensorKeys
+    def __init__(self, input_tensor_keys: list, output_tensor_keys: list) -> None:
+        self.input_tensor_keys = input_tensor_keys
+        self.output_tensor_keys = output_tensor_keys
 
-    def apply(self, ctxt: NetworkContext, mlirBlock: MLIRExecutionBlock,
-              name: str) -> Tuple[NetworkContext, MLIRExecutionBlock]:
-        numElements = mlirBlock.numElements
-        seqArgs = mlirBlock.runtimeSequenceArgs
+    def apply(self, ctxt: NetworkContext, mlir_block: MLIRExecutionBlock,
+              name: str) -> tuple[NetworkContext, MLIRExecutionBlock]:
+        num_elements = mlir_block.num_elements
+        seq_args = mlir_block.runtime_sequence_args
 
         dims = [
             aie_d.bd_dim_layout(size = 1, stride = 0),
             aie_d.bd_dim_layout(size = 1, stride = 0),
             aie_d.bd_dim_layout(size = 1, stride = 0),
-            aie_d.bd_dim_layout(size = numElements, stride = 1),
+            aie_d.bd_dim_layout(size = num_elements, stride = 1),
         ]
 
         # Build ordered list of (fifoName, seqArg, isOutput)
         transfers = []
-        allKeys = self.inputTensorKeys + self.outputTensorKeys
-        for idx, key in enumerate(allKeys):
-            fifoName = mlirBlock.fifoMap[key]
-            isOutput = key in self.outputTensorKeys
-            transfers.append((fifoName, seqArgs[idx], isOutput))
+        all_keys = self.input_tensor_keys + self.output_tensor_keys
+        for idx, key in enumerate(all_keys):
+            fifo_name = mlir_block.fifo_map[key]
+            is_output = key in self.output_tensor_keys
+            transfers.append((fifo_name, seq_args[idx], is_output))
 
-        inputTasks = []
-        outputTasks = []
+        input_tasks = []
+        output_tasks = []
 
-        for fifoName, seqArg, isOutput in transfers:
-            if isOutput:
-                task = aiex_d.dma_configure_task_for(fifoName, issue_token = True)
+        for fifo_name, seq_arg, is_output in transfers:
+            if is_output:
+                task = aiex_d.dma_configure_task_for(fifo_name, issue_token = True)
             else:
-                task = aiex_d.dma_configure_task_for(fifoName)
+                task = aiex_d.dma_configure_task_for(fifo_name)
             block = task.body.blocks.append()
             with ir.InsertionPoint(block):
-                aie_d.dma_bd(seqArg, offset = 0, len = numElements, dimensions = dims, burst_length = 0)
+                aie_d.dma_bd(seq_arg, offset = 0, len = num_elements, dimensions = dims, burst_length = 0)
                 aie_d.end()
             aiex_d.dma_start_task(task)
 
-            if isOutput:
-                outputTasks.append(task)
+            if is_output:
+                output_tasks.append(task)
             else:
-                inputTasks.append(task)
+                input_tasks.append(task)
 
         # Await output tasks, then free input tasks
-        for task in outputTasks:
+        for task in output_tasks:
             aiex_d.dma_await_task(task)
-        for task in inputTasks + outputTasks:
+        for task in input_tasks + output_tasks:
             aiex_d.dma_free_task(task)
 
-        return ctxt, mlirBlock
+        return ctxt, mlir_block

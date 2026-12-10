@@ -8,7 +8,7 @@ import os
 import re
 import shutil
 import subprocess
-from typing import Literal, Tuple
+from typing import Literal
 
 import coloredlogs
 
@@ -18,12 +18,12 @@ from Deeploy.Logging import DETAILED_FILE_LOG_FORMAT, FAILURE_MARK, SUCCESS_MARK
 
 
 # Source: https://stackoverflow.com/a/38662876
-def escapeAnsi(line):
+def escape_ansi(line):
     ansi_escape = re.compile(r'(?:\x1B[@-_]|[\x80-\x9F])[0-?]*[ -/]*[@-~]')
     return ansi_escape.sub('', line)
 
 
-def getPaths(path_test: str, gendir_name: str) -> Tuple[str, str]:
+def get_paths(path_test: str, gendir_name: str) -> tuple[str, str]:
 
     dir_test = os.path.normpath(path_test)
     dir_abs = os.path.abspath(dir_test)
@@ -31,17 +31,17 @@ def getPaths(path_test: str, gendir_name: str) -> Tuple[str, str]:
     # Check if path is inside in some child folder of the script location
 
     # Get the absolute path of the script location
-    scriptPath = os.path.realpath(__file__)
+    script_path = os.path.realpath(__file__)
 
     # Get absolute path path to folder of the script location parent directory
-    scriptDir = os.path.dirname(os.path.dirname(scriptPath))
+    script_dir = os.path.dirname(os.path.dirname(script_path))
 
     # Check if the path is inside the script location
-    if scriptDir in dir_abs:
-        dir_gen = os.path.join(scriptDir, gendir_name, dir_test)
+    if script_dir in dir_abs:
+        dir_gen = os.path.join(script_dir, gendir_name, dir_test)
         dir_gen = os.path.normpath(dir_gen)
     else:
-        dir_gen = os.path.join(scriptDir, gendir_name, test_name)
+        dir_gen = os.path.join(script_dir, gendir_name, test_name)
         dir_gen = os.path.normpath(dir_gen)
 
         print(f"Path is not inside the script location. Using gendir path {dir_gen}")
@@ -173,7 +173,7 @@ class TestRunnerArgumentParser(argparse.ArgumentParser):
                           help = 'Skip network simulation\n')
         self.add_argument('--profileUntiled',
                           '--profile-untiled',
-                          dest = 'profileUntiled',
+                          dest = 'profile_untiled',
                           action = 'store_true',
                           default = False,
                           help = 'Enable untiled profiling (Siracusa only)\n')
@@ -249,7 +249,7 @@ class TestRunnerArgumentParser(argparse.ArgumentParser):
                         """)
             self.add_argument('--searchStrategy',
                               metavar = 'searchStrategy',
-                              dest = 'searchStrategy',
+                              dest = 'search_strategy',
                               type = str,
                               default = "random-max",
                               help = """Choose the search strategy for the CP solver:
@@ -277,7 +277,7 @@ class TestRunnerArgumentParser(argparse.ArgumentParser):
             command += " -" + "v" * self.args.verbose
         if self.args.debug:
             command += " --debug"
-        if hasattr(self.args, 'profileUntiled') and self.args.profileUntiled:
+        if hasattr(self.args, 'profile_untiled') and self.args.profile_untiled:
             command += " --profileUntiled"
         if self.args.input_type_map:
             command += " --input-type-map " + " ".join(self.args.input_type_map)
@@ -303,8 +303,8 @@ class TestRunnerArgumentParser(argparse.ArgumentParser):
                 command += f" --memAllocStrategy={self.args.memAllocStrategy}"
             if self.args.plotMemAlloc:
                 command += f" --plotMemAlloc"
-            if self.args.searchStrategy:
-                command += f" --searchStrategy={self.args.searchStrategy}"
+            if self.args.search_strategy:
+                command += f" --searchStrategy={self.args.search_strategy}"
 
         return command
 
@@ -350,7 +350,7 @@ class TestRunner():
         self._dir_toolchain = os.path.normpath(self._args.toolchain_install_dir)
         self._dir_gvsoc = os.path.normpath(self._args.gvsoc_install_dir)
         self._dir_build = f"{self._dir_gen_root}/build"
-        self._dir_gen, self._dir_test, self._name_test = getPaths(self._args.dir, self._dir_gen_root)
+        self._dir_gen, self._dir_test, self._name_test = get_paths(self._args.dir, self._dir_gen_root)
 
         if "CMAKE" not in os.environ:
             if self._args.verbose >= 1:
@@ -466,8 +466,8 @@ class TestRunner():
                                    shell = True,
                                    encoding = 'utf-8')
 
-        fileHandle = open(out_file, 'a', encoding = 'utf-8')
-        fileHandle.write(
+        file_handle = open(out_file, 'a', encoding = 'utf-8')
+        file_handle.write(
             f"################## Testing {self._dir_test} on {self._platform} Platform ##################\n")
 
         result = ""
@@ -478,10 +478,10 @@ class TestRunner():
             if output:
                 print(output.strip())
                 result += output
-                fileHandle.write(f"{escapeAnsi(output)}")
+                file_handle.write(f"{escape_ansi(output)}")
 
-        fileHandle.write("")
-        fileHandle.close()
+        file_handle.write("")
+        file_handle.close()
 
         if "Errors: 0 out of " not in result:
             log.error(f"{FAILURE_MARK} Found errors in {self._dir_test}")

@@ -2,8 +2,6 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from typing import Dict, List, Tuple
-
 from Deeploy.DeeployTypes import NetworkContext, NodeTemplate, OperatorRepresentation
 from Deeploy.Targets.Generic.Templates.PadTemplate import _Pad2DTemplate
 
@@ -26,7 +24,7 @@ class _TiledPad2DTemplate(NodeTemplate):
     Only the W begin pad (``pad_x``) is passed; the W end pad is implied by ``dim_im_out_y - dim_im_in_y - pad_x``
     and is filled by the initial fill, so asymmetric W padding needs no extra handling.
 
-    Untiled, ``alignToContext`` sets ``pad_y_top = pad_y_bottom = pad_y``. With ``alignValue`` (integer kernels)
+    Untiled, ``align_to_context`` sets ``pad_y_top = pad_y_bottom = pad_y``. With ``align_value`` (integer kernels)
     it also aligns ``value`` to the input signedness like the Generic integer Pad template.
 
     The number of copied rows is ``dim_im_out_x - pad_y_top - pad_y_bottom`` and not ``dim_im_in_x``: the tiler
@@ -35,26 +33,26 @@ class _TiledPad2DTemplate(NodeTemplate):
     channels / batches).
     """
 
-    def __init__(self, templateStr: str, alignValue: bool):
-        super().__init__(templateStr)
-        self.alignValue = alignValue
+    def __init__(self, template_str: str, align_value: bool):
+        super().__init__(template_str)
+        self.align_value = align_value
 
-    def alignToContext(self, ctxt: NetworkContext,
-                       operatorRepresentation: OperatorRepresentation) -> Tuple[NetworkContext, Dict, List[str]]:
-        nameList: List[str] = []
-        if self.alignValue:
-            ctxt, operatorRepresentation, nameList = _Pad2DTemplate.alignToContext(self, ctxt, operatorRepresentation)
-        operatorRepresentation['pad_y_top'] = operatorRepresentation['pad_y']
-        operatorRepresentation['pad_y_bottom'] = operatorRepresentation['pad_y']
-        return ctxt, operatorRepresentation, nameList
+    def align_to_context(self, ctxt: NetworkContext,
+                         op_repr: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
+        name_list: list[str] = []
+        if self.align_value:
+            ctxt, op_repr, name_list = _Pad2DTemplate.align_to_context(self, ctxt, op_repr)
+        op_repr['pad_y_top'] = op_repr['pad_y']
+        op_repr['pad_y_bottom'] = op_repr['pad_y']
+        return ctxt, op_repr, name_list
 
 
-_fillTemplates = {
+_fill_templates = {
     # memset only replicates the low byte, which is exact for 8-bit types and for a zero value.
     "int":
         """\
-    % if data_out_type.referencedType.typeWidth == 8 or value == 0:
-    memset(${data_out}, ${value}, pad_out_size * sizeof(${data_out_type.referencedType.typeName}));
+    % if data_out_type.referenced_type.type_width == 8 or value == 0:
+    memset(${data_out}, ${value}, pad_out_size * sizeof(${data_out_type.referenced_type.type_name}));
     % else:
     for (uint32_t i = 0; i < pad_out_size; i++) {
         ${data_out}[i] = ${value};
@@ -69,7 +67,7 @@ _fillTemplates = {
 """,
 }
 
-_bodyTemplate = """
+_body_template = """
 // 2D Pad (Name: ${nodeName}, Op: ${nodeOp})
 BEGIN_SINGLE_CORE
     const uint32_t pad_batch = ${batch};
@@ -97,7 +95,7 @@ FILL_PLACEHOLDER
             uint32_t pad_offset_out = pad_nc * pad_plane_out + pad_top * pad_w_out + pad_left;
             for (uint32_t h = 0; h < pad_rows; h++) {
                 memcpy(${data_out} + pad_offset_out, ${data_in} + pad_offset_in,
-                       pad_w_in * sizeof(${data_out_type.referencedType.typeName}));
+                       pad_w_in * sizeof(${data_out_type.referenced_type.type_name}));
                 pad_offset_out += pad_w_out;
                 pad_offset_in += pad_w_in;
             }
@@ -112,7 +110,7 @@ FILL_PLACEHOLDER
         uint32_t pad_offset_out = (n * pad_h_out + pad_top) * pad_row_out + pad_left * pad_ch;
         for (uint32_t h = 0; h < pad_rows; h++) {
             memcpy(${data_out} + pad_offset_out, ${data_in} + pad_offset_in,
-                   pad_row_in * sizeof(${data_out_type.referencedType.typeName}));
+                   pad_row_in * sizeof(${data_out_type.referenced_type.type_name}));
             pad_offset_out += pad_row_out;
             pad_offset_in += pad_row_in;
         }
@@ -121,7 +119,7 @@ FILL_PLACEHOLDER
 END_SINGLE_CORE
 """
 
-referenceInt2DTemplate = _TiledPad2DTemplate(_bodyTemplate.replace("FILL_PLACEHOLDER\n", _fillTemplates["int"]),
-                                             alignValue = True)
-referenceFloat2DTemplate = _TiledPad2DTemplate(_bodyTemplate.replace("FILL_PLACEHOLDER\n", _fillTemplates["float"]),
-                                               alignValue = False)
+reference_int2d_template = _TiledPad2DTemplate(_body_template.replace("FILL_PLACEHOLDER\n", _fill_templates["int"]),
+                                               align_value = True)
+reference_float2d_template = _TiledPad2DTemplate(_body_template.replace("FILL_PLACEHOLDER\n", _fill_templates["float"]),
+                                                 align_value = False)

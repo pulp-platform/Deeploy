@@ -11,52 +11,52 @@ from Deeploy.Targets.Generic.TileConstraints.NOPTileConstraint import NOPTileCon
 from Deeploy.Targets.Generic.TileConstraints.TransposeTileConstraint import TransposeTileConstraint
 from Deeploy.Targets.PULPOpen.TileConstraints.GatherTileConstraint import GatherTileConstraint
 from Deeploy.Targets.PULPOpen.TileConstraints.MatMulTileConstraint import MatMulTileConstraint
-from Deeploy.Targets.Snitch.Bindings import SnitchAddBindings, SnitchConcatBindings, SnitchDivBindings, \
-    SnitchGatherBindings, SnitchGemmBindings, SnitchHardSwishBindings, SnitchiNoNormBindings, SnitchiSoftmaxBindings, \
-    SnitchMatMulBindings, SnitchMulBindings, SnitchReshapeBindings, SnitchRMSNormBindings, SnitchRQAddBindings, \
-    SnitchRqGemmBindings, SnitchTransposeBindings
+from Deeploy.Targets.Snitch.Bindings import snitch_add_bindings, snitch_concat_bindings, snitch_div_bindings, \
+    snitch_gather_bindings, snitch_gemm_bindings, snitch_hard_swish_bindings, snitch_i_no_norm_bindings, \
+    snitch_i_softmax_bindings, snitch_mat_mul_bindings, snitch_mul_bindings, snitch_reshape_bindings, \
+    snitch_rms_norm_bindings, snitch_rq_add_bindings, snitch_rq_gemm_bindings, snitch_transpose_bindings
 from Deeploy.Targets.Snitch.TileConstraints import iNoNormTileConstraint, iSoftmaxTileConstraint
 from Deeploy.Targets.Snitch.TileConstraints.GemmTileConstraint import GemmTileConstraint
 from Deeploy.Targets.Snitch.TileConstraints.RqGemmTileConstraint import RqGemmTileConstraint
-from Deeploy.TilingExtension.TilerExtension import TilingReadyNodeBindings
+from Deeploy.TilingExtension.TilerExtension import tiling_ready_node_bindings
 
-SnitchiSoftmaxTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = SnitchiSoftmaxBindings,
-                                                            tileConstraint = iSoftmaxTileConstraint())
-SnitchiNoNormTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = SnitchiNoNormBindings,
-                                                           tileConstraint = iNoNormTileConstraint())
-SnitchRQAddTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = SnitchRQAddBindings,
-                                                         tileConstraint = AddTileConstraint())
-SnitchGemmTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = SnitchGemmBindings,
-                                                        tileConstraint = GemmTileConstraint())
-SnitchRqGemmTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = SnitchRqGemmBindings,
-                                                          tileConstraint = RqGemmTileConstraint())
+snitch_i_softmax_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = snitch_i_softmax_bindings,
+                                                                    tile_constraint = iSoftmaxTileConstraint())
+snitch_i_no_norm_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = snitch_i_no_norm_bindings,
+                                                                    tile_constraint = iNoNormTileConstraint())
+snitch_rq_add_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = snitch_rq_add_bindings,
+                                                                 tile_constraint = AddTileConstraint())
+snitch_gemm_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = snitch_gemm_bindings,
+                                                               tile_constraint = GemmTileConstraint())
+snitch_rq_gemm_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = snitch_rq_gemm_bindings,
+                                                                  tile_constraint = RqGemmTileConstraint())
 
-SnitchAddTileReadyBindings = TilingReadyNodeBindings(nodeBindings = SnitchAddBindings,
-                                                     tileConstraint = AddTileConstraint())
+snitch_add_tile_ready_bindings = tiling_ready_node_bindings(node_bindings = snitch_add_bindings,
+                                                            tile_constraint = AddTileConstraint())
 
-SnitchRMSNormTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = SnitchRMSNormBindings,
-                                                           tileConstraint = iRMSNormTileConstraint())
+snitch_rms_norm_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = snitch_rms_norm_bindings,
+                                                                   tile_constraint = iRMSNormTileConstraint())
 
-SnitchHardSwishTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = SnitchHardSwishBindings,
-                                                             tileConstraint = iHardswishTileConstraint())
+snitch_hard_swish_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = snitch_hard_swish_bindings,
+                                                                     tile_constraint = iHardswishTileConstraint())
 
-SnitchDivTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = SnitchDivBindings,
-                                                       tileConstraint = MulTileConstraint())
+snitch_div_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = snitch_div_bindings,
+                                                              tile_constraint = MulTileConstraint())
 
-SnitchMulTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = SnitchMulBindings,
-                                                       tileConstraint = MulTileConstraint())
+snitch_mul_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = snitch_mul_bindings,
+                                                              tile_constraint = MulTileConstraint())
 
-SnitchMatMulTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = SnitchMatMulBindings,
-                                                          tileConstraint = MatMulTileConstraint())
+snitch_mat_mul_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = snitch_mat_mul_bindings,
+                                                                  tile_constraint = MatMulTileConstraint())
 
-SnitchConcatTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = SnitchConcatBindings,
-                                                          tileConstraint = ConcatTileConstraint())
+snitch_concat_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = snitch_concat_bindings,
+                                                                 tile_constraint = ConcatTileConstraint())
 
-SnitchTransposeTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = SnitchTransposeBindings,
-                                                             tileConstraint = TransposeTileConstraint())
+snitch_transpose_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = snitch_transpose_bindings,
+                                                                    tile_constraint = TransposeTileConstraint())
 
-SnitchReshapeTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = SnitchReshapeBindings,
-                                                           tileConstraint = NOPTileConstraint())
+snitch_reshape_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = snitch_reshape_bindings,
+                                                                  tile_constraint = NOPTileConstraint())
 
-SnitchGatherTilingReadyBindings = TilingReadyNodeBindings(nodeBindings = SnitchGatherBindings,
-                                                          tileConstraint = GatherTileConstraint())
+snitch_gather_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = snitch_gather_bindings,
+                                                                 tile_constraint = GatherTileConstraint())

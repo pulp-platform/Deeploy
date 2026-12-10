@@ -3,7 +3,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
 import types
-from typing import Dict, List
 
 import mako.codegen as codegen
 from mako.lexer import Lexer
@@ -39,10 +38,10 @@ class IntrospectiveCodeTransformationMixIn():
     context or user input, such as in neural network frameworks or domain-specific languages.
     """
 
-    parseTreeDict: Dict[int, TemplateNode] = {}
+    parse_tree_dict: dict[int, TemplateNode] = {}
 
     @staticmethod
-    def _generateParseTree(template: Template) -> TemplateNode:
+    def _generate_parse_tree(template: Template) -> TemplateNode:
         """Generate the parse tree for the given template.
 
         Parameters
@@ -58,7 +57,7 @@ class IntrospectiveCodeTransformationMixIn():
         return Lexer(template._source).parse()
 
     @staticmethod
-    def _reconstructCode(template: Template, node: TemplateNode) -> Template:
+    def _reconstruct_code(template: Template, node: TemplateNode) -> Template:
         """Reconstruct the template from the parse tree.
 
         Parameters
@@ -100,14 +99,14 @@ class IntrospectiveCodeTransformationMixIn():
         return template
 
     @staticmethod
-    def _indexPointer(parseTree: TemplateNode, ptrName: str, index: str) -> TemplateNode:
+    def _index_pointer(parse_tree: TemplateNode, ptr_name: str, index: str) -> TemplateNode:
         """Index a pointer in the parse tree.
 
         Parameters
         ----------
-        parseTree : TemplateNode
+        parse_tree : TemplateNode
             The parse tree to modify.
-        ptrName : str
+        ptr_name : str
             The name of the pointer to index.
         index : str
             The index to use.
@@ -117,20 +116,22 @@ class IntrospectiveCodeTransformationMixIn():
         TemplateNode
             The modified parse tree.
         """
-        indexes = [i for i, node in enumerate(parseTree.nodes) if isinstance(node, Expression) and node.text == ptrName]
+        indexes = [
+            i for i, node in enumerate(parse_tree.nodes) if isinstance(node, Expression) and node.text == ptr_name
+        ]
 
         for offset, idx in enumerate(indexes):
-            bracketOpen = Text("[", source = "[", lineno = 0, pos = 0, filename = None)
-            indexExpr = Expression(index, '', source = index, lineno = 0, pos = 0, filename = None)
-            bracketClose = Text("]", source = "]", lineno = 0, pos = 0, filename = None)
-            parseTree.nodes.insert(idx + 3 * offset + 1, bracketOpen)
-            parseTree.nodes.insert(idx + 3 * offset + 2, indexExpr)
-            parseTree.nodes.insert(idx + 3 * offset + 3, bracketClose)
+            bracket_open = Text("[", source = "[", lineno = 0, pos = 0, filename = None)
+            index_expr = Expression(index, '', source = index, lineno = 0, pos = 0, filename = None)
+            bracket_close = Text("]", source = "]", lineno = 0, pos = 0, filename = None)
+            parse_tree.nodes.insert(idx + 3 * offset + 1, bracket_open)
+            parse_tree.nodes.insert(idx + 3 * offset + 2, index_expr)
+            parse_tree.nodes.insert(idx + 3 * offset + 3, bracket_close)
 
-        return parseTree
+        return parse_tree
 
     @staticmethod
-    def indexVars(template: Template, varNames: List[str], index: str) -> None:
+    def index_vars(template: Template, var_names: list[str], index: str) -> None:
         """Index the specified variables in the given template.
 
         Modifies the template in place by indexing the specified variable names.
@@ -139,27 +140,27 @@ class IntrospectiveCodeTransformationMixIn():
         ----------
         template : Template
             The template to modify.
-        varNames : List[str]
+        var_names : List[str]
             The variable names to index.
         index : str
             The index to use.
         """
-        if len(varNames) == 0:
+        if len(var_names) == 0:
             return
-        parseTree = IntrospectiveCodeTransformationMixIn._generateParseTree(template)
-        for name in varNames:
-            parseTree = IntrospectiveCodeTransformationMixIn._indexPointer(parseTree, name, index)
-        IntrospectiveCodeTransformationMixIn._reconstructCode(template, parseTree)
+        parse_tree = IntrospectiveCodeTransformationMixIn._generate_parse_tree(template)
+        for name in var_names:
+            parse_tree = IntrospectiveCodeTransformationMixIn._index_pointer(parse_tree, name, index)
+        IntrospectiveCodeTransformationMixIn._reconstruct_code(template, parse_tree)
 
     @staticmethod
-    def _dereferencePointer(parseTree: TemplateNode, ptrName: str) -> TemplateNode:
+    def _dereference_pointer(parse_tree: TemplateNode, ptr_name: str) -> TemplateNode:
         """Dereference a pointer in the parse tree.
 
         Parameters
         ----------
-        parseTree : TemplateNode
+        parse_tree : TemplateNode
             The parse tree to modify.
-        ptrName : str
+        ptr_name : str
             The name of the pointer to dereference.
 
         Returns
@@ -167,51 +168,53 @@ class IntrospectiveCodeTransformationMixIn():
         TemplateNode
             The modified parse tree with dereferenced pointers.
         """
-        indexes = [i for i, node in enumerate(parseTree.nodes) if isinstance(node, Expression) and node.text == ptrName]
+        indexes = [
+            i for i, node in enumerate(parse_tree.nodes) if isinstance(node, Expression) and node.text == ptr_name
+        ]
 
         for offset, idx in enumerate(indexes):
             text = Text("*", source = "*", lineno = 0, pos = 0, filename = None)
-            parseTree.nodes.insert(idx + offset, text)
+            parse_tree.nodes.insert(idx + offset, text)
 
-        return parseTree
+        return parse_tree
 
     @staticmethod
-    def dereferenceVars(template: Template, varNames: List[str]) -> None:
+    def dereference_vars(template: Template, var_names: list[str]) -> None:
         """Dereference the specified variables in the given template.
 
         This function modifies the provided template in place by dereferencing
-        the variables listed in `varNames`. The template is modified in place.
+        the variables listed in `var_names`. The template is modified in place.
 
         Parameters
         ----------
         template : Template
             The template object to be modified.
-        varNames : list of str
+        var_names : list of str
             List of variable names to dereference within the template.
         """
-        if len(varNames) == 0:
+        if len(var_names) == 0:
             return
-        parseTree = IntrospectiveCodeTransformationMixIn._generateParseTree(template)
-        for name in varNames:
-            parseTree = IntrospectiveCodeTransformationMixIn._dereferencePointer(parseTree, name)
-        IntrospectiveCodeTransformationMixIn._reconstructCode(template, parseTree)
+        parse_tree = IntrospectiveCodeTransformationMixIn._generate_parse_tree(template)
+        for name in var_names:
+            parse_tree = IntrospectiveCodeTransformationMixIn._dereference_pointer(parse_tree, name)
+        IntrospectiveCodeTransformationMixIn._reconstruct_code(template, parse_tree)
 
-    def extractDynamicReferences(self,
-                                 ctxt: NetworkContext,
-                                 executionBlock: ExecutionBlock = None,
-                                 unrollStructs = False,
-                                 includeGlobalReferences = False):
+    def extract_dynamic_references(self,
+                                   ctxt: NetworkContext,
+                                   execution_block: ExecutionBlock = None,
+                                   unroll_structs = False,
+                                   include_global_references = False):
         """Extract all dynamic references from the given execution block.
 
         Parameters
         ----------
         ctxt : NetworkContext
             The network context.
-        executionBlock : ExecutionBlock, optional
+        execution_block : ExecutionBlock, optional
             The execution block.
-        unrollStructs : bool, optional
+        unroll_structs : bool, optional
             Whether to unroll structs.
-        includeGlobalReferences : bool, optional
+        include_global_references : bool, optional
             Whether to include global references.
 
         Returns
@@ -220,28 +223,29 @@ class IntrospectiveCodeTransformationMixIn():
             A list of dynamic references.
         """
 
-        makoDynamicReferences = []
-        for codeSnippet in executionBlock.codeSnippets:
-            template, operatorRepresentation = codeSnippet.template, codeSnippet.operatorRepresentation
+        mako_dynamic_references = []
+        for code_snippet in execution_block.code_snippets:
+            template, op_repr = code_snippet.template, code_snippet.op_repr
 
-            newRefs = self._extractDynamicExpressions(ctxt, operatorRepresentation, template.template, unrollStructs,
-                                                      includeGlobalReferences)
+            new_refs = self._extract_dynamic_expressions(ctxt, op_repr, template.template, unroll_structs,
+                                                         include_global_references)
 
-            makoDynamicReferences += newRefs
+            mako_dynamic_references += new_refs
 
-        ret = IntrospectiveCodeTransformationMixIn._fixCtxtOrdering(ctxt, list(dict.fromkeys(makoDynamicReferences)))
+        ret = IntrospectiveCodeTransformationMixIn._fix_ctxt_ordering(ctxt,
+                                                                      list(dict.fromkeys(mako_dynamic_references)))
 
         return ret
 
     @staticmethod
-    def _fixCtxtOrdering(ctxt: NetworkContext, nameList: List[str]) -> List[str]:
+    def _fix_ctxt_ordering(ctxt: NetworkContext, name_list: list[str]) -> list[str]:
         """Fix the ordering of context names based on their appearance in the context.
 
         Parameters
         ----------
         ctxt : NetworkContext
             The network context.
-        nameList : List[str]
+        name_list : List[str]
             The list of context names to order.
 
         Returns
@@ -249,30 +253,30 @@ class IntrospectiveCodeTransformationMixIn():
         List[str]
             The ordered list of context names.
         """
-        orderList = [*ctxt.globalObjects.keys(), *ctxt.localObjects.keys()]
-        _nameList = sorted(nameList.copy(), key = lambda key: orderList.index(key))
+        order_list = [*ctxt.global_objects.keys(), *ctxt.local_objects.keys()]
+        _name_list = sorted(name_list.copy(), key = lambda key: order_list.index(key))
 
-        return _nameList
+        return _name_list
 
-    def _extractDynamicExpressions(self,
-                                   ctxt: NetworkContext,
-                                   operatorRepresentation: OperatorRepresentation,
-                                   template: Template,
-                                   unrollStructs = False,
-                                   includeGlobalReferences = False):
+    def _extract_dynamic_expressions(self,
+                                     ctxt: NetworkContext,
+                                     op_repr: OperatorRepresentation,
+                                     template: Template,
+                                     unroll_structs = False,
+                                     include_global_references = False):
         """Extract dynamic expressions from the given template.
 
         Parameters
         ----------
         ctxt : NetworkContext
             The network context.
-        operatorRepresentation : OperatorRepresentation
+        op_repr : OperatorRepresentation
             The operator representation mapping expressions to their representations.
         template : Template
             The template to extract expressions from.
-        unrollStructs : bool, optional
+        unroll_structs : bool, optional
             Whether to recursively unroll struct references. Defaults to False.
-        includeGlobalReferences : bool, optional
+        include_global_references : bool, optional
             Whether to include global references in the result. Defaults to False.
 
         Returns
@@ -280,26 +284,24 @@ class IntrospectiveCodeTransformationMixIn():
         List[str]
             A list of dynamic expressions, including local (and optionally global) references.
         """
-        codeHash = hash(template._source)
+        code_hash = hash(template._source)
 
-        if codeHash in self.parseTreeDict.keys():
-            makoParseTree = self.parseTreeDict[codeHash]
+        if code_hash in self.parse_tree_dict.keys():
+            mako_parse_tree = self.parse_tree_dict[code_hash]
         else:
             # Parse the user-provided template
-            makoParseTree = IntrospectiveCodeTransformationMixIn._generateParseTree(template)
-            self.parseTreeDict[codeHash] = makoParseTree
+            mako_parse_tree = IntrospectiveCodeTransformationMixIn._generate_parse_tree(template)
+            self.parse_tree_dict[code_hash] = mako_parse_tree
 
         # Filter parsing tree for expressions
-        makoExpressions = [node.text for node in makoParseTree.nodes if isinstance(node, Expression)]
+        mako_expressions = [node.text for node in mako_parse_tree.nodes if isinstance(node, Expression)]
 
         # Filter represented expressions
-        representedExpressions = [
-            operatorRepresentation[expr] for expr in makoExpressions if expr in operatorRepresentation
-        ]
+        represented_expressions = [op_repr[expr] for expr in mako_expressions if expr in op_repr]
 
         # Add in mako expressions that are accessed through pageargs
         # Required for unknown number of data dimensions
-        for expr in makoExpressions:
+        for expr in mako_expressions:
             if expr.startswith("pageargs["):
                 # Extract key inside pageargs[]
                 key = expr[len("pageargs["):-1]
@@ -307,49 +309,49 @@ class IntrospectiveCodeTransformationMixIn():
                     "\""), f"pageargs key must begin with a string literal, got: {key}"
 
                 # Extract initial string literal (between first 2 " or ' characters)
-                quoteChar = key[0]
-                endIdx = key.find(quoteChar, 1)
-                key = key[1:endIdx]
+                quote_char = key[0]
+                end_idx = key.find(quote_char, 1)
+                key = key[1:end_idx]
 
-                assert endIdx != -1, f"pageargs key missing closing quote: {expr}"
+                assert end_idx != -1, f"pageargs key missing closing quote: {expr}"
 
                 # Search for all expressions that begin with the given key
-                for exprKey in operatorRepresentation.keys():
-                    if exprKey.startswith(key):
-                        representedExpressions.append(operatorRepresentation[exprKey])
+                for expr_key in op_repr.keys():
+                    if expr_key.startswith(key):
+                        represented_expressions.append(op_repr[expr_key])
 
         # Filter buffers from expressions
-        references = [expr for expr in representedExpressions if ctxt.is_buffer(expr)]
+        references = [expr for expr in represented_expressions if ctxt.is_buffer(expr)]
 
-        if unrollStructs:
+        if unroll_structs:
 
-            def _unrollStructReferences(val: Struct) -> List[str]:
+            def _unroll_struct_references(val: Struct) -> list[str]:
                 assert isinstance(val, Struct)
                 # Recursively unroll struct references
-                structReferences = []
+                struct_references = []
                 for field in val.value.values():
                     if isinstance(field, Struct):
-                        structReferences += _unrollStructReferences(field)
-                    elif isinstance(field, Pointer) and field.referenceName != _NULL:
-                        structReferences.append(field.referenceName)
-                return structReferences
+                        struct_references += _unroll_struct_references(field)
+                    elif isinstance(field, Pointer) and field.reference_name != _NULL:
+                        struct_references.append(field.reference_name)
+                return struct_references
 
             # Unroll local struct references
             for ref in references:
-                if hasattr(ctxt.lookup(ref), "structDict"):
-                    references += _unrollStructReferences(ctxt.lookup(ref).structDict)
+                if hasattr(ctxt.lookup(ref), "struct_dict"):
+                    references += _unroll_struct_references(ctxt.lookup(ref).struct_dict)
 
         # Filter expressions for local variables contained in operatorRepresentation
-        localReferences = [ref for ref in references if ctxt.is_local(ref)]
+        local_references = [ref for ref in references if ctxt.is_local(ref)]
 
         # Filter expressions for global variables contained in operatorRepresentation
-        globalReferences = [ref for ref in references if ctxt.is_global(ref)]
+        global_references = [ref for ref in references if ctxt.is_global(ref)]
 
         # Filter for dynamically allocated tensors
-        dynamicLocalReferences = [ref for ref in localReferences if ctxt.lookup(ref)._deploy]
-        dynamicGlobalReferences = [ref for ref in globalReferences if isinstance(ctxt.lookup(ref), VariableBuffer)]
+        dynamic_local_references = [ref for ref in local_references if ctxt.lookup(ref)._deploy]
+        dynamic_global_references = [ref for ref in global_references if isinstance(ctxt.lookup(ref), VariableBuffer)]
 
-        if includeGlobalReferences:
-            return dynamicLocalReferences + dynamicGlobalReferences
+        if include_global_references:
+            return dynamic_local_references + dynamic_global_references
         else:
-            return dynamicLocalReferences
+            return dynamic_local_references

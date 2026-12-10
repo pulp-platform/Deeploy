@@ -2,30 +2,28 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from typing import Dict, Optional, Tuple, Type, Union
-
-from Deeploy.AbstractDataTypes import Immediate, Pointer, PointerClass, Struct, StructClass, VoidType
+from Deeploy.AbstractDataTypes import Immediate, Pointer, Struct, VoidType, pointer_class, struct_class
 from Deeploy.CommonExtensions.CodeTransformationPasses.IntrospectiveCodeTransformation import \
     IntrospectiveCodeTransformationMixIn
 from Deeploy.CommonExtensions.CodeTransformationPasses.MemoryAllocation import ArgumentStructGeneration
 from Deeploy.DeeployTypes import CodeGenVerbosity, CodeTransformationPass, ExecutionBlock, NetworkContext, \
-    NodeTemplate, StructBuffer, TransientBuffer, _NoVerbosity
+    NodeTemplate, StructBuffer, TransientBuffer, _no_verbosity
 
 # SCHEREMO: example template for a function closure call
-_closureCallTemplate = NodeTemplate("""
+_closure_call_template = NodeTemplate("""
 // ${closureName} CLOSURE CALL
 ${closureName}(&${closureStructArgName});
 """)
 
-_closureTemplate = NodeTemplate("""
+_closure_template = NodeTemplate("""
 static void ${closureName}(void* ${closureName}_args){
 // CLOSURE ARG CAST
 % if len(closureStructArgs.value) > 0:
-${closureStructArgs.typeName}* args = (${closureStructArgs.typeName}*) ${closureStructArgName};
+${closureStructArgs.type_name}* args = (${closureStructArgs.type_name}*) ${closureStructArgName};
 % endif
 
 % for argName, argType in closureStructArgs.value.items():
-${argType.typeName} ${argName} = args->${argName};
+${argType.type_name} ${argName} = args->${argName};
 % endfor
 
 // CLOSURE FUNCTION CALL
@@ -40,15 +38,15 @@ args->${argName} = ${argName};
 }
 """)
 
-_closureWriteBackTemplate = NodeTemplate("""
+_closure_write_back_template = NodeTemplate("""
 // CLOSURE ARG WRITEBACK
 % for argName, argType in closureStructArgs.value.items():
 ${argName} = ${closureStructArgName}.${argName};
 % endfor
 """)
 
-_closureStructDefTemplate = NodeTemplate("""
-typedef struct ${closureStructArgs._typeDefRepr()} ${closureStructArgName}_t;
+_closure_struct_def_template = NodeTemplate("""
+typedef struct ${closureStructArgs._type_def_repr()} ${closureStructArgName}_t;
 """)
 
 
@@ -67,22 +65,22 @@ class ClosureExecutionBlock(ExecutionBlock):
     relationship between the closure wrapper and the original execution block.
     """
 
-    def __init__(self, nodeTemplate = None, closureBlock: Optional[ExecutionBlock] = None):
+    def __init__(self, node_template = None, closure_block: ExecutionBlock | None = None):
         """
         Initialize a ClosureExecutionBlock.
 
         Parameters
         ----------
-        nodeTemplate : NodeTemplate, optional
+        node_template : NodeTemplate, optional
             The node template for this execution block. Default is None.
-        closureBlock : ExecutionBlock, optional
+        closure_block : ExecutionBlock, optional
             The execution block to be wrapped in a closure. Default is None.
         """
-        super().__init__(nodeTemplate)
-        self.closureBlock = closureBlock
+        super().__init__(node_template)
+        self.closure_block = closure_block
 
     @property
-    def baseBlock(self):
+    def base_block(self):
         """
         Get the base execution block, unwrapping nested closures.
 
@@ -97,11 +95,11 @@ class ClosureExecutionBlock(ExecutionBlock):
         Notes
         -----
         This property handles nested closures by recursively calling
-        baseBlock until a non-ClosureExecutionBlock is found.
+        base_block until a non-ClosureExecutionBlock is found.
         """
-        if isinstance(self.closureBlock, ClosureExecutionBlock):
-            return self.closureBlock.baseBlock
-        return self.closureBlock
+        if isinstance(self.closure_block, ClosureExecutionBlock):
+            return self.closure_block.base_block
+        return self.closure_block
 
 
 class ClosureGeneration(CodeTransformationPass, IntrospectiveCodeTransformationMixIn):
@@ -124,41 +122,41 @@ class ClosureGeneration(CodeTransformationPass, IntrospectiveCodeTransformationM
     5. Optionally generating argument writeback code
     """
 
-    closureStructArgType: Dict[str, Type[Union[Pointer, Immediate, Struct]]]
-    closureStructArgs: Dict[str, Union[Pointer, Immediate, Struct]]
+    closure_struct_arg_type: dict[str, type[Pointer | Immediate | Struct]]
+    closure_struct_args: dict[str, Pointer | Immediate | Struct]
 
     def __init__(self,
-                 closureCallTemplate: NodeTemplate = _closureCallTemplate,
-                 closureSuffix = "_closure",
+                 closure_call_template: NodeTemplate = _closure_call_template,
+                 closure_suffix = "_closure",
                  writeback: bool = True,
-                 generateStruct: bool = True):
+                 generate_struct: bool = True):
         """
         Initialize the ClosureGeneration transformation pass.
 
         Parameters
         ----------
-        closureCallTemplate : NodeTemplate, optional
+        closure_call_template : NodeTemplate, optional
             Template for generating closure function calls. Default is the
             global _closureCallTemplate.
-        closureSuffix : str, optional
+        closure_suffix : str, optional
             Suffix to append to closure function names. Default is "_closure".
         writeback : bool, optional
             Whether to generate writeback code for closure arguments.
             Default is True.
-        generateStruct : bool, optional
+        generate_struct : bool, optional
             Whether to generate argument structure definitions. Default is True.
         """
         super().__init__()
-        self.closureSuffix = closureSuffix
-        self.closureTemplate = _closureTemplate
-        self.closureCallTemplate = closureCallTemplate
-        self.closureStructDefTemplate = _closureStructDefTemplate
-        self.closureWriteBackTemplate = _closureWriteBackTemplate
+        self.closure_suffix = closure_suffix
+        self.closure_template = _closure_template
+        self.closure_call_template = closure_call_template
+        self.closure_struct_def_template = _closure_struct_def_template
+        self.closure_write_back_template = _closure_write_back_template
         self.writeback = writeback
-        self.generateStruct = generateStruct
+        self.generate_struct = generate_struct
 
     # Don't override this
-    def _generateClosureStruct(self, ctxt: NetworkContext, executionBlock: ExecutionBlock):
+    def _generate_closure_struct(self, ctxt: NetworkContext, execution_block: ExecutionBlock):
         """
         Generate the closure argument structure.
 
@@ -170,14 +168,14 @@ class ClosureGeneration(CodeTransformationPass, IntrospectiveCodeTransformationM
         ----------
         ctxt : NetworkContext
             The network context containing buffer information.
-        executionBlock : ExecutionBlock
+        execution_block : ExecutionBlock
             The execution block to analyze for dynamic references.
 
         Notes
         -----
         This method populates the following instance attributes:
-        - closureStructArgType: The struct class type for closure arguments
-        - closureStructArgs: The struct instance with argument mappings
+        - closure_struct_arg_type: The struct class type for closure arguments
+        - closure_struct_args: The struct instance with argument mappings
 
         The method handles different buffer types:
         - TransientBuffer: Mapped to void pointers
@@ -186,26 +184,26 @@ class ClosureGeneration(CodeTransformationPass, IntrospectiveCodeTransformationM
         """
 
         # Add closure struct info to operatorRepresentation
-        closureStructArgsType: Dict[str, Type[Union[Pointer, Immediate, Struct]]] = {}
-        closureStruct: Dict[str, Union[Pointer, Immediate, Struct]] = {}
-        makoDynamicReferences = self.extractDynamicReferences(ctxt, executionBlock, True)
+        closure_struct_args_type: dict[str, type[Pointer | Immediate | Struct]] = {}
+        closure_struct: dict[str, Pointer | Immediate | Struct] = {}
+        mako_dynamic_references = self.extract_dynamic_references(ctxt, execution_block, True)
 
-        for arg in makoDynamicReferences:
+        for arg in mako_dynamic_references:
             ref = ctxt.lookup(arg)
             if isinstance(ref, TransientBuffer):
-                closureStructArgsType[ctxt._mangle(arg)] = PointerClass(VoidType)
+                closure_struct_args_type[ctxt._mangle(arg)] = pointer_class(VoidType)
             elif not isinstance(ref, StructBuffer):
-                closureStructArgsType[ctxt._mangle(arg)] = ref._type
+                closure_struct_args_type[ctxt._mangle(arg)] = ref._type
 
             if not isinstance(ref, StructBuffer):
-                closureStruct[ctxt._mangle(arg)] = arg
+                closure_struct[ctxt._mangle(arg)] = arg
 
-        structClass = StructClass(self.closureName + "_args_t", closureStructArgsType)
-        self.closureStructArgType = structClass
-        self.closureStructArgs = structClass(closureStruct, ctxt)
+        struct_cls = struct_class(self.closure_name + "_args_t", closure_struct_args_type)
+        self.closure_struct_arg_type = struct_cls
+        self.closure_struct_args = struct_cls(closure_struct, ctxt)
 
     # Don't override this
-    def _generateClosureCtxt(self, ctxt: NetworkContext, nodeName: str) -> NetworkContext:
+    def _generate_closure_ctxt(self, ctxt: NetworkContext, node_name: str) -> NetworkContext:
         """
         Generate closure context and global definitions.
 
@@ -217,7 +215,7 @@ class ClosureGeneration(CodeTransformationPass, IntrospectiveCodeTransformationM
         ----------
         ctxt : NetworkContext
             The network context to modify with global definitions.
-        nodeName : str
+        node_name : str
             The name of the node for tracking dependencies.
 
         Returns
@@ -232,30 +230,30 @@ class ClosureGeneration(CodeTransformationPass, IntrospectiveCodeTransformationM
         - Closure function definition with argument casting and optional writeback
         """
 
-        ret = ctxt.hoistStruct(self.closureStructArgs, self.closureName + "_args", self.closureStructArgType)
-        ctxt.lookup(ret)._users.append(nodeName)
+        ret = ctxt.hoist_struct(self.closure_struct_args, self.closure_name + "_args", self.closure_struct_arg_type)
+        ctxt.lookup(ret)._users.append(node_name)
 
-        allArgs = {
-            "closureName": self.closureName,
-            "functionCall": self.functionCall,
-            "closureStructArgs": ctxt.lookup(self.closureName + "_args").structDict,
-            "closureStructArgName": self.closureName + "_args",
+        all_args = {
+            "closureName": self.closure_name,
+            "functionCall": self.function_call,
+            "closureStructArgs": ctxt.lookup(self.closure_name + "_args").struct_dict,
+            "closureStructArgName": self.closure_name + "_args",
             "writeback": self.writeback
         }
 
         # SCHEREMO: These are global definitions
-        closure = self.closureTemplate.generate(allArgs)
-        closureStructDef = self.closureStructDefTemplate.generate(allArgs)
-        closureStructName = self.closureName + '_args_t'
+        closure = self.closure_template.generate(all_args)
+        closure_struct_def = self.closure_struct_def_template.generate(all_args)
+        closure_struct_name = self.closure_name + '_args_t'
 
-        ctxt.hoistGlobalDefinition(closureStructName, closureStructDef)
-        ctxt.hoistGlobalDefinition(self.closureName, closure)
+        ctxt.hoist_global_definition(closure_struct_name, closure_struct_def)
+        ctxt.hoist_global_definition(self.closure_name, closure)
 
         return ctxt
 
     # Don't override this
-    def _generateClosureCall(self, ctxt: NetworkContext, executionBlock: ExecutionBlock,
-                             nodeName: str) -> Tuple[NetworkContext, ExecutionBlock]:
+    def _generate_closure_call(self, ctxt: NetworkContext, execution_block: ExecutionBlock,
+                               node_name: str) -> tuple[NetworkContext, ExecutionBlock]:
         """
         Generate the closure call and replace the original execution block.
 
@@ -267,9 +265,9 @@ class ClosureGeneration(CodeTransformationPass, IntrospectiveCodeTransformationM
         ----------
         ctxt : NetworkContext
             The network context for code generation.
-        executionBlock : ExecutionBlock
+        execution_block : ExecutionBlock
             The original execution block to wrap with closure calls.
-        nodeName : str
+        node_name : str
             The name of the node for struct generation.
 
         Returns
@@ -287,30 +285,30 @@ class ClosureGeneration(CodeTransformationPass, IntrospectiveCodeTransformationM
         3. Optional argument struct generation
         """
 
-        allArgs = {
-            "closureName": self.closureName,
-            "functionCall": self.functionCall,
-            "closureStructArgs": ctxt.lookup(self.closureName + "_args").structDict,
-            "closureStructArgName": self.closureName + "_args",
+        all_args = {
+            "closureName": self.closure_name,
+            "functionCall": self.function_call,
+            "closureStructArgs": ctxt.lookup(self.closure_name + "_args").struct_dict,
+            "closureStructArgName": self.closure_name + "_args",
             "writeback": self.writeback
         }
 
-        executionBlock = ClosureExecutionBlock(None, executionBlock)
+        execution_block = ClosureExecutionBlock(None, execution_block)
 
         # SCHEREMO: These replace the function call
-        executionBlock.addLeft(self.closureCallTemplate, allArgs)
+        execution_block.add_left(self.closure_call_template, all_args)
         if self.writeback:
-            executionBlock.addRight(self.closureWriteBackTemplate, allArgs)
-        if self.generateStruct:
-            ctxt, executionBlock = ArgumentStructGeneration().apply(ctxt, executionBlock, nodeName, _NoVerbosity)
+            execution_block.add_right(self.closure_write_back_template, all_args)
+        if self.generate_struct:
+            ctxt, execution_block = ArgumentStructGeneration().apply(ctxt, execution_block, node_name, _no_verbosity)
 
-        return ctxt, executionBlock
+        return ctxt, execution_block
 
     def apply(self,
               ctxt: NetworkContext,
-              executionBlock: ExecutionBlock,
+              execution_block: ExecutionBlock,
               name: str,
-              verbose: CodeGenVerbosity = _NoVerbosity) -> Tuple[NetworkContext, ExecutionBlock]:
+              verbose: CodeGenVerbosity = _no_verbosity) -> tuple[NetworkContext, ExecutionBlock]:
         """
         Apply the closure generation transformation.
 
@@ -322,7 +320,7 @@ class ClosureGeneration(CodeTransformationPass, IntrospectiveCodeTransformationM
         ----------
         ctxt : NetworkContext
             The network context containing buffer and type information.
-        executionBlock : ExecutionBlock
+        execution_block : ExecutionBlock
             The execution block to transform into a closure pattern.
         name : str
             The base name for generating closure-related identifiers.
@@ -347,9 +345,9 @@ class ClosureGeneration(CodeTransformationPass, IntrospectiveCodeTransformationM
         """
 
         # Prepend underscore to avoid name issues when beginning with problematic characters (like numbers)
-        self.closureName = "_" + name + self.closureSuffix
-        self.functionCall = executionBlock.generate(ctxt)
-        self._generateClosureStruct(ctxt, executionBlock)
-        ctxt = self._generateClosureCtxt(ctxt, name)
-        ctxt, executionBlock = self._generateClosureCall(ctxt, executionBlock, name)
-        return ctxt, executionBlock
+        self.closure_name = "_" + name + self.closure_suffix
+        self.function_call = execution_block.generate(ctxt)
+        self._generate_closure_struct(ctxt, execution_block)
+        ctxt = self._generate_closure_ctxt(ctxt, name)
+        ctxt, execution_block = self._generate_closure_call(ctxt, execution_block, name)
+        return ctxt, execution_block

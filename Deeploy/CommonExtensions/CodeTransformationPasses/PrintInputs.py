@@ -2,14 +2,13 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from typing import Tuple
 
 from Deeploy.CommonExtensions.CodeTransformationPasses.IntrospectiveCodeTransformation import \
     IntrospectiveCodeTransformationMixIn
 from Deeploy.DeeployTypes import CodeGenVerbosity, CodeTransformationPass, ConstantBuffer, ExecutionBlock, \
-    NetworkContext, NodeTemplate, StructBuffer, TransientBuffer, _NoVerbosity
+    NetworkContext, NodeTemplate, StructBuffer, TransientBuffer, _no_verbosity
 
-_DebugPrintTemplate = NodeTemplate("""
+_debug_print_template = NodeTemplate("""
 <%
 import numpy as np
 accessStr = ""
@@ -19,15 +18,15 @@ for idx, dim in enumerate(bufferShape):
     if idx > 0:
         dimStr += "[" + f"{dim}" + "]"
 formatSpecifier = "%*i"
-if "float" in bufferType.referencedType.typeName or "double" in bufferType.referencedType.typeName:
+if "float" in bufferType.referenced_type.type_name or "double" in bufferType.referenced_type.type_name:
     formatSpecifier = "%*.6f"
 %>
-printf("${nodeName} ${bufferName}: ${bufferType.referencedType.typeName}, ${bufferShape}, %p\\n", ${bufferName});
+printf("${nodeName} ${bufferName}: ${bufferType.referenced_type.type_name}, ${bufferShape}, %p\\n", ${bufferName});
 % for idx, dim in enumerate(bufferShape):
 printf("[");
 for (int print_iter_${idx}=0; print_iter_${idx} < ${dim}; print_iter_${idx}++){
 % endfor
-printf("${formatSpecifier},", 4, ((${bufferType.referencedType.typeName} (*)${dimStr})${bufferName})${accessStr});
+printf("${formatSpecifier},", 4, ((${bufferType.referenced_type.type_name} (*)${dimStr})${bufferName})${accessStr});
 % for dim in bufferShape:
 }
 printf("], \\n");
@@ -60,7 +59,7 @@ class PrintInputGeneration(CodeTransformationPass, IntrospectiveCodeTransformati
     data type (integer vs floating-point).
     """
 
-    def _getRepDict(self, ctxt: NetworkContext, ref: str, name: str):
+    def _get_rep_dict(self, ctxt: NetworkContext, ref: str, name: str):
         """
         Create representation dictionary for a tensor reference.
 
@@ -81,10 +80,10 @@ class PrintInputGeneration(CodeTransformationPass, IntrospectiveCodeTransformati
         dict or None
             A dictionary containing template variables if the tensor should
             be printed, None otherwise. The dictionary includes:
-            - bufferName: The name of the buffer reference
+            - buffer_name: The name of the buffer reference
             - bufferType: The data type of the buffer
             - bufferShape: The shape/dimensions of the buffer
-            - nodeName: The operation name
+            - node_name: The operation name
 
         Notes
         -----
@@ -95,8 +94,8 @@ class PrintInputGeneration(CodeTransformationPass, IntrospectiveCodeTransformati
         _buf = ctxt.lookup(ref)
         refbuf = _buf
 
-        while hasattr(_buf, "_referenceName"):
-            _buf = ctxt.lookup(_buf._referenceName)
+        while hasattr(_buf, "_reference_name"):
+            _buf = ctxt.lookup(_buf._reference_name)
 
         if isinstance(_buf, (TransientBuffer, ConstantBuffer, StructBuffer)):
             return None
@@ -108,9 +107,9 @@ class PrintInputGeneration(CodeTransformationPass, IntrospectiveCodeTransformati
 
     def apply(self,
               ctxt: NetworkContext,
-              executionBlock: ExecutionBlock,
+              execution_block: ExecutionBlock,
               name: str,
-              verbose: CodeGenVerbosity = _NoVerbosity) -> Tuple[NetworkContext, ExecutionBlock]:
+              verbose: CodeGenVerbosity = _no_verbosity) -> tuple[NetworkContext, ExecutionBlock]:
         """
         Apply input tensor printing transformation to an execution block.
 
@@ -121,7 +120,7 @@ class PrintInputGeneration(CodeTransformationPass, IntrospectiveCodeTransformati
         ----------
         ctxt : NetworkContext
             The network context containing buffer and type information.
-        executionBlock : ExecutionBlock
+        execution_block : ExecutionBlock
             The execution block to instrument with input printing code.
         name : str
             The name of the operation being instrumented, used for filtering
@@ -145,17 +144,17 @@ class PrintInputGeneration(CodeTransformationPass, IntrospectiveCodeTransformati
         4. Generates formatted output showing tensor metadata and contents
         """
 
-        references = self.extractDynamicReferences(ctxt,
-                                                   executionBlock,
-                                                   unrollStructs = True,
-                                                   includeGlobalReferences = True)
+        references = self.extract_dynamic_references(ctxt,
+                                                     execution_block,
+                                                     unroll_structs = True,
+                                                     include_global_references = True)
 
         for ref in references:
-            refDict = self._getRepDict(ctxt, ref, name)
-            if refDict is not None:
-                executionBlock.addLeft(_DebugPrintTemplate, refDict)
+            ref_dict = self._get_rep_dict(ctxt, ref, name)
+            if ref_dict is not None:
+                execution_block.add_left(_debug_print_template, ref_dict)
 
-        return ctxt, executionBlock
+        return ctxt, execution_block
 
 
 class PrintOutputGeneration(CodeTransformationPass, IntrospectiveCodeTransformationMixIn):
@@ -182,7 +181,7 @@ class PrintOutputGeneration(CodeTransformationPass, IntrospectiveCodeTransformat
     the tensor.
     """
 
-    def _getRepDict(self, ctxt: NetworkContext, ref: str, name: str):
+    def _get_rep_dict(self, ctxt: NetworkContext, ref: str, name: str):
         """
         Create representation dictionary for an output tensor reference.
 
@@ -203,10 +202,10 @@ class PrintOutputGeneration(CodeTransformationPass, IntrospectiveCodeTransformat
         dict or None
             A dictionary containing template variables if the tensor should
             be printed, None otherwise. The dictionary includes:
-            - bufferName: The name of the buffer reference
+            - buffer_name: The name of the buffer reference
             - bufferType: The data type of the buffer
             - bufferShape: The shape/dimensions of the buffer
-            - nodeName: The operation name
+            - node_name: The operation name
 
         Notes
         -----
@@ -218,8 +217,8 @@ class PrintOutputGeneration(CodeTransformationPass, IntrospectiveCodeTransformat
         _buf = ctxt.lookup(ref)
         refbuf = _buf
 
-        while hasattr(_buf, "_referenceName"):
-            _buf = ctxt.lookup(_buf._referenceName)
+        while hasattr(_buf, "_reference_name"):
+            _buf = ctxt.lookup(_buf._reference_name)
 
         if isinstance(_buf, (TransientBuffer, ConstantBuffer, StructBuffer)):
             return None
@@ -234,9 +233,9 @@ class PrintOutputGeneration(CodeTransformationPass, IntrospectiveCodeTransformat
 
     def apply(self,
               ctxt: NetworkContext,
-              executionBlock: ExecutionBlock,
+              execution_block: ExecutionBlock,
               name: str,
-              verbose: CodeGenVerbosity = _NoVerbosity) -> Tuple[NetworkContext, ExecutionBlock]:
+              verbose: CodeGenVerbosity = _no_verbosity) -> tuple[NetworkContext, ExecutionBlock]:
         """
         Apply output tensor printing transformation to an execution block.
 
@@ -247,7 +246,7 @@ class PrintOutputGeneration(CodeTransformationPass, IntrospectiveCodeTransformat
         ----------
         ctxt : NetworkContext
             The network context containing buffer and type information.
-        executionBlock : ExecutionBlock
+        execution_block : ExecutionBlock
             The execution block to instrument with output printing code.
         name : str
             The name of the operation being instrumented, used for filtering
@@ -271,17 +270,17 @@ class PrintOutputGeneration(CodeTransformationPass, IntrospectiveCodeTransformat
         4. Generates formatted output showing tensor metadata and contents
         """
 
-        references = self.extractDynamicReferences(ctxt,
-                                                   executionBlock,
-                                                   unrollStructs = True,
-                                                   includeGlobalReferences = True)
+        references = self.extract_dynamic_references(ctxt,
+                                                     execution_block,
+                                                     unroll_structs = True,
+                                                     include_global_references = True)
 
         for ref in references:
-            rep = self._getRepDict(ctxt, ref, name)
+            rep = self._get_rep_dict(ctxt, ref, name)
             if rep is not None:
-                executionBlock.addRight(_DebugPrintTemplate, rep)
+                execution_block.add_right(_debug_print_template, rep)
 
-        return ctxt, executionBlock
+        return ctxt, execution_block
 
 
 class PrintConstantGeneration(CodeTransformationPass, IntrospectiveCodeTransformationMixIn):
@@ -308,7 +307,7 @@ class PrintConstantGeneration(CodeTransformationPass, IntrospectiveCodeTransform
     loading problems, and weight/bias verification in neural networks.
     """
 
-    def _getRepDict(self, ctxt: NetworkContext, ref: str, name: str):
+    def _get_rep_dict(self, ctxt: NetworkContext, ref: str, name: str):
         """
         Create representation dictionary for a constant tensor reference.
 
@@ -329,10 +328,10 @@ class PrintConstantGeneration(CodeTransformationPass, IntrospectiveCodeTransform
         dict or None
             A dictionary containing template variables if the tensor should
             be printed, None otherwise. The dictionary includes:
-            - bufferName: The name of the buffer reference
+            - buffer_name: The name of the buffer reference
             - bufferType: The data type of the buffer
             - bufferShape: The shape/dimensions of the buffer
-            - nodeName: The operation name
+            - node_name: The operation name
 
         Notes
         -----
@@ -343,8 +342,8 @@ class PrintConstantGeneration(CodeTransformationPass, IntrospectiveCodeTransform
         _buf = ctxt.lookup(ref)
         refbuf = _buf
 
-        while hasattr(_buf, "_referenceName"):
-            _buf = ctxt.lookup(_buf._referenceName)
+        while hasattr(_buf, "_reference_name"):
+            _buf = ctxt.lookup(_buf._reference_name)
 
         if not isinstance(_buf, ConstantBuffer) or _buf._users == []:
             return None
@@ -353,9 +352,9 @@ class PrintConstantGeneration(CodeTransformationPass, IntrospectiveCodeTransform
 
     def apply(self,
               ctxt: NetworkContext,
-              executionBlock: ExecutionBlock,
+              execution_block: ExecutionBlock,
               name: str,
-              verbose: CodeGenVerbosity = _NoVerbosity) -> Tuple[NetworkContext, ExecutionBlock]:
+              verbose: CodeGenVerbosity = _no_verbosity) -> tuple[NetworkContext, ExecutionBlock]:
         """
         Apply constant tensor printing transformation to an execution block.
 
@@ -366,7 +365,7 @@ class PrintConstantGeneration(CodeTransformationPass, IntrospectiveCodeTransform
         ----------
         ctxt : NetworkContext
             The network context containing buffer and type information.
-        executionBlock : ExecutionBlock
+        execution_block : ExecutionBlock
             The execution block to instrument with constant printing code.
         name : str
             The name of the operation being instrumented.
@@ -389,14 +388,14 @@ class PrintConstantGeneration(CodeTransformationPass, IntrospectiveCodeTransform
         4. Generates formatted output showing constant tensor metadata and values
         """
 
-        references = self.extractDynamicReferences(ctxt,
-                                                   executionBlock,
-                                                   unrollStructs = True,
-                                                   includeGlobalReferences = True)
+        references = self.extract_dynamic_references(ctxt,
+                                                     execution_block,
+                                                     unroll_structs = True,
+                                                     include_global_references = True)
 
         for ref in references:
-            rep = self._getRepDict(ctxt, ref, name)
+            rep = self._get_rep_dict(ctxt, ref, name)
             if rep is not None:
-                executionBlock.addLeft(_DebugPrintTemplate, rep)
+                execution_block.add_left(_debug_print_template, rep)
 
-        return ctxt, executionBlock
+        return ctxt, execution_block

@@ -4,15 +4,14 @@
 
 import os
 from collections import OrderedDict
-from typing import Dict, List
 
 import numpy as np
 import onnx
 import onnx_graphsurgeon as gs
 import pytest
-from testUtils.platformMapping import mapDeployer, mapPlatform, setupMemoryPlatform
+from testUtils.platformMapping import map_deployer, map_platform, setup_memory_platform
 from testUtils.testRunner import TestGeneratorArgumentParser
-from testUtils.typeMapping import inferTypeAndOffset
+from testUtils.typeMapping import infer_type_and_offset
 
 from Deeploy.DeeployTypes import NetworkContext, NetworkDeployer, ONNXLayer, Schedule, StructBuffer, TransientBuffer, \
     VariableBuffer
@@ -26,105 +25,106 @@ from Deeploy.TilingExtension.TilerExtension import TilerDeployerWrapper, TilingS
 # Mock of the Global Scheduler's inteface
 # Returns a list of list of nodes instead of simply a list
 # Inner list represent the patter over which we tile
-def _mockScheduler(graph: gs.Graph) -> List[List[gs.Node]]:
+def _mock_scheduler(graph: gs.Graph) -> list[list[gs.Node]]:
 
     schedule = [[node] for node in graph.nodes]
 
     return schedule
 
 
-def _filterSchedule(schedule: List[List[gs.Node]], layerBinding: 'OrderedDict[str, ONNXLayer]') -> List[List[gs.Node]]:
+def _filter_schedule(schedule: list[list[gs.Node]],
+                     layer_binding: 'OrderedDict[str, ONNXLayer]') -> list[list[gs.Node]]:
 
-    filteredSchedule = []
+    filtered_schedule = []
 
     for pattern in schedule:
 
-        filteredSchedulePattern = []
+        filtered_schedule_pattern = []
         for node in pattern:
-            if node.name in layerBinding.keys():
-                filteredSchedulePattern.append(node)
-        filteredSchedule.append(filteredSchedulePattern)
+            if node.name in layer_binding.keys():
+                filtered_schedule_pattern.append(node)
+        filtered_schedule.append(filtered_schedule_pattern)
 
-    return filteredSchedule
+    return filtered_schedule
 
 
-def getMemoryOccupation(ctxt, tiledTensors, memoryLevel):
+def get_memory_occupation(ctxt, tiled_tensors, memory_level):
 
     occupation = 0
 
-    for tensor in tiledTensors.values():
-        for memoryConstraint in tensor.memoryConstraints.values():
-            if memoryConstraint.memoryLevel == memoryLevel:
+    for tensor in tiled_tensors.values():
+        for memory_constraint in tensor.memory_constraints.values():
+            if memory_constraint.memory_level == memory_level:
 
-                if not isinstance(ctxt.lookup(tensor.tensorName), TransientBuffer):
-                    typeWidth = (ctxt.lookup(tensor.tensorName)._type.referencedType.typeWidth // 8)
+                if not isinstance(ctxt.lookup(tensor.tensor_name), TransientBuffer):
+                    type_width = (ctxt.lookup(tensor.tensor_name)._type.referenced_type.type_width // 8)
                 else:
-                    typeWidth = 1
+                    type_width = 1
 
-                delta = memoryConstraint.multiBufferCoefficient * memoryConstraint.size * typeWidth
+                delta = memory_constraint.multi_buffer_coefficient * memory_constraint.size * type_width
                 occupation += delta
 
     return occupation
 
 
-def validateTilingTopologySolution(schedule: Schedule, tilingSchedule: Schedule, memoryHierarchy: MemoryHierarchy):
+def validate_tiling_topology_solution(schedule: Schedule, tiling_schedule: Schedule, memory_hierarchy: MemoryHierarchy):
 
-    assert len(schedule) == len(tilingSchedule), "ERROR: schedule and tilingSchedule don't have the same length"
+    assert len(schedule) == len(tiling_schedule), "ERROR: schedule and tilingSchedule don't have the same length"
 
-    for pattern, tilingPattern in zip(schedule, tilingSchedule):
-        subGraph = gs.Graph(nodes = pattern)
-        patternTensors = set([key for key, value in subGraph.tensors().items() if ctxt.lookup(key)._deploy])
+    for pattern, tiling_pattern in zip(schedule, tiling_schedule):
+        sub_graph = gs.Graph(nodes = pattern)
+        pattern_tensors = set([key for key, value in sub_graph.tensors().items() if ctxt.lookup(key)._deploy])
 
         # intermediateTensors are all tensors that are used and produced by the pattern.
         # Including transient Buffers!
-        usedTensors = set()
-        producedTensors = set()
-        transientTensors = set()
+        used_tensors = set()
+        produced_tensors = set()
+        transient_tensors = set()
 
-        for tensor in patternTensors:
+        for tensor in pattern_tensors:
             users = ctxt.lookup(tensor)._users
 
             for node in pattern:
                 if node.name in users:
-                    usedTensors.add(tensor)
+                    used_tensors.add(tensor)
                     break
 
         for node in pattern:
-            outputTensors = {node.name for node in node.outputs}
-            producedTensors |= outputTensors
+            output_tensors = {node.name for node in node.outputs}
+            produced_tensors |= output_tensors
 
-        for tensorName, varBuffer in ctxt.localObjects.items():
-            if isinstance(varBuffer, TransientBuffer):
-                assert len(varBuffer._users) == 1
-                if varBuffer._users[0] in patternTensors:
-                    transientTensors.add(tensorName)
+        for tensor_name, var_buffer in ctxt.local_objects.items():
+            if isinstance(var_buffer, TransientBuffer):
+                assert len(var_buffer._users) == 1
+                if var_buffer._users[0] in pattern_tensors:
+                    transient_tensors.add(tensor_name)
 
-        for tilingStep in tilingPattern.nodeConstraints:
-            borderTensors = {
-                tensor.tensorName
-                for tensor in tilingStep.tensorMemoryConstraints.values()
-                if len(tensor.memoryConstraints.keys()) > 1
+        for tiling_step in tiling_pattern.node_constraints:
+            border_tensors = {
+                tensor.tensor_name
+                for tensor in tiling_step.tensor_memory_constraints.values()
+                if len(tensor.memory_constraints.keys()) > 1
             }
 
-            intermediateTensors = patternTensors - borderTensors
-            assert intermediateTensors == ((usedTensors & producedTensors) |
-                                           transientTensors), "ERROR in tilingSchedule!"
+            intermediate_tensors = pattern_tensors - border_tensors
+            assert intermediate_tensors == ((used_tensors & produced_tensors) |
+                                            transient_tensors), "ERROR in tilingSchedule!"
 
-            assert borderTensors == (usedTensors - producedTensors) | (producedTensors -
-                                                                       usedTensors), "ERROR in tilingSchedule!"
+            assert border_tensors == (used_tensors - produced_tensors) | (produced_tensors -
+                                                                          used_tensors), "ERROR in tilingSchedule!"
 
-            l1Occupation = getMemoryOccupation(ctxt, tilingStep.tensorMemoryConstraints, "L1")
-            assert l1Occupation <= memoryHierarchy.memoryLevels['L1'].size, "L1 usage is too high"
+            l1_occupation = get_memory_occupation(ctxt, tiling_step.tensor_memory_constraints, "L1")
+            assert l1_occupation <= memory_hierarchy.memory_levels['L1'].size, "L1 usage is too high"
 
-            l2Occupation = getMemoryOccupation(ctxt, tilingStep.tensorMemoryConstraints, "L2")
-            assert l2Occupation <= memoryHierarchy.memoryLevels['L2'].size, "L2 usage is too high!"
+            l2_occupation = get_memory_occupation(ctxt, tiling_step.tensor_memory_constraints, "L2")
+            assert l2_occupation <= memory_hierarchy.memory_levels['L2'].size, "L2 usage is too high!"
 
 
-def _findBlocks(memoryMap: Dict[str, List[List[MemoryBlock]]], name: str) -> List[MemoryBlock]:
+def _find_blocks(memory_map: dict[str, list[list[MemoryBlock]]], name: str) -> list[MemoryBlock]:
 
     res = []
 
-    for key, patterns in memoryMap.items():
+    for key, patterns in memory_map.items():
         for pattern in patterns:
             for block in pattern:
                 if block.name == name:
@@ -133,11 +133,11 @@ def _findBlocks(memoryMap: Dict[str, List[List[MemoryBlock]]], name: str) -> Lis
     return res
 
 
-def validateStaticMemoryLayoutSolution(ctxt: NetworkContext, memoryMap: Dict[str, List[List[MemoryBlock]]]):
+def validate_static_memory_layout_solution(ctxt: NetworkContext, memory_map: dict[str, list[list[MemoryBlock]]]):
 
     # SCHEREMO: Assert that every VariableBuffer and ConstantBuffer is fully allocated somewhere
     # SCHEREMO: This doesn't need to hold for depth-first tiling!
-    for key, buf in {**ctxt.localObjects}.items():
+    for key, buf in {**ctxt.local_objects}.items():
         if not isinstance(buf, (VariableBuffer)) or isinstance(buf, TransientBuffer) or isinstance(buf, StructBuffer):
             continue
 
@@ -145,77 +145,78 @@ def validateStaticMemoryLayoutSolution(ctxt: NetworkContext, memoryMap: Dict[str
         if buf._users == []:
             continue
 
-        blocks = _findBlocks(memoryMap, key)
+        blocks = _find_blocks(memory_map, key)
 
         if len(blocks) == 0:
             raise Exception(f"Didn't find any allocation of {key}")
 
         buf = ctxt.lookup(key)
-        blockSize = np.prod(buf.shape) * (buf._type.referencedType.typeWidth // 8)
+        block_size = np.prod(buf.shape) * (buf._type.referenced_type.type_width // 8)
 
-        blockFound = False
+        block_found = False
         for block in blocks:
-            size = block.addrSpace[1] - block.addrSpace[0]
-            blockFound |= (size == blockSize)
+            size = block.addr_space[1] - block.addr_space[0]
+            block_found |= (size == block_size)
 
-        assert blockFound, f"Didn't find full allocation of block {key}, expected {size} got {blockSize}"
+        assert block_found, f"Didn't find full allocation of block {key}, expected {size} got {block_size}"
 
 
-def validateDynamicMemoryLayoutSolution(ctxt: NetworkContext, tilingSchedule: TilingSolution,
-                                        memoryMap: Dict[str, List[List[MemoryBlock]]]):
+def validate_dynamic_memory_layout_solution(ctxt: NetworkContext, tiling_schedule: TilingSolution,
+                                            memory_map: dict[str, list[list[MemoryBlock]]]):
 
     # SCHEREMO: Assert that tilingSchedule is implemented
-    for patternIdx, patternConstraints in enumerate(tilingSchedule):
-        for nodeConstraint in patternConstraints.nodeConstraints:
-            for tensorConstraint in nodeConstraint.tensorMemoryConstraints.values():
+    for pattern_idx, pattern_constraints in enumerate(tiling_schedule):
+        for node_constraint in pattern_constraints.node_constraints:
+            for tensor_constraint in node_constraint.tensor_memory_constraints.values():
 
-                blocks = _findBlocks(memoryMap, tensorConstraint.tensorName)
-                blockLevels = [block.level for block in blocks]
+                blocks = _find_blocks(memory_map, tensor_constraint.tensor_name)
+                block_levels = [block.level for block in blocks]
 
-                buf = ctxt.lookup(tensorConstraint.tensorName)
+                buf = ctxt.lookup(tensor_constraint.tensor_name)
 
-                for memoryConstraint in tensorConstraint.memoryConstraints.values():
+                for memory_constraint in tensor_constraint.memory_constraints.values():
 
                     # SCHEREMO: Don't check static allocation
-                    if buf._memoryLevel == memoryConstraint.memoryLevel:
+                    if buf._memoryLevel == memory_constraint.memory_level:
                         continue
 
-                    assert memoryConstraint.memoryLevel in blockLevels, f"No constraint for {tensorConstraint.tensorName} memoryLevel {memoryConstraint.memoryLevel}"
+                    assert memory_constraint.memory_level in block_levels, f"No constraint for {tensor_constraint.tensor_name} memoryLevel {memory_constraint.memory_level}"
 
-                    patternBlocks = memoryMap[memoryConstraint.memoryLevel][patternIdx]
+                    pattern_blocks = memory_map[memory_constraint.memory_level][pattern_idx]
 
-                    _block = [block for block in patternBlocks if block.name == tensorConstraint.tensorName]
+                    _block = [block for block in pattern_blocks if block.name == tensor_constraint.tensor_name]
 
-                    assert len(_block) == 1, f"{tensorConstraint.tensorName} not exactly once in pattern {patternIdx}!"
+                    assert len(
+                        _block) == 1, f"{tensor_constraint.tensor_name} not exactly once in pattern {pattern_idx}!"
 
                     block = _block[0]
-                    otherBlocks = [oblock for oblock in patternBlocks if oblock != block]
+                    other_blocks = [oblock for oblock in pattern_blocks if oblock != block]
 
                     collisions = []
                     _buffer = ctxt.lookup(block.name)
-                    for other in otherBlocks:
-                        _otherBuffer = ctxt.lookup(other.name)
-                        if (other.name in _buffer.alias_of) or (block.name in _otherBuffer.alias_of):
+                    for other in other_blocks:
+                        _other_buffer = ctxt.lookup(other.name)
+                        if (other.name in _buffer.alias_of) or (block.name in _other_buffer.alias_of):
                             collisions.append(False)
                             continue
 
                         collisions.append(block.collides(other))
 
-                    assert not any(collisions), f"{block.name} collides with another block in pattern {patternIdx}"
+                    assert not any(collisions), f"{block.name} collides with another block in pattern {pattern_idx}"
 
-                    ctxtSize = memoryConstraint.size * memoryConstraint.multiBufferCoefficient * (
-                        buf._type.referencedType.typeWidth // 8)
-                    blockSize = block.addrSpace[1] - block.addrSpace[0]
+                    ctxt_size = memory_constraint.size * memory_constraint.multi_buffer_coefficient * (
+                        buf._type.referenced_type.type_width // 8)
+                    block_size = block.addr_space[1] - block.addr_space[0]
 
-                    assert ctxtSize <= blockSize, f"{tensorConstraint.tensorName}'s expected size does not match!"
+                    assert ctxt_size <= block_size, f"{tensor_constraint.tensor_name}'s expected size does not match!"
 
 
-def setupDeployer(memoryHierarchy: MemoryHierarchy, graph: gs.Graph) -> NetworkDeployer:
+def setup_deployer(memory_hierarchy: MemoryHierarchy, graph: gs.Graph) -> NetworkDeployer:
 
-    inputTypes = {}
-    inputOffsets = {}
+    input_types = {}
+    input_offsets = {}
 
-    _DEEPLOYSTATEDIR = os.path.join(args.dumpdir, "deeployStates")
+    _deeploy_state_dir = os.path.join(args.dumpdir, "deeployStates")
 
     inputs = np.load(f'./{args.dir}/inputs.npz')
     tensors = graph.tensors()
@@ -223,84 +224,84 @@ def setupDeployer(memoryHierarchy: MemoryHierarchy, graph: gs.Graph) -> NetworkD
     # Load as int64 and infer types later
     test_inputs = [inputs[x].reshape(-1).astype(np.int64) for x in inputs.files]
 
-    platform, signProp = mapPlatform(args.platform)
+    platform, sign_prop = map_platform(args.platform)
 
     for index, num in enumerate(test_inputs):
-        _type, offset = inferTypeAndOffset(num, signProp)
-        inputTypes[f"input_{index}"] = _type
-        inputOffsets[f"input_{index}"] = offset
+        _type, offset = infer_type_and_offset(num, sign_prop)
+        input_types[f"input_{index}"] = _type
+        input_offsets[f"input_{index}"] = offset
 
-    deployer = mapDeployer(platform,
-                           graph,
-                           inputTypes,
-                           deeployStateDir = _DEEPLOYSTATEDIR,
-                           inputOffsets = inputOffsets,
-                           scheduler = _mockScheduler)
+    deployer = map_deployer(platform,
+                            graph,
+                            input_types,
+                            deeploy_state_dir = _deeploy_state_dir,
+                            input_offsets = input_offsets,
+                            scheduler = _mock_scheduler)
 
-    memoryLevelAnnotationPasses = [AnnotateDefaultMemoryLevel(memoryHierarchy), AnnotateIOMemoryLevel("L2")]
+    memory_level_annotation_passes = [AnnotateDefaultMemoryLevel(memory_hierarchy), AnnotateIOMemoryLevel("L2")]
 
     # Make the deployer memory-level aware
-    deployer.Platform = setupMemoryPlatform(deployer.Platform,
-                                            memoryHierarchy,
-                                            defaultTargetMemoryLevel = memoryHierarchy.memoryLevels["L1"])
+    deployer.platform = setup_memory_platform(deployer.platform,
+                                              memory_hierarchy,
+                                              default_target_memory_level = memory_hierarchy.memory_levels["L1"])
     # Make the deployer memory-level aware
-    deployer = MemoryDeployerWrapper(deployer, memoryLevelAnnotationPasses)
+    deployer = MemoryDeployerWrapper(deployer, memory_level_annotation_passes)
 
     # Make the deployer tiler aware
     deployer = TilerDeployerWrapper(deployer)
 
-    deployer.frontEnd()
+    deployer.front_end()
     #deployer.midEnd()
 
     return deployer
 
 
-def validateEffectiveLoad(outerMemoryMap: Dict[str, List[List[MemoryBlock]]],
-                          innerMemoryMap: Dict[str, List[List[MemoryBlock]]], memoryHierarchy: MemoryHierarchy):
-    staticLoadDict = {}
-    maxAddr = 0
-    for level, patterns in outerMemoryMap.items():
-        maxAddr = 0
+def validate_effective_load(outer_memory_map: dict[str, list[list[MemoryBlock]]],
+                            inner_memory_map: dict[str, list[list[MemoryBlock]]], memory_hierarchy: MemoryHierarchy):
+    static_load_dict = {}
+    max_addr = 0
+    for level, patterns in outer_memory_map.items():
+        max_addr = 0
         for pattern in patterns:
             for block in pattern:
-                maxAddr = max(maxAddr, block.addrSpace[1])
-        staticLoadDict[level] = maxAddr
+                max_addr = max(max_addr, block.addr_space[1])
+        static_load_dict[level] = max_addr
 
-    dynamicLoadDict = {}
-    maxAddr = 0
-    for level, patterns in innerMemoryMap.items():
-        maxAddr = 0
+    dynamic_load_dict = {}
+    max_addr = 0
+    for level, patterns in inner_memory_map.items():
+        max_addr = 0
         for pattern in patterns:
             for block in pattern:
-                maxAddr = max(maxAddr, block.addrSpace[1])
-        dynamicLoadDict[level] = maxAddr
+                max_addr = max(max_addr, block.addr_space[1])
+        dynamic_load_dict[level] = max_addr
 
-    totalLoadDict = {}
-    for level in dynamicLoadDict.keys():
-        totalLoadDict[level] = staticLoadDict[level] + dynamicLoadDict[level]
+    total_load_dict = {}
+    for level in dynamic_load_dict.keys():
+        total_load_dict[level] = static_load_dict[level] + dynamic_load_dict[level]
 
-    for level, load in totalLoadDict.items():
-        assert memoryHierarchy.memoryLevels[
-            level].size > load, f"Effective memory layout does not fit {memoryHierarchy.memoryLevels[level].size} in {level}"
+    for level, load in total_load_dict.items():
+        assert memory_hierarchy.memory_levels[
+            level].size > load, f"Effective memory layout does not fit {memory_hierarchy.memory_levels[level].size} in {level}"
 
 
-def validateDynamicLifetimes(ctxt: NetworkContext, tilingSchedule: TilingSolution,
-                             outerMemoryMap: Dict[str, List[List[MemoryBlock]]]):
+def validate_dynamic_lifetimes(ctxt: NetworkContext, tiling_schedule: TilingSolution,
+                               outer_memory_map: dict[str, list[list[MemoryBlock]]]):
 
-    for patternIdx, pattern in enumerate(tilingSchedule):
-        for nodeConstraint in pattern.nodeConstraints:
-            for tensor in nodeConstraint.tensorMemoryConstraints.values():
-                name = tensor.tensorName
+    for pattern_idx, pattern in enumerate(tiling_schedule):
+        for node_constraint in pattern.node_constraints:
+            for tensor in node_constraint.tensor_memory_constraints.values():
+                name = tensor.tensor_name
 
                 buf = ctxt.lookup(name)
                 if isinstance(buf, TransientBuffer) or ctxt.is_global(name):
                     continue
 
-                blocks = _findBlocks(outerMemoryMap, name)
+                blocks = _find_blocks(outer_memory_map, name)
                 assert len(blocks) == 1, f"Found {name} more than once in static life time map!"
 
                 block = blocks[0]
-                assert (patternIdx >= block.lifetime[0] and patternIdx
+                assert (pattern_idx >= block.lifetime[0] and pattern_idx
                         <= block.lifetime[1]), f"Tile of {name} is used after deallocation of the static buffer!"
 
 
@@ -316,46 +317,46 @@ if __name__ == '__main__':
     graph = gs.import_onnx(onnx_graph)
 
     # Instantiate Classes Requried for Memory Level Annotation Extension
-    L3_2 = MemoryLevel(name = "L3.1", neighbourNames = ["L2"], size = 1024000)
-    L3_1 = MemoryLevel(name = "L3.2", neighbourNames = ["L2"], size = 4000)
-    L2 = MemoryLevel(name = "L2", neighbourNames = ["L3.1", "L3.2", "L1"], size = 512000)
-    L1 = MemoryLevel(name = "L1", neighbourNames = ["L2"], size = args.l1)
+    L3_2 = MemoryLevel(name = "L3.1", neighbour_names = ["L2"], size = 1024000)
+    L3_1 = MemoryLevel(name = "L3.2", neighbour_names = ["L2"], size = 4000)
+    l2 = MemoryLevel(name = "L2", neighbour_names = ["L3.1", "L3.2", "L1"], size = 512000)
+    l1 = MemoryLevel(name = "L1", neighbour_names = ["L2"], size = args.l1)
 
-    memoryHierarchy = MemoryHierarchy([L3_1, L3_2, L2, L1])
+    memory_hierarchy = MemoryHierarchy([L3_1, L3_2, l2, l1])
     #memoryHierarchy.setDefaultMemoryLevel("L3.1")
-    memoryHierarchy.setDefaultMemoryLevel("L2")
+    memory_hierarchy.set_default_memory_level("L2")
 
-    deployer = setupDeployer(memoryHierarchy, graph)
+    deployer = setup_deployer(memory_hierarchy, graph)
 
-    schedule = _filterSchedule(_mockScheduler(graph), deployer.layerBinding)
+    schedule = _filter_schedule(_mock_scheduler(graph), deployer.layer_binding)
 
     if args.shouldFail:
         with pytest.raises(Exception):
-            tilingSchedule = deployer.tiler.computeTilingSchedule(deployer.ctxt)
+            tiling_schedule = deployer.tiler.compute_tiling_schedule(deployer.ctxt)
 
         print("Tiler test ended, failed as expected!")
     else:
 
-        _ = deployer.generateFunction()
+        _ = deployer.generate_function()
 
-        tilingSchedule = deployer.tiler._getTilingSolution(deployer.tiler.tilerModel, deployer.ctxt,
-                                                           deployer.tiler.tilerModel._collector,
-                                                           deployer.tiler.symbolicMemoryConstraints)
+        tiling_schedule = deployer.tiler._get_tiling_solution(deployer.tiler.tiler_model, deployer.ctxt,
+                                                              deployer.tiler.tiler_model._collector,
+                                                              deployer.tiler.symbolic_memory_constraints)
 
         ctxt = deployer.ctxt
-        layerBinding = deployer.layerBinding
-        schedule = _mockScheduler(deployer.graph)
+        layer_binding = deployer.layer_binding
+        schedule = _mock_scheduler(deployer.graph)
 
-        validateTilingTopologySolution(schedule, tilingSchedule, memoryHierarchy)
+        validate_tiling_topology_solution(schedule, tiling_schedule, memory_hierarchy)
 
-        innerMemoryMap = deployer.tiler.innerMemoryScheduler.memoryMap
-        outerMemoryMap = deployer.tiler.outerMemoryScheduler.memoryMap
+        inner_memory_map = deployer.tiler.inner_memory_scheduler.memory_map
+        outer_memory_map = deployer.tiler.outer_memory_scheduler.memory_map
 
-        validateStaticMemoryLayoutSolution(ctxt, outerMemoryMap)
-        validateDynamicMemoryLayoutSolution(ctxt, tilingSchedule, innerMemoryMap)
+        validate_static_memory_layout_solution(ctxt, outer_memory_map)
+        validate_dynamic_memory_layout_solution(ctxt, tiling_schedule, inner_memory_map)
 
-        validateDynamicLifetimes(ctxt, tilingSchedule, outerMemoryMap)
+        validate_dynamic_lifetimes(ctxt, tiling_schedule, outer_memory_map)
 
-        validateEffectiveLoad(outerMemoryMap, innerMemoryMap, memoryHierarchy)
+        validate_effective_load(outer_memory_map, inner_memory_map, memory_hierarchy)
 
         print("Tiler test ended, no memory violations!")

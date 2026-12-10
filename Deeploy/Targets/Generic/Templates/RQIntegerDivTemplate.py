@@ -4,7 +4,7 @@
 
 from Deeploy.DeeployTypes import NodeTemplate
 
-referenceTemplate = NodeTemplate("""
+reference_template = NodeTemplate("""
 // RQIntegerDiv (Name: ${nodeName}, Op: ${nodeOp})
-SINGLE_CORE RQDiv_s${A_type.referencedType.typeWidth}_s${C_type.referencedType.typeWidth}(${A}, ${B}, ${sizeA}, ${sizeB}, ${nomStep}, ${denomStep}, ${C}, ${Delta}, ${eps}, ${eta}, *${requant_mul}, *${requant_add}, *${requant_div});
+SINGLE_CORE RQDiv_s${A_type.referenced_type.type_width}_s${C_type.referenced_type.type_width}(${A}, ${B}, ${sizeA}, ${sizeB}, ${nomStep}, ${denomStep}, ${C}, ${Delta}, ${eps}, ${eta}, *${requant_mul}, *${requant_add}, *${requant_div});
 """)

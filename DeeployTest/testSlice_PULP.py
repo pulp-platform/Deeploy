@@ -9,17 +9,17 @@ import subprocess
 import numpy as np
 import onnx
 import onnx_graphsurgeon as gs
-from testUtils.codeGenerate import generateTestNetwork
-from testUtils.platformMapping import mapDeployer, setupMemoryPlatform
-from testUtils.testRunner import escapeAnsi
-from testUtils.typeMapping import inferTypeAndOffset
+from testUtils.codeGenerate import generate_test_network
+from testUtils.platformMapping import map_deployer, setup_memory_platform
+from testUtils.testRunner import escape_ansi
+from testUtils.typeMapping import infer_type_and_offset
 
-from Deeploy.DeeployTypes import _NoVerbosity
+from Deeploy.DeeployTypes import _no_verbosity
 from Deeploy.MemoryLevelExtension.MemoryLevels import MemoryHierarchy, MemoryLevel
 from Deeploy.MemoryLevelExtension.NetworkDeployers.MemoryLevelDeployer import MemoryDeployerWrapper
 from Deeploy.Targets.PULPOpen.Platform import PULPPlatform
-from Deeploy.Targets.PULPOpen.Templates.AllocateTemplate import pulpL1AllocateTemplate
-from Deeploy.Targets.PULPOpen.Templates.FreeTemplate import pulpL1FreeTemplate
+from Deeploy.Targets.PULPOpen.Templates.AllocateTemplate import pulp_l1_allocate_template
+from Deeploy.Targets.PULPOpen.Templates.FreeTemplate import pulp_l1_free_template
 
 if __name__ == "__main__":
 
@@ -39,7 +39,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     _TOOLCHAIN_DIR = os.path.normpath(args.toolchain_install_dir)
 
-    signProp = False
+    sign_prop = False
 
     onnx_graph = onnx.load_model('./Tests/Kernels/Integer/Slice/network.onnx')
     graph = gs.import_onnx(onnx_graph)
@@ -52,54 +52,55 @@ if __name__ == "__main__":
     test_inputs = [inputs[x].reshape(-1).astype(np.int64) for x in inputs.files]
     test_outputs = [outputs[x].reshape(-1).astype(np.int64) for x in outputs.files]
 
-    inputTypes = {}
-    inputOffsets = {}
+    input_types = {}
+    input_offsets = {}
 
-    L3 = MemoryLevel(name = "L3", neighbourNames = ["L2"], size = 1024000)
-    L2 = MemoryLevel(name = "L2", neighbourNames = ["L3", "L1"], size = 512000)
-    L1 = MemoryLevel(name = "L1", neighbourNames = ["L2"], size = 128000)
+    l3 = MemoryLevel(name = "L3", neighbour_names = ["L2"], size = 1024000)
+    l2 = MemoryLevel(name = "L2", neighbour_names = ["L3", "L1"], size = 512000)
+    l1 = MemoryLevel(name = "L1", neighbour_names = ["L2"], size = 128000)
 
-    memoryHierarchy = MemoryHierarchy([L3, L2, L1])
-    memoryHierarchy.setDefaultMemoryLevel("L2")
+    memory_hierarchy = MemoryHierarchy([l3, l2, l1])
+    memory_hierarchy.set_default_memory_level("L2")
 
     platform = PULPPlatform()
 
     for index, num in enumerate(test_inputs):
-        _type, offset = inferTypeAndOffset(num, signProp)
-        inputTypes[f"input_{index}"] = _type
-        inputOffsets[f"input_{index}"] = offset
+        _type, offset = infer_type_and_offset(num, sign_prop)
+        input_types[f"input_{index}"] = _type
+        input_offsets[f"input_{index}"] = offset
 
-    deployer = mapDeployer(platform, graph, inputTypes, inputOffsets = inputOffsets)
+    deployer = map_deployer(platform, graph, input_types, input_offsets = input_offsets)
     # Make the platform memory-level aware
-    deployer.Platform = setupMemoryPlatform(deployer.Platform, memoryHierarchy, defaultTargetMemoryLevel = L1)
+    deployer.platform = setup_memory_platform(deployer.platform, memory_hierarchy, default_target_memory_level = l1)
     # Make the deployer memory-level aware
     deployer = MemoryDeployerWrapper(deployer)
 
     # Go through flow
-    deployer.frontEnd()
+    deployer.front_end()
     deployer.parse(deployer.default_channels_first)
 
     deployer.ctxt.lookup('onnxSlice_5_tensor')._memoryLevel = "L1"
-    deployer.ctxt.lookup('onnxSlice_5_tensor').allocTemplate = pulpL1AllocateTemplate
-    deployer.ctxt.lookup('onnxSlice_5_tensor').deallocTemplate = pulpL1FreeTemplate
+    deployer.ctxt.lookup('onnxSlice_5_tensor').alloc_template = pulp_l1_allocate_template
+    deployer.ctxt.lookup('onnxSlice_5_tensor').dealloc_template = pulp_l1_free_template
 
-    deployer.midEnd()
+    deployer.mid_end()
 
-    deployer.codeTransform()
+    deployer.code_transform()
     deployer.prepared = True
-    deployer.generateInferenceCode()
+    deployer.generate_inference_code()
 
     # Offset the values if signprop
-    if signProp:
-        test_inputs = [value - inputOffsets[f"input_{i}"] for i, value in enumerate(test_inputs)]
+    if sign_prop:
+        test_inputs = [value - input_offsets[f"input_{i}"] for i, value in enumerate(test_inputs)]
 
         for i, values in enumerate(test_outputs):
             buffer = deployer.ctxt.lookup(f"output_{i}")
-            isFloat = buffer._type.referencedType.typeName == "float32_t"
-            if not isFloat and not buffer._signed:
-                values -= buffer.nLevels // 2
+            is_float = buffer._type.referenced_type.type_name == "float32_t"
+            if not is_float and not buffer._signed:
+                values -= buffer.n_levels // 2
 
-    generateTestNetwork(deployer, test_inputs, test_outputs, 'TEST_SIRACUSA/Tests/Kernels/Integer/Slice', _NoVerbosity)
+    generate_test_network(deployer, test_inputs, test_outputs, 'TEST_SIRACUSA/Tests/Kernels/Integer/Slice',
+                          _no_verbosity)
 
     os.system(
         f"$CMAKE -DTOOLCHAIN={args.toolchain} -DTOOLCHAIN_INSTALL_DIR={_TOOLCHAIN_DIR}  -DTESTNAME=Slice -DGENERATED_SOURCE=TEST_SIRACUSA/Tests/Kernels/Integer/Slice -Dplatform=Siracusa -B TEST_SIRACUSA/build -DNUM_CORES=1 .."
@@ -109,8 +110,8 @@ if __name__ == "__main__":
                                stderr = subprocess.STDOUT,
                                shell = True,
                                encoding = 'utf-8')
-    fileHandle = open('out.txt', 'a')
-    fileHandle.write(
+    file_handle = open('out.txt', 'a')
+    file_handle.write(
         f"################## Testing Tests/Kernels/Integer/Slice on SIRACUSA Platform ##################\n")
 
     result = ""
@@ -120,12 +121,12 @@ if __name__ == "__main__":
             break
         if output:
             result += output
-            fileHandle.write(f"{escapeAnsi(output)}")
+            file_handle.write(f"{escape_ansi(output)}")
 
     print(result.strip())
 
-    fileHandle.write("")
-    fileHandle.close()
+    file_handle.write("")
+    file_handle.close()
 
     if not "Errors: 0 out of " in result:
         raise RuntimeError(f"Found an error in Tests/Kernels/Integer/Slice")

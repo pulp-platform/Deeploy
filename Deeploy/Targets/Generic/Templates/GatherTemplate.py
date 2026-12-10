@@ -4,10 +4,10 @@
 
 from Deeploy.DeeployTypes import NodeTemplate
 
-referenceTemplate = NodeTemplate("""
+reference_template = NodeTemplate("""
 // Gather (Name: ${nodeName}, Op: ${nodeOp})
 <%
-width = int(data_in_type.referencedType.typeWidth/8)
+width = int(data_in_type.referenced_type.type_width/8)
 %>
 BEGIN_SINGLE_CORE
 for (uint32_t i=0; i<${batch}; ++i) {

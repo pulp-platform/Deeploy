@@ -7,15 +7,15 @@ from Deeploy.DeeployTypes import NetworkContext, NodeTemplate, OperatorRepresent
 
 class _GlobalAveragePoolTemplate(NodeTemplate):
 
-    def alignToContext(self, ctxt: NetworkContext,
-                       operatorRepresentation: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
+    def align_to_context(self, ctxt: NetworkContext,
+                         op_repr: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
 
-        data_in = ctxt.lookup(operatorRepresentation['data_in'])
-        operatorRepresentation['type_width'] = data_in._type.referencedType.typeWidth
-        return ctxt, operatorRepresentation, []
+        data_in = ctxt.lookup(op_repr['data_in'])
+        op_repr['type_width'] = data_in._type.referenced_type.type_width
+        return ctxt, op_repr, []
 
 
-referenceTemplate = _GlobalAveragePoolTemplate("""
+reference_template = _GlobalAveragePoolTemplate("""
 // Global Average Pool 1D (Name: ${nodeName}, Op: ${nodeOp})
 GlobalAveragePool_fp${type_width}_fp${type_width}(
     ${data_in}, ${data_out}, ${batch_size}, ${num_channels}, ${spatial_size});

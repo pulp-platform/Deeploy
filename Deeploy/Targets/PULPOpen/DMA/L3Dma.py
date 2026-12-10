@@ -3,7 +3,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
 import math
-from typing import Dict, Tuple
 
 from Deeploy.DeeployTypes import NetworkContext, NodeTemplate, OperatorRepresentation, VariableBuffer
 from Deeploy.TilingExtension.AsyncDma import AsyncDma, BlockingDmaFromAsyncDmaAdapter, DmaDirection, Future, \
@@ -12,13 +11,13 @@ from Deeploy.TilingExtension.AsyncDma import AsyncDma, BlockingDmaFromAsyncDmaAd
 
 class L3DmaFuture(Future):
 
-    _initTemplate = NodeTemplate("pi_cl_ram_req_t ${name} = {0};")
+    _init_template = NodeTemplate("pi_cl_ram_req_t ${name} = {0};")
 
-    _deinitTemplate = NodeTemplate("")
+    _deinit_template = NodeTemplate("")
 
-    _allocTemplate = NodeTemplate("")
+    _alloc_template = NodeTemplate("")
 
-    _waitTemplate = NodeTemplate("""
+    _wait_template = NodeTemplate("""
     if (${name}.size != 0) {
         pi_cl_ram_copy_wait(&${name});
     }""")
@@ -26,39 +25,39 @@ class L3DmaFuture(Future):
 
 class L3Dma(AsyncDma):
 
-    _transferTemplates = {
+    _transfer_templates = {
         2:
             NodeTemplate(
                 "pi_cl_ram_copy_2d(get_ram_ptr(), (uint32_t) ${ext}, ${loc}, ${transfer_size}, ${stride}, ${length}, ${ext2loc}, &${future});"
             )
     }
-    _waitingStrategy = PerTensorWaitingStrategy(L3DmaFuture)
+    _waiting_strategy = PerTensorWaitingStrategy(L3DmaFuture)
 
-    def __init__(self, transferTemplates: Dict[int, NodeTemplate] = _transferTemplates) -> None:
-        super().__init__(transferTemplates)
+    def __init__(self, transfer_templates: dict[int, NodeTemplate] = _transfer_templates) -> None:
+        super().__init__(transfer_templates)
 
-    def checkTransfer(self, ctxt: NetworkContext, externalBuffer: VariableBuffer, localBuffer: VariableBuffer,
-                      shape: Tuple[int, ...], strideExt: Tuple[int, ...], strideLoc: Tuple[int, ...],
-                      direction: DmaDirection) -> None:
-        super().checkTransfer(ctxt, externalBuffer, localBuffer, shape, strideExt, strideLoc, direction)
-        assert strideExt[-1] == 1, \
+    def check_transfer(self, ctxt: NetworkContext, external_buffer: VariableBuffer, local_buffer: VariableBuffer,
+                       shape: tuple[int, ...], stride_ext: tuple[int, ...], stride_loc: tuple[int, ...],
+                       direction: DmaDirection) -> None:
+        super().check_transfer(ctxt, external_buffer, local_buffer, shape, stride_ext, stride_loc, direction)
+        assert stride_ext[-1] == 1, \
             "Mchan supports only contigous transfers of the innermost dimension for external memory"
-        assert strideLoc[0] == shape[1] and strideLoc[1] == 1, \
-            f"Mchan supports only contigous transfers for local memory. Received local shape: {shape}, stride: {strideLoc}"
+        assert stride_loc[0] == shape[1] and stride_loc[1] == 1, \
+            f"Mchan supports only contigous transfers for local memory. Received local shape: {shape}, stride: {stride_loc}"
 
-    def transferOpRepr(self, externalBuffer: VariableBuffer, localBuffer: VariableBuffer, shape: Tuple[int, ...],
-                       strideExt: Tuple[int, ...], strideLoc: Tuple[int, ...], direction: DmaDirection,
-                       future: Future) -> OperatorRepresentation:
-        operatorRepresentation = super().transferOpRepr(externalBuffer, localBuffer, shape, strideExt, strideLoc,
-                                                        direction, future)
-        operatorRepresentation.update({
+    def transfer_op_repr(self, external_buffer: VariableBuffer, local_buffer: VariableBuffer, shape: tuple[int, ...],
+                         stride_ext: tuple[int, ...], stride_loc: tuple[int, ...], direction: DmaDirection,
+                         future: Future) -> OperatorRepresentation:
+        op_repr = super().transfer_op_repr(external_buffer, local_buffer, shape, stride_ext, stride_loc, direction,
+                                           future)
+        op_repr.update({
             "ext2loc": 1 if direction == "ExternalToLocal" else 0,
             "transfer_size": math.prod(shape),
             "length": shape[1],
-            "stride": strideExt[0],
+            "stride": stride_ext[0],
         })
-        return operatorRepresentation
+        return op_repr
 
 
 # LMACAN: It's a hack because the driver is now working correctly
-l3DmaHack = BlockingDmaFromAsyncDmaAdapter(L3Dma())
+l3_dma_hack = BlockingDmaFromAsyncDmaAdapter(L3Dma())

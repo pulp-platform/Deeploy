@@ -4,11 +4,11 @@
 
 from Deeploy.DeeployTypes import NodeTemplate
 
-reference2DTemplate = NodeTemplate("""
+reference2d_template = NodeTemplate("""
 // 2D FP ConvTranspose CHW on PULPOpen/Siracusa (Name: ${nodeName}, Op: ${nodeOp})
 {
-${data_in_type.typeName} ref_data_in = ${data_in};
-${data_out_type.typeName} ref_data_out = ${data_out};
+${data_in_type.type_name} ref_data_in = ${data_in};
+${data_out_type.type_name} ref_data_out = ${data_out};
 
 for (uint32_t n=0; n<${batch}; ++n) {
     PULP_ConvTranspose2d_fp32_fp32_fp32_CHW(

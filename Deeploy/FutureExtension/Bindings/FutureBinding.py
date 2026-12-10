@@ -5,24 +5,24 @@
 from typing import Optional
 
 from Deeploy.DeeployTypes import CodeGenVerbosity, CodeTransformation, NetworkContext, NodeBinding, NodeTemplate, \
-    NodeTypeChecker, _NoVerbosity
+    NodeTypeChecker, _no_verbosity
 
 
 class FutureBinding(NodeBinding):
 
     def __init__(self,
-                 typeChecker: NodeTypeChecker,
+                 type_checker: NodeTypeChecker,
                  template: NodeTemplate,
-                 codeTransformer: CodeTransformation,
-                 stateReference: Optional = None):
-        super().__init__(typeChecker, template, codeTransformer)
-        self.stateReference = stateReference
+                 code_transformer: CodeTransformation,
+                 state_reference: Optional = None):
+        super().__init__(type_checker, template, code_transformer)
+        self.state_reference = state_reference
 
-    def assignStateReferenceElement(self, ctxt: NetworkContext) -> NetworkContext:
+    def assign_state_reference_element(self, ctxt: NetworkContext) -> NetworkContext:
         return ctxt
 
-    def codeTransform(self, ctxt: NetworkContext, verbose: CodeGenVerbosity = _NoVerbosity) -> NetworkContext:
-        ctxt = self.assignStateReferenceElement(ctxt)
-        ctxt = super().codeTransform(ctxt, verbose)
+    def code_transform(self, ctxt: NetworkContext, verbose: CodeGenVerbosity = _no_verbosity) -> NetworkContext:
+        ctxt = self.assign_state_reference_element(ctxt)
+        ctxt = super().code_transform(ctxt, verbose)
 
         return ctxt

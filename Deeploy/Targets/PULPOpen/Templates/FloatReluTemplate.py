@@ -4,9 +4,9 @@
 
 from Deeploy.DeeployTypes import NodeTemplate
 
-referenceTemplate = NodeTemplate("""
+reference_template = NodeTemplate("""
 // ReLU (Name: ${nodeName}, Op: ${nodeOp})
-PULP_Relu_fp${data_in_type.referencedType.typeWidth}_fp${data_out_type.referencedType.typeWidth}(
+PULP_Relu_fp${data_in_type.referenced_type.type_width}_fp${data_out_type.referenced_type.type_width}(
     ${data_in},
     ${data_out},
     ${size}

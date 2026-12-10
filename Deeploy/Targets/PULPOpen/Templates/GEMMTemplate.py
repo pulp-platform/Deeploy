@@ -2,30 +2,28 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from typing import Dict, List, Tuple
-
 from Deeploy.DeeployTypes import NetworkContext, NodeTemplate, OperatorRepresentation
 
 
 class PULPGEMMTemplate(NodeTemplate):
 
-    def __init__(self, templateStr):
-        super().__init__(templateStr)
+    def __init__(self, template_str):
+        super().__init__(template_str)
 
-    def alignToContext(self, ctxt: NetworkContext,
-                       operatorRepresentation: OperatorRepresentation) -> Tuple[NetworkContext, Dict, List[str]]:
+    def align_to_context(self, ctxt: NetworkContext,
+                         op_repr: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
         # Extract signedness information of input, weights and output
-        signedW = ctxt.lookup(operatorRepresentation['B'])._type.referencedType.typeMin < 0
-        signedI = ctxt.lookup(operatorRepresentation['A'])._type.referencedType.typeMin < 0
-        signedO = ctxt.lookup(operatorRepresentation['data_out'])._type.referencedType.typeMin < 0
-        operatorRepresentation['weight_signed'] = signedW
-        operatorRepresentation['input_signed'] = signedI
-        operatorRepresentation['output_signed'] = signedO
+        signed_w = ctxt.lookup(op_repr['B'])._type.referenced_type.type_min < 0
+        signed_i = ctxt.lookup(op_repr['A'])._type.referenced_type.type_min < 0
+        signed_o = ctxt.lookup(op_repr['data_out'])._type.referenced_type.type_min < 0
+        op_repr['weight_signed'] = signed_w
+        op_repr['input_signed'] = signed_i
+        op_repr['output_signed'] = signed_o
 
-        return ctxt, operatorRepresentation, []
+        return ctxt, op_repr, []
 
 
-PULPGEMM_8_Template = PULPGEMMTemplate("""
+pulp_gemm_8_template = PULPGEMMTemplate("""
 <%
 signatureString = ''
 if input_signed:
@@ -68,39 +66,39 @@ ref_${data_out}_${B} += ${N} * ${O};
 
 class _MatMulTemplate(NodeTemplate):
 
-    def __init__(self, templateStr):
-        super().__init__(templateStr)
+    def __init__(self, template_str):
+        super().__init__(template_str)
 
-    def alignToContext(self, ctxt: NetworkContext,
-                       operatorRepresentation: OperatorRepresentation) -> Tuple[NetworkContext, Dict, List[str]]:
+    def align_to_context(self, ctxt: NetworkContext,
+                         op_repr: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
 
-        A = ctxt.lookup(operatorRepresentation['A'])
-        B = ctxt.lookup(operatorRepresentation['B'])
-        C = ctxt.lookup(operatorRepresentation['data_out'])
+        a = ctxt.lookup(op_repr['A'])
+        b = ctxt.lookup(op_repr['B'])
+        c = ctxt.lookup(op_repr['data_out'])
 
-        operatorRepresentation['A_offset'] = 0
-        operatorRepresentation['B_offset'] = 0
-        operatorRepresentation['C_offset'] = 0
+        op_repr['A_offset'] = 0
+        op_repr['B_offset'] = 0
+        op_repr['C_offset'] = 0
 
-        if hasattr(A, "nLevels"):
-            operatorRepresentation['A_offset'] = (A._type.referencedType.typeMin == 0) * int(A.nLevels / 2)
-        if hasattr(B, "nLevels"):
-            operatorRepresentation['B_offset'] = (B._type.referencedType.typeMin == 0) * int(B.nLevels / 2)
-        if hasattr(C, "nLevels"):
-            operatorRepresentation['C_offset'] = -(C._type.referencedType.typeMin == 0) * int(C.nLevels / 2)
+        if hasattr(a, "n_levels"):
+            op_repr['A_offset'] = (a._type.referenced_type.type_min == 0) * int(a.n_levels / 2)
+        if hasattr(b, "n_levels"):
+            op_repr['B_offset'] = (b._type.referenced_type.type_min == 0) * int(b.n_levels / 2)
+        if hasattr(c, "n_levels"):
+            op_repr['C_offset'] = -(c._type.referenced_type.type_min == 0) * int(c.n_levels / 2)
 
-        return ctxt, operatorRepresentation, []
+        return ctxt, op_repr, []
 
 
-PULPMM_8_Template = _MatMulTemplate("""
+pulp_mm_8_template = _MatMulTemplate("""
 // MatMul (Name: ${nodeName}, Op: ${nodeOp})
 BEGIN_SINGLE_CORE
-    ${A_type.typeName} ref_${data_out}_${A} = ${A};
-    ${B_type.typeName} ref_${data_out}_${B} = ${B};
-    ${data_out_type.typeName} ref_${data_out}_${data_out} = ${data_out};
+    ${A_type.type_name} ref_${data_out}_${A} = ${A};
+    ${B_type.type_name} ref_${data_out}_${B} = ${B};
+    ${data_out_type.type_name} ref_${data_out}_${data_out} = ${data_out};
 
     for(uint32_t i=0;i<${batch};i++){
-        MatMul_s${A_type.referencedType.typeWidth}_s${B_type.referencedType.typeWidth}_s${data_out_type.referencedType.typeWidth}(
+        MatMul_s${A_type.referenced_type.type_width}_s${B_type.referenced_type.type_width}_s${data_out_type.referenced_type.type_width}(
             ref_${data_out}_${A},
             ref_${data_out}_${B},
             ref_${data_out}_${data_out},

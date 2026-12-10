@@ -4,17 +4,17 @@
 
 from Deeploy.DeeployTypes import NodeTemplate
 
-reference2DTemplate = NodeTemplate("""
+reference2d_template = NodeTemplate("""
 <%
 batchOffsetIn = ch_im_in * dim_im_in_x * dim_im_in_y
 batchOffsetOut = ch_im_out * dim_im_out_x * dim_im_out_y
 %>
 // 2D FP Depth-wise Conv (Name: ${nodeName}, Op: ${nodeOp})
 BEGIN_SINGLE_CORE
-    ${data_in_type.typeName} ref_${data_out}_${data_in} = ${data_in};
-    ${data_out_type.typeName} ref_${data_out}_${data_out} = ${data_out};
+    ${data_in_type.type_name} ref_${data_out}_${data_in} = ${data_in};
+    ${data_out_type.type_name} ref_${data_out}_${data_out} = ${data_out};
     for (uint32_t n=0; n<${batch}; ++n) {
-        DWConv2d_fp${data_in_type.referencedType.typeWidth}_fp${weight_type.referencedType.typeWidth}_fp${data_out_type.referencedType.typeWidth}_NCHW(
+        DWConv2d_fp${data_in_type.referenced_type.type_width}_fp${weight_type.referenced_type.type_width}_fp${data_out_type.referenced_type.type_width}_NCHW(
             ref_${data_out}_${data_in},
             ${ch_im_in}, ${dim_im_in_x}, ${dim_im_in_y},
             ${weight},

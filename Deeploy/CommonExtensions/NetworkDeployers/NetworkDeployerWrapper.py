@@ -4,7 +4,7 @@
 
 import onnx_graphsurgeon as gs
 
-from Deeploy.DeeployTypes import CodeGenVerbosity, DeploymentEngine, NetworkContext, NetworkDeployer, _NoVerbosity
+from Deeploy.DeeployTypes import CodeGenVerbosity, DeploymentEngine, NetworkContext, NetworkDeployer, _no_verbosity
 
 
 class NetworkDeployerWrapper(NetworkDeployer):
@@ -46,8 +46,8 @@ class NetworkDeployerWrapper(NetworkDeployer):
     """
 
     # SignPropDeployer augment
-    def _createIOBindings(self, ctxt: NetworkContext, graph: gs.Graph):
-        return self._innerObject._createIOBindings(ctxt, graph)
+    def _create_io_bindings(self, ctxt: NetworkContext, graph: gs.Graph):
+        return self._innerObject._create_io_bindings(ctxt, graph)
 
     # MemoryAwareDeployer, TilerAwareDeployer, and PULPDeployer augments
     def bind(self) -> bool:
@@ -58,19 +58,19 @@ class NetworkDeployerWrapper(NetworkDeployer):
         return self._innerObject.lower(graph)
 
     # MemoryAwareDeployer augment
-    def codeTransform(self, verbose: CodeGenVerbosity = _NoVerbosity):
-        return self._innerObject.codeTransform(verbose)
+    def code_transform(self, verbose: CodeGenVerbosity = _no_verbosity):
+        return self._innerObject.code_transform(verbose)
 
     # PULPDeployer augment
-    def generateBufferAllocationCode(self) -> str:
-        return self._innerObject.generateBufferAllocationCode()
+    def generate_buffer_allocation_code(self) -> str:
+        return self._innerObject.generate_buffer_allocation_code()
 
     # MultiEngineDeployer augment
-    def _selectEngine(self, node: gs.Node) -> DeploymentEngine:
-        return self._innerObject._selectEngine(node)
+    def _select_engine(self, node: gs.Node) -> DeploymentEngine:
+        return self._innerObject._select_engine(node)
 
-    def _printMemorySummary(self):
-        return self._innerObject._printMemorySummary()
+    def _print_memory_summary(self):
+        return self._innerObject._print_memory_summary()
 
-    def _printInputOutputSummary(self):
-        return self._innerObject._printInputOutputSummary()
+    def _print_input_output_summary(self):
+        return self._innerObject._print_input_output_summary()

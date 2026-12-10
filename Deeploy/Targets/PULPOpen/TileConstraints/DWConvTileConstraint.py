@@ -2,11 +2,9 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from typing import Dict, List, Tuple, Union
-
 from ortools.constraint_solver.pywrapcp import IntVar
 
-from Deeploy.AbstractDataTypes import PointerClass
+from Deeploy.AbstractDataTypes import pointer_class
 from Deeploy.CommonExtensions.DataTypes import uint8_t, uint16_t
 from Deeploy.DeeployTypes import NetworkContext, OperatorRepresentation
 from Deeploy.Targets.PULPOpen.TileConstraints.ConvTileConstraint import Conv2DTileConstraint
@@ -20,142 +18,148 @@ from Deeploy.TilingExtension.TilingCodegen import AbsoluteHyperRectangle, HyperR
 class RQDWConv2DTileConstraint(TileConstraint):
 
     @staticmethod
-    def addGeometricalConstraint(tilerModel: TilerModel, parseDict: Dict, ctxt: NetworkContext) -> TilerModel:
+    def add_geometrical_constraint(tiler_model: TilerModel, parse_dict: dict, ctxt: NetworkContext) -> TilerModel:
         '''
         This function add geometrical constraints for a PULP Im2Col Convolution Tilling.
         '''
 
         # Get to-be-tiled tensor's buffers
-        inputBufferName = parseDict['data_in']
-        weightBufferName = parseDict['weight']
-        mulBufferName = parseDict['mul']
-        addBufferName = parseDict['add']
-        outputBufferName = parseDict['data_out']
+        input_buffer_name = parse_dict['data_in']
+        weight_buffer_name = parse_dict['weight']
+        mul_buffer_name = parse_dict['mul']
+        add_buffer_name = parse_dict['add']
+        output_buffer_name = parse_dict['data_out']
 
-        strides = parseDict["strides"]
-        padding = parseDict["pads"]
-        dilation = parseDict["dilations"]
+        strides = parse_dict["strides"]
+        padding = parse_dict["pads"]
+        dilation = parse_dict["dilations"]
 
         # Add I/O dimensions to the model as variables
-        for bufferName in [inputBufferName, weightBufferName, mulBufferName, addBufferName, outputBufferName]:
-            tilerModel.addTensorDimToModel(ctxt, bufferName)
+        for buffer_name in [
+                input_buffer_name, weight_buffer_name, mul_buffer_name, add_buffer_name, output_buffer_name
+        ]:
+            tiler_model.add_tensor_dim_to_model(ctxt, buffer_name)
 
         # SCHEREMO: NCHW layout
 
-        inputBatchVar = tilerModel.getTensorDimVar(tensorName = inputBufferName, dimIdx = 0)
-        inputHeightVar = tilerModel.getTensorDimVar(tensorName = inputBufferName, dimIdx = 2)
-        inputWidthVar = tilerModel.getTensorDimVar(tensorName = inputBufferName, dimIdx = 3)
-        inputChannelVar = tilerModel.getTensorDimVar(tensorName = inputBufferName, dimIdx = 1)
+        input_batch_var = tiler_model.get_tensor_dim_var(tensor_name = input_buffer_name, dim_idx = 0)
+        input_height_var = tiler_model.get_tensor_dim_var(tensor_name = input_buffer_name, dim_idx = 2)
+        input_width_var = tiler_model.get_tensor_dim_var(tensor_name = input_buffer_name, dim_idx = 3)
+        input_channel_var = tiler_model.get_tensor_dim_var(tensor_name = input_buffer_name, dim_idx = 1)
 
         # SCHEREMO: CHW layout
 
-        weightOutChannelVar = tilerModel.getTensorDimVar(tensorName = weightBufferName, dimIdx = 0)
-        weightHeightVar = tilerModel.getTensorDimVar(tensorName = weightBufferName, dimIdx = 1)
-        weightWidthVar = tilerModel.getTensorDimVar(tensorName = weightBufferName, dimIdx = 2)
+        weight_out_channel_var = tiler_model.get_tensor_dim_var(tensor_name = weight_buffer_name, dim_idx = 0)
+        weight_height_var = tiler_model.get_tensor_dim_var(tensor_name = weight_buffer_name, dim_idx = 1)
+        weight_width_var = tiler_model.get_tensor_dim_var(tensor_name = weight_buffer_name, dim_idx = 2)
 
         # SCHEREMO: NHWC layout
 
-        outputBatchVar = tilerModel.getTensorDimVar(tensorName = outputBufferName, dimIdx = 0)
-        outputHeightVar = tilerModel.getTensorDimVar(tensorName = outputBufferName, dimIdx = 1)
-        outputWidthVar = tilerModel.getTensorDimVar(tensorName = outputBufferName, dimIdx = 2)
-        outputChannelVar = tilerModel.getTensorDimVar(tensorName = outputBufferName, dimIdx = 3)
+        output_batch_var = tiler_model.get_tensor_dim_var(tensor_name = output_buffer_name, dim_idx = 0)
+        output_height_var = tiler_model.get_tensor_dim_var(tensor_name = output_buffer_name, dim_idx = 1)
+        output_width_var = tiler_model.get_tensor_dim_var(tensor_name = output_buffer_name, dim_idx = 2)
+        output_channel_var = tiler_model.get_tensor_dim_var(tensor_name = output_buffer_name, dim_idx = 3)
 
-        addChannelVar = tilerModel.getTensorDimVar(tensorName = addBufferName, dimIdx = 0)
-        mulChannelVar = tilerModel.getTensorDimVar(tensorName = mulBufferName, dimIdx = 0)
+        add_channel_var = tiler_model.get_tensor_dim_var(tensor_name = add_buffer_name, dim_idx = 0)
+        mul_channel_var = tiler_model.get_tensor_dim_var(tensor_name = mul_buffer_name, dim_idx = 0)
 
         # map output dims to inputs dims
-        tilerModel.addConstraint(outputBatchVar == inputBatchVar)  # Batch
-        tilerModel.addConstraint(outputChannelVar == weightOutChannelVar)  # Output Channel
-        tilerModel.addConstraint(outputChannelVar == inputChannelVar)  # Input Channel
+        tiler_model.add_constraint(output_batch_var == input_batch_var)  # Batch
+        tiler_model.add_constraint(output_channel_var == weight_out_channel_var)  # Output Channel
+        tiler_model.add_constraint(output_channel_var == input_channel_var)  # Input Channel
 
-        tilerModel.addConstraint(outputChannelVar == addChannelVar)
-        tilerModel.addConstraint(outputChannelVar == mulChannelVar)
+        tiler_model.add_constraint(output_channel_var == add_channel_var)
+        tiler_model.add_constraint(output_channel_var == mul_channel_var)
 
-        inputBuffer = ctxt.lookup(inputBufferName)
+        input_buffer = ctxt.lookup(input_buffer_name)
 
-        effectiveHeight = inputHeightVar + ((padding[0] + padding[2]) * (inputHeightVar == inputBuffer.shape[2]))
-        effectiveWidth = inputWidthVar + ((padding[1] + padding[3]) * (inputWidthVar == inputBuffer.shape[3]))
+        effective_height = input_height_var + ((padding[0] + padding[2]) * (input_height_var == input_buffer.shape[2]))
+        effective_width = input_width_var + ((padding[1] + padding[3]) * (input_width_var == input_buffer.shape[3]))
 
-        tilerModel.addConstraint((outputHeightVar == (effectiveHeight - (weightHeightVar - 1) - 1) // strides[0] + 1))
-        tilerModel.addConstraint((outputWidthVar == (effectiveWidth - (weightWidthVar - 1) - 1) // strides[1] + 1))
+        tiler_model.add_constraint(
+            (output_height_var == (effective_height - (weight_height_var - 1) - 1) // strides[0] + 1))
+        tiler_model.add_constraint(
+            (output_width_var == (effective_width - (weight_width_var - 1) - 1) // strides[1] + 1))
 
-        return tilerModel
+        return tiler_model
 
     @staticmethod
-    def addPolicyConstraint(tilerModel: TilerModel, parseDict: Dict, ctxt: NetworkContext) -> TilerModel:
+    def add_policy_constraint(tiler_model: TilerModel, parse_dict: dict, ctxt: NetworkContext) -> TilerModel:
 
         # Get to-be-tiled tensor's buffers
-        inputBuffer = ctxt.lookup(name = parseDict['data_in'])
-        outputBuffer = ctxt.lookup(name = parseDict['data_out'])
-        weightBuffer = ctxt.lookup(name = parseDict['weight'])
+        input_buffer = ctxt.lookup(name = parse_dict['data_in'])
+        output_buffer = ctxt.lookup(name = parse_dict['data_out'])
+        weight_buffer = ctxt.lookup(name = parse_dict['weight'])
 
-        outputHeightVar = tilerModel.getTensorDimVar(tensorName = outputBuffer.name, dimIdx = 1)
-        outputWidthVar = tilerModel.getTensorDimVar(tensorName = outputBuffer.name, dimIdx = 2)
+        output_height_var = tiler_model.get_tensor_dim_var(tensor_name = output_buffer.name, dim_idx = 1)
+        output_width_var = tiler_model.get_tensor_dim_var(tensor_name = output_buffer.name, dim_idx = 2)
 
-        inputHeightVar = tilerModel.getTensorDimVar(tensorName = inputBuffer.name, dimIdx = 2)
-        inputWidthVar = tilerModel.getTensorDimVar(tensorName = inputBuffer.name, dimIdx = 3)
-        inputChannelVar = tilerModel.getTensorDimVar(tensorName = inputBuffer.name, dimIdx = 1)
+        input_height_var = tiler_model.get_tensor_dim_var(tensor_name = input_buffer.name, dim_idx = 2)
+        input_width_var = tiler_model.get_tensor_dim_var(tensor_name = input_buffer.name, dim_idx = 3)
+        input_channel_var = tiler_model.get_tensor_dim_var(tensor_name = input_buffer.name, dim_idx = 1)
 
-        weightHeightVar = tilerModel.getTensorDimVar(tensorName = weightBuffer.name, dimIdx = 1)
-        weightWidthVar = tilerModel.getTensorDimVar(tensorName = weightBuffer.name, dimIdx = 2)
-        weightInChannelVar = tilerModel.getTensorDimVar(tensorName = weightBuffer.name, dimIdx = 0)
+        weight_height_var = tiler_model.get_tensor_dim_var(tensor_name = weight_buffer.name, dim_idx = 1)
+        weight_width_var = tiler_model.get_tensor_dim_var(tensor_name = weight_buffer.name, dim_idx = 2)
+        weight_in_channel_var = tiler_model.get_tensor_dim_var(tensor_name = weight_buffer.name, dim_idx = 0)
 
         # SCHEREMO: Work around tiling issue with non-wordaligned accesses
-        if "L3" in ctxt.lookup(parseDict['data_in'])._memoryLevel:
-            tilerModel.addTileSizeDivisibleConstraint(parseDict, 'ch_im_in', inputChannelVar, 4)
+        if "L3" in ctxt.lookup(parse_dict['data_in'])._memoryLevel:
+            tiler_model.add_tile_size_divisible_constraint(parse_dict, 'ch_im_in', input_channel_var, 4)
 
-        strides = parseDict["strides"]
-        pads = parseDict["pads"]
+        strides = parse_dict["strides"]
+        pads = parse_dict["pads"]
 
-        tilerModel.addConstraint(weightHeightVar == parseDict['dim_kernel_x'])
-        tilerModel.addConstraint(weightWidthVar == parseDict['dim_kernel_y'])
+        tiler_model.add_constraint(weight_height_var == parse_dict['dim_kernel_x'])
+        tiler_model.add_constraint(weight_width_var == parse_dict['dim_kernel_y'])
 
         # VIC: Constraint the minimum tile size such that we can apply at least one kernel on it
         # SCHEREMO: Account for padding - needed for MobileNetv1
-        tilerModel.addConstraint(outputHeightVar >= 1 + max([pads[0], pads[2]]))
-        tilerModel.addConstraint(outputWidthVar >= 1 + max([pads[1], pads[3]]))
+        tiler_model.add_constraint(output_height_var >= 1 + max([pads[0], pads[2]]))
+        tiler_model.add_constraint(output_width_var >= 1 + max([pads[1], pads[3]]))
 
-        tilerModel.addConstraint(inputHeightVar >= parseDict['dim_kernel_x'] + pads[0], strategy = PerformanceHint(1))
-        tilerModel.addConstraint(inputHeightVar >= parseDict['dim_kernel_y'] + pads[1], strategy = PerformanceHint(1))
+        tiler_model.add_constraint(input_height_var >= parse_dict['dim_kernel_x'] + pads[0],
+                                   strategy = PerformanceHint(1))
+        tiler_model.add_constraint(input_height_var >= parse_dict['dim_kernel_y'] + pads[1],
+                                   strategy = PerformanceHint(1))
 
-        tilerModel.addConstraint((inputHeightVar % strides[0]) == 0)
-        tilerModel.addConstraint((inputWidthVar % strides[1]) == 0)
+        tiler_model.add_constraint((input_height_var % strides[0]) == 0)
+        tiler_model.add_constraint((input_width_var % strides[1]) == 0)
 
-        return tilerModel
+        return tiler_model
 
     @staticmethod
-    def constructSymbolicNodeRep(tilerModel: TilerModel, parseDict: Dict,
-                                 ctxt: NetworkContext) -> Dict[str, Union[int, IntVar]]:
+    def construct_symbolic_node_rep(tiler_model: TilerModel, parse_dict: dict,
+                                    ctxt: NetworkContext) -> dict[str, int | IntVar]:
 
-        inputBuffer = ctxt.lookup(name = parseDict['data_in'])
-        weightBuffer = ctxt.lookup(name = parseDict['weight'])
+        input_buffer = ctxt.lookup(name = parse_dict['data_in'])
+        weight_buffer = ctxt.lookup(name = parse_dict['weight'])
 
-        symbolicParseDict = parseDict.copy()
-        symbolicParseDict['ch_im_in'] = tilerModel.getTensorDimVar(inputBuffer.name, 1)
-        symbolicParseDict['dim_kernel_x'] = tilerModel.getTensorDimVar(weightBuffer.name, 1)
-        symbolicParseDict['dim_kernel_y'] = tilerModel.getTensorDimVar(weightBuffer.name, 2)
+        symbolic_parse_dict = parse_dict.copy()
+        symbolic_parse_dict['ch_im_in'] = tiler_model.get_tensor_dim_var(input_buffer.name, 1)
+        symbolic_parse_dict['dim_kernel_x'] = tiler_model.get_tensor_dim_var(weight_buffer.name, 1)
+        symbolic_parse_dict['dim_kernel_y'] = tiler_model.get_tensor_dim_var(weight_buffer.name, 2)
 
-        return symbolicParseDict
+        return symbolic_parse_dict
 
     @classmethod
-    def serializeTilingSolution(
-            cls, tilingSolution: NodeMemoryConstraint, absoluteOutputCubes: List[AbsoluteHyperRectangle],
-            targetMemLevel: str, ctxt: NetworkContext,
-            operatorRepresentation: OperatorRepresentation) -> Tuple[VariableReplacementScheme, TilingSchedule]:
-        outputCubes = [cube.rectangle for cube in absoluteOutputCubes]
+    def serialize_tiling_solution(cls, tiling_solution: NodeMemoryConstraint,
+                                  absolute_output_cubes: list[AbsoluteHyperRectangle], target_mem_level: str,
+                                  ctxt: NetworkContext,
+                                  op_repr: OperatorRepresentation) -> tuple[VariableReplacementScheme, TilingSchedule]:
+        output_cubes = [cube.rectangle for cube in absolute_output_cubes]
 
-        addrNames = ['data_in', 'weight', 'mul', 'add', 'data_out']
-        inputBaseOffsets, outputBaseOffsets = cls.extractBaseAddr(tilingSolution, targetMemLevel,
-                                                                  operatorRepresentation, addrNames)
+        addr_names = ['data_in', 'weight', 'mul', 'add', 'data_out']
+        input_base_offsets, output_base_offsets = cls.extract_base_addr(tiling_solution, target_mem_level, op_repr,
+                                                                        addr_names)
 
-        varWeight = operatorRepresentation['weight']
-        varOut = operatorRepresentation['data_out']
+        var_weight = op_repr['weight']
+        var_out = op_repr['data_out']
 
-        inputInCubes = []
-        inputAddCubes = []
-        inputMulCubes = []
-        inputWeightCubes = []
-        replacements: Dict[str, List[int]] = {
+        input_in_cubes = []
+        input_add_cubes = []
+        input_mul_cubes = []
+        input_weight_cubes = []
+        replacements: dict[str, list[int]] = {
             "dim_im_in_x": [],
             "dim_im_in_y": [],
             "dim_im_out_x": [],
@@ -168,89 +172,91 @@ class RQDWConv2DTileConstraint(TileConstraint):
             "padding_x_right": []
         }
 
-        replacementTypes = {
-            "dim_im_in_x": PointerClass(uint16_t),
-            "dim_im_in_y": PointerClass(uint16_t),
-            "dim_im_out_x": PointerClass(uint16_t),
-            "dim_im_out_y": PointerClass(uint16_t),
-            "ch_im_out": PointerClass(uint16_t),
-            "ch_im_in": PointerClass(uint16_t),
-            "padding_y_top": PointerClass(uint8_t),
-            "padding_y_bottom": PointerClass(uint8_t),
-            "padding_x_left": PointerClass(uint8_t),
-            "padding_x_right": PointerClass(uint8_t)
+        replacement_types = {
+            "dim_im_in_x": pointer_class(uint16_t),
+            "dim_im_in_y": pointer_class(uint16_t),
+            "dim_im_out_x": pointer_class(uint16_t),
+            "dim_im_out_y": pointer_class(uint16_t),
+            "ch_im_out": pointer_class(uint16_t),
+            "ch_im_in": pointer_class(uint16_t),
+            "padding_y_top": pointer_class(uint8_t),
+            "padding_y_bottom": pointer_class(uint8_t),
+            "padding_x_left": pointer_class(uint8_t),
+            "padding_x_right": pointer_class(uint8_t)
         }
 
-        weightH = ctxt.lookup(varWeight).shape[1]
-        weightW = ctxt.lookup(varWeight).shape[2]
+        weight_h = ctxt.lookup(var_weight).shape[1]
+        weight_w = ctxt.lookup(var_weight).shape[2]
 
-        pads = operatorRepresentation['pads']
-        strides = operatorRepresentation['strides']
+        pads = op_repr['pads']
+        strides = op_repr['strides']
 
-        for cube in outputCubes:
+        for cube in output_cubes:
 
-            (BatchOffset, HOffset, WOffset, COffset) = cube.offset
-            (BatchSize, HSize, WSize, CSize) = cube.dims
+            (batch_offset, h_offset, w_offset, c_offset) = cube.offset
+            (batch_size, h_size, w_size, c_size) = cube.dims
 
-            NHWCInCube, padding_tuple = Conv2DTileConstraint.computeInputCube((weightH, weightW), pads, strides, CSize,
-                                                                              cube,
-                                                                              ctxt.lookup(varOut).shape)
+            nhwc_in_cube, padding_tuple = Conv2DTileConstraint.compute_input_cube((weight_h, weight_w), pads, strides,
+                                                                                  c_size, cube,
+                                                                                  ctxt.lookup(var_out).shape)
             padding_left, padding_right, padding_top, padding_bottom = padding_tuple
 
-            NCHWInCube = HyperRectangle((NHWCInCube.offset[0], COffset, NHWCInCube.offset[1], NHWCInCube.offset[2]),
-                                        (NHWCInCube.dims[0], CSize, NHWCInCube.dims[1], NHWCInCube.dims[2]))
+            nchw_in_cube = HyperRectangle(
+                (nhwc_in_cube.offset[0], c_offset, nhwc_in_cube.offset[1], nhwc_in_cube.offset[2]),
+                (nhwc_in_cube.dims[0], c_size, nhwc_in_cube.dims[1], nhwc_in_cube.dims[2]))
 
-            RequantCube = HyperRectangle((COffset,), (CSize,))
-            WeightCube = HyperRectangle((COffset, 0, 0, 0), (CSize, weightH, weightW, 1))
+            requant_cube = HyperRectangle((c_offset,), (c_size,))
+            weight_cube = HyperRectangle((c_offset, 0, 0, 0), (c_size, weight_h, weight_w, 1))
 
-            replacements['dim_im_in_x'].append(NCHWInCube.dims[2])
-            replacements['dim_im_in_y'].append(NCHWInCube.dims[3])
-            replacements['dim_im_out_x'].append(HSize)
-            replacements['dim_im_out_y'].append(WSize)
-            replacements['ch_im_out'].append(CSize)
-            replacements['ch_im_in'].append(CSize)
+            replacements['dim_im_in_x'].append(nchw_in_cube.dims[2])
+            replacements['dim_im_in_y'].append(nchw_in_cube.dims[3])
+            replacements['dim_im_out_x'].append(h_size)
+            replacements['dim_im_out_y'].append(w_size)
+            replacements['ch_im_out'].append(c_size)
+            replacements['ch_im_in'].append(c_size)
 
             replacements['padding_y_top'].append(padding_top)
             replacements['padding_y_bottom'].append(padding_bottom)
             replacements['padding_x_left'].append(padding_left)
             replacements['padding_x_right'].append(padding_right)
 
-            inputInCubes.append(NCHWInCube)
-            inputAddCubes.append(RequantCube)
-            inputMulCubes.append(RequantCube)
-            inputWeightCubes.append(WeightCube)
+            input_in_cubes.append(nchw_in_cube)
+            input_add_cubes.append(requant_cube)
+            input_mul_cubes.append(requant_cube)
+            input_weight_cubes.append(weight_cube)
 
-        inputLoadSchedule = []
-        outputLoadSchedule = []
+        input_load_schedule = []
+        output_load_schedule = []
 
-        for a, b, add, mul in zip(inputInCubes, inputWeightCubes, inputAddCubes, inputMulCubes):
-            inputLoadSchedule.append({"data_in": a, "weight": b, "add": add, "mul": mul})
+        for a, b, add, mul in zip(input_in_cubes, input_weight_cubes, input_add_cubes, input_mul_cubes):
+            input_load_schedule.append({"data_in": a, "weight": b, "add": add, "mul": mul})
 
-        for out in outputCubes:
-            outputLoadSchedule.append({"data_out": out})
+        for out in output_cubes:
+            output_load_schedule.append({"data_out": out})
 
-        tilingSchedule = TilingSchedule(inputBaseOffsets, outputBaseOffsets, inputLoadSchedule, outputLoadSchedule)
-        variableReplacementSchedule = VariableReplacementScheme(replacements, replacementTypes)
+        tiling_schedule = TilingSchedule(input_base_offsets, output_base_offsets, input_load_schedule,
+                                         output_load_schedule)
+        variable_replacement_schedule = VariableReplacementScheme(replacements, replacement_types)
 
-        return variableReplacementSchedule, tilingSchedule
+        return variable_replacement_schedule, tiling_schedule
 
 
 class DWConv2DTileConstraint(Conv2DTileConstraint):
 
     @staticmethod
-    def addPolicyConstraint(tilerModel: TilerModel, parseDict: Dict, ctxt: NetworkContext) -> TilerModel:
+    def add_policy_constraint(tiler_model: TilerModel, parse_dict: dict, ctxt: NetworkContext) -> TilerModel:
         # Inherit from regular Conv2D policy constraints
-        tilerModel = Conv2DTileConstraint.addPolicyConstraint(tilerModel, parseDict, ctxt)
+        tiler_model = Conv2DTileConstraint.add_policy_constraint(tiler_model, parse_dict, ctxt)
 
         # Add constraint for relationship between in and out number of channels
         # TODO: Fix DW kernel to include group info and support channel tiling
-        inputBufferName = parseDict['data_in']
-        outputBufferName = parseDict['data_out']
+        input_buffer_name = parse_dict['data_in']
+        output_buffer_name = parse_dict['data_out']
 
-        inputChannelVar = tilerModel.getTensorDimVar(tensorName = inputBufferName, dimIdx = 3)
-        outputChannelVar = tilerModel.getTensorDimVar(tensorName = outputBufferName, dimIdx = 3)
+        input_channel_var = tiler_model.get_tensor_dim_var(tensor_name = input_buffer_name, dim_idx = 3)
+        output_channel_var = tiler_model.get_tensor_dim_var(tensor_name = output_buffer_name, dim_idx = 3)
 
-        tilerModel.addConstraint((inputChannelVar == parseDict['ch_im_in']))
-        tilerModel.addConstraint((outputChannelVar == parseDict['ch_im_out']))
+        tiler_model.add_constraint((input_channel_var == parse_dict['ch_im_in']))
+        tiler_model.add_constraint((output_channel_var == parse_dict['ch_im_out']))
 
-        return tilerModel
+        return tiler_model

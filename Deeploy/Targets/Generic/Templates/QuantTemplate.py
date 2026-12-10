@@ -7,11 +7,11 @@ from Deeploy.DeeployTypes import NodeTemplate
 
 class _QuantTemplate(NodeTemplate):
 
-    def __init__(self, templateStr):
-        super().__init__(templateStr)
+    def __init__(self, template_str):
+        super().__init__(template_str)
 
 
-referenceTemplate = _QuantTemplate("""
+reference_template = _QuantTemplate("""
 // Quantization (Name: ${nodeName}, Op: ${nodeOp})
 BEGIN_SINGLE_CORE
 
@@ -29,7 +29,7 @@ BEGIN_SINGLE_CORE
         if (quantized > ${max_val}) quantized = ${max_val};
 
         // Assign directly with explicit cast
-        ${data_out}[i] = (${data_out_type.referencedType.typeName})quantized;
+        ${data_out}[i] = (${data_out_type.referenced_type.type_name})quantized;
 
     }
 END_SINGLE_CORE
