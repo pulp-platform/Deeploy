@@ -29,7 +29,8 @@ from deeploy.targets.snitch.deployer import SnitchDeployer
 from deeploy.targets.snitch.platform import SnitchPlatform, snitch_optimizer
 from deeploy.targets.softhier.deployer import SoftHierDeployer
 from deeploy.targets.softhier.platform import SoftHierPlatform, softhier_optimizer
-from deeploy.targets.xheep.platform import XHeepPlatform
+from deeploy.targets.xheep.deployer import XHeepDeployer
+from deeploy.targets.xheep.platform import XHeepPlatform, xheep_optimizer
 
 _SIGNPROP_PLATFORMS = ["Apollo3", "Apollo4", "QEMU-ARM", "Generic", "MemPool", "SoftHier", "Xheep"]
 _NONSIGNPROP_PLATFORMS = ["Siracusa", "Siracusa_w_neureka", "PULPOpen", "Snitch", "Chimera", "GAP9", "XDNA2"]
@@ -195,6 +196,24 @@ def map_deployer(platform: DeploymentPlatform,
                                    default_channels_first = default_channels_first,
                                    deeploy_state_dir = deeploy_state_dir,
                                    input_offsets = input_offsets)
+
+    elif isinstance(platform, XHeepPlatform):
+
+        if lowering_optimizer is None:
+            lowering_optimizer = xheep_optimizer
+
+        if default_channels_first is None:
+            default_channels_first = True
+
+        deployer = XHeepDeployer(graph,
+                                 platform,
+                                 input_types,
+                                 lowering_optimizer,
+                                 scheduler,
+                                 name = name,
+                                 default_channels_first = default_channels_first,
+                                 deeploy_state_dir = deeploy_state_dir,
+                                 input_offsets = input_offsets)
 
     elif isinstance(platform, (NeurekaPlatform, MemoryNeurekaPlatform, MemoryNeurekaPlatformWrapper)):
 

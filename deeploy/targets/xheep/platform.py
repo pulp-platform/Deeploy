@@ -6,7 +6,7 @@
 # Author: Mohammad Hossein Nikkhah
 # Description:
 
-from deeploy import DeploymentEngine, NodeMapper, TopologyOptimizer
+from deeploy import DeploymentEngine, DeploymentPlatform, NodeMapper, TopologyOptimizer
 from deeploy.reference import AddLayer, AddParser, AveragePool1DParser, AveragePool2DParser, AveragePoolLayer, \
     BatchNormalizationLayer, BatchNormParser, CeilLayer, CeilParser, ClipLayer, ClipParser, ConcatLayer, ConcatParser, \
     ConvLayer, ConvTranspose1DParser, ConvTranspose2DParser, ConvTransposeLayer, DebugParser, DebugPrintLayer, \
@@ -40,7 +40,6 @@ from deeploy.targets.generic.bindings import basic_add_bindings, basic_average_p
     basic_transpose_bindings
 from deeploy.targets.generic.generic_parsers import GenericConv1DParser, GenericConv2DParser, GenericDWConv1DParser, \
     GenericDWConv2DParser, GenericGEMMParser, GenericMaxPool2DParser
-from deeploy.targets.generic.platform import GenericPlatform
 
 add_mapper = NodeMapper(AddParser(), basic_add_bindings)
 sub_mapper = NodeMapper(SubParser(), basic_sub_bindings)
@@ -214,7 +213,7 @@ class XHeepEngine(DeploymentEngine):
         super().__init__(name, mapping, init_code, include_list)
 
 
-class XHeepPlatform(GenericPlatform):
+class XHeepPlatform(DeploymentPlatform):
 
     def __init__(self,
                  engines = None,
