@@ -141,7 +141,7 @@ if(platform STREQUAL SoftHier)
 
   add_subdirectory(deeploy/stdlib/lib)
   add_subdirectory(TargetLibraries/SoftHier)
-  target_include_directories(deeploysofthier PUBLIC deeploy/stdlib/lib/inc)
+  target_link_libraries(deeploysofthier PUBLIC deeployruntime)
 
   add_subdirectory(DeeployTest)
 
@@ -307,10 +307,10 @@ if(platform STREQUAL Chimera)
 
   add_subdirectory(deeploy/stdlib/lib)
   add_subdirectory(TargetLibraries/Chimera)
-  target_include_directories(deeploychimera PUBLIC deeploy/stdlib/lib/inc)
+  target_link_libraries(deeploychimera PUBLIC deeployruntime)
 
   add_subdirectory(DeeployTest)
-  target_link_libraries(deeploylib INTERFACE deeploystdlib deeploychimera)
+  target_link_libraries(deeploylib INTERFACE deeploychimera)
 
 endif()
 
