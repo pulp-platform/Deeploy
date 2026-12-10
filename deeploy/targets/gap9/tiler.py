@@ -10,9 +10,9 @@ instead of the low-level MCHAN API.
 
 import copy
 
-from deeploy.reference import AddTileConstraint, ConcatTileConstraint, MulTileConstraint, NOPTileConstraint, \
-    RQSiGELUTileConstraint, RQSiHardswishTileConstraint, TransposeTileConstraint, UnaryTileConstraint, \
-    iHardswishTileConstraint, iRMSNormTileConstraint
+from deeploy.reference.tile_constraints import AddTileConstraint, ConcatTileConstraint, MulTileConstraint, \
+    NOPTileConstraint, RQSiGELUTileConstraint, RQSiHardswishTileConstraint, TransposeTileConstraint, \
+    UnaryTileConstraint, iHardswishTileConstraint, iRMSNormTileConstraint
 from deeploy.targets.gap9.bindings import gap9_add_bindings, gap9_concat_bindings, gap9_float_conv2d_bindings, \
     gap9_float_dw_conv2d_bindings, gap9_float_gelu_binding, gap9_float_gemm_bindings, gap9_gather_bindings, \
     gap9_layernorm_binding, gap9_mat_mul_bindings, gap9_max_pool2d_bindings, gap9_mul_bindings, \

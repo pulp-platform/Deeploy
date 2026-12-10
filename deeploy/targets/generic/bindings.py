@@ -9,16 +9,11 @@ from deeploy.codegen import ArgumentStructGeneration, MemoryManagementGeneration
 from deeploy.data_types import float32_t, float_data_types, int8_t, int32_t, int64_t, integer_data_types, \
     pointer_class, signed_integer_data_types, uint8_t
 from deeploy.futures import FutureGeneration
-from deeploy.reference import AddChecker, BatchNormChecker, ConcatChecker, ConvChecker, DebugPrintChecker, \
-    DequantChecker, DivChecker, DummyChecker, FloatConcatChecker, GatherChecker, GELUChecker, GEMMChecker, \
-    LayerNormChecker, MatMulChecker, MaxPoolChecker, MulChecker, PadChecker, PassThroughTypeChecker, QuantChecker, \
-    ReduceLogSumExpChecker, ReduceMeanChecker, ReduceSumChecker, ReluChecker, RequantShiftChecker, ReshapeChecker, \
-    RQIntegerDivChecker, SigmoidChecker, SliceChecker, SoftmaxChecker, SplitChecker, TransposeChecker, add_template, \
-    batch_normalization_template, col2im_template, concat_template, conv_template, conv_transpose_template, \
-    debug_print_template, dequant_template, dummy_template, dw_conv_template, float_add_template, \
-    float_average_pool_template, float_ceil_template, float_clip_template, float_conv_template, float_div_template, \
-    float_dw_conv_template, float_elu_template, float_exp_template, float_floor_template, float_gelu_template, \
-    float_gemm_template, float_global_average_pool_template, float_global_max_pool_template, \
+from deeploy.reference.templates import add_template, batch_normalization_template, col2im_template, concat_template, \
+    conv_template, conv_transpose_template, debug_print_template, dequant_template, dummy_template, dw_conv_template, \
+    float_add_template, float_average_pool_template, float_ceil_template, float_clip_template, float_conv_template, \
+    float_div_template, float_dw_conv_template, float_elu_template, float_exp_template, float_floor_template, \
+    float_gelu_template, float_gemm_template, float_global_average_pool_template, float_global_max_pool_template, \
     float_group_norm_template, float_hard_sigmoid_template, float_hard_swish_template, float_instance_norm_template, \
     float_layernorm_template, float_leaky_relu_template, float_mat_mul_template, float_max_pool_template, \
     float_mul_template, float_pad_template, float_pow_template, float_reduce_log_sum_exp_template, \
@@ -29,6 +24,11 @@ from deeploy.reference import AddChecker, BatchNormChecker, ConcatChecker, ConvC
     mul_template, pad_template, quant_template, reduce_mean_template, reduce_sum_template, requant_shift_template, \
     reshape_template, resize_template, rq_integer_div_template, rqs_i_gelu_template, scatter_template, slice_template, \
     split_template, sub_template, transpose_template
+from deeploy.reference.type_checkers import AddChecker, BatchNormChecker, ConcatChecker, ConvChecker, \
+    DebugPrintChecker, DequantChecker, DivChecker, DummyChecker, FloatConcatChecker, GatherChecker, GELUChecker, \
+    GEMMChecker, LayerNormChecker, MatMulChecker, MaxPoolChecker, MulChecker, PadChecker, PassThroughTypeChecker, \
+    QuantChecker, ReduceLogSumExpChecker, ReduceMeanChecker, ReduceSumChecker, ReluChecker, RequantShiftChecker, \
+    ReshapeChecker, RQIntegerDivChecker, SigmoidChecker, SliceChecker, SoftmaxChecker, SplitChecker, TransposeChecker
 
 basic_transformer = CodeTransformation([ArgumentStructGeneration(), MemoryManagementGeneration(), FutureGeneration()])
 

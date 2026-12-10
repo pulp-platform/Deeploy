@@ -15,7 +15,8 @@ from test_utils.type_mapping import infer_type_and_offset
 from deeploy import StructBuffer, VariableBuffer
 from deeploy.memory_hierarchy import MemoryDeployerWrapper, MemoryHierarchy, MemoryLevel, \
     MemoryLevelAwareSignPropDeployer
-from deeploy.reference import NCHWtoNHWCPass, TransposeConstOptPass, TransposeMatmulInputsPass, TransposeMergePass
+from deeploy.reference.passes import NCHWtoNHWCPass, TransposeConstOptPass, TransposeMatmulInputsPass, \
+    TransposeMergePass
 from deeploy.targets.cortexm.platform import CMSISEngine, CMSISPlatform, cmsis_mapping, cmsis_optimizer
 from deeploy.targets.generic.platform import GenericEngine, GenericPlatform, generic_mapping, generic_optimizer
 from deeploy.targets.mempool.platform import MemPoolEngine, MemPoolPlatform, mempool_mapping, mempool_optimizer

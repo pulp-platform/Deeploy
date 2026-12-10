@@ -8,7 +8,7 @@ import onnx_graphsurgeon as gs
 
 from deeploy import DeploymentPlatform, SignPropDeployer, TopologyOptimizer
 from deeploy.data_types import Pointer
-from deeploy.reference import NCHWtoNHWCPass, RemoveGlobalOutputReshapePass, ReshapeConstOptPass, \
+from deeploy.reference.passes import NCHWtoNHWCPass, RemoveGlobalOutputReshapePass, ReshapeConstOptPass, \
     TransposeConstOptPass, TransposeMatmulInputsPass, TransposeMergePass, TransposeSplitPass
 
 

@@ -6,7 +6,7 @@ import numpy as np
 import onnx_graphsurgeon as gs
 
 from deeploy import NetworkContext
-from deeploy.reference import AddParser, DivParser, GEMMParser, MulParser, RQGEMMParser, iHardswishParser, \
+from deeploy.reference.parsers import AddParser, DivParser, GEMMParser, MulParser, RQGEMMParser, iHardswishParser, \
     iRMSNormParser
 
 

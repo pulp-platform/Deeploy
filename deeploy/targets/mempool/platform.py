@@ -6,16 +6,17 @@ import numpy as np
 
 from deeploy import ConstantBuffer, DeploymentEngine, DeploymentPlatform, NodeMapper, NodeTemplate, StructBuffer, \
     TopologyOptimizer, TransientBuffer, VariableBuffer
-from deeploy.reference import AddLayer, AddParser, ConvLayer, DebugParser, DebugPrintLayer, DivLayer, DummyParser, \
-    ExtractPaddingFromConvPass, ExtractPaddingFromPoolPass, FlattenParser, GatherLayer, GatherParser, GELULayer, \
-    GELUParser, GEMMLayer, GenericConv1DParser, GenericConv2DParser, GenericDWConv1DParser, GenericDWConv2DParser, \
-    GenericGEMMParser, GenericMaxPool2DParser, IntegerDivParser, ITAMaxLayer, ITAMaxParser, LayerNormLayer, \
-    MatMulAddMergePass, MatMulLayer, MatMulParser, MaxPoolLayer, MergeConstAddAndRequantPass, MHSALayer, MulLayer, \
-    MulParser, Pad1DParser, Pad2DParser, PadLayer, ReduceMeanLayer, ReduceMeanParser, ReduceSumLayer, ReduceSumParser, \
-    RequantShiftLayer, RequantShiftParser, ReshapeLayer, ReshapeParser, RQGEMMLayer, RQGEMMParser, RQIntegerDivLayer, \
-    RQIntegerDivParser, RQMatMulLayer, RQMatMulParser, RQSiGELULayer, RQSiGELUParser, SliceLayer, SliceParser, \
-    SoftmaxLayer, SplitAddPass, TransposeLayer, TransposeParser, UnsqueezeParser, iGELURequantMergePass, \
-    iLayerNormParser, iSoftmaxParser
+from deeploy.reference.layers import AddLayer, ConvLayer, DebugPrintLayer, DivLayer, GatherLayer, GELULayer, \
+    GEMMLayer, ITAMaxLayer, LayerNormLayer, MatMulLayer, MaxPoolLayer, MHSALayer, MulLayer, PadLayer, ReduceMeanLayer, \
+    ReduceSumLayer, RequantShiftLayer, ReshapeLayer, RQGEMMLayer, RQIntegerDivLayer, RQMatMulLayer, RQSiGELULayer, \
+    SliceLayer, SoftmaxLayer, TransposeLayer
+from deeploy.reference.parsers import AddParser, DebugParser, DummyParser, FlattenParser, GatherParser, GELUParser, \
+    GenericConv1DParser, GenericConv2DParser, GenericDWConv1DParser, GenericDWConv2DParser, GenericGEMMParser, \
+    GenericMaxPool2DParser, IntegerDivParser, ITAMaxParser, MatMulParser, MulParser, Pad1DParser, Pad2DParser, \
+    ReduceMeanParser, ReduceSumParser, RequantShiftParser, ReshapeParser, RQGEMMParser, RQIntegerDivParser, \
+    RQMatMulParser, RQSiGELUParser, SliceParser, TransposeParser, UnsqueezeParser, iLayerNormParser, iSoftmaxParser
+from deeploy.reference.passes import ExtractPaddingFromConvPass, ExtractPaddingFromPoolPass, MatMulAddMergePass, \
+    MergeConstAddAndRequantPass, SplitAddPass, iGELURequantMergePass
 from deeploy.targets.generic.bindings import basic_add_bindings, basic_conv1d_bindings, basic_conv2d_bindings, \
     basic_debug_print_bindings, basic_div_bindings, basic_dw_conv1d_binding, basic_dw_conv2d_bindings, \
     basic_gather_bindings, basic_gelu_bindings, basic_layer_norm_bindings, basic_mul_bindings, basic_pad1d_bindings, \

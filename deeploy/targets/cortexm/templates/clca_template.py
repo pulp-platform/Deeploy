@@ -8,7 +8,7 @@ import numpy as np
 
 from deeploy import NetworkContext, NodeTemplate, OperatorRepresentation, VariableBuffer
 from deeploy.data_types import integer_data_types
-from deeploy.reference import reduce_mean_template, requant_shift_template, transpose_template
+from deeploy.reference.templates import reduce_mean_template, requant_shift_template, transpose_template
 
 from . import conv_template, gemm_template
 

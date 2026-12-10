@@ -5,6 +5,13 @@
 from deeploy import ConstantBuffer, NodeTemplate, StructBuffer, TransientBuffer, VariableBuffer
 from deeploy.reference.templates import allocate_template, free_template
 
+__all__ = [
+    "ReferenceConstantBuffer",
+    "ReferenceStructBuffer",
+    "ReferenceTransientBuffer",
+    "ReferenceVariableBuffer",
+]
+
 
 class ReferenceVariableBuffer(VariableBuffer):
 

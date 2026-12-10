@@ -17,7 +17,7 @@ from test_utils.type_mapping import infer_type_and_offset, parse_data_type
 from deeploy import NO_VERBOSITY
 from deeploy.data_types import integer_data_types, pointer_class
 from deeploy.logging import DEFAULT_LOGGER as log
-from deeploy.reference import EmulateCMSISRequantPass
+from deeploy.reference.passes import EmulateCMSISRequantPass
 from deeploy.targets.cortexm.platform import CMSISPlatform
 from deeploy.targets.pulpopen.platform import PULPClusterEngine, PULPPlatform
 

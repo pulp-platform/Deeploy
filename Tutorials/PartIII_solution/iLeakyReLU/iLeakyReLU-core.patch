@@ -9,10 +9,10 @@ index 31dcb863..f8c1b63f 100644
 +#include "kernel/iLeakyReLU.h"
  #endif // __DEEPLOY_MATH_HEADER_
 diff --git a/deeploy/targets/pulpopen/bindings.py b/deeploy/targets/pulpopen/bindings.py
-index 94834fb4..1ea5b19c 100644
+index d970d3bc..0e82a62d 100644
 --- a/deeploy/targets/pulpopen/bindings.py
 +++ b/deeploy/targets/pulpopen/bindings.py
-@@ -25,6 +25,7 @@ from deeploy.targets.pulpopen.code_transformation_passes.pulp_profile_untiled im
+@@ -27,6 +27,7 @@ from deeploy.targets.pulpopen.code_transformation_passes.pulp_profile_untiled im
  from deeploy.targets.pulpopen.data_types import pulp_dma_future
  from deeploy.targets.pulpopen.dma.l3_dma import l3_dma_hack
  from deeploy.targets.pulpopen.dma.mchan_dma import MchanDma
@@ -31,7 +31,7 @@ index 94834fb4..1ea5b19c 100644
 +                fork_transformer)
 +]
 diff --git a/deeploy/targets/pulpopen/parsers.py b/deeploy/targets/pulpopen/parsers.py
-index b23d5fda..c1c06988 100644
+index 267733e9..e278a242 100644
 --- a/deeploy/targets/pulpopen/parsers.py
 +++ b/deeploy/targets/pulpopen/parsers.py
 @@ -4,9 +4,10 @@
@@ -43,8 +43,8 @@ index b23d5fda..c1c06988 100644
  
 -from deeploy import NetworkContext
 +from deeploy import NetworkContext, NodeParser
- from deeploy.reference import Conv2DParser, ConvTranspose2DParser, GEMMParser, ReduceMeanParser, RQSConv1DParser, \
-     RQSConv2DParser, RQSParserInterface
+ from deeploy.reference.parsers import Conv2DParser, ConvTranspose2DParser, GEMMParser, ReduceMeanParser, \
+     RQSConv1DParser, RQSConv2DParser, RQSParserInterface
  from deeploy.targets.pulpopen.topology_optimization_passes.layout_passes import is_pulp_pointwise, is_pulp_stem_conv
 @@ -583,3 +584,37 @@ class PULPReduceMeanParser(ReduceMeanParser):
              return new_ctxt, True
@@ -85,7 +85,7 @@ index b23d5fda..c1c06988 100644
 +        self.op_repr['size'] = int(np.prod(data_in.shape))
 +        return ctxt, True
 diff --git a/deeploy/targets/pulpopen/platform.py b/deeploy/targets/pulpopen/platform.py
-index 73baa867..b39277d3 100644
+index b2823b08..162b6516 100644
 --- a/deeploy/targets/pulpopen/platform.py
 +++ b/deeploy/targets/pulpopen/platform.py
 @@ -51,6 +51,8 @@ from deeploy.targets.pulpopen.tiler import pulp_add_tiling_ready_bindings, pulp_
@@ -114,7 +114,7 @@ index 73baa867..b39277d3 100644
      'Quant': QuantLayer([quant_mapper]),
      'Dequant': QuantLayer([dequant_mapper]),
 diff --git a/deeploy/targets/pulpopen/tiler.py b/deeploy/targets/pulpopen/tiler.py
-index f27a25c0..c0a20273 100644
+index be2e561c..1bed0a4c 100644
 --- a/deeploy/targets/pulpopen/tiler.py
 +++ b/deeploy/targets/pulpopen/tiler.py
 @@ -44,6 +44,8 @@ from deeploy.targets.pulpopen.tile_constraints.slice_constraint import SliceTile

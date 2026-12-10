@@ -4,7 +4,7 @@
 
 from deeploy import NodeBinding
 from deeploy.data_types import int8_t, int32_t, pointer_class, uint8_t
-from deeploy.reference import ConvChecker
+from deeploy.reference.type_checkers import ConvChecker
 from deeploy.targets.neureka.templates.conv_template import neureka_dense_conv2d_template, neureka_dw_conv2d_template, \
     neureka_pw_conv2d_template, neureka_rqnt_dense_conv2d_template, neureka_rqnt_dw_conv2d_template, \
     neureka_rqnt_pw_conv2d_template

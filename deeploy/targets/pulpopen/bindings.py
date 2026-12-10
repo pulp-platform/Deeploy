@@ -12,13 +12,13 @@ from deeploy.data_types import float32_t, float_data_types, int8_t, int32_t, int
     pointer_class, signed_integer_data_types, uint8_t
 from deeploy.futures import AutoFutureBinding, FutureGeneration
 from deeploy.memory_hierarchy import MemoryAwareClosureGeneration
-from deeploy.reference import AddChecker, BatchNormChecker, ConcatChecker, ConvChecker, DequantChecker, GatherChecker, \
-    GELUChecker, GEMMChecker, HardswishChecker, LayerNormChecker, MatMulChecker, MulChecker, PadChecker, QuantChecker, \
-    ReduceLogSumExpChecker, ReduceMeanChecker, ReluChecker, ReshapeChecker, RQAddChecker, RQHardswishChecker, \
-    SGDChecker, SliceChecker, SoftmaxChecker, SoftmaxCrossEntropyLossChecker, TransposeChecker, add_template, \
-    batch_normalization_template, concat_template, dequant_template, float_pad_template, \
-    float_reduce_log_sum_exp_template, float_reduce_sum_template, gather_template, i_hardswish_template, pad_template, \
-    quant_template, rqs_i_gelu_template
+from deeploy.reference.templates import add_template, batch_normalization_template, concat_template, dequant_template, \
+    float_pad_template, float_reduce_log_sum_exp_template, float_reduce_sum_template, gather_template, \
+    i_hardswish_template, pad_template, quant_template, rqs_i_gelu_template
+from deeploy.reference.type_checkers import AddChecker, BatchNormChecker, ConcatChecker, ConvChecker, DequantChecker, \
+    GatherChecker, GELUChecker, GEMMChecker, HardswishChecker, LayerNormChecker, MatMulChecker, MulChecker, \
+    PadChecker, QuantChecker, ReduceLogSumExpChecker, ReduceMeanChecker, ReluChecker, ReshapeChecker, RQAddChecker, \
+    RQHardswishChecker, SGDChecker, SliceChecker, SoftmaxChecker, SoftmaxCrossEntropyLossChecker, TransposeChecker
 from deeploy.targets.pulpopen.code_transformation_passes.pulp_cluster_synch import PULPSynchCoresPass
 from deeploy.targets.pulpopen.code_transformation_passes.pulp_cluster_tiling import PULPClusterTiling
 from deeploy.targets.pulpopen.code_transformation_passes.pulp_l3_tiling import PULPL3Tiling

@@ -7,24 +7,27 @@
 # Description:
 
 from deeploy import DeploymentEngine, DeploymentPlatform, NodeMapper, TopologyOptimizer
-from deeploy.reference import AddLayer, AddParser, AveragePool1DParser, AveragePool2DParser, AveragePoolLayer, \
-    BatchNormalizationLayer, BatchNormParser, CeilLayer, CeilParser, ClipLayer, ClipParser, ConcatLayer, ConcatParser, \
-    ConvLayer, ConvTranspose1DParser, ConvTranspose2DParser, ConvTransposeLayer, DebugParser, DebugPrintLayer, \
-    DequantLayer, DequantParser, DequantPatternPass, DivLayer, DivParser, ExpLayer, ExpParser, \
-    ExtractPaddingFromConvPass, ExtractPaddingFromPoolPass, FlattenParser, FloorLayer, FloorParser, GatherLayer, \
-    GatherParser, GELULayer, GELUParser, GEMMLayer, GenericConv1DParser, GenericConv2DParser, GenericDWConv1DParser, \
-    GenericDWConv2DParser, GenericGEMMParser, GenericMaxPool2DParser, GlobalAveragePoolLayer, GlobalAveragePoolParser, \
-    GlobalMaxPoolLayer, GlobalMaxPoolParser, GroupNormLayer, GroupNormParser, HardSigmoidParser, HardSwishParser, \
-    InstanceNormLayer, InstanceNormParser, IntegerDivParser, ITAMaxLayer, ITAMaxParser, ITAPartialMaxParser, \
-    LayerNormLayer, LayerNormParser, MatMulAddMergePass, MatMulLayer, MatMulParser, MaxPool1DParser, MaxPoolLayer, \
-    MergeConstAddAndRequantPass, MulLayer, MulParser, Pad1DParser, Pad2DParser, PadLayer, PowLayer, PowParser, \
-    QuantLayer, QuantParser, QuantPatternPass, ReduceMeanLayer, ReduceMeanParser, ReduceSumLayer, ReduceSumParser, \
-    ReferenceConstantBuffer, ReferenceStructBuffer, ReferenceTransientBuffer, ReferenceVariableBuffer, ReluLayer, \
-    ReluParser, RemoveEmptyConvBiasPass, RemoveOnlySingletonReduceMeanPass, RequantShiftLayer, RequantShiftParser, \
-    ReshapeLayer, ReshapeParser, RQIntegerDivLayer, RQIntegerDivParser, RQSiGELULayer, RQSiGELUParser, SigmoidLayer, \
-    SigmoidParser, SliceLayer, SliceParser, SoftmaxLayer, SoftmaxParser, SqrtLayer, SqrtParser, SubLayer, SubParser, \
-    SwishLayer, SwishParser, TransposeLayer, TransposeParser, UnsqueezeParser, iGELURequantMergePass, \
-    iLayerNormParser, iSoftmaxParser
+from deeploy.reference.buffers import ReferenceConstantBuffer, ReferenceStructBuffer, ReferenceTransientBuffer, \
+    ReferenceVariableBuffer
+from deeploy.reference.layers import AddLayer, AveragePoolLayer, BatchNormalizationLayer, CeilLayer, ClipLayer, \
+    ConcatLayer, ConvLayer, ConvTransposeLayer, DebugPrintLayer, DequantLayer, DivLayer, ExpLayer, FloorLayer, \
+    GatherLayer, GELULayer, GEMMLayer, GlobalAveragePoolLayer, GlobalMaxPoolLayer, GroupNormLayer, InstanceNormLayer, \
+    ITAMaxLayer, LayerNormLayer, MatMulLayer, MaxPoolLayer, MulLayer, PadLayer, PowLayer, QuantLayer, ReduceMeanLayer, \
+    ReduceSumLayer, ReluLayer, RequantShiftLayer, ReshapeLayer, RQIntegerDivLayer, RQSiGELULayer, SigmoidLayer, \
+    SliceLayer, SoftmaxLayer, SqrtLayer, SubLayer, SwishLayer, TransposeLayer
+from deeploy.reference.parsers import AddParser, AveragePool1DParser, AveragePool2DParser, BatchNormParser, \
+    CeilParser, ClipParser, ConcatParser, ConvTranspose1DParser, ConvTranspose2DParser, DebugParser, DequantParser, \
+    DivParser, ExpParser, FlattenParser, FloorParser, GatherParser, GELUParser, GenericConv1DParser, \
+    GenericConv2DParser, GenericDWConv1DParser, GenericDWConv2DParser, GenericGEMMParser, GenericMaxPool2DParser, \
+    GlobalAveragePoolParser, GlobalMaxPoolParser, GroupNormParser, HardSigmoidParser, HardSwishParser, \
+    InstanceNormParser, IntegerDivParser, ITAMaxParser, ITAPartialMaxParser, LayerNormParser, MatMulParser, \
+    MaxPool1DParser, MulParser, Pad1DParser, Pad2DParser, PowParser, QuantParser, ReduceMeanParser, ReduceSumParser, \
+    ReluParser, RequantShiftParser, ReshapeParser, RQIntegerDivParser, RQSiGELUParser, SigmoidParser, SliceParser, \
+    SoftmaxParser, SqrtParser, SubParser, SwishParser, TransposeParser, UnsqueezeParser, iLayerNormParser, \
+    iSoftmaxParser
+from deeploy.reference.passes import DequantPatternPass, ExtractPaddingFromConvPass, ExtractPaddingFromPoolPass, \
+    MatMulAddMergePass, MergeConstAddAndRequantPass, QuantPatternPass, RemoveEmptyConvBiasPass, \
+    RemoveOnlySingletonReduceMeanPass, iGELURequantMergePass
 from deeploy.targets.generic.bindings import basic_add_bindings, basic_average_pool1d_bindings, \
     basic_average_pool2d_bindings, basic_batch_norm_bindings, basic_ceil_bindings, basic_clip_bindings, \
     basic_concat_bindings, basic_conv1d_bindings, basic_conv2d_bindings, basic_conv_transpose1d_bindings, \

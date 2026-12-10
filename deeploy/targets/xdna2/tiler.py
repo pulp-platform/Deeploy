@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """XDNA2 tiling constraints and tiling-ready node bindings for MLIR code generation."""
 
-from deeploy.reference import AddTileConstraint
+from deeploy.reference.tile_constraints import AddTileConstraint
 from deeploy.targets.xdna2.bindings import xdna2_add_bindings
 from deeploy.tiling import tiling_ready_node_bindings
 

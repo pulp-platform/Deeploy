@@ -4,14 +4,16 @@
 
 from deeploy import ConstantBuffer, DeploymentEngine, DeploymentPlatform, NodeMapper, NodeTemplate, StructBuffer, \
     TopologyOptimizer, TransientBuffer, VariableBuffer
-from deeploy.reference import AddLayer, AddParser, CLCALayer, DebugParser, DebugPrintLayer, DivLayer, DummyParser, \
-    FlattenParser, GatherLayer, GatherParser, GELULayer, GELUParser, IntegerDivParser, IntegerDivRequantMergePass, \
-    LayerNormLayer, LinearAttentionLayer, MatMulLayer, MatMulParser, MaxPoolLayer, MergeConstAddAndRequantPass, \
-    MulLayer, MulParser, Pad1DParser, Pad2DParser, PadLayer, ReduceMeanLayer, ReduceMeanParser, ReduceSumLayer, \
-    ReduceSumParser, RequantShiftLayer, RequantShiftParser, ReshapeLayer, ReshapeParser, RQIntegerDivLayer, \
-    RQIntegerDivParser, RQSiGELULayer, RQSiGELUParser, SliceLayer, SliceParser, SoftmaxLayer, TransposeLayer, \
-    TransposeParser, UnsqueezeParser, allocate_template, free_template, iGELURequantMergePass, iLayerNormParser, \
-    iSoftmaxParser
+from deeploy.reference.layers import AddLayer, CLCALayer, DebugPrintLayer, DivLayer, GatherLayer, GELULayer, \
+    LayerNormLayer, LinearAttentionLayer, MatMulLayer, MaxPoolLayer, MulLayer, PadLayer, ReduceMeanLayer, \
+    ReduceSumLayer, RequantShiftLayer, ReshapeLayer, RQIntegerDivLayer, RQSiGELULayer, SliceLayer, SoftmaxLayer, \
+    TransposeLayer
+from deeploy.reference.parsers import AddParser, DebugParser, DummyParser, FlattenParser, GatherParser, GELUParser, \
+    IntegerDivParser, MatMulParser, MulParser, Pad1DParser, Pad2DParser, ReduceMeanParser, ReduceSumParser, \
+    RequantShiftParser, ReshapeParser, RQIntegerDivParser, RQSiGELUParser, SliceParser, TransposeParser, \
+    UnsqueezeParser, iLayerNormParser, iSoftmaxParser
+from deeploy.reference.passes import IntegerDivRequantMergePass, MergeConstAddAndRequantPass, iGELURequantMergePass
+from deeploy.reference.templates import allocate_template, free_template
 from deeploy.targets.cortexm.bindings import cmsis_clca_binding, cmsis_conv1d_bindings, cmsis_conv2d_binding, \
     cmsis_dw_conv1d_bindings, cmsis_dw_conv2d_binding, cmsis_gemm_bindings, cmsis_linear_attention_binding, \
     cmsis_max_pool2d_binding

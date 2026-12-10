@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 from deeploy import NetworkContext, NodeTemplate, OperatorRepresentation
-from deeploy.reference import Pad2DTemplate
+from deeploy.reference.templates import Pad2DTemplate
 
 
 class _TiledPad2DTemplate(NodeTemplate):

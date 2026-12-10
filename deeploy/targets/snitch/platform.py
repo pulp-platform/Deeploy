@@ -7,15 +7,16 @@ import numpy as np
 from deeploy import ConstantBuffer, DeploymentEngine, DeploymentPlatform, NodeMapper, NodeTemplate, StructBuffer, \
     TopologyOptimizer, TransientBuffer, VariableBuffer
 from deeploy.data_types import Pointer, VoidType, pointer_class
-from deeploy.reference import AddLayer, AddRequantMergePass, ConcatLayer, ConcatParser, DivLayer, GatherLayer, \
-    GatherParser, GEMMLayer, GEMMRequantMergePass, HardSwishLayer, IntegerDivRequantMergePass, LayerNormLayer, \
-    MatMulLayer, MatMulParser, MergeConstAddAndRequantPass, MergeTrueIntegerDivRequantShiftPass, MulLayer, \
-    Pad1DParser, Pad2DParser, PadLayer, ReshapeLayer, ReshapeParser, RMSNormLayer, RQAddParser, RQGEMMLayer, \
-    RQIntegerDivLayer, RQIntegerDivParser, RQSSplitPass, SkipEmptyConcatPass, SkipUnityRequantPass, SoftmaxLayer, \
-    SoftmaxParser, TransposeLayer, TransposeParser, UnsqueezeParser
-from deeploy.reference import allocate_template as basic_allocate_template
-from deeploy.reference import iGELURequantMergePass, iHardswishRequantMergePass, iLayerNormParser, iNoNormLayer, \
+from deeploy.reference.layers import AddLayer, ConcatLayer, DivLayer, GatherLayer, GEMMLayer, HardSwishLayer, \
+    LayerNormLayer, MatMulLayer, MulLayer, PadLayer, ReshapeLayer, RMSNormLayer, RQGEMMLayer, RQIntegerDivLayer, \
+    SoftmaxLayer, TransposeLayer, iNoNormLayer
+from deeploy.reference.parsers import ConcatParser, GatherParser, MatMulParser, Pad1DParser, Pad2DParser, \
+    ReshapeParser, RQAddParser, RQIntegerDivParser, SoftmaxParser, TransposeParser, UnsqueezeParser, iLayerNormParser, \
     iNoNormParser, iSoftmaxParser
+from deeploy.reference.passes import AddRequantMergePass, GEMMRequantMergePass, IntegerDivRequantMergePass, \
+    MergeConstAddAndRequantPass, MergeTrueIntegerDivRequantShiftPass, RQSSplitPass, SkipEmptyConcatPass, \
+    SkipUnityRequantPass, iGELURequantMergePass, iHardswishRequantMergePass
+from deeploy.reference.templates import allocate_template as basic_allocate_template
 from deeploy.targets.generic.bindings import basic_layer_norm_bindings, basic_pad1d_bindings, basic_pad2d_bindings, \
     basic_rq_integer_div_binding
 from deeploy.targets.snitch.parsers import SnitchAddParser, SnitchDivParser, SnitchGEMMParser, SnitchHardSwishParser, \

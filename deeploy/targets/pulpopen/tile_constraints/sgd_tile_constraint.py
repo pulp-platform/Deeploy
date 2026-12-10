@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from deeploy.reference import BOPTileConstraint
+from deeploy.reference.tile_constraints import BOPTileConstraint
 
 
 class SGDTileConstraint(BOPTileConstraint):

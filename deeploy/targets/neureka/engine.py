@@ -5,7 +5,7 @@
 import onnx_graphsurgeon as gs
 
 from deeploy import DeploymentEngine, NodeMapper
-from deeploy.reference import ConvLayer
+from deeploy.reference.layers import ConvLayer
 from deeploy.targets.neureka.parsers import NeurekaDenseConv2DParser, NeurekaDWConv2DParser, NeurekaPWConv2DParser, \
     NeurekaRQSDenseConv2DParser, NeurekaRQSDWConv2DParser, NeurekaRQSPWConv2DParser
 from deeploy.targets.neureka.tiler import neureka_dense_conv2d_tiling_ready_bindings, \

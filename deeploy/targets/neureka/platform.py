@@ -6,7 +6,7 @@ import onnx_graphsurgeon as gs
 
 from deeploy import ConstantBuffer, NetworkContext, NodeTemplate, TopologyOptimizer
 from deeploy.memory_hierarchy import MemoryHierarchy, MemoryLevel
-from deeploy.reference import RequantizedGemmToPwPass
+from deeploy.reference.passes import RequantizedGemmToPwPass
 from deeploy.targets.neureka.engine import NeurekaEngine
 from deeploy.targets.neureka.templates.allocate_template import neureka_generic_global_init_template
 from deeploy.targets.pulpopen.platform import MemoryPULPPlatform, MemoryPULPPlatformWrapper, PULPClusterEngine, \

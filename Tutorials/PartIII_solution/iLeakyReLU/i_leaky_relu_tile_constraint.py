@@ -14,7 +14,7 @@
 from typing import Dict
 
 from deeploy import NetworkContext
-from deeploy.reference import UnaryTileConstraint
+from deeploy.reference.tile_constraints import UnaryTileConstraint
 from deeploy.tiling import TilerModel
 
 

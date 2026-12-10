@@ -4,9 +4,9 @@
 
 import copy
 
-from deeploy.reference import AddTileConstraint, ConcatTileConstraint, MulTileConstraint, NOPTileConstraint, \
-    RQSiGELUTileConstraint, RQSiHardswishTileConstraint, TransposeTileConstraint, UnaryTileConstraint, \
-    iHardswishTileConstraint, iRMSNormTileConstraint
+from deeploy.reference.tile_constraints import AddTileConstraint, ConcatTileConstraint, MulTileConstraint, \
+    NOPTileConstraint, RQSiGELUTileConstraint, RQSiHardswishTileConstraint, TransposeTileConstraint, \
+    UnaryTileConstraint, iHardswishTileConstraint, iRMSNormTileConstraint
 from deeploy.targets.pulpopen.bindings import pulp_add_bindings, pulp_batch_norm_bindings, pulp_concat_bindings, \
     pulp_float_conv2d_bindings, pulp_float_conv_transpose2d_bindings, pulp_float_dw_conv2d_bindings, \
     pulp_float_gelu_binding, pulp_float_gelu_grad_binding, pulp_float_gemm_bindings, pulp_gather_bindings, \

@@ -8,7 +8,7 @@ import numpy as np
 import onnx_graphsurgeon as gs
 
 from deeploy import ConstantBuffer, NetworkContext
-from deeploy.reference import CLCAParser, GEMMParser, LinearAttentionParser, MaxPool2DParser, MHSAParser, \
+from deeploy.reference.parsers import CLCAParser, GEMMParser, LinearAttentionParser, MaxPool2DParser, MHSAParser, \
     RQSConv1DParser, RQSConv2DParser, RQSParserInterface
 
 

@@ -12,7 +12,7 @@ from test_utils.testRunner import TestGeneratorArgumentParser, get_paths
 from test_utils.type_mapping import infer_type_and_offset
 
 from deeploy.memory_hierarchy import MemoryHierarchy, MemoryLevel
-from deeploy.reference import DebugPrintPass
+from deeploy.reference.passes import DebugPrintPass
 
 if __name__ == "__main__":
 

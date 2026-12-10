@@ -10,7 +10,7 @@ import onnx_graphsurgeon as gs
 from deeploy import ConstantBuffer, DeploymentPlatform, NodeTemplate, SignPropDeployer, TopologyOptimizer, \
     VariableBuffer
 from deeploy.data_types import Pointer
-from deeploy.reference import RemoveGlobalOutputReshapePass, ReshapeConstOptPass, TransposeConstOptPass, \
+from deeploy.reference.passes import RemoveGlobalOutputReshapePass, ReshapeConstOptPass, TransposeConstOptPass, \
     TransposeMatmulInputsPass, TransposeMergePass, TransposeNoPermOptPass, TransposeSplitPass
 from deeploy.targets.pulpopen.platform import PULPClusterEngine
 from deeploy.targets.pulpopen.topology_optimization_passes.layout_passes import PULPNCHWtoNHWCPass

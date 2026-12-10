@@ -12,7 +12,7 @@ import onnx_graphsurgeon as gs
 
 from deeploy.engines import EngineDiscolorationPass
 from deeploy.passes import Match, NonBranchingMatcher, ReplaceSequentialPatternPass, SequentialPass, contextagnostic
-from deeploy.reference import NCHWtoNHWCConvPass, NCHWtoNHWCMaxPoolPass, NCHWtoNHWCPadPass, \
+from deeploy.reference.passes import NCHWtoNHWCConvPass, NCHWtoNHWCMaxPoolPass, NCHWtoNHWCPadPass, \
     RemoveGlobalOutputReshapePass, ReshapeConstOptPass, ReshapeMergePass, create_reshape, is_depthwise, \
     nchw_to_nhwc_dw_fun, single_node_pattern
 from deeploy.targets.pulpopen.topology_optimization_passes.layout_passes import _pulp_nchw_to_nhwc_dw_fun

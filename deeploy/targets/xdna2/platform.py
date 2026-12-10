@@ -7,7 +7,9 @@ import onnx_graphsurgeon as gs
 from deeploy import ConstantBuffer, DeploymentEngine, DeploymentPlatform, NetworkContext, NodeMapper, NodeTemplate, \
     StructBuffer, TopologyOptimizer, TransientBuffer, VariableBuffer
 from deeploy.memory_hierarchy import MemoryHierarchy, MemoryLevel, MemoryPlatform, MemoryPlatformWrapper
-from deeploy.reference import AddLayer, AddParser, allocate_template, free_template
+from deeploy.reference.layers import AddLayer
+from deeploy.reference.parsers import AddParser
+from deeploy.reference.templates import allocate_template, free_template
 from deeploy.targets.xdna2.bindings import xdna2_add_bindings
 from deeploy.targets.xdna2.tiler import xdna2_add_tiling_ready_bindings
 

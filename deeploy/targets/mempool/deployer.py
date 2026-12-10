@@ -8,8 +8,8 @@ import onnx_graphsurgeon as gs
 
 from deeploy import DeploymentPlatform, SignPropDeployer, TopologyOptimizer
 from deeploy.data_types import Pointer
-from deeploy.reference import DebugPrintMergePass, NCHWtoNHWCPass, TransposeConstOptPass, TransposeMatmulInputsPass, \
-    TransposeMergePass
+from deeploy.reference.passes import DebugPrintMergePass, NCHWtoNHWCPass, TransposeConstOptPass, \
+    TransposeMatmulInputsPass, TransposeMergePass
 
 
 class MemPoolDeployer(SignPropDeployer):

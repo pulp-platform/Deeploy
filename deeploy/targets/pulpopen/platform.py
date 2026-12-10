@@ -8,23 +8,23 @@ import onnx_graphsurgeon as gs
 from deeploy import ConstantBuffer, DeploymentEngine, DeploymentPlatform, NetworkContext, NodeMapper, NodeTemplate, \
     StructBuffer, TopologyOptimizer, TransientBuffer, VariableBuffer
 from deeploy.memory_hierarchy import MemoryHierarchy, MemoryLevel, MemoryPlatform, MemoryPlatformWrapper
-from deeploy.reference import AddLayer, AddParser, BatchNormalizationLayer, BatchNormParser, ConcatLayer, \
-    ConcatParser, ConvLayer, ConvTransposeLayer, DequantParser, DequantPatternPass, FlattenParser, GatherLayer, \
-    GatherParser, GELUGradLayer, GELUGradParser, GELULayer, GELUParser, GEMMLayer, GEMMParser, \
-    IntegerDivRequantMergePass, LayerNormGradLayer, LayerNormGradParser, LayerNormLayer, LayerNormParser, MatMulLayer, \
-    MatMulParser, MaxPool1DParser, MaxPool2DParser, MaxPoolLayer, MergeConstAddAndRequantPass, \
-    MergeTrueIntegerDivRequantShiftPass, MulLayer, MulParser, Pad1DParser, Pad2DParser, PadLayer, QuantLayer, \
-    QuantParser, QuantPatternPass, ReduceLogSumExpLayer, ReduceLogSumExpParser, ReduceMeanLayer, ReduceSumLayer, \
-    ReduceSumParser, ReluLayer, ReluParser, RemoveEmptyConvBiasPass, RemoveOnlySingletonReduceMeanPass, \
-    RequantShiftLayer, RequantShiftParser, ReshapeLayer, ReshapeParser, RQAddParser, RQIntegerDivLayer, \
-    RQIntegerDivParser, RQSiGELULayer, RQSiGELUParser, RQSiHardswishLayer, RQSiHardswishParser, RQSSplitPass, \
-    SGDLayer, SGDParser, SkipEmptyConcatPass, SkipUnityRequantPass, SliceLayer, SliceParser, \
-    SoftmaxCrossEntropyLossGradLayer, SoftmaxCrossEntropyLossGradParser, SoftmaxCrossEntropyLossLayer, \
-    SoftmaxCrossEntropyLossParser, SoftmaxGradLayer, SoftmaxGradParser, SoftmaxLayer, SoftmaxParser, TransposeLayer, \
-    TransposeParser, UniformRequantShiftParser, UnsqueezeParser
-from deeploy.reference import allocate_template as basic_allocate_template
-from deeploy.reference import iGELURequantMergePass, iHardswishLayer, iHardswishParser, iHardswishRequantMergePass, \
-    iRMSNormLayer, iRMSNormParser, iSoftmaxParser
+from deeploy.reference.layers import AddLayer, BatchNormalizationLayer, ConcatLayer, ConvLayer, ConvTransposeLayer, \
+    GatherLayer, GELUGradLayer, GELULayer, GEMMLayer, LayerNormGradLayer, LayerNormLayer, MatMulLayer, MaxPoolLayer, \
+    MulLayer, PadLayer, QuantLayer, ReduceLogSumExpLayer, ReduceMeanLayer, ReduceSumLayer, ReluLayer, \
+    RequantShiftLayer, ReshapeLayer, RQIntegerDivLayer, RQSiGELULayer, RQSiHardswishLayer, SGDLayer, SliceLayer, \
+    SoftmaxCrossEntropyLossGradLayer, SoftmaxCrossEntropyLossLayer, SoftmaxGradLayer, SoftmaxLayer, TransposeLayer, \
+    iHardswishLayer, iRMSNormLayer
+from deeploy.reference.parsers import AddParser, BatchNormParser, ConcatParser, DequantParser, FlattenParser, \
+    GatherParser, GELUGradParser, GELUParser, GEMMParser, LayerNormGradParser, LayerNormParser, MatMulParser, \
+    MaxPool1DParser, MaxPool2DParser, MulParser, Pad1DParser, Pad2DParser, QuantParser, ReduceLogSumExpParser, \
+    ReduceSumParser, ReluParser, RequantShiftParser, ReshapeParser, RQAddParser, RQIntegerDivParser, RQSiGELUParser, \
+    RQSiHardswishParser, SGDParser, SliceParser, SoftmaxCrossEntropyLossGradParser, SoftmaxCrossEntropyLossParser, \
+    SoftmaxGradParser, SoftmaxParser, TransposeParser, UniformRequantShiftParser, UnsqueezeParser, iHardswishParser, \
+    iRMSNormParser, iSoftmaxParser
+from deeploy.reference.passes import DequantPatternPass, IntegerDivRequantMergePass, MergeConstAddAndRequantPass, \
+    MergeTrueIntegerDivRequantShiftPass, QuantPatternPass, RemoveEmptyConvBiasPass, RemoveOnlySingletonReduceMeanPass, \
+    RQSSplitPass, SkipEmptyConcatPass, SkipUnityRequantPass, iGELURequantMergePass, iHardswishRequantMergePass
+from deeploy.reference.templates import allocate_template as basic_allocate_template
 from deeploy.targets.generic.bindings import basic_gemm_bindings, basic_rq_integer_div_binding
 from deeploy.targets.pulpopen.bindings import basic_dequant_bindings, basic_quant_bindings, pulp_dma_slice_bindings, \
     pulp_dw_conv1d_binding

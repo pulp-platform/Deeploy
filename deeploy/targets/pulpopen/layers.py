@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 from deeploy import NodeMapper, Shape
-from deeploy.reference import RQGEMMLayer, RQSConvLayer
+from deeploy.reference.layers import RQGEMMLayer, RQSConvLayer
 
 
 class PULPRQSConvLayer(RQSConvLayer):

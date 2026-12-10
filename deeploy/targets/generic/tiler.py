@@ -2,7 +2,8 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from deeploy.reference import AddTileConstraint, ConcatTileConstraint, NOPTileConstraint, TransposeTileConstraint
+from deeploy.reference.tile_constraints import AddTileConstraint, ConcatTileConstraint, NOPTileConstraint, \
+    TransposeTileConstraint
 from deeploy.targets.generic.bindings import basic_add_bindings, basic_concat_bindings, basic_reshape_bindings, \
     basic_transpose_bindings
 from deeploy.tiling import tiling_ready_node_bindings
