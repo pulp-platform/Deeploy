@@ -12,11 +12,11 @@ if __name__ == "__main__":
 
     # Define parser setup callback to add MemPool-specific arguments
     def setup_parser(parser):
-        parser.add_argument('--num-cores',
+        parser.add_argument('--num-threads',
                             type = int,
                             default = 16,
-                            dest = 'num_cores',
-                            help = 'Number of cores (default: 16)\n')
+                            dest = 'num_threads',
+                            help = 'Number of active cores (default: 16)\n')
 
     sys.exit(
         main(default_platform = "MemPool",

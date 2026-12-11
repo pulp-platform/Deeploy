@@ -254,6 +254,8 @@ def create_config_from_args(args: argparse.Namespace,
             gen_args_list.append("--plotMemAlloc")
         if hasattr(args, 'neureka_wmem') and args.neureka_wmem:
             gen_args_list.append("--neureka-wmem")
+    elif hasattr(args, 'cores') and platform in ["Siracusa", "GAP9"]:
+        gen_args_list.append(f"--cores={args.cores}")
 
     if not tiling and getattr(args, 'profile_untiled', False):
         gen_args_list.append("--profileUntiled")
@@ -429,8 +431,8 @@ def main(default_platform: str | None = None,
     elif hasattr(args, 'num_cores'):
         platform_specific_cmake_args.append(f"-DNUM_CORES={args.num_cores}")
 
-    if hasattr(args, 'num_clusters'):
-        platform_specific_cmake_args.append(f"-DNUM_CLUSTERS={args.num_clusters}")
+    if hasattr(args, 'num_threads'):
+        platform_specific_cmake_args.append(f"-Dnum_threads={args.num_threads}")
 
     if hasattr(args, 'powerMeasurement') and args.powerMeasurement:
         platform_specific_cmake_args.append("-DPOWER_MEASUREMENT=ON")

@@ -174,6 +174,8 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - Fixed `ResizeTemplate` to reject spatial ranks above the kernel's limit (`RESIZE_MAX_SPATIAL_DIMS = 4`) for both `sizes` and `scales`, and to accept `scales` only when the ratio equals `output_shape/input_shape` exactly. Previously, ranks above the limit compiled and silently produced no output, and all `scales` were rejected outright.
 - Deploying several networks in one Python process no longer repeats the lowering passes. Each platform creates its lowering optimizer once, at import, and every deployer appended its passes to that shared list, so the N-th deployment ran each of the platform's passes N times. A deployer now extends its own copy of the list.
 - The Cortex-M CLCA template writes `\\%` instead of the invalid escape `\%`, which Python 3.12 reports as a `SyntaxWarning` and the test suite's warning filter turns into an error.
+- `deeployRunner_siracusa.py` and `deeployRunner_gap9.py` pass `--cores` to the code generator, as the tiled runners and the tests do. Without it, FP32 Conv im2col buffers were sized for 1 core while 8 cores ran.
+- `deeployRunner_mempool.py` sets the number of simulated cores: its option, renamed from `--num-cores` to `--num-threads`, sets the CMake variable `num_threads`. It used to set `NUM_CORES`, which MemPool's CMake never reads, so runs from the command line always used 1 core.
 
 ### Removed
 - removed experimental `enable3x3` flag, from Neureka Engine. Now, 3x3 mode is enabled by default.
@@ -182,6 +184,8 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - Snitch's unused import of PULPOpen's `RQAddMapper` and unreachable code in `GenericConv2DParser`
 - The bindings optimization passes (`AutoTransposeMergePass` and its framework), whose only use in the PULPOpen deployer was commented out, and PULPOpen's `auto_transpose_utils.py` (its transposed DMA), unused since #105
 - The never-run `testReplaceInsertSubgraph.py`, `testSchedulingExtension.py`, `testEngineAwareOptimizerWrapper.py`, `testComponentGraph.py` and `test_utils/graph_coloring.py`
+- `--enable-3x3` of `deeployRunner_tiled_siracusa_w_neureka.py`, which was never passed on (3x3 mode is the default)
+- `--num-clusters` and `--cores` of `deeployRunner_softhier.py` and the `num_clusters` CMake argument of the SoftHier tests, which no CMake file reads; SoftHier takes its core and cluster counts from the SDK's `flex_cluster_arch.h`
 
 ## Release v0.2.1 (2026-02-05) [#158](https://github.com/pulp-platform/Deeploy/pull/158)
 
