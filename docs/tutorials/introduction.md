@@ -413,7 +413,7 @@ This first run will fail later in the pipeline (no template/binding/kernel yet) 
 <details>
  <summary><span style="font-weight: bold; font-size: 1.3em;">Hint</span></summary>
 
- > Pattern to copy: `iHardswishParser` in `deeploy/reference/parsers.py`. Its only attrs are `one_over_six / three / six`, the same shape as your `mul / shift`. The `iRMSNormParser` higher up in the same file is also useful.
+ > Pattern to copy: `iHardswishParser` in `deeploy/reference/parsers/activation.py`. Its only attrs are `one_over_six / three / six`, the same shape as your `mul / shift`. The `iRMSNormParser` in `deeploy/reference/parsers/normalization.py` is also useful.
 
 </details>
 
