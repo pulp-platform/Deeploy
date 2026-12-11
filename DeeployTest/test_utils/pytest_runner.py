@@ -70,12 +70,9 @@ def create_test_config(
         gen_dir = str(gen_root / f"gen_{worker_id}" / Path(gen_dir).relative_to(gen_root))
 
     cmake_args_list = list(cmake_args) if cmake_args else []
+    gen_args_list = list(gen_args) if gen_args else []
     if cores is not None:
         cmake_args_list.append(f"NUM_CORES={cores}")
-
-    gen_args_list = list(gen_args) if gen_args else []
-
-    if cores is not None and platform in ["Siracusa", "Siracusa_w_neureka", "GAP9"]:
         gen_args_list.append(f"--cores={cores}")
 
     if tiling:
