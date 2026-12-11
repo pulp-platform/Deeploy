@@ -5,7 +5,7 @@
 from deeploy import NetworkContext, NodeTemplate, OperatorRepresentation
 
 
-class _iSoftmaxTemplate(NodeTemplate):
+class iSoftmaxTemplate(NodeTemplate):
 
     def __init__(self, template_str):
         super().__init__(template_str)
@@ -25,7 +25,7 @@ class _iSoftmaxTemplate(NodeTemplate):
         return ctxt, op_repr, []
 
 
-reference_template = _iSoftmaxTemplate("""
+reference_template = iSoftmaxTemplate("""
 // iSoftmax (Name: ${nodeName}, Op: ${nodeOp})
 SINGLE_CORE Softmax_s${data_in_type.referenced_type.type_width}_s${data_out_type.referenced_type.type_width}(${data_in}, ${data_out}, ${size}, ${lastDimLength}, ${coeffA}, ${coeffB}, ${coeffC}, ${log2}, ${n_levels});
 """)

@@ -5,7 +5,7 @@
 from deeploy import NetworkContext, NodeTemplate, OperatorRepresentation
 
 
-class _MulTemplate(NodeTemplate):
+class MulTemplate(NodeTemplate):
 
     def __init__(self, template_str):
         super().__init__(template_str)
@@ -29,7 +29,7 @@ class _MulTemplate(NodeTemplate):
         return ctxt, op_repr, []
 
 
-reference_template = _MulTemplate("""
+reference_template = MulTemplate("""
 // Mul (Name: ${nodeName}, Op: ${nodeOp})
 BEGIN_SINGLE_CORE
     for (uint32_t i=0;i<${size};i++){

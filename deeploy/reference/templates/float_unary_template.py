@@ -6,7 +6,7 @@ import numpy as np
 from deeploy import NetworkContext, NodeTemplate, OperatorRepresentation
 
 
-class _FloatUnaryTemplate(NodeTemplate):
+class FloatUnaryTemplate(NodeTemplate):
 
     def align_to_context(self, ctxt: NetworkContext,
                          op_repr: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:

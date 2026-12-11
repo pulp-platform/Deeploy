@@ -53,7 +53,7 @@ def _type_suffix(ref_type) -> str:
         return f'u{ref_type.type_width}'
 
 
-class _ResizeTemplate(NodeTemplate):
+class ResizeTemplate(NodeTemplate):
 
     def align_to_context(self, ctxt: NetworkContext,
                          op_repr: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
@@ -115,7 +115,7 @@ class _ResizeTemplate(NodeTemplate):
         return ctxt, rep, []
 
 
-reference_template = _ResizeTemplate("""
+reference_template = ResizeTemplate("""
 // Resize (Name: ${nodeName}, Op: ${nodeOp})
 Resize(
     ${data_in}, ${data_out}, ${type_tag},

@@ -5,7 +5,7 @@
 from deeploy import NetworkContext, NodeTemplate, OperatorRepresentation
 
 
-class _iHardswishTemplate(NodeTemplate):
+class iHardswishTemplate(NodeTemplate):
 
     def __init__(self, template_str):
         super().__init__(template_str)
@@ -19,7 +19,7 @@ class _iHardswishTemplate(NodeTemplate):
         return ctxt, op_repr, []
 
 
-reference_template = _iHardswishTemplate("""
+reference_template = iHardswishTemplate("""
 // iHardswish (Name: ${nodeName}, Op: ${nodeOp})
 SINGLE_CORE iHardswish_s${data_in_type.referenced_type.type_width}_s${data_out_type.referenced_type.type_width}(${data_in}, ${data_out}, ${size}, ${one_over_six}, ${three}, ${six}, ${input_offset});
 """)

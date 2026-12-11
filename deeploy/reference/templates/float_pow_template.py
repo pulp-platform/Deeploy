@@ -7,7 +7,7 @@ import numpy as np
 from deeploy import NetworkContext, NodeTemplate, OperatorRepresentation
 
 
-class _PowTemplate(NodeTemplate):
+class PowTemplate(NodeTemplate):
 
     def align_to_context(self, ctxt: NetworkContext,
                          op_repr: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
@@ -48,7 +48,7 @@ class _PowTemplate(NodeTemplate):
         return ctxt, op_repr, []
 
 
-reference_template = _PowTemplate("""
+reference_template = PowTemplate("""
 // Pow (Name: ${nodeName}, Op: ${nodeOp})
 % if is_scalar:
 Pow_fp${type_width}_scalar_fp${type_width}(${data_in}, ${exponent_scalar}, ${data_out}, ${size});

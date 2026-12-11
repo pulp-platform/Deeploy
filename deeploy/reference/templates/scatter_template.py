@@ -23,7 +23,7 @@ def _type_suffix(ref_type) -> str:
         return f'u{ref_type.type_width}'
 
 
-class _ScatterTemplate(NodeTemplate):
+class ScatterTemplate(NodeTemplate):
 
     def align_to_context(self, ctxt: NetworkContext,
                          op_repr: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
@@ -35,7 +35,7 @@ class _ScatterTemplate(NodeTemplate):
         return ctxt, op_repr, []
 
 
-reference_template = _ScatterTemplate("""
+reference_template = ScatterTemplate("""
 // Scatter (Name: ${nodeName}, Op: ${nodeOp})
 BEGIN_SINGLE_CORE
 Scatter_${type_suffix}(${data_in}, ${indices}, ${updates}, ${data_out}, ${ndim},

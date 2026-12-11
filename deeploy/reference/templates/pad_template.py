@@ -70,7 +70,7 @@ END_SINGLE_CORE
 """)
 
 
-class _Pad1DTemplate(NodeTemplate):
+class Pad1DTemplate(NodeTemplate):
 
     def __init__(self, template_str):
         super().__init__(template_str)
@@ -87,7 +87,7 @@ class _Pad1DTemplate(NodeTemplate):
         return ctxt, op_repr, []
 
 
-reference1d_template = _Pad1DTemplate("""
+reference1d_template = Pad1DTemplate("""
 <%
     x_offset_out = dim_im_out_ch*(pad_y)
     width = dim_im_in_ch*dim_im_in_y

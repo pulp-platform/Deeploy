@@ -5,7 +5,7 @@
 from deeploy import NetworkContext, NodeTemplate, OperatorRepresentation
 
 
-class _ReduceMeanTemplate(NodeTemplate):
+class ReduceMeanTemplate(NodeTemplate):
 
     def __init__(self, template_str):
         super().__init__(template_str)
@@ -25,7 +25,7 @@ class _ReduceMeanTemplate(NodeTemplate):
         return ctxt, op_repr, []
 
 
-reference_template = _ReduceMeanTemplate("""
+reference_template = ReduceMeanTemplate("""
 // ReduceMean (Name: ${nodeName}, Op: ${nodeOp})
 BEGIN_SINGLE_CORE
 int32_t ${data_out}_accumulator = 0;

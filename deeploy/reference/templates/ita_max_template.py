@@ -5,7 +5,7 @@
 from deeploy import NetworkContext, NodeTemplate, OperatorRepresentation
 
 
-class _ITAMaxTemplate(NodeTemplate):
+class ITAMaxTemplate(NodeTemplate):
 
     def __init__(self, template_str):
         super().__init__(template_str)
@@ -25,7 +25,7 @@ class _ITAMaxTemplate(NodeTemplate):
         return ctxt, op_repr, [name]
 
 
-reference_template = _ITAMaxTemplate("""
+reference_template = ITAMaxTemplate("""
 // ITAMax (Name: ${nodeName}, Op: ${nodeOp})
 SINGLE_CORE ITAMax_s${data_in_type.referenced_type.type_width}(${data_in}, ${data_out}, ${ctxtBuffer}, ${size}, ${lastDimLength}, ${n_levels});
 """)

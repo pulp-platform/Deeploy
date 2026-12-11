@@ -1,9 +1,9 @@
 # SPDX-FileCopyrightText: 2021 ETH Zurich and University of Bologna
 #
 # SPDX-License-Identifier: Apache-2.0
-from deeploy.reference.templates.float_unary_template import _FloatUnaryTemplate
+from deeploy.reference.templates.float_unary_template import FloatUnaryTemplate
 
-reference_template = _FloatUnaryTemplate("""
+reference_template = FloatUnaryTemplate("""
 // GELU (Name: ${nodeName}, Op: ${nodeOp})
 SINGLE_CORE GELU_fp${type_width}_fp${type_width}(${data_in}, ${data_out}, ${size});
 """)

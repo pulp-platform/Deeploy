@@ -5,7 +5,7 @@
 from deeploy import NetworkContext, NodeTemplate, OperatorRepresentation
 
 
-class _InstanceNormTemplate(NodeTemplate):
+class InstanceNormTemplate(NodeTemplate):
 
     def align_to_context(self, ctxt: NetworkContext,
                          op_repr: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
@@ -14,7 +14,7 @@ class _InstanceNormTemplate(NodeTemplate):
         return ctxt, op_repr, []
 
 
-reference_template = _InstanceNormTemplate("""
+reference_template = InstanceNormTemplate("""
 // Instance Normalization (Name: ${nodeName}, Op: ${nodeOp})
 InstanceNormalization_fp${type_width}_fp${type_width}(
     ${data_in}, ${data_out}, ${scale}, ${bias}, ${batch_size}, ${num_channels}, ${spatial}, ${epsilon});

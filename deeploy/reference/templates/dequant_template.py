@@ -4,14 +4,7 @@
 
 from deeploy import NodeTemplate
 
-
-class _DequantTemplate(NodeTemplate):
-
-    def __init__(self, template_str):
-        super().__init__(template_str)
-
-
-reference_template = _DequantTemplate("""
+reference_template = NodeTemplate("""
 // Dequantization (Name: ${nodeName}, Op: ${nodeOp})
 BEGIN_SINGLE_CORE
 

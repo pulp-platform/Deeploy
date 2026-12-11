@@ -5,7 +5,7 @@
 from deeploy import NetworkContext, NodeTemplate, OperatorRepresentation
 
 
-class _MaxPoolTemplate(NodeTemplate):
+class MaxPoolTemplate(NodeTemplate):
 
     def __init__(self, template_str):
         super().__init__(template_str)
@@ -26,7 +26,7 @@ class _MaxPoolTemplate(NodeTemplate):
         return ctxt, op_repr, []
 
 
-reference2d_template = _MaxPoolTemplate("""
+reference2d_template = MaxPoolTemplate("""
 <%
 batchOffsetIn = ch_im_in * dim_im_in_x * dim_im_in_y
 batchOffsetOut = ch_im_out * dim_im_out_x * dim_im_out_y
@@ -49,7 +49,7 @@ BEGIN_SINGLE_CORE
 END_SINGLE_CORE
 """)
 
-reference1d_template = _MaxPoolTemplate("""
+reference1d_template = MaxPoolTemplate("""
 <%
 batchOffsetIn = ch_im_in * dim_im_in_y
 batchOffsetOut = ch_im_out * dim_im_out_y

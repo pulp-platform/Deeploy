@@ -7,7 +7,7 @@ import numpy as np
 from deeploy import NetworkContext, NodeTemplate, OperatorRepresentation
 
 
-class _ConcatTemplate(NodeTemplate):
+class ConcatTemplate(NodeTemplate):
 
     def __init__(self, template_str):
         super().__init__(template_str)
@@ -38,7 +38,7 @@ class _ConcatTemplate(NodeTemplate):
         return ctxt, op_repr, []
 
 
-reference_template = _ConcatTemplate("""
+reference_template = ConcatTemplate("""
 
 char* ${data_in_1}_tf = (char*) ${data_in_1};
 char* ${data_in_2}_tf = (char*) ${data_in_2};

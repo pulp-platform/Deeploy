@@ -4,7 +4,7 @@
 from deeploy import NetworkContext, NodeTemplate, OperatorRepresentation
 
 
-class _SubTemplate(NodeTemplate):
+class SubTemplate(NodeTemplate):
 
     def align_to_context(self, ctxt: NetworkContext,
                          op_repr: OperatorRepresentation) -> tuple[NetworkContext, OperatorRepresentation, list[str]]:
@@ -28,7 +28,7 @@ class _SubTemplate(NodeTemplate):
         return ctxt, op_repr, []
 
 
-reference_template = _SubTemplate("""
+reference_template = SubTemplate("""
 // Sub (Name: ${nodeName}, Op: ${nodeOp})
 BEGIN_SINGLE_CORE
     for (uint32_t i = 0; i < ${size}; i++){

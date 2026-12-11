@@ -5,7 +5,7 @@
 from deeploy import NetworkContext, NodeTemplate, OperatorRepresentation
 
 
-class _GroupNormTemplate(NodeTemplate):
+class GroupNormTemplate(NodeTemplate):
 
     def align_to_context(self, ctxt: NetworkContext,
                          op_repr: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
@@ -14,7 +14,7 @@ class _GroupNormTemplate(NodeTemplate):
         return ctxt, op_repr, []
 
 
-reference_template = _GroupNormTemplate("""
+reference_template = GroupNormTemplate("""
 // Group Normalization (Name: ${nodeName}, Op: ${nodeOp})
 GroupNormalization_fp${type_width}_fp${type_width}(
     ${data_in}, ${data_out}, ${scale}, ${bias},

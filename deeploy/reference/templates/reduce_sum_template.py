@@ -5,7 +5,7 @@
 from deeploy import NetworkContext, NodeTemplate, OperatorRepresentation
 
 
-class _ReduceSumTemplate(NodeTemplate):
+class ReduceSumTemplate(NodeTemplate):
 
     def __init__(self, template_str):
         super().__init__(template_str)
@@ -20,7 +20,7 @@ class _ReduceSumTemplate(NodeTemplate):
         return ctxt, op_repr, []
 
 
-reference_template = _ReduceSumTemplate("""
+reference_template = ReduceSumTemplate("""
 // ReduceSum (Name: ${nodeName}, Op: ${nodeOp})
 BEGIN_SINGLE_CORE
 int32_t ${data_out}_accumulator = 0;

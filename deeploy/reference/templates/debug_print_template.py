@@ -5,7 +5,7 @@
 from deeploy import NetworkContext, NodeTemplate, OperatorRepresentation
 
 
-class _DebugPrintTemplate(NodeTemplate):
+class DebugPrintTemplate(NodeTemplate):
 
     def __init__(self, template_str):
         super().__init__(template_str)
@@ -26,7 +26,7 @@ class _DebugPrintTemplate(NodeTemplate):
         return ctxt, op_repr, []
 
 
-reference_template = _DebugPrintTemplate("""
+reference_template = DebugPrintTemplate("""
 <%
 tensor_type = "Input" if "input" in nodeName else "Output"
 tensor_name = nodeName.replace("_input", "").replace("_output", "")

@@ -5,7 +5,7 @@
 from deeploy import NetworkContext, NodeTemplate, OperatorRepresentation
 
 
-class _GlobalMaxPoolTemplate(NodeTemplate):
+class GlobalMaxPoolTemplate(NodeTemplate):
 
     def align_to_context(self, ctxt: NetworkContext,
                          op_repr: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
@@ -15,7 +15,7 @@ class _GlobalMaxPoolTemplate(NodeTemplate):
         return ctxt, op_repr, []
 
 
-reference_template = _GlobalMaxPoolTemplate("""
+reference_template = GlobalMaxPoolTemplate("""
 // Global Max Pool 1D (Name: ${nodeName}, Op: ${nodeOp})
 GlobalMaxPool_fp${type_width}_fp${type_width}(
     ${data_in}, ${data_out}, ${batch_size}, ${num_channels}, ${spatial_size});

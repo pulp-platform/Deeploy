@@ -5,7 +5,7 @@
 from deeploy import NetworkContext, NodeTemplate, OperatorRepresentation
 
 
-class _RQSiHardswishTemplate(NodeTemplate):
+class RQSiHardswishTemplate(NodeTemplate):
 
     def __init__(self, template_str):
         super().__init__(template_str)
@@ -21,7 +21,7 @@ class _RQSiHardswishTemplate(NodeTemplate):
         return ctxt, op_repr, []
 
 
-reference_template = _RQSiHardswishTemplate("""
+reference_template = RQSiHardswishTemplate("""
 // RequantizediHardswish (Name: ${nodeName}, Op: ${nodeOp})
 SINGLE_CORE RQiHardswish_s${data_in_type.referenced_type.type_width}_s${data_out_type.referenced_type.type_width}(${data_in}, ${data_out}, ${size}, ${one_over_six}, ${three}, ${six}, ${input_offset}, ${output_offset}, ${mul}, ${add}, ${shift});
 """)

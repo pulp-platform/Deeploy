@@ -5,7 +5,7 @@
 from deeploy import NetworkContext, NodeTemplate, OperatorRepresentation
 
 
-class _Conv2DTemplate(NodeTemplate):
+class Conv2DTemplate(NodeTemplate):
 
     def __init__(self, template_str):
         super().__init__(template_str)
@@ -26,7 +26,7 @@ class _Conv2DTemplate(NodeTemplate):
         return ctxt, op_repr, []
 
 
-reference1d_template = _Conv2DTemplate("""
+reference1d_template = Conv2DTemplate("""
 <%
 batchOffsetIn = ch_im_in * dim_im_in_y
 batchOffsetOut = ch_im_out * dim_im_out_y
@@ -50,7 +50,7 @@ BEGIN_SINGLE_CORE
 END_SINGLE_CORE
 """)
 
-reference2d_template = _Conv2DTemplate("""
+reference2d_template = Conv2DTemplate("""
 <%
 batchOffsetIn = ch_im_in * dim_im_in_x * dim_im_in_y
 batchOffsetOut = ch_im_out * dim_im_out_x * dim_im_out_y

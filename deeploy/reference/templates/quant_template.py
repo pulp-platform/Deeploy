@@ -4,14 +4,7 @@
 
 from deeploy import NodeTemplate
 
-
-class _QuantTemplate(NodeTemplate):
-
-    def __init__(self, template_str):
-        super().__init__(template_str)
-
-
-reference_template = _QuantTemplate("""
+reference_template = NodeTemplate("""
 // Quantization (Name: ${nodeName}, Op: ${nodeOp})
 BEGIN_SINGLE_CORE
 

@@ -5,7 +5,7 @@
 from deeploy import NetworkContext, NodeTemplate, OperatorRepresentation
 
 
-class _iGELUTemplate(NodeTemplate):
+class iGELUTemplate(NodeTemplate):
 
     def __init__(self, template_str):
         super().__init__(template_str)
@@ -25,7 +25,7 @@ class _iGELUTemplate(NodeTemplate):
         return ctxt, op_repr, []
 
 
-reference_template = _iGELUTemplate("""
+reference_template = iGELUTemplate("""
 // iGELU (Name: ${nodeName}, Op: ${nodeOp})
 SINGLE_CORE GELU_s${data_in_type.referenced_type.type_width}_s${data_out_type.referenced_type.type_width}(${data_in}, ${data_out}, ${size}, ${b}, ${one}, ${input_offset});
 """)

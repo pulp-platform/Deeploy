@@ -5,7 +5,7 @@
 from deeploy import NetworkContext, NodeTemplate, OperatorRepresentation
 
 
-class _RequantShiftTemplate(NodeTemplate):
+class RequantShiftTemplate(NodeTemplate):
 
     def __init__(self, template_str):
         super().__init__(template_str)
@@ -29,7 +29,7 @@ class _RequantShiftTemplate(NodeTemplate):
         return ctxt, op_repr, []
 
 
-reference_template = _RequantShiftTemplate("""
+reference_template = RequantShiftTemplate("""
 <%
 if isinstance(log2D, int):
     log2Dstring = log2D

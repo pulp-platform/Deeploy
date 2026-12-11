@@ -3,11 +3,11 @@
 # SPDX-License-Identifier: Apache-2.0
 
 from deeploy import NodeTemplate
-from deeploy.reference.templates import SliceTemplate
+from deeploy.reference.templates import slice_template
 from deeploy.targets.pulpopen.tile_constraints.slice_constraint import SliceTileConstraint
 
 
-class _TiledSliceTemplate(SliceTemplate):
+class _TiledSliceTemplate(slice_template.SliceTemplate):
     """Multi-core Slice whose geometry is given by scalar placeholders that can be replaced for each tile.
 
     For every axis ``k`` the kernel uses ``slice_in_dim_k`` (extent of the input buffer it reads),

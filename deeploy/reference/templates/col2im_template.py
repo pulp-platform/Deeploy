@@ -15,7 +15,7 @@ def _type_suffix(ref_type) -> str:
         return f'u{ref_type.type_width}'
 
 
-class _Col2ImTemplate(NodeTemplate):
+class Col2ImTemplate(NodeTemplate):
 
     def align_to_context(self, ctxt: NetworkContext,
                          op_repr: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
@@ -26,7 +26,7 @@ class _Col2ImTemplate(NodeTemplate):
         return ctxt, op_repr, []
 
 
-reference_template = _Col2ImTemplate("""
+reference_template = Col2ImTemplate("""
 // Col2Im (Name: ${nodeName}, Op: ${nodeOp})
 Col2Im_${type_suffix}(
     ${data_in}, ${data_out},

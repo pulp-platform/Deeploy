@@ -7,7 +7,7 @@ import numpy as np
 from deeploy import NetworkContext, NodeTemplate, OperatorRepresentation
 
 
-class _SplitTemplate(NodeTemplate):
+class SplitTemplate(NodeTemplate):
 
     def align_to_context(self, ctxt: NetworkContext,
                          op_repr: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
@@ -51,7 +51,7 @@ class _SplitTemplate(NodeTemplate):
         return ctxt, op_repr, []
 
 
-reference_template = _SplitTemplate("""
+reference_template = SplitTemplate("""
 // Split (Name: ${nodeName}, Op: ${nodeOp})
 BEGIN_SINGLE_CORE
 for (uint32_t i = 0; i < ${iterations}; i++) {

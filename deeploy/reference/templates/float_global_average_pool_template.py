@@ -5,7 +5,7 @@
 from deeploy import NetworkContext, NodeTemplate, OperatorRepresentation
 
 
-class _GlobalAveragePoolTemplate(NodeTemplate):
+class GlobalAveragePoolTemplate(NodeTemplate):
 
     def align_to_context(self, ctxt: NetworkContext,
                          op_repr: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
@@ -15,7 +15,7 @@ class _GlobalAveragePoolTemplate(NodeTemplate):
         return ctxt, op_repr, []
 
 
-reference_template = _GlobalAveragePoolTemplate("""
+reference_template = GlobalAveragePoolTemplate("""
 // Global Average Pool 1D (Name: ${nodeName}, Op: ${nodeOp})
 GlobalAveragePool_fp${type_width}_fp${type_width}(
     ${data_in}, ${data_out}, ${batch_size}, ${num_channels}, ${spatial_size});

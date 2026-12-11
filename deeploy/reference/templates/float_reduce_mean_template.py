@@ -5,7 +5,7 @@
 from deeploy import NetworkContext, NodeTemplate, OperatorRepresentation
 
 
-class _FloatReduceMeanTemplate(NodeTemplate):
+class FloatReduceMeanTemplate(NodeTemplate):
 
     def __init__(self, template_str):
         super().__init__(template_str)
@@ -27,7 +27,7 @@ class _FloatReduceMeanTemplate(NodeTemplate):
         return ctxt, op_repr, []
 
 
-reference_template = _FloatReduceMeanTemplate("""
+reference_template = FloatReduceMeanTemplate("""
 ## =============== Compute required variables ===============
 <%
 ## Compute the total number of elements being reduced in one axis

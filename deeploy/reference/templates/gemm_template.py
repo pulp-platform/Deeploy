@@ -5,7 +5,7 @@
 from deeploy import NetworkContext, NodeTemplate, OperatorRepresentation
 
 
-class _GemmTemplate(NodeTemplate):
+class GemmTemplate(NodeTemplate):
 
     def __init__(self, template_str):
         super().__init__(template_str)
@@ -35,7 +35,7 @@ class _GemmTemplate(NodeTemplate):
         return ctxt, op_repr, []
 
 
-reference_template = _GemmTemplate("""
+reference_template = GemmTemplate("""
 // GEMM (Name: ${nodeName}, Op: ${nodeOp})
 BEGIN_SINGLE_CORE
     ${A_type.type_name} ref_${data_out}_${A} = ${A};

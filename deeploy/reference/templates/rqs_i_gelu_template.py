@@ -5,7 +5,7 @@
 from deeploy import NetworkContext, NodeTemplate, OperatorRepresentation
 
 
-class _RQSiGELUTemplate(NodeTemplate):
+class RQSiGELUTemplate(NodeTemplate):
 
     def __init__(self, template_str):
         super().__init__(template_str)
@@ -25,7 +25,7 @@ class _RQSiGELUTemplate(NodeTemplate):
         return ctxt, op_repr, []
 
 
-reference_template = _RQSiGELUTemplate("""
+reference_template = RQSiGELUTemplate("""
 // RequantizediGELU (Name: ${nodeName}, Op: ${nodeOp})
 SINGLE_CORE RQGELU_s${data_in_type.referenced_type.type_width}_s${data_in_type.referenced_type.type_width}(${data_in}, ${data_out}, ${size}, ${b}, ${one}, ${input_offset}, ${output_offset}, ${mul}, ${add}, ${shift});
 """)

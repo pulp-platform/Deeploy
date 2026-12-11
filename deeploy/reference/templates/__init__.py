@@ -19,14 +19,8 @@ from deeploy.reference.templates import add_template, allocate_template, batch_n
     quant_template, reduce_mean_template, reduce_sum_template, requant_shift_template, reshape_template, \
     resize_template, rq_integer_div_template, rqs_i_gelu_template, rqs_i_hardswish_template, scatter_template, \
     skip_template, slice_template, split_template, sub_template, transpose_template
-from deeploy.reference.templates.pad_template import Pad2DTemplate
-from deeploy.reference.templates.reshape_template import ReshapeTemplate
-from deeploy.reference.templates.slice_template import SliceTemplate
 
 __all__ = [
-    "Pad2DTemplate",
-    "ReshapeTemplate",
-    "SliceTemplate",
     "add_template",
     "allocate_template",
     "batch_normalization_template",

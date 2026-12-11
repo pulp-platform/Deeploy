@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 from deeploy import NetworkContext, NodeTemplate, OperatorRepresentation
-from deeploy.reference.templates import Pad2DTemplate
+from deeploy.reference.templates import pad_template
 
 
 class _TiledPad2DTemplate(NodeTemplate):
@@ -41,7 +41,7 @@ class _TiledPad2DTemplate(NodeTemplate):
                          op_repr: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
         name_list: list[str] = []
         if self.align_value:
-            ctxt, op_repr, name_list = Pad2DTemplate.align_to_context(self, ctxt, op_repr)
+            ctxt, op_repr, name_list = pad_template.Pad2DTemplate.align_to_context(self, ctxt, op_repr)
         op_repr['pad_y_top'] = op_repr['pad_y']
         op_repr['pad_y_bottom'] = op_repr['pad_y']
         return ctxt, op_repr, name_list
