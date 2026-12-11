@@ -178,6 +178,7 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - `deeployRunner_siracusa.py` and `deeployRunner_gap9.py` pass `--cores` to the code generator, as the tiled runners and the tests do. Without it, FP32 Conv im2col buffers were sized for 1 core while 8 cores ran.
 - `deeployRunner_mempool.py` sets the number of simulated cores: its option, renamed from `--num-cores` to `--num-threads`, sets the CMake variable `num_threads`. It used to set `NUM_CORES`, which MemPool's CMake never reads, so runs from the command line always used 1 core.
 - The PULPOpen FP32 DW Conv template no longer retypes its im2col buffer through the pointer class that all transient buffers share. With a DW Conv in the network, every transient buffer became a `float32_t` buffer allocated with `sizeof(float32_t)` times its size in bytes, 4 times what it needs.
+- `struct_class` and `pointer_class` reuse a cached class only if it has the same fields or referenced type. They looked classes up by name alone, so a second deployment in the same Python process got the first one's classes: a closure argument struct with the same name kept the first network's fields, and code generation failed.
 
 ### Removed
 - removed experimental `enable3x3` flag, from Neureka Engine. Now, 3x3 mode is enabled by default.
