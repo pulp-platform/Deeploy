@@ -14,21 +14,17 @@ from deeploy.reference.templates import add_template, allocate_template, batch_n
     float_reduce_sum_template, float_relu_template, float_selu_template, float_sigmoid_template, \
     float_softmax_template, float_sqrt_template, float_sub_template, float_swish_template, float_tanh_template, \
     float_unary_template, free_template, gather_template, gemm_template, i_gelu_template, i_hardswish_template, \
-    i_layernorm_template, i_no_norm_template, i_rms_norm_template, i_softmax_pre_allocated_buff_template, \
-    i_softmax_template, integer_div_template, ita_max_template, ita_partial_max_template, mat_mul_template, \
-    max_pool_template, mul_template, pad_template, quant_template, reduce_mean_template, reduce_sum_template, \
-    requant_shift_template, reshape_template, resize_template, rq_add_template, rq_integer_div_template, \
-    rqs_i_gelu_template, rqs_i_hardswish_template, scatter_template, skip_template, slice_template, split_template, \
-    sub_template, transpose_template
-from deeploy.reference.templates.i_softmax_pre_allocated_buff_template import iSoftmaxPreAllocatedBuffTemplate
+    i_layernorm_template, i_no_norm_template, i_rms_norm_template, i_softmax_template, integer_div_template, \
+    ita_max_template, ita_partial_max_template, mat_mul_template, max_pool_template, mul_template, pad_template, \
+    quant_template, reduce_mean_template, reduce_sum_template, requant_shift_template, reshape_template, \
+    resize_template, rq_integer_div_template, rqs_i_gelu_template, rqs_i_hardswish_template, scatter_template, \
+    skip_template, slice_template, split_template, sub_template, transpose_template
 from deeploy.reference.templates.pad_template import Pad2DTemplate
 from deeploy.reference.templates.reshape_template import ReshapeTemplate
-from deeploy.reference.templates.rq_add_template import RQAddTemplate
 from deeploy.reference.templates.slice_template import SliceTemplate
 
 __all__ = [
     "Pad2DTemplate",
-    "RQAddTemplate",
     "ReshapeTemplate",
     "SliceTemplate",
     "add_template",
@@ -83,13 +79,11 @@ __all__ = [
     "free_template",
     "gather_template",
     "gemm_template",
-    "iSoftmaxPreAllocatedBuffTemplate",
     "i_gelu_template",
     "i_hardswish_template",
     "i_layernorm_template",
     "i_no_norm_template",
     "i_rms_norm_template",
-    "i_softmax_pre_allocated_buff_template",
     "i_softmax_template",
     "integer_div_template",
     "ita_max_template",
@@ -104,7 +98,6 @@ __all__ = [
     "requant_shift_template",
     "reshape_template",
     "resize_template",
-    "rq_add_template",
     "rq_integer_div_template",
     "rqs_i_gelu_template",
     "rqs_i_hardswish_template",

@@ -17,8 +17,8 @@ from deeploy.data_types import float32_t, float_data_types, int8_t, int32_t, int
 from deeploy.futures import AutoFutureBinding, FutureGeneration
 # Import templates from PULPOpen and Generic
 from deeploy.reference.templates import add_template, concat_template, dequant_template, float_reduce_mean_template, \
-    float_reduce_sum_template, gather_template, i_hardswish_template, quant_template, rqs_i_gelu_template, \
-    slice_template
+    float_reduce_sum_template, gather_template, i_hardswish_template, quant_template, reshape_template, \
+    rqs_i_gelu_template, slice_template
 from deeploy.reference.type_checkers import AddChecker, ConcatChecker, ConvChecker, DequantChecker, GatherChecker, \
     GELUChecker, GEMMChecker, HardswishChecker, LayerNormChecker, MatMulChecker, MulChecker, QuantChecker, \
     ReduceMeanChecker, ReluChecker, ReshapeChecker, RQAddChecker, RQHardswishChecker, SGDChecker, SliceChecker, \
@@ -36,9 +36,8 @@ from deeploy.targets.pulpopen.templates import conv_template, dma_slice_template
     float_conv_template, float_gelu_template, float_gemm_template, float_layernorm_template, float_mat_mul_template, \
     float_max_pool_template, float_mul_template, float_relu_template, float_softmax_template, gemm_template, \
     i_rms_norm_template, i_softmax_template, matrix_vector_template, max_pool_template, mul_template, \
-    reduce_mean_template, requant_shift_template, reshape_template, rq_add_template, rqs_i_hardswish_template, \
-    sgd_template, softmax_cross_entropy_loss_template, tall_gemm_template, transpose_template, \
-    uniform_requant_shift_template
+    reduce_mean_template, requant_shift_template, rq_add_template, rqs_i_hardswish_template, sgd_template, \
+    softmax_cross_entropy_loss_template, tall_gemm_template, transpose_template, uniform_requant_shift_template
 from deeploy.targets.pulpopen.type_checkers import PULPConvChecker, PULPLinearChecker, PULPMaxPoolChecker, \
     PULPRequantShiftChecker
 from deeploy.tiling import TilingVariableReplacement, TilingVariableReplacementUpdate

@@ -14,7 +14,7 @@ from deeploy.futures import AutoFutureBinding, FutureGeneration
 from deeploy.memory_hierarchy import MemoryAwareClosureGeneration
 from deeploy.reference.templates import add_template, batch_normalization_template, concat_template, dequant_template, \
     float_pad_template, float_reduce_log_sum_exp_template, float_reduce_sum_template, gather_template, \
-    i_hardswish_template, pad_template, quant_template, rqs_i_gelu_template
+    i_hardswish_template, pad_template, quant_template, reshape_template, rqs_i_gelu_template
 from deeploy.reference.type_checkers import AddChecker, BatchNormChecker, ConcatChecker, ConvChecker, DequantChecker, \
     GatherChecker, GELUChecker, GEMMChecker, HardswishChecker, LayerNormChecker, MatMulChecker, MulChecker, \
     PadChecker, QuantChecker, ReduceLogSumExpChecker, ReduceMeanChecker, ReluChecker, ReshapeChecker, RQAddChecker, \
@@ -32,7 +32,7 @@ from deeploy.targets.pulpopen.templates import conv_template, conv_transpose_tem
     float_mat_mul_template, float_max_pool_template, float_mul_template, float_reduce_mean_template, \
     float_relu_template, float_softmax_template, gemm_template, i_rms_norm_template, i_softmax_template, \
     matrix_vector_template, max_pool_template, mul_template, pad2d_template, reduce_mean_template, \
-    requant_shift_template, reshape_template, rq_add_template, rqs_i_hardswish_template, sgd_template, slice_template, \
+    requant_shift_template, rq_add_template, rqs_i_hardswish_template, sgd_template, slice_template, \
     softmax_cross_entropy_loss_template, tall_gemm_template, transpose_template, uniform_requant_shift_template
 from deeploy.targets.pulpopen.type_checkers import PULPConvChecker, PULPLinearChecker, PULPMaxPoolChecker, \
     PULPRequantShiftChecker
