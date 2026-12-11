@@ -20,7 +20,6 @@ import plotly.io as pio
 from ortools.constraint_solver.pywrapcp import IntVar, SolutionCollector
 
 import deeploy.data_types.basic as basic_data_types
-from deeploy.common.network_deployers.network_deployer_wrapper import NetworkDeployerWrapper
 from deeploy.data_types.abstract import pointer_class
 from deeploy.ir.context import ConstantBuffer, NetworkContext, NodeTemplate, Schedule, SubGraph, TransientBuffer
 from deeploy.ir.nodes import NodeBinding, ONNXLayer
@@ -29,6 +28,7 @@ from deeploy.logging import SUCCESS_MARK
 from deeploy.memory_hierarchy.memory_levels import MemoryHierarchy, MemoryLevel
 from deeploy.memory_hierarchy.network_deployers.memory_level_deployer import MemoryDeployerWrapper, \
     MemoryLevelAwareDeployer, MemoryPlatform, MemoryPlatformWrapper, TargetMemoryLevelMapping
+from deeploy.network_deployers.network_deployer_wrapper import NetworkDeployerWrapper
 from deeploy.tiling.constraints.base import TileConstraint
 from deeploy.tiling.constraints.flows import GraphMemoryConstraintFlow, TensorMemLevelTuple, \
     convert_flow_state2_node_memory_constraint

@@ -76,7 +76,8 @@ name = "Tier 1 never imports the reference backend"
 type = "forbidden"
 source_modules = [
   "deeploy.ir",
-  "deeploy.common",
+  "deeploy.network_deployers",
+  "deeploy.type_checkers",
   "deeploy.data_types",
   "deeploy.passes",
   "deeploy.codegen",
@@ -94,7 +95,8 @@ type = "forbidden"
 source_modules = ["deeploy.reference"]
 forbidden_modules = [
   "deeploy.ir",
-  "deeploy.common",
+  "deeploy.network_deployers",
+  "deeploy.type_checkers",
   "deeploy.data_types.*",
   "deeploy.passes.*",
   "deeploy.codegen.*",
@@ -111,7 +113,8 @@ type = "forbidden"
 source_modules = ["deeploy.targets", "test_utils"]
 forbidden_modules = [
   "deeploy.ir",
-  "deeploy.common",
+  "deeploy.network_deployers",
+  "deeploy.type_checkers",
   "deeploy.data_types.*",
   "deeploy.passes.*",
   "deeploy.codegen.*",

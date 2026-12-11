@@ -2,8 +2,6 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from deeploy.common.network_deployers.sign_prop_deployer import SignPropDeployer
-from deeploy.common.type_checkers.sign_prop_type_checker import SignPropTypeChecker
 from deeploy.ir.context import BACKEND_POST_BINDING_FILENAME, MIDDLEWARE_PRE_LOWERING_FILENAME, NO_VERBOSITY, \
     CodeGenVerbosity, CodeTransformation, CodeTransformationPass, ConstantBuffer, CopyableTemplate, ExecutionBlock, \
     GlobalDefinition, NetworkContext, NodeTemplate, OperatorRepresentation, Schedule, Shape, StructBuffer, SubGraph, \
@@ -11,6 +9,8 @@ from deeploy.ir.context import BACKEND_POST_BINDING_FILENAME, MIDDLEWARE_PRE_LOW
 from deeploy.ir.deployment import DeploymentEngine, DeploymentPlatform, NetworkDeployer
 from deeploy.ir.nodes import NodeBinding, NodeMapper, NodeParser, NodeTypeChecker, ONNXLayer
 from deeploy.ir.optimizers import TopologyOptimizer
+from deeploy.network_deployers.sign_prop_deployer import SignPropDeployer
+from deeploy.type_checkers.sign_prop_type_checker import SignPropTypeChecker
 
 __all__ = [
     "BACKEND_POST_BINDING_FILENAME",

@@ -125,6 +125,21 @@ class DeploymentPlatform():
         return ret_str
 
 
+class DeploymentPlatformWrapper(DeploymentPlatform):
+
+    def __init__(self, platform: DeploymentPlatform):
+        super().__setattr__("_innerObject", platform)
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._innerObject, name)
+
+    def __setattr__(self, name: str, value: Any) -> None:
+        if hasattr(self._innerObject, name):
+            setattr(self._innerObject, name, value)
+        else:
+            super().__setattr__(name, value)
+
+
 class NetworkContainer():
     """Deeploy abstraction for containing the information needed to describe a complete neural network to be deployed
 

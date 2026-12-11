@@ -6,13 +6,13 @@ from collections.abc import Callable
 
 import onnx_graphsurgeon as gs
 
-from deeploy.common.network_deployers.network_deployer_wrapper import NetworkDeployerWrapper
 from deeploy.data_types.abstract import Pointer
 from deeploy.engines.optimization_passes.topology_optimization_passes.engine_coloring_passes import \
     EngineColoringPass, EngineMapper
 from deeploy.ir.context import Schedule
 from deeploy.ir.deployment import DeploymentEngine, DeploymentPlatform, NetworkDeployer
 from deeploy.ir.optimizers import TopologyOptimizer
+from deeploy.network_deployers.network_deployer_wrapper import NetworkDeployerWrapper
 
 
 class EngineColoringDeployer(NetworkDeployer):

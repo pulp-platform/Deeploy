@@ -4,20 +4,19 @@
 
 from collections.abc import Callable
 from types import MappingProxyType
-from typing import Any
 
 import onnx_graphsurgeon as gs
 
-from deeploy.common.network_deployers.network_deployer_wrapper import NetworkDeployerWrapper
-from deeploy.common.network_deployers.sign_prop_deployer import SignPropDeployer
 from deeploy.data_types.abstract import Pointer
 from deeploy.ir.context import NO_VERBOSITY, CodeGenVerbosity, ConstantBuffer, NetworkContext, Schedule, StructBuffer, \
     TransientBuffer, VariableBuffer
-from deeploy.ir.deployment import DeploymentEngine, DeploymentPlatform, NetworkDeployer
+from deeploy.ir.deployment import DeploymentEngine, DeploymentPlatform, DeploymentPlatformWrapper, NetworkDeployer
 from deeploy.ir.optimizers import NetworkOptimizationPass, NetworkOptimizer, TopologyOptimizer
 from deeploy.logging import DEFAULT_LOGGER as log
 from deeploy.memory_hierarchy.memory_levels import MemoryHierarchy, MemoryLevel
 from deeploy.memory_hierarchy.optimization_passes.memory_level_annotation_passes import AnnotateDefaultMemoryLevel
+from deeploy.network_deployers.network_deployer_wrapper import NetworkDeployerWrapper
+from deeploy.network_deployers.sign_prop_deployer import SignPropDeployer
 
 
 class MemoryPlatform(DeploymentPlatform):
@@ -33,21 +32,6 @@ class MemoryPlatform(DeploymentPlatform):
     def get_target_memory_level(self, node: gs.Node, tensor_name: str, ctxt: NetworkContext) -> str:
         _, _, _ = node, tensor_name, ctxt
         return self.default_target_memory_level.name
-
-
-class DeploymentPlatformWrapper(DeploymentPlatform):
-
-    def __init__(self, platform: DeploymentPlatform):
-        super().__setattr__("_innerObject", platform)
-
-    def __getattr__(self, name: str) -> Any:
-        return getattr(self._innerObject, name)
-
-    def __setattr__(self, name: str, value: Any) -> None:
-        if hasattr(self._innerObject, name):
-            setattr(self._innerObject, name, value)
-        else:
-            super().__setattr__(name, value)
 
 
 class MemoryPlatformWrapper(DeploymentPlatformWrapper):
