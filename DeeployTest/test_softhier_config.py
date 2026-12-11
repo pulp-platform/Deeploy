@@ -4,9 +4,6 @@
 """Test configuration for SoftHier platform."""
 
 # SoftHier platform uses gvsoc simulator
-# Default configuration: 1 cluster
-
-DEFAULT_NUM_CLUSTERS = 1
 
 KERNEL_TESTS = [
     "Kernels/Integer/Add/Regular",
