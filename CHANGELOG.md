@@ -172,6 +172,8 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - Deployers and platforms no longer share state through default arguments: `SignPropDeployer`'s input offsets, the memory-level annotation passes and the platforms' default engines are created per instance, and each engine copies its operator mapping. Before, a second deployment in the same process could reuse the first one's offsets, memory hierarchy, engines or mapping changes.
 - The test harness logs a warning when `clang-format` fails on a generated file, instead of ignoring the failure and leaving the file unformatted without notice.
 - Fixed `ResizeTemplate` to reject spatial ranks above the kernel's limit (`RESIZE_MAX_SPATIAL_DIMS = 4`) for both `sizes` and `scales`, and to accept `scales` only when the ratio equals `output_shape/input_shape` exactly. Previously, ranks above the limit compiled and silently produced no output, and all `scales` were rejected outright.
+- Deploying several networks in one Python process no longer repeats the lowering passes. Each platform creates its lowering optimizer once, at import, and every deployer appended its passes to that shared list, so the N-th deployment ran each of the platform's passes N times. A deployer now extends its own copy of the list.
+- The Cortex-M CLCA template writes `\\%` instead of the invalid escape `\%`, which Python 3.12 reports as a `SyntaxWarning` and the test suite's warning filter turns into an error.
 
 ### Removed
 - removed experimental `enable3x3` flag, from Neureka Engine. Now, 3x3 mode is enabled by default.
