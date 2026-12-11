@@ -319,7 +319,7 @@ sizeV = heads*dim_head*kv_shape[2]
 %>
 // alloc V
 int8_t* ${V} = deeploy_malloc(${sizeV});
-am_util_stdio_printf("Alloc V at 0x\%x\\n", ${V});
+am_util_stdio_printf("Alloc V at 0x\\%x\\n", ${V});
 // V <- k * WKV
 ${RENDER_convV}
 //am_util_stdio_printf("Comp V\\n");
@@ -328,7 +328,7 @@ ${RENDER_convV}
 sizeK = heads*dim_head*kv_shape[2]
 %>
 int8_t* ${K} = deeploy_malloc(${sizeK});
-//am_util_stdio_printf("Alloc K at 0x\%x\\n", ${K});
+//am_util_stdio_printf("Alloc K at 0x\\%x\\n", ${K});
 // K <- RQ(V)
 ${RENDER_RQK}
 // alloc A
@@ -337,10 +337,10 @@ sizeA = heads*dim_head*dim_head
 %>
 // RK <- RQ(K)
 int8_t* ${RK} = deeploy_malloc(${sizeK});
-//am_util_stdio_printf("Alloc RK at 0x\%x\\n", ${RK});
+//am_util_stdio_printf("Alloc RK at 0x\\%x\\n", ${RK});
 ${RENDER_RQDelta}
 int8_t* ${A} = (int8_t*)deeploy_malloc(sizeof(int8_t) * ${sizeA});
-//am_util_stdio_printf("Alloc A at 0x\%x\\n", ${A});
+//am_util_stdio_printf("Alloc A at 0x\\%x\\n", ${A});
 // A <- RQS(KT x V)
 // Headwise MMA
 int8_t* OG_${A} = ${A};
@@ -357,44 +357,44 @@ ${RK} = OG_${RK};
 ${V} = OG_${V};
 //am_util_stdio_printf("Comp A\\n");
 free(${RK});
-//am_util_stdio_printf("Free RK at 0x\%x\\n", ${RK});
+//am_util_stdio_printf("Free RK at 0x\\%x\\n", ${RK});
 // alloc E
 <%
 sizeE = heads*dim_head
 %>
 int8_t* ${E} = deeploy_malloc(${sizeE});
-//am_util_stdio_printf("Alloc E at 0x\%x\\n", ${E});
+//am_util_stdio_printf("Alloc E at 0x\\%x\\n", ${E});
 // E <- mean(K)
 ${RENDER_reduceMean}
 //am_util_stdio_printf("Comp E\\n");
 // free K
 free(${K});
-//am_util_stdio_printf("Free K at 0x\%x\\n", ${K});
+//am_util_stdio_printf("Free K at 0x\\%x\\n", ${K});
 // free V
 free(${V});
-//am_util_stdio_printf("Free V at 0x\%x\\n", ${V});
+//am_util_stdio_printf("Free V at 0x\\%x\\n", ${V});
 // alloc Q
 <%
 sizeQ = heads*dim_head*q_shape[2]
 %>
 int8_t* ${Q} = deeploy_malloc(${sizeQ});
-//am_util_stdio_printf("Alloc Q at 0x\%x\\n", ${Q});
+//am_util_stdio_printf("Alloc Q at 0x\\%x\\n", ${Q});
 // Q <- q * WQ
 ${RENDER_convQ}
 // alloc QT
 int8_t* ${QT} = deeploy_malloc(${sizeQ});
-//am_util_stdio_printf("Alloc QT at 0x\%x\\n", ${QT});
+//am_util_stdio_printf("Alloc QT at 0x\\%x\\n", ${QT});
 // transpose Q -> QT
 ${RENDER_TransposeQ}
 // free Q
 free(${Q});
-//am_util_stdio_printf("Free Q at 0x\%x\\n", ${Q});
+//am_util_stdio_printf("Free Q at 0x\\%x\\n", ${Q});
 // alloc AA
 <%
 sizeAA = heads*dim_head*dim_head
 %>
 int32_t* ${AA} = (int32_t*)deeploy_malloc((sizeof(int32_t)) * ${sizeAA});
-//am_util_stdio_printf("Alloc AA at 0x\%x\\n", ${AA});
+//am_util_stdio_printf("Alloc AA at 0x\\%x\\n", ${AA});
 // AA <- Q x A
 int32_t* OG_${AA} = ${AA};
 int8_t* OG_${QT} = ${QT};
@@ -410,14 +410,14 @@ ${QT} = OG_${QT};
 //am_util_stdio_printf("Comp AA\\n");
 // free A
 free(${A});
-//am_util_stdio_printf("Free A at 0x\%x\\n", ${A});
+//am_util_stdio_printf("Free A at 0x\\%x\\n", ${A});
   //am_util_delay_ms(5);
 // alloc B
 <%
 sizeB = heads*dim_head
 %>
 int32_t* ${B} = (int32_t*)deeploy_malloc((sizeof(int32_t)) * ${sizeB});
-//am_util_stdio_printf("Alloc B at 0x\%x\\n", ${B});
+//am_util_stdio_printf("Alloc B at 0x\\%x\\n", ${B});
   //am_util_delay_ms(5);
 // B <- Q x E
 int8_t* OG_${E} = ${E};
@@ -436,39 +436,39 @@ ${QT} = OG_${QT};
   //am_util_delay_ms(5);
 // free o
 free(${QT});
-//am_util_stdio_printf("Free QT at 0x\%x\\n", ${QT});
+//am_util_stdio_printf("Free QT at 0x\\%x\\n", ${QT});
   //am_util_delay_ms(5);
 // free E
 free(${E});
-//am_util_stdio_printf("Free E at 0x\%x\\n", ${E});
+//am_util_stdio_printf("Free E at 0x\\%x\\n", ${E});
   //am_util_delay_ms(5);
 // alloc _o
 <%
 sizeO = sizeQ
 %>
 int8_t* ${O} = deeploy_malloc(${sizeO});
-//am_util_stdio_printf("Alloc O at 0x\%x\\n", ${O});
+//am_util_stdio_printf("Alloc O at 0x\\%x\\n", ${O});
 RQDivKernel_s32_s8(${AA}, ${B}, ${sizeAA}, ${sizeB}, ${O}, ${Delta}, ${eps}, ${eta}, *${postattn_requant_mul}, *${postattn_requant_add}, *${postattn_requant_div});
 //am_util_stdio_printf("Comp O\\n");
   //am_util_delay_ms(5);
 // free AA
 free(${AA});
-//am_util_stdio_printf("Free AA at 0x\%x\\n", ${AA});
+//am_util_stdio_printf("Free AA at 0x\\%x\\n", ${AA});
   //am_util_delay_ms(5);
 // free B
 free(${B});
-//am_util_stdio_printf("Free B at 0x\%x\\n", ${B});
+//am_util_stdio_printf("Free B at 0x\\%x\\n", ${B});
   //am_util_delay_ms(5);
 
 // alloc OT
 int8_t* ${OT} = deeploy_malloc(${sizeQ});
-//am_util_stdio_printf("Alloc OT at 0x\%x\\n", ${OT});
+//am_util_stdio_printf("Alloc OT at 0x\\%x\\n", ${OT});
   //am_util_delay_ms(5);
 // transpose O -> OT
 ${RENDER_TransposeO}
 // free O
 free(${O});
-//am_util_stdio_printf("Free O at 0x\%x\\n", ${O});
+//am_util_stdio_printf("Free O at 0x\\%x\\n", ${O});
   //am_util_delay_ms(5);
 // data_out <- o * WO
 ${RENDER_convO}
@@ -476,7 +476,7 @@ ${RENDER_convO}
   //am_util_delay_ms(5);
 // free o
 free(${OT});
-am_util_stdio_printf("Free OT at 0x\%x\\n", ${OT});
+am_util_stdio_printf("Free OT at 0x\\%x\\n", ${OT});
 am_util_delay_ms(15);
 
 """)
