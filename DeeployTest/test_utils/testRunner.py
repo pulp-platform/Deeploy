@@ -53,6 +53,18 @@ def cmake_str(arg_str):
     return "-D" + codecs.decode(str(arg_str), 'unicode_escape')
 
 
+def install_logger(verbose: int) -> None:
+    """Install the Deeploy console logger at the level ``-v`` sets."""
+    if verbose > 2:
+        coloredlogs.install(level = 'DEBUG', logger = log, fmt = DETAILED_FILE_LOG_FORMAT)
+    elif verbose > 1:
+        coloredlogs.install(level = 'DEBUG', logger = log, fmt = DEFAULT_FMT)
+    elif verbose > 0:
+        coloredlogs.install(level = 'INFO', logger = log, fmt = DEFAULT_FMT)
+    else:
+        coloredlogs.install(level = 'WARNING', logger = log, fmt = DEFAULT_FMT)
+
+
 class _ArgumentDefaultMetavarTypeFormatter(argparse.ArgumentDefaultsHelpFormatter, argparse.MetavarTypeHelpFormatter):
 
     def __init__(self, prog: str, indent_increment: int = 2, max_help_position: int = 100, width = None) -> None:
@@ -112,22 +124,6 @@ class TestGeneratorArgumentParser(argparse.ArgumentParser):
                               type = str,
                               default = "L3",
                               help = 'Set default memory level (default: L3)\n')
-
-        self.args = None
-
-    def parse_args(self, args = None, namespace = None) -> argparse.Namespace:
-        self.args = super().parse_args(args, namespace)
-
-        # Install logger based on verbosity level
-        if self.args.verbose > 2:
-            coloredlogs.install(level = 'DEBUG', logger = log, fmt = DETAILED_FILE_LOG_FORMAT)
-        elif self.args.verbose > 1:
-            coloredlogs.install(level = 'DEBUG', logger = log, fmt = DEFAULT_FMT)
-        elif self.args.verbose > 0:
-            coloredlogs.install(level = 'INFO', logger = log, fmt = DEFAULT_FMT)
-        else:
-            coloredlogs.install(level = 'WARNING', logger = log, fmt = DEFAULT_FMT)
-        return self.args
 
 
 class TestRunnerArgumentParser(argparse.ArgumentParser):

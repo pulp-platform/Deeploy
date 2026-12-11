@@ -12,6 +12,7 @@ Instead of emitting C code it:
 4. Calls ``deployer.generateMLIR()`` and writes ``network.mlir``.
 """
 
+import argparse
 import os
 
 import numpy as np
@@ -206,12 +207,20 @@ def generate_network_xdna2(args):
     log.info(f"[XDNA2] Generated: testinputs.h, testoutputs.h, network.mlir -> {args.dumpdir}")
 
 
-if __name__ == '__main__':
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = TestGeneratorArgumentParser(tiling_arguments = True,
                                          description = "Deeploy XDNA2 Code Generation Utility.")
-    args, _ = parser.parse_known_args()
+    args, _ = parser.parse_known_args(argv)
 
     if args.platform != 'XDNA2':
         parser.error(f"This script is for the XDNA2 platform. Got: {args.platform}")
 
+    return args
+
+
+def main(args: argparse.Namespace) -> None:
     generate_network_xdna2(args)
+
+
+if __name__ == '__main__':
+    main(parse_args())

@@ -9,7 +9,7 @@ import numpy as np
 import onnx
 import onnx_graphsurgeon as gs
 from test_utils.platform_mapping import default_scheduler, map_deployer, map_platform, setup_memory_platform
-from test_utils.testRunner import TestGeneratorArgumentParser, get_paths
+from test_utils.testRunner import TestGeneratorArgumentParser, get_paths, install_logger
 from test_utils.type_mapping import infer_type_and_offset
 
 from deeploy import StructBuffer, VariableBuffer
@@ -25,6 +25,7 @@ if __name__ == '__main__':
 
     parser = TestGeneratorArgumentParser(description = "Test Utility for the Memory Level Extension.")
     args = parser.parse_args()
+    install_logger(args.verbose)
 
     input_types = {}
     input_offsets = {}
