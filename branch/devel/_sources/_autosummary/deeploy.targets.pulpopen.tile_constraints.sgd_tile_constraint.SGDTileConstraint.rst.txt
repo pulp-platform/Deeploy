@@ -1,0 +1,45 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.pulpopen.tile\_constraints.sgd\_tile\_constraint.SGDTileConstraint
+==================================================================================
+
+.. currentmodule:: deeploy.targets.pulpopen.tile_constraints.sgd_tile_constraint
+
+.. autoclass:: SGDTileConstraint
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~SGDTileConstraint.__init__
+      ~SGDTileConstraint.add_geometrical_constraint
+      ~SGDTileConstraint.add_policy_constraint
+      ~SGDTileConstraint.construct_symbolic_node_rep
+      ~SGDTileConstraint.extract_base_addr
+      ~SGDTileConstraint.get_base_addr
+      ~SGDTileConstraint.input_level_index
+      ~SGDTileConstraint.sanitize_tiling_schedule
+      ~SGDTileConstraint.serialize_tiling_solution
+      ~SGDTileConstraint.wrap_tiling_solution
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~SGDTileConstraint.data_in1_name
+      ~SGDTileConstraint.data_in2_name
+      ~SGDTileConstraint.data_out_name
+   
+   

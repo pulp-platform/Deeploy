@@ -1,0 +1,38 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.tiling.memory\_scheduler.MemoryBlock
+============================================
+
+.. currentmodule:: deeploy.tiling.memory_scheduler
+
+.. autoclass:: MemoryBlock
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~MemoryBlock.__init__
+      ~MemoryBlock.collides
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~MemoryBlock.addr_space
+      ~MemoryBlock.lifetime
+      ~MemoryBlock.name
+      ~MemoryBlock.level
+   
+   

@@ -1,0 +1,36 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.engines.optimization\_passes.topology\_optimization\_passes.engine\_coloring\_passes
+============================================================================================
+
+.. automodule:: deeploy.engines.optimization_passes.topology_optimization_passes.engine_coloring_passes
+
+   
+   
+   
+
+   
+   
+   
+
+   
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+      :toctree:
+      :template: custom-class-template.rst
+   
+      EngineColoringPass
+      EngineMapper
+   
+   
+
+   
+   
+   
+
+
+

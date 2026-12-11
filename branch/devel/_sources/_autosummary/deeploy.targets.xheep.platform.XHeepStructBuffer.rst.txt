@@ -1,0 +1,44 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.xheep.platform.XHeepStructBuffer
+================================================
+
+.. currentmodule:: deeploy.targets.xheep.platform
+
+.. autoclass:: XHeepStructBuffer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~XHeepStructBuffer.__init__
+      ~XHeepStructBuffer.alloc
+      ~XHeepStructBuffer.dealloc
+      ~XHeepStructBuffer.from_node
+      ~XHeepStructBuffer.has_live_aliases
+      ~XHeepStructBuffer.init
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~XHeepStructBuffer.alloc_template
+      ~XHeepStructBuffer.dealloc_template
+      ~XHeepStructBuffer.init_template
+      ~XHeepStructBuffer.size_in_bytes
+      ~XHeepStructBuffer.name
+      ~XHeepStructBuffer.shape
+   
+   

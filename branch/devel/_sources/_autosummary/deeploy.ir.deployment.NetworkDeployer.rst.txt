@@ -1,0 +1,57 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.ir.deployment.NetworkDeployer
+=====================================
+
+.. currentmodule:: deeploy.ir.deployment
+
+.. autoclass:: NetworkDeployer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~NetworkDeployer.__init__
+      ~NetworkDeployer.back_end
+      ~NetworkDeployer.bind
+      ~NetworkDeployer.code_transform
+      ~NetworkDeployer.export_deeploy_state
+      ~NetworkDeployer.front_end
+      ~NetworkDeployer.generate_buffer_allocation_code
+      ~NetworkDeployer.generate_buffer_de_allocation_code
+      ~NetworkDeployer.generate_buffer_initialization_code
+      ~NetworkDeployer.generate_engine_initialization_code
+      ~NetworkDeployer.generate_function
+      ~NetworkDeployer.generate_global_definition_code
+      ~NetworkDeployer.generate_include_string
+      ~NetworkDeployer.generate_inference_code
+      ~NetworkDeployer.generate_inference_initialization_code
+      ~NetworkDeployer.generate_io_buffer_initialization_code
+      ~NetworkDeployer.import_deeploy_state
+      ~NetworkDeployer.inputs
+      ~NetworkDeployer.lower
+      ~NetworkDeployer.mid_end
+      ~NetworkDeployer.number_of_ops
+      ~NetworkDeployer.outputs
+      ~NetworkDeployer.parse
+      ~NetworkDeployer.prepare
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~NetworkDeployer.worst_case_buffer_size
+   
+   

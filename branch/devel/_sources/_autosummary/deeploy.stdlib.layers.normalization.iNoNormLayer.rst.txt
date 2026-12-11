@@ -1,0 +1,47 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.layers.normalization.iNoNormLayer
+================================================
+
+.. currentmodule:: deeploy.stdlib.layers.normalization
+
+.. autoclass:: iNoNormLayer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~iNoNormLayer.__init__
+      ~iNoNormLayer.bind
+      ~iNoNormLayer.broadcast
+      ~iNoNormLayer.code_transform
+      ~iNoNormLayer.compute_ops
+      ~iNoNormLayer.compute_shapes
+      ~iNoNormLayer.discard_current_mapper
+      ~iNoNormLayer.generate
+      ~iNoNormLayer.parse
+      ~iNoNormLayer.reset_discarded_mappers
+      ~iNoNormLayer.type_check
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~iNoNormLayer.maps
+      ~iNoNormLayer.mapper
+      ~iNoNormLayer.discarded_mappers
+      ~iNoNormLayer.node
+   
+   

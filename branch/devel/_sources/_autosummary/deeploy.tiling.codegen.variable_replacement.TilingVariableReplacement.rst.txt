@@ -1,0 +1,41 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.tiling.codegen.variable\_replacement.TilingVariableReplacement
+======================================================================
+
+.. currentmodule:: deeploy.tiling.codegen.variable_replacement
+
+.. autoclass:: TilingVariableReplacement
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~TilingVariableReplacement.__init__
+      ~TilingVariableReplacement.apply
+      ~TilingVariableReplacement.dereference_vars
+      ~TilingVariableReplacement.extract_dynamic_references
+      ~TilingVariableReplacement.index_vars
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~TilingVariableReplacement.arena_name
+      ~TilingVariableReplacement.parse_tree_dict
+      ~TilingVariableReplacement.prefix
+      ~TilingVariableReplacement.tile_control_table_memory_level
+   
+   

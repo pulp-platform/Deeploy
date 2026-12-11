@@ -1,0 +1,33 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.templates.scatter\_template.ScatterTemplate
+==========================================================
+
+.. currentmodule:: deeploy.stdlib.templates.scatter_template
+
+.. autoclass:: ScatterTemplate
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~ScatterTemplate.__init__
+      ~ScatterTemplate.align_to_context
+      ~ScatterTemplate.compute_transient_buffers_size
+      ~ScatterTemplate.generate
+      ~ScatterTemplate.hoist_transient_buffers
+      ~ScatterTemplate.internal_size
+   
+   
+
+   
+   
+   

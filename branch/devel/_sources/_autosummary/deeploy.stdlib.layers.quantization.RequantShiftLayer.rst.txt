@@ -1,0 +1,47 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.layers.quantization.RequantShiftLayer
+====================================================
+
+.. currentmodule:: deeploy.stdlib.layers.quantization
+
+.. autoclass:: RequantShiftLayer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~RequantShiftLayer.__init__
+      ~RequantShiftLayer.bind
+      ~RequantShiftLayer.broadcast
+      ~RequantShiftLayer.code_transform
+      ~RequantShiftLayer.compute_ops
+      ~RequantShiftLayer.compute_shapes
+      ~RequantShiftLayer.discard_current_mapper
+      ~RequantShiftLayer.generate
+      ~RequantShiftLayer.parse
+      ~RequantShiftLayer.reset_discarded_mappers
+      ~RequantShiftLayer.type_check
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~RequantShiftLayer.maps
+      ~RequantShiftLayer.mapper
+      ~RequantShiftLayer.discarded_mappers
+      ~RequantShiftLayer.node
+   
+   

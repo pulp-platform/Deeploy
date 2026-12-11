@@ -1,0 +1,6 @@
+deeploy.stdlib.parsers.normalization.resolve\_channels\_first
+=============================================================
+
+.. currentmodule:: deeploy.stdlib.parsers.normalization
+
+.. autofunction:: resolve_channels_first

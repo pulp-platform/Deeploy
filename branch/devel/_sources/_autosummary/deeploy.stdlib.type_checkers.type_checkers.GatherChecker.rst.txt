@@ -1,0 +1,41 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.type\_checkers.type\_checkers.GatherChecker
+==========================================================
+
+.. currentmodule:: deeploy.stdlib.type_checkers.type_checkers
+
+.. autoclass:: GatherChecker
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~GatherChecker.__init__
+      ~GatherChecker.annotate_dict
+      ~GatherChecker.check_output_type
+      ~GatherChecker.signature
+      ~GatherChecker.type_check
+      ~GatherChecker.type_check_node_inputs
+      ~GatherChecker.type_infer_global_ctxt
+      ~GatherChecker.type_infer_output
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~GatherChecker.type_dict
+   
+   

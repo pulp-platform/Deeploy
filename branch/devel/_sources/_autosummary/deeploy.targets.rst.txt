@@ -1,0 +1,46 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets
+===============
+
+.. automodule:: deeploy.targets
+
+   
+   
+   
+
+   
+   
+   
+
+   
+   
+   
+
+   
+   
+   
+
+
+
+.. rubric:: Modules
+
+.. autosummary::
+   :toctree:
+   :template: custom-module-template.rst
+   :recursive:
+
+   chimera
+   cortexm
+   gap9
+   generic
+   mempool
+   neureka
+   pulpopen
+   snitch
+   softhier
+   xdna2
+   xheep
+

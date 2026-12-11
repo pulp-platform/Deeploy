@@ -1,0 +1,35 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.templates.ita\_max\_template
+===========================================
+
+.. automodule:: deeploy.stdlib.templates.ita_max_template
+
+   
+   
+   
+
+   
+   
+   
+
+   
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+      :toctree:
+      :template: custom-class-template.rst
+   
+      ITAMaxTemplate
+   
+   
+
+   
+   
+   
+
+
+

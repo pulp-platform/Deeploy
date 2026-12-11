@@ -1,0 +1,40 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.tiling.codegen.prototypes.TilingMetaInfo
+================================================
+
+.. currentmodule:: deeploy.tiling.codegen.prototypes
+
+.. autoclass:: TilingMetaInfo
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~TilingMetaInfo.__init__
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~TilingMetaInfo.node_name
+      ~TilingMetaInfo.node_ops
+      ~TilingMetaInfo.num_tiles
+      ~TilingMetaInfo.total_num_tiles
+      ~TilingMetaInfo.tile_idx_ptr
+      ~TilingMetaInfo.tile_idx_var
+      ~TilingMetaInfo.kernel_level_tiling
+   
+   

@@ -1,0 +1,38 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.pulpopen.tile\_constraints.reduce\_mean\_constraint.ReduceMeanTileConstraint
+============================================================================================
+
+.. currentmodule:: deeploy.targets.pulpopen.tile_constraints.reduce_mean_constraint
+
+.. autoclass:: ReduceMeanTileConstraint
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~ReduceMeanTileConstraint.__init__
+      ~ReduceMeanTileConstraint.add_geometrical_constraint
+      ~ReduceMeanTileConstraint.add_policy_constraint
+      ~ReduceMeanTileConstraint.compute_input_cube_from_output_cube
+      ~ReduceMeanTileConstraint.construct_symbolic_node_rep
+      ~ReduceMeanTileConstraint.extract_base_addr
+      ~ReduceMeanTileConstraint.get_base_addr
+      ~ReduceMeanTileConstraint.input_level_index
+      ~ReduceMeanTileConstraint.sanitize_tiling_schedule
+      ~ReduceMeanTileConstraint.serialize_tiling_solution
+      ~ReduceMeanTileConstraint.wrap_tiling_solution
+   
+   
+
+   
+   
+   

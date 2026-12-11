@@ -1,0 +1,37 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.pulpopen.tile\_constraints.gemm\_tile\_constraint.GEMMTileConstraint
+====================================================================================
+
+.. currentmodule:: deeploy.targets.pulpopen.tile_constraints.gemm_tile_constraint
+
+.. autoclass:: GEMMTileConstraint
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~GEMMTileConstraint.__init__
+      ~GEMMTileConstraint.add_geometrical_constraint
+      ~GEMMTileConstraint.add_policy_constraint
+      ~GEMMTileConstraint.construct_symbolic_node_rep
+      ~GEMMTileConstraint.extract_base_addr
+      ~GEMMTileConstraint.get_base_addr
+      ~GEMMTileConstraint.input_level_index
+      ~GEMMTileConstraint.sanitize_tiling_schedule
+      ~GEMMTileConstraint.serialize_tiling_solution
+      ~GEMMTileConstraint.wrap_tiling_solution
+   
+   
+
+   
+   
+   

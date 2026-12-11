@@ -1,0 +1,47 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.ir.context.CopyableTemplate
+===================================
+
+.. currentmodule:: deeploy.ir.context
+
+.. autoclass:: CopyableTemplate
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~CopyableTemplate.__init__
+      ~CopyableTemplate.get_def
+      ~CopyableTemplate.has_def
+      ~CopyableTemplate.list_defs
+      ~CopyableTemplate.render
+      ~CopyableTemplate.render_context
+      ~CopyableTemplate.render_unicode
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~CopyableTemplate.cache
+      ~CopyableTemplate.cache_dir
+      ~CopyableTemplate.cache_type
+      ~CopyableTemplate.cache_url
+      ~CopyableTemplate.code
+      ~CopyableTemplate.last_modified
+      ~CopyableTemplate.reserved_names
+      ~CopyableTemplate.source
+   
+   

@@ -1,0 +1,39 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.parsers.shape.ResizeParser
+=========================================
+
+.. currentmodule:: deeploy.stdlib.parsers.shape
+
+.. autoclass:: ResizeParser
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~ResizeParser.__init__
+      ~ResizeParser.parse
+      ~ResizeParser.parse_inputs
+      ~ResizeParser.parse_node
+      ~ResizeParser.parse_node_ctxt
+      ~ResizeParser.parse_outputs
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~ResizeParser.op_repr
+   
+   

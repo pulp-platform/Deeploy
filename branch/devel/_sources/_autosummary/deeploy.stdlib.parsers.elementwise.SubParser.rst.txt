@@ -1,0 +1,39 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.parsers.elementwise.SubParser
+============================================
+
+.. currentmodule:: deeploy.stdlib.parsers.elementwise
+
+.. autoclass:: SubParser
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~SubParser.__init__
+      ~SubParser.parse
+      ~SubParser.parse_inputs
+      ~SubParser.parse_node
+      ~SubParser.parse_node_ctxt
+      ~SubParser.parse_outputs
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~SubParser.op_repr
+   
+   

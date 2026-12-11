@@ -1,0 +1,57 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.snitch.deployer.SnitchDeployer
+==============================================
+
+.. currentmodule:: deeploy.targets.snitch.deployer
+
+.. autoclass:: SnitchDeployer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~SnitchDeployer.__init__
+      ~SnitchDeployer.back_end
+      ~SnitchDeployer.bind
+      ~SnitchDeployer.code_transform
+      ~SnitchDeployer.export_deeploy_state
+      ~SnitchDeployer.front_end
+      ~SnitchDeployer.generate_buffer_allocation_code
+      ~SnitchDeployer.generate_buffer_de_allocation_code
+      ~SnitchDeployer.generate_buffer_initialization_code
+      ~SnitchDeployer.generate_engine_initialization_code
+      ~SnitchDeployer.generate_function
+      ~SnitchDeployer.generate_global_definition_code
+      ~SnitchDeployer.generate_include_string
+      ~SnitchDeployer.generate_inference_code
+      ~SnitchDeployer.generate_inference_initialization_code
+      ~SnitchDeployer.generate_io_buffer_initialization_code
+      ~SnitchDeployer.import_deeploy_state
+      ~SnitchDeployer.inputs
+      ~SnitchDeployer.lower
+      ~SnitchDeployer.mid_end
+      ~SnitchDeployer.number_of_ops
+      ~SnitchDeployer.outputs
+      ~SnitchDeployer.parse
+      ~SnitchDeployer.prepare
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~SnitchDeployer.worst_case_buffer_size
+   
+   

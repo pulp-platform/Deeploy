@@ -1,0 +1,40 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.codegen.closure.ClosureExecutionBlock
+=============================================
+
+.. currentmodule:: deeploy.codegen.closure
+
+.. autoclass:: ClosureExecutionBlock
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~ClosureExecutionBlock.__init__
+      ~ClosureExecutionBlock.add_left
+      ~ClosureExecutionBlock.add_right
+      ~ClosureExecutionBlock.generate
+      ~ClosureExecutionBlock.hoisting
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~ClosureExecutionBlock.base_block
+      ~ClosureExecutionBlock.code_snippets
+      ~ClosureExecutionBlock.pattern_memory_constraint
+   
+   

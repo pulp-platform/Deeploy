@@ -1,0 +1,55 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.tiling.schedule
+=======================
+
+.. automodule:: deeploy.tiling.schedule
+
+   
+   
+   
+
+   
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+      :toctree:
+   
+      calculate_flat_offset
+      calculate_flat_offset_in_bytes
+      compute_tile_hyper_rectangles
+      minimize_rectangle
+      minimize_variable_replacement
+      pad_offset
+      pad_shape
+      pad_stride
+      permute_hyper_rectangle
+      strides_from_shape
+   
+   
+
+   
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+      :toctree:
+      :template: custom-class-template.rst
+   
+      AbsoluteHyperRectangle
+      HyperRectangle
+      MemoryTransfer
+      TilingSchedule
+      VariableReplacementScheme
+   
+   
+
+   
+   
+   
+
+
+

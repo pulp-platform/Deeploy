@@ -1,0 +1,33 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.templates.float\_unary\_template.FloatUnaryTemplate
+==================================================================
+
+.. currentmodule:: deeploy.stdlib.templates.float_unary_template
+
+.. autoclass:: FloatUnaryTemplate
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~FloatUnaryTemplate.__init__
+      ~FloatUnaryTemplate.align_to_context
+      ~FloatUnaryTemplate.compute_transient_buffers_size
+      ~FloatUnaryTemplate.generate
+      ~FloatUnaryTemplate.hoist_transient_buffers
+      ~FloatUnaryTemplate.internal_size
+   
+   
+
+   
+   
+   

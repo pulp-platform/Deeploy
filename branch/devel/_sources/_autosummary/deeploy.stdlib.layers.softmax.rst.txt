@@ -1,0 +1,37 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.layers.softmax
+=============================
+
+.. automodule:: deeploy.stdlib.layers.softmax
+
+   
+   
+   
+
+   
+   
+   
+
+   
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+      :toctree:
+      :template: custom-class-template.rst
+   
+      ITAMaxLayer
+      SoftmaxGradLayer
+      SoftmaxLayer
+   
+   
+
+   
+   
+   
+
+
+

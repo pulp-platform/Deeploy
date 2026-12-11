@@ -1,0 +1,45 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.pulpopen.tile\_constraints.softmax\_cross\_entropy\_tile\_constraint.SoftmaxCrossEntropyGradTileConstraint
+==========================================================================================================================
+
+.. currentmodule:: deeploy.targets.pulpopen.tile_constraints.softmax_cross_entropy_tile_constraint
+
+.. autoclass:: SoftmaxCrossEntropyGradTileConstraint
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~SoftmaxCrossEntropyGradTileConstraint.__init__
+      ~SoftmaxCrossEntropyGradTileConstraint.add_geometrical_constraint
+      ~SoftmaxCrossEntropyGradTileConstraint.add_policy_constraint
+      ~SoftmaxCrossEntropyGradTileConstraint.construct_symbolic_node_rep
+      ~SoftmaxCrossEntropyGradTileConstraint.extract_base_addr
+      ~SoftmaxCrossEntropyGradTileConstraint.get_base_addr
+      ~SoftmaxCrossEntropyGradTileConstraint.input_level_index
+      ~SoftmaxCrossEntropyGradTileConstraint.sanitize_tiling_schedule
+      ~SoftmaxCrossEntropyGradTileConstraint.serialize_tiling_solution
+      ~SoftmaxCrossEntropyGradTileConstraint.wrap_tiling_solution
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~SoftmaxCrossEntropyGradTileConstraint.data_in1_name
+      ~SoftmaxCrossEntropyGradTileConstraint.data_in2_name
+      ~SoftmaxCrossEntropyGradTileConstraint.data_out_name
+   
+   

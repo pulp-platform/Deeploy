@@ -1,0 +1,44 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.xdna2
+=====================
+
+.. automodule:: deeploy.targets.xdna2
+
+   
+   
+   
+
+   
+   
+   
+
+   
+   
+   
+
+   
+   
+   
+
+
+
+.. rubric:: Modules
+
+.. autosummary::
+   :toctree:
+   :template: custom-module-template.rst
+   :recursive:
+
+   bindings
+   code_transformation_passes
+   deployer
+   mlir
+   parsers
+   platform
+   templates
+   tiler
+   type_checkers
+

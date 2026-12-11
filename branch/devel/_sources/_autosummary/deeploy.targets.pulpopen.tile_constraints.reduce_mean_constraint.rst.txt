@@ -1,0 +1,35 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.pulpopen.tile\_constraints.reduce\_mean\_constraint
+===================================================================
+
+.. automodule:: deeploy.targets.pulpopen.tile_constraints.reduce_mean_constraint
+
+   
+   
+   
+
+   
+   
+   
+
+   
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+      :toctree:
+      :template: custom-class-template.rst
+   
+      ReduceMeanTileConstraint
+   
+   
+
+   
+   
+   
+
+
+

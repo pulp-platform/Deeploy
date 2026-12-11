@@ -1,0 +1,47 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.layers.activation.EluLayer
+=========================================
+
+.. currentmodule:: deeploy.stdlib.layers.activation
+
+.. autoclass:: EluLayer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~EluLayer.__init__
+      ~EluLayer.bind
+      ~EluLayer.broadcast
+      ~EluLayer.code_transform
+      ~EluLayer.compute_ops
+      ~EluLayer.compute_shapes
+      ~EluLayer.discard_current_mapper
+      ~EluLayer.generate
+      ~EluLayer.parse
+      ~EluLayer.reset_discarded_mappers
+      ~EluLayer.type_check
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~EluLayer.maps
+      ~EluLayer.mapper
+      ~EluLayer.discarded_mappers
+      ~EluLayer.node
+   
+   

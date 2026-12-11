@@ -1,0 +1,47 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.layers.elementwise.PowLayer
+==========================================
+
+.. currentmodule:: deeploy.stdlib.layers.elementwise
+
+.. autoclass:: PowLayer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~PowLayer.__init__
+      ~PowLayer.bind
+      ~PowLayer.broadcast
+      ~PowLayer.code_transform
+      ~PowLayer.compute_ops
+      ~PowLayer.compute_shapes
+      ~PowLayer.discard_current_mapper
+      ~PowLayer.generate
+      ~PowLayer.parse
+      ~PowLayer.reset_discarded_mappers
+      ~PowLayer.type_check
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~PowLayer.maps
+      ~PowLayer.mapper
+      ~PowLayer.discarded_mappers
+      ~PowLayer.node
+   
+   

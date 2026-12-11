@@ -1,0 +1,39 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.parsers.activation.LeakyReluParser
+=================================================
+
+.. currentmodule:: deeploy.stdlib.parsers.activation
+
+.. autoclass:: LeakyReluParser
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~LeakyReluParser.__init__
+      ~LeakyReluParser.parse
+      ~LeakyReluParser.parse_inputs
+      ~LeakyReluParser.parse_node
+      ~LeakyReluParser.parse_node_ctxt
+      ~LeakyReluParser.parse_outputs
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~LeakyReluParser.op_repr
+   
+   

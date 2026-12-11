@@ -1,0 +1,36 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.pulpopen.tile\_constraints.gemm\_tile\_constraint
+=================================================================
+
+.. automodule:: deeploy.targets.pulpopen.tile_constraints.gemm_tile_constraint
+
+   
+   
+   
+
+   
+   
+   
+
+   
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+      :toctree:
+      :template: custom-class-template.rst
+   
+      FloatGEMMTileConstraint
+      GEMMTileConstraint
+   
+   
+
+   
+   
+   
+
+
+

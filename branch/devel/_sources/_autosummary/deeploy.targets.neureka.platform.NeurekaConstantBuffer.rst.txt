@@ -1,0 +1,45 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.neureka.platform.NeurekaConstantBuffer
+======================================================
+
+.. currentmodule:: deeploy.targets.neureka.platform
+
+.. autoclass:: NeurekaConstantBuffer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~NeurekaConstantBuffer.__init__
+      ~NeurekaConstantBuffer.alloc
+      ~NeurekaConstantBuffer.dealloc
+      ~NeurekaConstantBuffer.from_node
+      ~NeurekaConstantBuffer.has_live_aliases
+      ~NeurekaConstantBuffer.init
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~NeurekaConstantBuffer.alloc_template
+      ~NeurekaConstantBuffer.dealloc_template
+      ~NeurekaConstantBuffer.init_template
+      ~NeurekaConstantBuffer.size_in_bytes
+      ~NeurekaConstantBuffer.values
+      ~NeurekaConstantBuffer.name
+      ~NeurekaConstantBuffer.shape
+   
+   

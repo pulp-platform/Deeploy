@@ -1,0 +1,45 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.snitch
+======================
+
+.. automodule:: deeploy.targets.snitch
+
+   
+   
+   
+
+   
+   
+   
+
+   
+   
+   
+
+   
+   
+   
+
+
+
+.. rubric:: Modules
+
+.. autosummary::
+   :toctree:
+   :template: custom-module-template.rst
+   :recursive:
+
+   bindings
+   code_transformation_passes
+   data_types
+   deployer
+   dma
+   parsers
+   platform
+   templates
+   tile_constraints
+   tiler
+

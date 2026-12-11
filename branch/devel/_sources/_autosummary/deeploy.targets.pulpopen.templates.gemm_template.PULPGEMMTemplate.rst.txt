@@ -1,0 +1,33 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.pulpopen.templates.gemm\_template.PULPGEMMTemplate
+==================================================================
+
+.. currentmodule:: deeploy.targets.pulpopen.templates.gemm_template
+
+.. autoclass:: PULPGEMMTemplate
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~PULPGEMMTemplate.__init__
+      ~PULPGEMMTemplate.align_to_context
+      ~PULPGEMMTemplate.compute_transient_buffers_size
+      ~PULPGEMMTemplate.generate
+      ~PULPGEMMTemplate.hoist_transient_buffers
+      ~PULPGEMMTemplate.internal_size
+   
+   
+
+   
+   
+   

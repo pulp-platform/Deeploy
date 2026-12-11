@@ -1,0 +1,39 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.parsers.matmul.GenericGEMMParser
+===============================================
+
+.. currentmodule:: deeploy.stdlib.parsers.matmul
+
+.. autoclass:: GenericGEMMParser
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~GenericGEMMParser.__init__
+      ~GenericGEMMParser.parse
+      ~GenericGEMMParser.parse_inputs
+      ~GenericGEMMParser.parse_node
+      ~GenericGEMMParser.parse_node_ctxt
+      ~GenericGEMMParser.parse_outputs
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~GenericGEMMParser.op_repr
+   
+   

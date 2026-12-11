@@ -1,0 +1,39 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.pulpopen.parsers.PULPGEMMParser
+===============================================
+
+.. currentmodule:: deeploy.targets.pulpopen.parsers
+
+.. autoclass:: PULPGEMMParser
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~PULPGEMMParser.__init__
+      ~PULPGEMMParser.parse
+      ~PULPGEMMParser.parse_inputs
+      ~PULPGEMMParser.parse_node
+      ~PULPGEMMParser.parse_node_ctxt
+      ~PULPGEMMParser.parse_outputs
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~PULPGEMMParser.op_repr
+   
+   

@@ -1,0 +1,41 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.type\_checkers.type\_checkers.ReluChecker
+========================================================
+
+.. currentmodule:: deeploy.stdlib.type_checkers.type_checkers
+
+.. autoclass:: ReluChecker
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~ReluChecker.__init__
+      ~ReluChecker.annotate_dict
+      ~ReluChecker.check_output_type
+      ~ReluChecker.signature
+      ~ReluChecker.type_check
+      ~ReluChecker.type_check_node_inputs
+      ~ReluChecker.type_infer_global_ctxt
+      ~ReluChecker.type_infer_output
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~ReluChecker.type_dict
+   
+   

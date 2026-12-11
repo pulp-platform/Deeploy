@@ -1,0 +1,41 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.type\_checkers.type\_checkers.GELUChecker
+========================================================
+
+.. currentmodule:: deeploy.stdlib.type_checkers.type_checkers
+
+.. autoclass:: GELUChecker
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~GELUChecker.__init__
+      ~GELUChecker.annotate_dict
+      ~GELUChecker.check_output_type
+      ~GELUChecker.signature
+      ~GELUChecker.type_check
+      ~GELUChecker.type_check_node_inputs
+      ~GELUChecker.type_infer_global_ctxt
+      ~GELUChecker.type_infer_output
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~GELUChecker.type_dict
+   
+   

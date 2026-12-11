@@ -1,0 +1,38 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.ir.optimizers
+=====================
+
+.. automodule:: deeploy.ir.optimizers
+
+   
+   
+   
+
+   
+   
+   
+
+   
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+      :toctree:
+      :template: custom-class-template.rst
+   
+      NetworkOptimizationPass
+      NetworkOptimizer
+      TopologyOptimizationPass
+      TopologyOptimizer
+   
+   
+
+   
+   
+   
+
+
+

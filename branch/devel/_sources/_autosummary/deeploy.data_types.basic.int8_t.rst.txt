@@ -1,0 +1,44 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.data\_types.basic.int8\_t
+=================================
+
+.. currentmodule:: deeploy.data_types.basic
+
+.. autoclass:: int8_t
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~int8_t.__init__
+      ~int8_t.check_promotion
+      ~int8_t.check_value
+      ~int8_t.fits_num_levels
+      ~int8_t.partial_order_upcast
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~int8_t.value
+      ~int8_t.n_levels
+      ~int8_t.signed
+      ~int8_t.type_max
+      ~int8_t.type_min
+      ~int8_t.type_name
+      ~int8_t.type_width
+   
+   

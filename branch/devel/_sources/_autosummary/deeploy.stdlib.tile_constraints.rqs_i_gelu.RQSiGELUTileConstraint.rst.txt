@@ -1,0 +1,37 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.tile\_constraints.rqs\_i\_gelu.RQSiGELUTileConstraint
+====================================================================
+
+.. currentmodule:: deeploy.stdlib.tile_constraints.rqs_i_gelu
+
+.. autoclass:: RQSiGELUTileConstraint
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~RQSiGELUTileConstraint.__init__
+      ~RQSiGELUTileConstraint.add_geometrical_constraint
+      ~RQSiGELUTileConstraint.add_policy_constraint
+      ~RQSiGELUTileConstraint.construct_symbolic_node_rep
+      ~RQSiGELUTileConstraint.extract_base_addr
+      ~RQSiGELUTileConstraint.get_base_addr
+      ~RQSiGELUTileConstraint.input_level_index
+      ~RQSiGELUTileConstraint.sanitize_tiling_schedule
+      ~RQSiGELUTileConstraint.serialize_tiling_solution
+      ~RQSiGELUTileConstraint.wrap_tiling_solution
+   
+   
+
+   
+   
+   

@@ -1,0 +1,27 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.cortexm.templates.linear\_attention\_template
+=============================================================
+
+.. automodule:: deeploy.targets.cortexm.templates.linear_attention_template
+
+   
+   
+   
+
+   
+   
+   
+
+   
+   
+   
+
+   
+   
+   
+
+
+

@@ -1,0 +1,36 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.neureka.tile\_constraints.neureka\_pointwise\_constraint
+========================================================================
+
+.. automodule:: deeploy.targets.neureka.tile_constraints.neureka_pointwise_constraint
+
+   
+   
+   
+
+   
+   
+   
+
+   
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+      :toctree:
+      :template: custom-class-template.rst
+   
+      NeurekaPWConv2DTileConstraint
+      NeurekaRQSPWConv2DTileConstraint
+   
+   
+
+   
+   
+   
+
+
+

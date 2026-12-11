@@ -1,0 +1,41 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.type\_checkers.type\_checkers.SplitChecker
+=========================================================
+
+.. currentmodule:: deeploy.stdlib.type_checkers.type_checkers
+
+.. autoclass:: SplitChecker
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~SplitChecker.__init__
+      ~SplitChecker.annotate_dict
+      ~SplitChecker.check_output_type
+      ~SplitChecker.signature
+      ~SplitChecker.type_check
+      ~SplitChecker.type_check_node_inputs
+      ~SplitChecker.type_infer_global_ctxt
+      ~SplitChecker.type_infer_output
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~SplitChecker.type_dict
+   
+   

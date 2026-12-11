@@ -1,0 +1,45 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.neureka
+=======================
+
+.. automodule:: deeploy.targets.neureka
+
+   
+   
+   
+
+   
+   
+   
+
+   
+   
+   
+
+   
+   
+   
+
+
+
+.. rubric:: Modules
+
+.. autosummary::
+   :toctree:
+   :template: custom-module-template.rst
+   :recursive:
+
+   bindings
+   deployer
+   engine
+   optimization_passes
+   parsers
+   platform
+   templates
+   tile_constraints
+   tiler
+   topology_optimization_passes
+

@@ -1,0 +1,39 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.pulpopen.parsers.PULPReduceMeanParser
+=====================================================
+
+.. currentmodule:: deeploy.targets.pulpopen.parsers
+
+.. autoclass:: PULPReduceMeanParser
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~PULPReduceMeanParser.__init__
+      ~PULPReduceMeanParser.parse
+      ~PULPReduceMeanParser.parse_inputs
+      ~PULPReduceMeanParser.parse_node
+      ~PULPReduceMeanParser.parse_node_ctxt
+      ~PULPReduceMeanParser.parse_outputs
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~PULPReduceMeanParser.op_repr
+   
+   

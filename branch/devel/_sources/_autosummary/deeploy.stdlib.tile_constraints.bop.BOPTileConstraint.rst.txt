@@ -1,0 +1,45 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.tile\_constraints.bop.BOPTileConstraint
+======================================================
+
+.. currentmodule:: deeploy.stdlib.tile_constraints.bop
+
+.. autoclass:: BOPTileConstraint
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~BOPTileConstraint.__init__
+      ~BOPTileConstraint.add_geometrical_constraint
+      ~BOPTileConstraint.add_policy_constraint
+      ~BOPTileConstraint.construct_symbolic_node_rep
+      ~BOPTileConstraint.extract_base_addr
+      ~BOPTileConstraint.get_base_addr
+      ~BOPTileConstraint.input_level_index
+      ~BOPTileConstraint.sanitize_tiling_schedule
+      ~BOPTileConstraint.serialize_tiling_solution
+      ~BOPTileConstraint.wrap_tiling_solution
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~BOPTileConstraint.data_in1_name
+      ~BOPTileConstraint.data_in2_name
+      ~BOPTileConstraint.data_out_name
+   
+   

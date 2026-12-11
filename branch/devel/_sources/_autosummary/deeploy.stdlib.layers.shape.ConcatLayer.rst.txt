@@ -1,0 +1,47 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.layers.shape.ConcatLayer
+=======================================
+
+.. currentmodule:: deeploy.stdlib.layers.shape
+
+.. autoclass:: ConcatLayer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~ConcatLayer.__init__
+      ~ConcatLayer.bind
+      ~ConcatLayer.broadcast
+      ~ConcatLayer.code_transform
+      ~ConcatLayer.compute_ops
+      ~ConcatLayer.compute_shapes
+      ~ConcatLayer.discard_current_mapper
+      ~ConcatLayer.generate
+      ~ConcatLayer.parse
+      ~ConcatLayer.reset_discarded_mappers
+      ~ConcatLayer.type_check
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~ConcatLayer.maps
+      ~ConcatLayer.mapper
+      ~ConcatLayer.discarded_mappers
+      ~ConcatLayer.node
+   
+   

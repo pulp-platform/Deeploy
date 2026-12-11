@@ -1,0 +1,39 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.parsers.shape.GatherParser
+=========================================
+
+.. currentmodule:: deeploy.stdlib.parsers.shape
+
+.. autoclass:: GatherParser
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~GatherParser.__init__
+      ~GatherParser.parse
+      ~GatherParser.parse_inputs
+      ~GatherParser.parse_node
+      ~GatherParser.parse_node_ctxt
+      ~GatherParser.parse_outputs
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~GatherParser.op_repr
+   
+   

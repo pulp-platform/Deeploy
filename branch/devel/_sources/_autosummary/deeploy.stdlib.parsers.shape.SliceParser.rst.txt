@@ -1,0 +1,39 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.parsers.shape.SliceParser
+========================================
+
+.. currentmodule:: deeploy.stdlib.parsers.shape
+
+.. autoclass:: SliceParser
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~SliceParser.__init__
+      ~SliceParser.parse
+      ~SliceParser.parse_inputs
+      ~SliceParser.parse_node
+      ~SliceParser.parse_node_ctxt
+      ~SliceParser.parse_outputs
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~SliceParser.op_repr
+   
+   

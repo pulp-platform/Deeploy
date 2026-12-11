@@ -1,0 +1,57 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.engines.network\_deployers.engine\_coloring\_deployer.EngineColoringDeployer
+====================================================================================
+
+.. currentmodule:: deeploy.engines.network_deployers.engine_coloring_deployer
+
+.. autoclass:: EngineColoringDeployer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~EngineColoringDeployer.__init__
+      ~EngineColoringDeployer.back_end
+      ~EngineColoringDeployer.bind
+      ~EngineColoringDeployer.code_transform
+      ~EngineColoringDeployer.export_deeploy_state
+      ~EngineColoringDeployer.front_end
+      ~EngineColoringDeployer.generate_buffer_allocation_code
+      ~EngineColoringDeployer.generate_buffer_de_allocation_code
+      ~EngineColoringDeployer.generate_buffer_initialization_code
+      ~EngineColoringDeployer.generate_engine_initialization_code
+      ~EngineColoringDeployer.generate_function
+      ~EngineColoringDeployer.generate_global_definition_code
+      ~EngineColoringDeployer.generate_include_string
+      ~EngineColoringDeployer.generate_inference_code
+      ~EngineColoringDeployer.generate_inference_initialization_code
+      ~EngineColoringDeployer.generate_io_buffer_initialization_code
+      ~EngineColoringDeployer.import_deeploy_state
+      ~EngineColoringDeployer.inputs
+      ~EngineColoringDeployer.lower
+      ~EngineColoringDeployer.mid_end
+      ~EngineColoringDeployer.number_of_ops
+      ~EngineColoringDeployer.outputs
+      ~EngineColoringDeployer.parse
+      ~EngineColoringDeployer.prepare
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~EngineColoringDeployer.worst_case_buffer_size
+   
+   

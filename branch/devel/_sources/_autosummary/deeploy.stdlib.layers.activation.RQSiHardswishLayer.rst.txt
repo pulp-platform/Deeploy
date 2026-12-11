@@ -1,0 +1,47 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.layers.activation.RQSiHardswishLayer
+===================================================
+
+.. currentmodule:: deeploy.stdlib.layers.activation
+
+.. autoclass:: RQSiHardswishLayer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~RQSiHardswishLayer.__init__
+      ~RQSiHardswishLayer.bind
+      ~RQSiHardswishLayer.broadcast
+      ~RQSiHardswishLayer.code_transform
+      ~RQSiHardswishLayer.compute_ops
+      ~RQSiHardswishLayer.compute_shapes
+      ~RQSiHardswishLayer.discard_current_mapper
+      ~RQSiHardswishLayer.generate
+      ~RQSiHardswishLayer.parse
+      ~RQSiHardswishLayer.reset_discarded_mappers
+      ~RQSiHardswishLayer.type_check
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~RQSiHardswishLayer.maps
+      ~RQSiHardswishLayer.mapper
+      ~RQSiHardswishLayer.discarded_mappers
+      ~RQSiHardswishLayer.node
+   
+   

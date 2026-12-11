@@ -1,0 +1,47 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.layers.softmax.SoftmaxLayer
+==========================================
+
+.. currentmodule:: deeploy.stdlib.layers.softmax
+
+.. autoclass:: SoftmaxLayer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~SoftmaxLayer.__init__
+      ~SoftmaxLayer.bind
+      ~SoftmaxLayer.broadcast
+      ~SoftmaxLayer.code_transform
+      ~SoftmaxLayer.compute_ops
+      ~SoftmaxLayer.compute_shapes
+      ~SoftmaxLayer.discard_current_mapper
+      ~SoftmaxLayer.generate
+      ~SoftmaxLayer.parse
+      ~SoftmaxLayer.reset_discarded_mappers
+      ~SoftmaxLayer.type_check
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~SoftmaxLayer.maps
+      ~SoftmaxLayer.mapper
+      ~SoftmaxLayer.discarded_mappers
+      ~SoftmaxLayer.node
+   
+   

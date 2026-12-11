@@ -1,0 +1,29 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.snitch.code\_transformation\_passes.snitch\_cluster\_tiling.SnitchClusterTiling
+===============================================================================================
+
+.. currentmodule:: deeploy.targets.snitch.code_transformation_passes.snitch_cluster_tiling
+
+.. autoclass:: SnitchClusterTiling
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~SnitchClusterTiling.__init__
+      ~SnitchClusterTiling.apply
+   
+   
+
+   
+   
+   

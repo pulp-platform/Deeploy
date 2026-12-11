@@ -1,0 +1,47 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.layers.shape.GatherLayer
+=======================================
+
+.. currentmodule:: deeploy.stdlib.layers.shape
+
+.. autoclass:: GatherLayer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~GatherLayer.__init__
+      ~GatherLayer.bind
+      ~GatherLayer.broadcast
+      ~GatherLayer.code_transform
+      ~GatherLayer.compute_ops
+      ~GatherLayer.compute_shapes
+      ~GatherLayer.discard_current_mapper
+      ~GatherLayer.generate
+      ~GatherLayer.parse
+      ~GatherLayer.reset_discarded_mappers
+      ~GatherLayer.type_check
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~GatherLayer.maps
+      ~GatherLayer.mapper
+      ~GatherLayer.discarded_mappers
+      ~GatherLayer.node
+   
+   

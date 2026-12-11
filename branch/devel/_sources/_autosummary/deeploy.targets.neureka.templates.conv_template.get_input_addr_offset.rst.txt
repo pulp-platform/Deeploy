@@ -1,0 +1,6 @@
+deeploy.targets.neureka.templates.conv\_template.get\_input\_addr\_offset
+=========================================================================
+
+.. currentmodule:: deeploy.targets.neureka.templates.conv_template
+
+.. autofunction:: get_input_addr_offset

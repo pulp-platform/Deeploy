@@ -1,0 +1,35 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.neureka.optimization\_passes.memory\_level\_annotation\_passes
+==============================================================================
+
+.. automodule:: deeploy.targets.neureka.optimization_passes.memory_level_annotation_passes
+
+   
+   
+   
+
+   
+   
+   
+
+   
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+      :toctree:
+      :template: custom-class-template.rst
+   
+      AnnotateNeurekaWeightMemoryLevel
+   
+   
+
+   
+   
+   
+
+
+

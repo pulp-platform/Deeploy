@@ -1,0 +1,39 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.parsers.activation.RQSiGELUParser
+================================================
+
+.. currentmodule:: deeploy.stdlib.parsers.activation
+
+.. autoclass:: RQSiGELUParser
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~RQSiGELUParser.__init__
+      ~RQSiGELUParser.parse
+      ~RQSiGELUParser.parse_inputs
+      ~RQSiGELUParser.parse_node
+      ~RQSiGELUParser.parse_node_ctxt
+      ~RQSiGELUParser.parse_outputs
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~RQSiGELUParser.op_repr
+   
+   

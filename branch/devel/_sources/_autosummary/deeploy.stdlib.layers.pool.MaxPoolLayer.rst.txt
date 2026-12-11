@@ -1,0 +1,47 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.layers.pool.MaxPoolLayer
+=======================================
+
+.. currentmodule:: deeploy.stdlib.layers.pool
+
+.. autoclass:: MaxPoolLayer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~MaxPoolLayer.__init__
+      ~MaxPoolLayer.bind
+      ~MaxPoolLayer.broadcast
+      ~MaxPoolLayer.code_transform
+      ~MaxPoolLayer.compute_ops
+      ~MaxPoolLayer.compute_shapes
+      ~MaxPoolLayer.discard_current_mapper
+      ~MaxPoolLayer.generate
+      ~MaxPoolLayer.parse
+      ~MaxPoolLayer.reset_discarded_mappers
+      ~MaxPoolLayer.type_check
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~MaxPoolLayer.maps
+      ~MaxPoolLayer.mapper
+      ~MaxPoolLayer.discarded_mappers
+      ~MaxPoolLayer.node
+   
+   

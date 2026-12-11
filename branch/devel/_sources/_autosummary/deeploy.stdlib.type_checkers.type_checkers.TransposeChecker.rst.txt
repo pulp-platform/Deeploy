@@ -1,0 +1,41 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.type\_checkers.type\_checkers.TransposeChecker
+=============================================================
+
+.. currentmodule:: deeploy.stdlib.type_checkers.type_checkers
+
+.. autoclass:: TransposeChecker
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~TransposeChecker.__init__
+      ~TransposeChecker.annotate_dict
+      ~TransposeChecker.check_output_type
+      ~TransposeChecker.signature
+      ~TransposeChecker.type_check
+      ~TransposeChecker.type_check_node_inputs
+      ~TransposeChecker.type_infer_global_ctxt
+      ~TransposeChecker.type_infer_output
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~TransposeChecker.type_dict
+   
+   

@@ -1,0 +1,36 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.neureka.platform.MemoryNeurekaPlatform
+======================================================
+
+.. currentmodule:: deeploy.targets.neureka.platform
+
+.. autoclass:: MemoryNeurekaPlatform
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~MemoryNeurekaPlatform.__init__
+      ~MemoryNeurekaPlatform.get_target_memory_level
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~MemoryNeurekaPlatform.untiled_ops
+      ~MemoryNeurekaPlatform.engines
+   
+   

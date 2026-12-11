@@ -1,0 +1,57 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.cortexm.deployer.CMSISDeployer
+==============================================
+
+.. currentmodule:: deeploy.targets.cortexm.deployer
+
+.. autoclass:: CMSISDeployer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~CMSISDeployer.__init__
+      ~CMSISDeployer.back_end
+      ~CMSISDeployer.bind
+      ~CMSISDeployer.code_transform
+      ~CMSISDeployer.export_deeploy_state
+      ~CMSISDeployer.front_end
+      ~CMSISDeployer.generate_buffer_allocation_code
+      ~CMSISDeployer.generate_buffer_de_allocation_code
+      ~CMSISDeployer.generate_buffer_initialization_code
+      ~CMSISDeployer.generate_engine_initialization_code
+      ~CMSISDeployer.generate_function
+      ~CMSISDeployer.generate_global_definition_code
+      ~CMSISDeployer.generate_include_string
+      ~CMSISDeployer.generate_inference_code
+      ~CMSISDeployer.generate_inference_initialization_code
+      ~CMSISDeployer.generate_io_buffer_initialization_code
+      ~CMSISDeployer.import_deeploy_state
+      ~CMSISDeployer.inputs
+      ~CMSISDeployer.lower
+      ~CMSISDeployer.mid_end
+      ~CMSISDeployer.number_of_ops
+      ~CMSISDeployer.outputs
+      ~CMSISDeployer.parse
+      ~CMSISDeployer.prepare
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~CMSISDeployer.worst_case_buffer_size
+   
+   

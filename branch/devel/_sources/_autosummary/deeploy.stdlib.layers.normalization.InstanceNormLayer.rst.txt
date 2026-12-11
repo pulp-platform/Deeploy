@@ -1,0 +1,47 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.layers.normalization.InstanceNormLayer
+=====================================================
+
+.. currentmodule:: deeploy.stdlib.layers.normalization
+
+.. autoclass:: InstanceNormLayer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~InstanceNormLayer.__init__
+      ~InstanceNormLayer.bind
+      ~InstanceNormLayer.broadcast
+      ~InstanceNormLayer.code_transform
+      ~InstanceNormLayer.compute_ops
+      ~InstanceNormLayer.compute_shapes
+      ~InstanceNormLayer.discard_current_mapper
+      ~InstanceNormLayer.generate
+      ~InstanceNormLayer.parse
+      ~InstanceNormLayer.reset_discarded_mappers
+      ~InstanceNormLayer.type_check
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~InstanceNormLayer.maps
+      ~InstanceNormLayer.mapper
+      ~InstanceNormLayer.discarded_mappers
+      ~InstanceNormLayer.node
+   
+   

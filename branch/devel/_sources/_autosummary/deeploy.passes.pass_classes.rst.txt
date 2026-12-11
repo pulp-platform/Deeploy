@@ -1,0 +1,56 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.passes.pass\_classes
+============================
+
+.. automodule:: deeploy.passes.pass_classes
+
+   
+   
+   
+
+   
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+      :toctree:
+   
+      contextagnostic
+      contextaware
+      delete_node
+      replace_insert_node
+   
+   
+
+   
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+      :toctree:
+      :template: custom-class-template.rst
+   
+      ContextAgnosticPassMixIn
+      ContextAgnosticReplaceMatchWithModulePassMixIn
+      ContextAgnosticReplaceSequentialPatternPassMixIn
+      ContextAgnosticSequentialPassMixIn
+      ContextAwarePassMixIn
+      ContextAwareReplaceMatchWithModulePassMixIn
+      ContextAwareReplaceSequentialPatternPassMixIn
+      ContextAwareSequentialPassMixIn
+      Pass
+      ReplaceMatchWithModulePass
+      ReplaceSequentialPatternPass
+      SequentialPass
+   
+   
+
+   
+   
+   
+
+
+

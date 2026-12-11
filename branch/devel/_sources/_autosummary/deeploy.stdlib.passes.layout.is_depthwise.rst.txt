@@ -1,0 +1,6 @@
+deeploy.stdlib.passes.layout.is\_depthwise
+==========================================
+
+.. currentmodule:: deeploy.stdlib.passes.layout
+
+.. autofunction:: is_depthwise

@@ -1,0 +1,31 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.tiling.codegen.prototypes.PrototypeTilingMixIn
+======================================================
+
+.. currentmodule:: deeploy.tiling.codegen.prototypes
+
+.. autoclass:: PrototypeTilingMixIn
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~PrototypeTilingMixIn.__init__
+      ~PrototypeTilingMixIn.generate_all_tiling_code
+      ~PrototypeTilingMixIn.generate_loop_code
+      ~PrototypeTilingMixIn.generate_setup_and_teardown_code
+   
+   
+
+   
+   
+   

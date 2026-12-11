@@ -1,0 +1,33 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.pulpopen.templates.i\_softmax\_template.PULPiSoftmaxTemplate
+============================================================================
+
+.. currentmodule:: deeploy.targets.pulpopen.templates.i_softmax_template
+
+.. autoclass:: PULPiSoftmaxTemplate
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~PULPiSoftmaxTemplate.__init__
+      ~PULPiSoftmaxTemplate.align_to_context
+      ~PULPiSoftmaxTemplate.compute_transient_buffers_size
+      ~PULPiSoftmaxTemplate.generate
+      ~PULPiSoftmaxTemplate.hoist_transient_buffers
+      ~PULPiSoftmaxTemplate.internal_size
+   
+   
+
+   
+   
+   

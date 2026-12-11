@@ -1,0 +1,33 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.templates.gemm\_template.GemmTemplate
+====================================================
+
+.. currentmodule:: deeploy.stdlib.templates.gemm_template
+
+.. autoclass:: GemmTemplate
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~GemmTemplate.__init__
+      ~GemmTemplate.align_to_context
+      ~GemmTemplate.compute_transient_buffers_size
+      ~GemmTemplate.generate
+      ~GemmTemplate.hoist_transient_buffers
+      ~GemmTemplate.internal_size
+   
+   
+
+   
+   
+   

@@ -1,0 +1,47 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.pulpopen.layers.PULPRQSGEMMLayer
+================================================
+
+.. currentmodule:: deeploy.targets.pulpopen.layers
+
+.. autoclass:: PULPRQSGEMMLayer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~PULPRQSGEMMLayer.__init__
+      ~PULPRQSGEMMLayer.bind
+      ~PULPRQSGEMMLayer.broadcast
+      ~PULPRQSGEMMLayer.code_transform
+      ~PULPRQSGEMMLayer.compute_ops
+      ~PULPRQSGEMMLayer.compute_shapes
+      ~PULPRQSGEMMLayer.discard_current_mapper
+      ~PULPRQSGEMMLayer.generate
+      ~PULPRQSGEMMLayer.parse
+      ~PULPRQSGEMMLayer.reset_discarded_mappers
+      ~PULPRQSGEMMLayer.type_check
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~PULPRQSGEMMLayer.maps
+      ~PULPRQSGEMMLayer.mapper
+      ~PULPRQSGEMMLayer.discarded_mappers
+      ~PULPRQSGEMMLayer.node
+   
+   

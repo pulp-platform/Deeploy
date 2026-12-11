@@ -1,0 +1,33 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.snitch.templates.float\_rms\_norm\_template.FloatRMSNormTemplate
+================================================================================
+
+.. currentmodule:: deeploy.targets.snitch.templates.float_rms_norm_template
+
+.. autoclass:: FloatRMSNormTemplate
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~FloatRMSNormTemplate.__init__
+      ~FloatRMSNormTemplate.align_to_context
+      ~FloatRMSNormTemplate.compute_transient_buffers_size
+      ~FloatRMSNormTemplate.generate
+      ~FloatRMSNormTemplate.hoist_transient_buffers
+      ~FloatRMSNormTemplate.internal_size
+   
+   
+
+   
+   
+   

@@ -1,0 +1,6 @@
+deeploy.tiling.codegen.hoisting\_mixin.dict\_of\_arrays
+=======================================================
+
+.. currentmodule:: deeploy.tiling.codegen.hoisting_mixin
+
+.. autofunction:: dict_of_arrays

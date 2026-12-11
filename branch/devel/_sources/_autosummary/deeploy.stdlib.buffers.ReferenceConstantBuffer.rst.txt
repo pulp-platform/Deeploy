@@ -1,0 +1,45 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.buffers.ReferenceConstantBuffer
+==============================================
+
+.. currentmodule:: deeploy.stdlib.buffers
+
+.. autoclass:: ReferenceConstantBuffer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~ReferenceConstantBuffer.__init__
+      ~ReferenceConstantBuffer.alloc
+      ~ReferenceConstantBuffer.dealloc
+      ~ReferenceConstantBuffer.from_node
+      ~ReferenceConstantBuffer.has_live_aliases
+      ~ReferenceConstantBuffer.init
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~ReferenceConstantBuffer.alloc_template
+      ~ReferenceConstantBuffer.dealloc_template
+      ~ReferenceConstantBuffer.init_template
+      ~ReferenceConstantBuffer.size_in_bytes
+      ~ReferenceConstantBuffer.values
+      ~ReferenceConstantBuffer.name
+      ~ReferenceConstantBuffer.shape
+   
+   

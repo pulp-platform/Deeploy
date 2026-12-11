@@ -1,0 +1,6 @@
+deeploy.tiling.schedule.permute\_hyper\_rectangle
+=================================================
+
+.. currentmodule:: deeploy.tiling.schedule
+
+.. autofunction:: permute_hyper_rectangle

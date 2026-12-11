@@ -1,0 +1,61 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.network\_deployers.network\_deployer\_wrapper.NetworkDeployerWrapper
+============================================================================
+
+.. currentmodule:: deeploy.network_deployers.network_deployer_wrapper
+
+.. autoclass:: NetworkDeployerWrapper
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~NetworkDeployerWrapper.__init__
+      ~NetworkDeployerWrapper.back_end
+      ~NetworkDeployerWrapper.bind
+      ~NetworkDeployerWrapper.code_transform
+      ~NetworkDeployerWrapper.export_deeploy_state
+      ~NetworkDeployerWrapper.front_end
+      ~NetworkDeployerWrapper.generate_buffer_allocation_code
+      ~NetworkDeployerWrapper.generate_buffer_de_allocation_code
+      ~NetworkDeployerWrapper.generate_buffer_initialization_code
+      ~NetworkDeployerWrapper.generate_engine_initialization_code
+      ~NetworkDeployerWrapper.generate_function
+      ~NetworkDeployerWrapper.generate_global_definition_code
+      ~NetworkDeployerWrapper.generate_include_string
+      ~NetworkDeployerWrapper.generate_inference_code
+      ~NetworkDeployerWrapper.generate_inference_initialization_code
+      ~NetworkDeployerWrapper.generate_io_buffer_initialization_code
+      ~NetworkDeployerWrapper.import_deeploy_state
+      ~NetworkDeployerWrapper.inputs
+      ~NetworkDeployerWrapper.lower
+      ~NetworkDeployerWrapper.mid_end
+      ~NetworkDeployerWrapper.number_of_ops
+      ~NetworkDeployerWrapper.outputs
+      ~NetworkDeployerWrapper.parse
+      ~NetworkDeployerWrapper.prepare
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~NetworkDeployerWrapper.bound
+      ~NetworkDeployerWrapper.parsed
+      ~NetworkDeployerWrapper.prepared
+      ~NetworkDeployerWrapper.transformed
+      ~NetworkDeployerWrapper.worst_case_buffer_size
+   
+   

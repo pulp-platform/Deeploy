@@ -1,0 +1,47 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.layers.elementwise.RQIntegerDivLayer
+===================================================
+
+.. currentmodule:: deeploy.stdlib.layers.elementwise
+
+.. autoclass:: RQIntegerDivLayer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~RQIntegerDivLayer.__init__
+      ~RQIntegerDivLayer.bind
+      ~RQIntegerDivLayer.broadcast
+      ~RQIntegerDivLayer.code_transform
+      ~RQIntegerDivLayer.compute_ops
+      ~RQIntegerDivLayer.compute_shapes
+      ~RQIntegerDivLayer.discard_current_mapper
+      ~RQIntegerDivLayer.generate
+      ~RQIntegerDivLayer.parse
+      ~RQIntegerDivLayer.reset_discarded_mappers
+      ~RQIntegerDivLayer.type_check
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~RQIntegerDivLayer.maps
+      ~RQIntegerDivLayer.mapper
+      ~RQIntegerDivLayer.discarded_mappers
+      ~RQIntegerDivLayer.node
+   
+   

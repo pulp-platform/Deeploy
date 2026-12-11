@@ -1,0 +1,33 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.templates.conv\_template.Conv2DTemplate
+======================================================
+
+.. currentmodule:: deeploy.stdlib.templates.conv_template
+
+.. autoclass:: Conv2DTemplate
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~Conv2DTemplate.__init__
+      ~Conv2DTemplate.align_to_context
+      ~Conv2DTemplate.compute_transient_buffers_size
+      ~Conv2DTemplate.generate
+      ~Conv2DTemplate.hoist_transient_buffers
+      ~Conv2DTemplate.internal_size
+   
+   
+
+   
+   
+   

@@ -1,0 +1,39 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.parsers.conv.GenericConv1DParser
+===============================================
+
+.. currentmodule:: deeploy.stdlib.parsers.conv
+
+.. autoclass:: GenericConv1DParser
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~GenericConv1DParser.__init__
+      ~GenericConv1DParser.parse
+      ~GenericConv1DParser.parse_inputs
+      ~GenericConv1DParser.parse_node
+      ~GenericConv1DParser.parse_node_ctxt
+      ~GenericConv1DParser.parse_outputs
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~GenericConv1DParser.op_repr
+   
+   

@@ -1,0 +1,37 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.pulpopen.tile\_constraints.i\_softmax\_tile\_constraint.SoftmaxGradTileConstraint
+=================================================================================================
+
+.. currentmodule:: deeploy.targets.pulpopen.tile_constraints.i_softmax_tile_constraint
+
+.. autoclass:: SoftmaxGradTileConstraint
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~SoftmaxGradTileConstraint.__init__
+      ~SoftmaxGradTileConstraint.add_geometrical_constraint
+      ~SoftmaxGradTileConstraint.add_policy_constraint
+      ~SoftmaxGradTileConstraint.construct_symbolic_node_rep
+      ~SoftmaxGradTileConstraint.extract_base_addr
+      ~SoftmaxGradTileConstraint.get_base_addr
+      ~SoftmaxGradTileConstraint.input_level_index
+      ~SoftmaxGradTileConstraint.sanitize_tiling_schedule
+      ~SoftmaxGradTileConstraint.serialize_tiling_solution
+      ~SoftmaxGradTileConstraint.wrap_tiling_solution
+   
+   
+
+   
+   
+   

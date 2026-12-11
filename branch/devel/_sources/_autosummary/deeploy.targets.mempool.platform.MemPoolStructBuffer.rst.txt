@@ -1,0 +1,44 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.mempool.platform.MemPoolStructBuffer
+====================================================
+
+.. currentmodule:: deeploy.targets.mempool.platform
+
+.. autoclass:: MemPoolStructBuffer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~MemPoolStructBuffer.__init__
+      ~MemPoolStructBuffer.alloc
+      ~MemPoolStructBuffer.dealloc
+      ~MemPoolStructBuffer.from_node
+      ~MemPoolStructBuffer.has_live_aliases
+      ~MemPoolStructBuffer.init
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~MemPoolStructBuffer.alloc_template
+      ~MemPoolStructBuffer.dealloc_template
+      ~MemPoolStructBuffer.init_template
+      ~MemPoolStructBuffer.size_in_bytes
+      ~MemPoolStructBuffer.name
+      ~MemPoolStructBuffer.shape
+   
+   

@@ -1,0 +1,39 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.snitch.parsers.SnitchGEMMParser
+===============================================
+
+.. currentmodule:: deeploy.targets.snitch.parsers
+
+.. autoclass:: SnitchGEMMParser
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~SnitchGEMMParser.__init__
+      ~SnitchGEMMParser.parse
+      ~SnitchGEMMParser.parse_inputs
+      ~SnitchGEMMParser.parse_node
+      ~SnitchGEMMParser.parse_node_ctxt
+      ~SnitchGEMMParser.parse_outputs
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~SnitchGEMMParser.op_repr
+   
+   

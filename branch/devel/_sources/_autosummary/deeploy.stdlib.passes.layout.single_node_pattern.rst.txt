@@ -1,0 +1,6 @@
+deeploy.stdlib.passes.layout.single\_node\_pattern
+==================================================
+
+.. currentmodule:: deeploy.stdlib.passes.layout
+
+.. autofunction:: single_node_pattern

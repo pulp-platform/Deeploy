@@ -1,0 +1,244 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link href="../_static/DeeployIconGreen.svg" rel="icon" type="image/svg+xml">
+    <link href="../_static/DeeployIconGreen-32x32.png" sizes="32x32" rel="icon" type="image/png">
+    <link href="../_static/DeeployIconGreen-64x64.png" sizes="64x64" rel="icon" type="image/png">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>deeploy.data_types.abstract &mdash; Deeploy 2024 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=6fefd858"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="deeploy.data_types.abstract.pointer_class" href="deeploy.data_types.abstract.pointer_class.html" />
+    <link rel="prev" title="deeploy.data_types" href="deeploy.data_types.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search"  style="background: white" >
+
+          
+          
+          <a href="../index.html">
+            
+              <img src="../_static/DeeployBannerGreen-640x-320.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../install.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tutorials/overview.html">Tutorials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../structure.html">Library Structure</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../apidocs.html">API Reference</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="deeploy.html">deeploy</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="deeploy.codegen.html">deeploy.codegen</a></li>
+<li class="toctree-l3 current"><a class="reference internal" href="deeploy.data_types.html">deeploy.data_types</a><ul class="current">
+<li class="toctree-l4 current"><a class="current reference internal" href="#">deeploy.data_types.abstract</a></li>
+<li class="toctree-l4"><a class="reference internal" href="deeploy.data_types.basic.html">deeploy.data_types.basic</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="deeploy.engines.html">deeploy.engines</a></li>
+<li class="toctree-l3"><a class="reference internal" href="deeploy.futures.html">deeploy.futures</a></li>
+<li class="toctree-l3"><a class="reference internal" href="deeploy.ir.html">deeploy.ir</a></li>
+<li class="toctree-l3"><a class="reference internal" href="deeploy.logging.html">deeploy.logging</a></li>
+<li class="toctree-l3"><a class="reference internal" href="deeploy.memory_hierarchy.html">deeploy.memory_hierarchy</a></li>
+<li class="toctree-l3"><a class="reference internal" href="deeploy.network_deployers.html">deeploy.network_deployers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="deeploy.passes.html">deeploy.passes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="deeploy.stdlib.html">deeploy.stdlib</a></li>
+<li class="toctree-l3"><a class="reference internal" href="deeploy.targets.html">deeploy.targets</a></li>
+<li class="toctree-l3"><a class="reference internal" href="deeploy.tiling.html">deeploy.tiling</a></li>
+<li class="toctree-l3"><a class="reference internal" href="deeploy.type_checkers.html">deeploy.type_checkers</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../releasing.html">Deeploy Release Guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu"  style="background: white" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Deeploy</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../apidocs.html">API Reference</a></li>
+          <li class="breadcrumb-item"><a href="deeploy.html">deeploy</a></li>
+          <li class="breadcrumb-item"><a href="deeploy.data_types.html">deeploy.data_types</a></li>
+      <li class="breadcrumb-item active">deeploy.data_types.abstract</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/_autosummary/deeploy.data_types.abstract.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="module-deeploy.data_types.abstract">
+<span id="deeploy-data-types-abstract"></span><h1>deeploy.data_types.abstract<a class="headerlink" href="#module-deeploy.data_types.abstract" title="Link to this heading"></a></h1>
+<p class="rubric">Functions</p>
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="deeploy.data_types.abstract.pointer_class.html#deeploy.data_types.abstract.pointer_class" title="deeploy.data_types.abstract.pointer_class"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pointer_class</span></code></a>(deeploy_type)</p></td>
+<td><p>Generates a Pointer class definition at runtime that wraps around the given referenceType</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="deeploy.data_types.abstract.struct_class.html#deeploy.data_types.abstract.struct_class" title="deeploy.data_types.abstract.struct_class"><code class="xref py py-obj docutils literal notranslate"><span class="pre">struct_class</span></code></a>(type_name, _struct_type_dict)</p></td>
+<td><p>Helper function to dynamically generate a Struct class from a struct_type_dict definition.</p></td>
+</tr>
+</tbody>
+</table>
+<p class="rubric">Classes</p>
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="deeploy.data_types.abstract.BaseType.html#deeploy.data_types.abstract.BaseType" title="deeploy.data_types.abstract.BaseType"><code class="xref py py-obj docutils literal notranslate"><span class="pre">BaseType</span></code></a>(type_name, type_width)</p></td>
+<td><p>Deeploy abstraction to represent data types that can be expressed in the C language</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="deeploy.data_types.abstract.FloatImmediate.html#deeploy.data_types.abstract.FloatImmediate" title="deeploy.data_types.abstract.FloatImmediate"><code class="xref py py-obj docutils literal notranslate"><span class="pre">FloatImmediate</span></code></a>(value[, ctxt])</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="deeploy.data_types.abstract.Immediate.html#deeploy.data_types.abstract.Immediate" title="deeploy.data_types.abstract.Immediate"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Immediate</span></code></a>(value[, ctxt])</p></td>
+<td><p>Represents any immediate value, e.g. 6, 7.48,.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="deeploy.data_types.abstract.IntegerImmediate.html#deeploy.data_types.abstract.IntegerImmediate" title="deeploy.data_types.abstract.IntegerImmediate"><code class="xref py py-obj docutils literal notranslate"><span class="pre">IntegerImmediate</span></code></a>(value[, ctxt])</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="deeploy.data_types.abstract.Pointer.html#deeploy.data_types.abstract.Pointer" title="deeploy.data_types.abstract.Pointer"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Pointer</span></code></a>(_value[, ctxt])</p></td>
+<td><p>Represents a C Pointer type to an underlying BaseType data type</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="deeploy.data_types.abstract.Struct.html#deeploy.data_types.abstract.Struct" title="deeploy.data_types.abstract.Struct"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Struct</span></code></a>(struct_dict[, ctxt])</p></td>
+<td><p>Deeploy data type abstraction for C-like packed structs</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="deeploy.data_types.abstract.VoidType.html#deeploy.data_types.abstract.VoidType" title="deeploy.data_types.abstract.VoidType"><code class="xref py py-obj docutils literal notranslate"><span class="pre">VoidType</span></code></a>(type_name, type_width)</p></td>
+<td><p>Helper type to represent the C void type for pointers</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="deeploy.data_types.abstract.bfloat16_tPtr.html#deeploy.data_types.abstract.bfloat16_tPtr" title="deeploy.data_types.abstract.bfloat16_tPtr"><code class="xref py py-obj docutils literal notranslate"><span class="pre">bfloat16_tPtr</span></code></a>(_value[, ctxt])</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="deeploy.data_types.abstract.float16_tPtr.html#deeploy.data_types.abstract.float16_tPtr" title="deeploy.data_types.abstract.float16_tPtr"><code class="xref py py-obj docutils literal notranslate"><span class="pre">float16_tPtr</span></code></a>(_value[, ctxt])</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="deeploy.data_types.abstract.float32_tPtr.html#deeploy.data_types.abstract.float32_tPtr" title="deeploy.data_types.abstract.float32_tPtr"><code class="xref py py-obj docutils literal notranslate"><span class="pre">float32_tPtr</span></code></a>(_value[, ctxt])</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="deeploy.data_types.abstract.float64_tPtr.html#deeploy.data_types.abstract.float64_tPtr" title="deeploy.data_types.abstract.float64_tPtr"><code class="xref py py-obj docutils literal notranslate"><span class="pre">float64_tPtr</span></code></a>(_value[, ctxt])</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="deeploy.data_types.abstract.int16_tPtr.html#deeploy.data_types.abstract.int16_tPtr" title="deeploy.data_types.abstract.int16_tPtr"><code class="xref py py-obj docutils literal notranslate"><span class="pre">int16_tPtr</span></code></a>(_value[, ctxt])</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="deeploy.data_types.abstract.int32_tPtr.html#deeploy.data_types.abstract.int32_tPtr" title="deeploy.data_types.abstract.int32_tPtr"><code class="xref py py-obj docutils literal notranslate"><span class="pre">int32_tPtr</span></code></a>(_value[, ctxt])</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="deeploy.data_types.abstract.int64_tPtr.html#deeploy.data_types.abstract.int64_tPtr" title="deeploy.data_types.abstract.int64_tPtr"><code class="xref py py-obj docutils literal notranslate"><span class="pre">int64_tPtr</span></code></a>(_value[, ctxt])</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="deeploy.data_types.abstract.int8_tPtr.html#deeploy.data_types.abstract.int8_tPtr" title="deeploy.data_types.abstract.int8_tPtr"><code class="xref py py-obj docutils literal notranslate"><span class="pre">int8_tPtr</span></code></a>(_value[, ctxt])</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="deeploy.data_types.abstract.uint16_tPtr.html#deeploy.data_types.abstract.uint16_tPtr" title="deeploy.data_types.abstract.uint16_tPtr"><code class="xref py py-obj docutils literal notranslate"><span class="pre">uint16_tPtr</span></code></a>(_value[, ctxt])</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="deeploy.data_types.abstract.uint32_tPtr.html#deeploy.data_types.abstract.uint32_tPtr" title="deeploy.data_types.abstract.uint32_tPtr"><code class="xref py py-obj docutils literal notranslate"><span class="pre">uint32_tPtr</span></code></a>(_value[, ctxt])</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="deeploy.data_types.abstract.uint64_tPtr.html#deeploy.data_types.abstract.uint64_tPtr" title="deeploy.data_types.abstract.uint64_tPtr"><code class="xref py py-obj docutils literal notranslate"><span class="pre">uint64_tPtr</span></code></a>(_value[, ctxt])</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="deeploy.data_types.abstract.uint8_tPtr.html#deeploy.data_types.abstract.uint8_tPtr" title="deeploy.data_types.abstract.uint8_tPtr"><code class="xref py py-obj docutils literal notranslate"><span class="pre">uint8_tPtr</span></code></a>(_value[, ctxt])</p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="deeploy.data_types.html" class="btn btn-neutral float-left" title="deeploy.data_types" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="deeploy.data_types.abstract.pointer_class.html" class="btn btn-neutral float-right" title="deeploy.data_types.abstract.pointer_class" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2024, Moritz Scherer, Philip Wiese, Luka Macan, Victor Jung.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <!--
+SPDX-FileCopyrightText: 2025 ETH Zurich and University of Bologna
+
+SPDX-License-Identifier: Apache-2.0
+-->
+
+<div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    Version: devel
+    <span class="fa fa-caret-down"></span>
+  </span>
+  <div class="rst-other-versions">
+    
+    
+    <dl>
+      <dt>Versions</dt>
+      
+      <dd><a href="https://pulp-platform.github.io/Deeploy/index.html">main</a></dd>
+      
+      <dd><a href="https://pulp-platform.github.io/Deeploy/branch/devel/index.html">devel</a></dd>
+      
+      <dd><a href="https://pulp-platform.github.io/Deeploy/tag/v0.2.0/index.html">v0.2.0</a></dd>
+      
+      <dd><a href="https://pulp-platform.github.io/Deeploy/tag/v0.2.1/index.html">v0.2.1</a></dd>
+      
+    </dl>
+    
+    <br>
+    </dl>
+  </div>
+</div><script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

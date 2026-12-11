@@ -1,0 +1,33 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.pulpopen.templates.transpose\_template.PULPTransposeTemplate
+============================================================================
+
+.. currentmodule:: deeploy.targets.pulpopen.templates.transpose_template
+
+.. autoclass:: PULPTransposeTemplate
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~PULPTransposeTemplate.__init__
+      ~PULPTransposeTemplate.align_to_context
+      ~PULPTransposeTemplate.compute_transient_buffers_size
+      ~PULPTransposeTemplate.generate
+      ~PULPTransposeTemplate.hoist_transient_buffers
+      ~PULPTransposeTemplate.internal_size
+   
+   
+
+   
+   
+   

@@ -1,0 +1,33 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.templates.requant\_shift\_template.RequantShiftTemplate
+======================================================================
+
+.. currentmodule:: deeploy.stdlib.templates.requant_shift_template
+
+.. autoclass:: RequantShiftTemplate
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~RequantShiftTemplate.__init__
+      ~RequantShiftTemplate.align_to_context
+      ~RequantShiftTemplate.compute_transient_buffers_size
+      ~RequantShiftTemplate.generate
+      ~RequantShiftTemplate.hoist_transient_buffers
+      ~RequantShiftTemplate.internal_size
+   
+   
+
+   
+   
+   

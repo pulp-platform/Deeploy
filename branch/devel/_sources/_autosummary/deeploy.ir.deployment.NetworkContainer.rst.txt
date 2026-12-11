@@ -1,0 +1,51 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.ir.deployment.NetworkContainer
+======================================
+
+.. currentmodule:: deeploy.ir.deployment
+
+.. autoclass:: NetworkContainer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~NetworkContainer.__init__
+      ~NetworkContainer.bind
+      ~NetworkContainer.code_transform
+      ~NetworkContainer.export_deeploy_state
+      ~NetworkContainer.generate_buffer_allocation_code
+      ~NetworkContainer.generate_buffer_de_allocation_code
+      ~NetworkContainer.generate_buffer_initialization_code
+      ~NetworkContainer.generate_engine_initialization_code
+      ~NetworkContainer.generate_global_definition_code
+      ~NetworkContainer.generate_include_string
+      ~NetworkContainer.generate_inference_code
+      ~NetworkContainer.generate_inference_initialization_code
+      ~NetworkContainer.generate_io_buffer_initialization_code
+      ~NetworkContainer.import_deeploy_state
+      ~NetworkContainer.inputs
+      ~NetworkContainer.number_of_ops
+      ~NetworkContainer.outputs
+      ~NetworkContainer.parse
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~NetworkContainer.worst_case_buffer_size
+   
+   

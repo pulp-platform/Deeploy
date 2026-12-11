@@ -1,0 +1,47 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.layers.activation.HardSwishLayer
+===============================================
+
+.. currentmodule:: deeploy.stdlib.layers.activation
+
+.. autoclass:: HardSwishLayer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~HardSwishLayer.__init__
+      ~HardSwishLayer.bind
+      ~HardSwishLayer.broadcast
+      ~HardSwishLayer.code_transform
+      ~HardSwishLayer.compute_ops
+      ~HardSwishLayer.compute_shapes
+      ~HardSwishLayer.discard_current_mapper
+      ~HardSwishLayer.generate
+      ~HardSwishLayer.parse
+      ~HardSwishLayer.reset_discarded_mappers
+      ~HardSwishLayer.type_check
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~HardSwishLayer.maps
+      ~HardSwishLayer.mapper
+      ~HardSwishLayer.discarded_mappers
+      ~HardSwishLayer.node
+   
+   

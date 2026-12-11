@@ -1,0 +1,39 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.cortexm.parsers.CMSISConv2DParser
+=================================================
+
+.. currentmodule:: deeploy.targets.cortexm.parsers
+
+.. autoclass:: CMSISConv2DParser
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~CMSISConv2DParser.__init__
+      ~CMSISConv2DParser.parse
+      ~CMSISConv2DParser.parse_inputs
+      ~CMSISConv2DParser.parse_node
+      ~CMSISConv2DParser.parse_node_ctxt
+      ~CMSISConv2DParser.parse_outputs
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~CMSISConv2DParser.op_repr
+   
+   

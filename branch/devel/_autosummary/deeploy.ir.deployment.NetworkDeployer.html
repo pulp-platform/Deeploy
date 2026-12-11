@@ -1,0 +1,633 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link href="../_static/DeeployIconGreen.svg" rel="icon" type="image/svg+xml">
+    <link href="../_static/DeeployIconGreen-32x32.png" sizes="32x32" rel="icon" type="image/png">
+    <link href="../_static/DeeployIconGreen-64x64.png" sizes="64x64" rel="icon" type="image/png">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>deeploy.ir.deployment.NetworkDeployer &mdash; Deeploy 2024 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=6fefd858"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="deeploy.ir.nodes" href="deeploy.ir.nodes.html" />
+    <link rel="prev" title="deeploy.ir.deployment.NetworkContainer" href="deeploy.ir.deployment.NetworkContainer.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search"  style="background: white" >
+
+          
+          
+          <a href="../index.html">
+            
+              <img src="../_static/DeeployBannerGreen-640x-320.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../install.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tutorials/overview.html">Tutorials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../structure.html">Library Structure</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../apidocs.html">API Reference</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="deeploy.html">deeploy</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="deeploy.codegen.html">deeploy.codegen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="deeploy.data_types.html">deeploy.data_types</a></li>
+<li class="toctree-l3"><a class="reference internal" href="deeploy.engines.html">deeploy.engines</a></li>
+<li class="toctree-l3"><a class="reference internal" href="deeploy.futures.html">deeploy.futures</a></li>
+<li class="toctree-l3 current"><a class="reference internal" href="deeploy.ir.html">deeploy.ir</a><ul class="current">
+<li class="toctree-l4"><a class="reference internal" href="deeploy.ir.context.html">deeploy.ir.context</a></li>
+<li class="toctree-l4 current"><a class="reference internal" href="deeploy.ir.deployment.html">deeploy.ir.deployment</a></li>
+<li class="toctree-l4"><a class="reference internal" href="deeploy.ir.nodes.html">deeploy.ir.nodes</a></li>
+<li class="toctree-l4"><a class="reference internal" href="deeploy.ir.optimizers.html">deeploy.ir.optimizers</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="deeploy.logging.html">deeploy.logging</a></li>
+<li class="toctree-l3"><a class="reference internal" href="deeploy.memory_hierarchy.html">deeploy.memory_hierarchy</a></li>
+<li class="toctree-l3"><a class="reference internal" href="deeploy.network_deployers.html">deeploy.network_deployers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="deeploy.passes.html">deeploy.passes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="deeploy.stdlib.html">deeploy.stdlib</a></li>
+<li class="toctree-l3"><a class="reference internal" href="deeploy.targets.html">deeploy.targets</a></li>
+<li class="toctree-l3"><a class="reference internal" href="deeploy.tiling.html">deeploy.tiling</a></li>
+<li class="toctree-l3"><a class="reference internal" href="deeploy.type_checkers.html">deeploy.type_checkers</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../releasing.html">Deeploy Release Guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu"  style="background: white" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Deeploy</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../apidocs.html">API Reference</a></li>
+          <li class="breadcrumb-item"><a href="deeploy.html">deeploy</a></li>
+          <li class="breadcrumb-item"><a href="deeploy.ir.html">deeploy.ir</a></li>
+          <li class="breadcrumb-item"><a href="deeploy.ir.deployment.html">deeploy.ir.deployment</a></li>
+      <li class="breadcrumb-item active">deeploy.ir.deployment.NetworkDeployer</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/_autosummary/deeploy.ir.deployment.NetworkDeployer.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="deeploy-ir-deployment-networkdeployer">
+<h1>deeploy.ir.deployment.NetworkDeployer<a class="headerlink" href="#deeploy-ir-deployment-networkdeployer" title="Link to this heading"></a></h1>
+<dl class="py class">
+<dt class="sig sig-object py" id="deeploy.ir.deployment.NetworkDeployer">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">deeploy.ir.deployment.</span></span><span class="sig-name descname"><span class="pre">NetworkDeployer</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="pre">graph:</span> <span class="pre">~onnx_graphsurgeon.ir.graph.Graph,</span> <span class="pre">deployment_platform:</span> <span class="pre">~deeploy.ir.deployment.DeploymentPlatform,</span> <span class="pre">input_types:</span> <span class="pre">dict[str,</span> <span class="pre">type[~deeploy.data_types.abstract.Pointer]],</span> <span class="pre">lowering_optimizer:</span> <span class="pre">~deeploy.ir.optimizers.TopologyOptimizer,</span> <span class="pre">scheduler:</span> <span class="pre">~collections.abc.Callable[[~onnx_graphsurgeon.ir.graph.Graph],</span> <span class="pre">list[list[~onnx_graphsurgeon.ir.node.Node]]</span> <span class="pre">|</span> <span class="pre">list[~onnx_graphsurgeon.ir.node.Node]]</span> <span class="pre">=</span> <span class="pre">&lt;function</span> <span class="pre">NetworkDeployer.&lt;lambda&gt;&gt;,</span> <span class="pre">name:</span> <span class="pre">str</span> <span class="pre">=</span> <span class="pre">'DeeployNetwork',</span> <span class="pre">default_channels_first:</span> <span class="pre">bool</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">deeploy_state_dir:</span> <span class="pre">str</span> <span class="pre">=</span> <span class="pre">'DeeployState'</span></em><span class="sig-paren">)</span><a class="headerlink" href="#deeploy.ir.deployment.NetworkDeployer" title="Link to this definition"></a></dt>
+<dd><p>Bases: <a class="reference internal" href="deeploy.ir.deployment.NetworkContainer.html#deeploy.ir.deployment.NetworkContainer" title="deeploy.ir.deployment.NetworkContainer"><code class="xref py py-class docutils literal notranslate"><span class="pre">NetworkContainer</span></code></a></p>
+<p>Deeploy abstraction to contain an entire network and all necessary information to deploy it</p>
+<p class="rubric">Methods</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="deeploy.ir.deployment.NetworkDeployer.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="pre">graph:</span> <span class="pre">~onnx_graphsurgeon.ir.graph.Graph,</span> <span class="pre">deployment_platform:</span> <span class="pre">~deeploy.ir.deployment.DeploymentPlatform,</span> <span class="pre">input_types:</span> <span class="pre">dict[str,</span> <span class="pre">type[~deeploy.data_types.abstract.Pointer]],</span> <span class="pre">lowering_optimizer:</span> <span class="pre">~deeploy.ir.optimizers.TopologyOptimizer,</span> <span class="pre">scheduler:</span> <span class="pre">~collections.abc.Callable[[~onnx_graphsurgeon.ir.graph.Graph],</span> <span class="pre">list[list[~onnx_graphsurgeon.ir.node.Node]]</span> <span class="pre">|</span> <span class="pre">list[~onnx_graphsurgeon.ir.node.Node]]</span> <span class="pre">=</span> <span class="pre">&lt;function</span> <span class="pre">NetworkDeployer.&lt;lambda&gt;&gt;,</span> <span class="pre">name:</span> <span class="pre">str</span> <span class="pre">=</span> <span class="pre">'DeeployNetwork',</span> <span class="pre">default_channels_first:</span> <span class="pre">bool</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">deeploy_state_dir:</span> <span class="pre">str</span> <span class="pre">=</span> <span class="pre">'DeeployState'</span></em><span class="sig-paren">)</span><a class="headerlink" href="#deeploy.ir.deployment.NetworkDeployer.__init__" title="Link to this definition"></a></dt>
+<dd><p>Initialize a new NetworkDeployer</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>graph</strong> (<em>gs.Graph</em>) – The raw neural network graph to be deployed, e.g. an output
+from Quantlib</p></li>
+<li><p><strong>deployment_platform</strong> (<a class="reference internal" href="deeploy.ir.deployment.DeploymentPlatform.html#deeploy.ir.deployment.DeploymentPlatform" title="deeploy.ir.deployment.DeploymentPlatform"><em>DeploymentPlatform</em></a>) – The target deployment platform</p></li>
+<li><p><strong>input_types</strong> (<em>Dict</em><em>[</em><em>str</em><em>, </em><em>Type</em><em>[</em><a class="reference internal" href="deeploy.data_types.abstract.Pointer.html#deeploy.data_types.abstract.Pointer" title="deeploy.data_types.abstract.Pointer"><em>Pointer</em></a><em>]</em><em>]</em>) – A mapping of global network inputs to Deeploy datatypes</p></li>
+<li><p><strong>lowering_optimizer</strong> (<a class="reference internal" href="deeploy.ir.optimizers.TopologyOptimizer.html#deeploy.ir.optimizers.TopologyOptimizer" title="deeploy.ir.optimizers.TopologyOptimizer"><em>TopologyOptimizer</em></a>) – A topology optimizer used to transform the network into a
+representation that can be mapped to NodeMappers</p></li>
+<li><p><strong>scheduler</strong> (<em>Callable</em><em>[</em><em>[</em><em>gs.Graph</em><em>]</em><em>, </em><em>Schedule</em><em>]</em>) – Method to topologically sort the graph into the order of
+execution</p></li>
+<li><p><strong>name</strong> (<em>str</em>) – Prefix to avoid name conflicts between Deeploy code and other
+code</p></li>
+<li><p><strong>default_channels_first</strong> (<em>bool</em>) – Whether data layout is CxHxW, i.e. channels are first, or
+HxWxC, i.e. channels are last</p></li>
+<li><p><strong>deeploy_state_dir</strong> (<em>str</em>) – Directory where intermediate states are saved</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#deeploy.ir.deployment.NetworkDeployer.__init__" title="deeploy.ir.deployment.NetworkDeployer.__init__"><code class="xref py py-obj docutils literal notranslate"><span class="pre">__init__</span></code></a>(graph, deployment_platform, ...)</p></td>
+<td><p>Initialize a new NetworkDeployer</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#deeploy.ir.deployment.NetworkDeployer.back_end" title="deeploy.ir.deployment.NetworkDeployer.back_end"><code class="xref py py-obj docutils literal notranslate"><span class="pre">back_end</span></code></a>([verbose])</p></td>
+<td><p>API hook to generate code once kernel implementations are picked and tiling, memory allocation, and other low-level optimizations have been done.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#deeploy.ir.deployment.NetworkDeployer.bind" title="deeploy.ir.deployment.NetworkDeployer.bind"><code class="xref py py-obj docutils literal notranslate"><span class="pre">bind</span></code></a>()</p></td>
+<td><p>Bind the entire network layer-by-layer</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#deeploy.ir.deployment.NetworkDeployer.code_transform" title="deeploy.ir.deployment.NetworkDeployer.code_transform"><code class="xref py py-obj docutils literal notranslate"><span class="pre">code_transform</span></code></a>([verbose])</p></td>
+<td><p>Apply code transformations on every layer's execution block</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#deeploy.ir.deployment.NetworkDeployer.export_deeploy_state" title="deeploy.ir.deployment.NetworkDeployer.export_deeploy_state"><code class="xref py py-obj docutils literal notranslate"><span class="pre">export_deeploy_state</span></code></a>(folder_path, file_name)</p></td>
+<td><p>Export compressed network context and neural network graph</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#deeploy.ir.deployment.NetworkDeployer.front_end" title="deeploy.ir.deployment.NetworkDeployer.front_end"><code class="xref py py-obj docutils literal notranslate"><span class="pre">front_end</span></code></a>()</p></td>
+<td><p>API hook to prepare the graph to be deployed and build the initial NetworkContext</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#deeploy.ir.deployment.NetworkDeployer.generate_buffer_allocation_code" title="deeploy.ir.deployment.NetworkDeployer.generate_buffer_allocation_code"><code class="xref py py-obj docutils literal notranslate"><span class="pre">generate_buffer_allocation_code</span></code></a>()</p></td>
+<td><p>Generates code to allocate space for the global input and output buffer of the network</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#deeploy.ir.deployment.NetworkDeployer.generate_buffer_de_allocation_code" title="deeploy.ir.deployment.NetworkDeployer.generate_buffer_de_allocation_code"><code class="xref py py-obj docutils literal notranslate"><span class="pre">generate_buffer_de_allocation_code</span></code></a>()</p></td>
+<td><p>Generates code to deallocate all global buffers</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#deeploy.ir.deployment.NetworkDeployer.generate_buffer_initialization_code" title="deeploy.ir.deployment.NetworkDeployer.generate_buffer_initialization_code"><code class="xref py py-obj docutils literal notranslate"><span class="pre">generate_buffer_initialization_code</span></code></a>()</p></td>
+<td><p>Generates code for all forward-declaration of buffers used during inference</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#deeploy.ir.deployment.NetworkDeployer.generate_engine_initialization_code" title="deeploy.ir.deployment.NetworkDeployer.generate_engine_initialization_code"><code class="xref py py-obj docutils literal notranslate"><span class="pre">generate_engine_initialization_code</span></code></a>()</p></td>
+<td><p>Generate initialization code for all compute engines</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#deeploy.ir.deployment.NetworkDeployer.generate_function" title="deeploy.ir.deployment.NetworkDeployer.generate_function"><code class="xref py py-obj docutils literal notranslate"><span class="pre">generate_function</span></code></a>([verbose])</p></td>
+<td><p>Helper function to prepare deployment and return generated function code</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#deeploy.ir.deployment.NetworkDeployer.generate_global_definition_code" title="deeploy.ir.deployment.NetworkDeployer.generate_global_definition_code"><code class="xref py py-obj docutils literal notranslate"><span class="pre">generate_global_definition_code</span></code></a>()</p></td>
+<td><p>Generate all global definition code for inference</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#deeploy.ir.deployment.NetworkDeployer.generate_include_string" title="deeploy.ir.deployment.NetworkDeployer.generate_include_string"><code class="xref py py-obj docutils literal notranslate"><span class="pre">generate_include_string</span></code></a>()</p></td>
+<td><p>Generate code to include platform-dependent includes</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#deeploy.ir.deployment.NetworkDeployer.generate_inference_code" title="deeploy.ir.deployment.NetworkDeployer.generate_inference_code"><code class="xref py py-obj docutils literal notranslate"><span class="pre">generate_inference_code</span></code></a>()</p></td>
+<td><p>Generate the actual inference function for the entire network</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#deeploy.ir.deployment.NetworkDeployer.generate_inference_initialization_code" title="deeploy.ir.deployment.NetworkDeployer.generate_inference_initialization_code"><code class="xref py py-obj docutils literal notranslate"><span class="pre">generate_inference_initialization_code</span></code></a>()</p></td>
+<td><p>Generate initialization code, including static memory allocation and other setup tasks</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#deeploy.ir.deployment.NetworkDeployer.generate_io_buffer_initialization_code" title="deeploy.ir.deployment.NetworkDeployer.generate_io_buffer_initialization_code"><code class="xref py py-obj docutils literal notranslate"><span class="pre">generate_io_buffer_initialization_code</span></code></a>()</p></td>
+<td><p>Generate initialization code for global network inputs and outputs</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#deeploy.ir.deployment.NetworkDeployer.import_deeploy_state" title="deeploy.ir.deployment.NetworkDeployer.import_deeploy_state"><code class="xref py py-obj docutils literal notranslate"><span class="pre">import_deeploy_state</span></code></a>(folder_path, file_name)</p></td>
+<td><p>Override this container's graph and context with loaded compressed artifacts</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#deeploy.ir.deployment.NetworkDeployer.inputs" title="deeploy.ir.deployment.NetworkDeployer.inputs"><code class="xref py py-obj docutils literal notranslate"><span class="pre">inputs</span></code></a>()</p></td>
+<td><p>Return a list of all VariableBuffers that are also global inputs of the network</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#deeploy.ir.deployment.NetworkDeployer.lower" title="deeploy.ir.deployment.NetworkDeployer.lower"><code class="xref py py-obj docutils literal notranslate"><span class="pre">lower</span></code></a>(graph)</p></td>
+<td><p>Apply the lowering optimize</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#deeploy.ir.deployment.NetworkDeployer.mid_end" title="deeploy.ir.deployment.NetworkDeployer.mid_end"><code class="xref py py-obj docutils literal notranslate"><span class="pre">mid_end</span></code></a>()</p></td>
+<td><p>API hook to be used after finalizing kernel selection; hoist transient buffers, and perform low-level code optimizations (e.g. tiling and static memory allocation).</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#deeploy.ir.deployment.NetworkDeployer.number_of_ops" title="deeploy.ir.deployment.NetworkDeployer.number_of_ops"><code class="xref py py-obj docutils literal notranslate"><span class="pre">number_of_ops</span></code></a>(verbose)</p></td>
+<td><p>Returns the total number of operations per network inference</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#deeploy.ir.deployment.NetworkDeployer.outputs" title="deeploy.ir.deployment.NetworkDeployer.outputs"><code class="xref py py-obj docutils literal notranslate"><span class="pre">outputs</span></code></a>()</p></td>
+<td><p>Return a list of all VariableBuffers that are also global outputs of the network</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#deeploy.ir.deployment.NetworkDeployer.parse" title="deeploy.ir.deployment.NetworkDeployer.parse"><code class="xref py py-obj docutils literal notranslate"><span class="pre">parse</span></code></a>([default_channels_first])</p></td>
+<td><p>Parses the full network by iteratively exploring mapping and binding options with backtracking</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#deeploy.ir.deployment.NetworkDeployer.prepare" title="deeploy.ir.deployment.NetworkDeployer.prepare"><code class="xref py py-obj docutils literal notranslate"><span class="pre">prepare</span></code></a>([verbose])</p></td>
+<td><p>API hook to perform the entire deployment process to the point where generated code may be extracted</p></td>
+</tr>
+</tbody>
+</table>
+<p class="rubric">Attributes</p>
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#deeploy.ir.deployment.NetworkDeployer.worst_case_buffer_size" title="deeploy.ir.deployment.NetworkDeployer.worst_case_buffer_size"><code class="xref py py-obj docutils literal notranslate"><span class="pre">worst_case_buffer_size</span></code></a></p></td>
+<td><p>Return the worst-case buffer size occupied by the network implementaiton</p></td>
+</tr>
+</tbody>
+</table>
+<dl class="py method">
+<dt class="sig sig-object py" id="deeploy.ir.deployment.NetworkDeployer.lower">
+<span class="sig-name descname"><span class="pre">lower</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">graph</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Graph</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Graph</span></span></span><a class="headerlink" href="#deeploy.ir.deployment.NetworkDeployer.lower" title="Link to this definition"></a></dt>
+<dd><p>Apply the lowering optimize</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>graph</strong> (<em>gs.Graph</em>) – Unmodified input neural network graph</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Neural network graph that is deployable with the
+DeploymentPlatform’s Mapping</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>gs.Graph</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deeploy.ir.deployment.NetworkDeployer.front_end">
+<span class="sig-name descname"><span class="pre">front_end</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#deeploy.ir.deployment.NetworkDeployer.front_end" title="Link to this definition"></a></dt>
+<dd><p>API hook to prepare the graph to be deployed and build the initial NetworkContext</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deeploy.ir.deployment.NetworkDeployer.mid_end">
+<span class="sig-name descname"><span class="pre">mid_end</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#deeploy.ir.deployment.NetworkDeployer.mid_end" title="Link to this definition"></a></dt>
+<dd><p>API hook to be used after finalizing kernel selection; hoist transient buffers, and perform low-level code optimizations (e.g. tiling and static memory allocation)</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deeploy.ir.deployment.NetworkDeployer.back_end">
+<span class="sig-name descname"><span class="pre">back_end</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">verbose</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="deeploy.ir.context.CodeGenVerbosity.html#deeploy.ir.context.CodeGenVerbosity" title="deeploy.ir.context.CodeGenVerbosity"><span class="pre">CodeGenVerbosity</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">CodeGenVerbosity(tiling_profiling=None,</span> <span class="pre">untiled_profiling=None,</span> <span class="pre">microbenchmark_profiling=False)</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deeploy.ir.deployment.NetworkDeployer.back_end" title="Link to this definition"></a></dt>
+<dd><p>API hook to generate code once kernel implementations are picked and tiling, memory allocation, and other low-level optimizations have been done.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>verbose</strong> (<a class="reference internal" href="deeploy.ir.context.CodeGenVerbosity.html#deeploy.ir.context.CodeGenVerbosity" title="deeploy.ir.context.CodeGenVerbosity"><em>CodeGenVerbosity</em></a>) – Control verbosity of generated code</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deeploy.ir.deployment.NetworkDeployer.prepare">
+<span class="sig-name descname"><span class="pre">prepare</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">verbose</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="deeploy.ir.context.CodeGenVerbosity.html#deeploy.ir.context.CodeGenVerbosity" title="deeploy.ir.context.CodeGenVerbosity"><span class="pre">CodeGenVerbosity</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">CodeGenVerbosity(tiling_profiling=None,</span> <span class="pre">untiled_profiling=None,</span> <span class="pre">microbenchmark_profiling=False)</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deeploy.ir.deployment.NetworkDeployer.prepare" title="Link to this definition"></a></dt>
+<dd><p>API hook to perform the entire deployment process to the point where generated code may be extracted</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>verbose</strong> (<a class="reference internal" href="deeploy.ir.context.CodeGenVerbosity.html#deeploy.ir.context.CodeGenVerbosity" title="deeploy.ir.context.CodeGenVerbosity"><em>CodeGenVerbosity</em></a>) – Control verbosity of generated code</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deeploy.ir.deployment.NetworkDeployer.generate_function">
+<span class="sig-name descname"><span class="pre">generate_function</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">verbose</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="deeploy.ir.context.CodeGenVerbosity.html#deeploy.ir.context.CodeGenVerbosity" title="deeploy.ir.context.CodeGenVerbosity"><span class="pre">CodeGenVerbosity</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">CodeGenVerbosity(tiling_profiling=None,</span> <span class="pre">untiled_profiling=None,</span> <span class="pre">microbenchmark_profiling=False)</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="headerlink" href="#deeploy.ir.deployment.NetworkDeployer.generate_function" title="Link to this definition"></a></dt>
+<dd><p>Helper function to prepare deployment and return generated function code</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deeploy.ir.deployment.NetworkDeployer.bind">
+<span class="sig-name descname"><span class="pre">bind</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span><a class="headerlink" href="#deeploy.ir.deployment.NetworkDeployer.bind" title="Link to this definition"></a></dt>
+<dd><p>Bind the entire network layer-by-layer</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Return true if binding was successful</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>bool</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>RuntimeError</strong> – Raises a RuntimeError if the network has not been parsed
+    of there exists no valid binding</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deeploy.ir.deployment.NetworkDeployer.code_transform">
+<span class="sig-name descname"><span class="pre">code_transform</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">verbose</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="deeploy.ir.context.CodeGenVerbosity.html#deeploy.ir.context.CodeGenVerbosity" title="deeploy.ir.context.CodeGenVerbosity"><span class="pre">CodeGenVerbosity</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">CodeGenVerbosity(tiling_profiling=None,</span> <span class="pre">untiled_profiling=None,</span> <span class="pre">microbenchmark_profiling=False)</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deeploy.ir.deployment.NetworkDeployer.code_transform" title="Link to this definition"></a></dt>
+<dd><p>Apply code transformations on every layer’s execution block</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>verbose</strong> (<a class="reference internal" href="deeploy.ir.context.CodeGenVerbosity.html#deeploy.ir.context.CodeGenVerbosity" title="deeploy.ir.context.CodeGenVerbosity"><em>CodeGenVerbosity</em></a>) – Control code generation verbosity</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>RuntimeError</strong> – Raises a RuntimeError if the entire network is not bound</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deeploy.ir.deployment.NetworkDeployer.export_deeploy_state">
+<span class="sig-name descname"><span class="pre">export_deeploy_state</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">folder_path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">file_name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deeploy.ir.deployment.NetworkDeployer.export_deeploy_state" title="Link to this definition"></a></dt>
+<dd><p>Export compressed network context and neural network graph</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>folder_path</strong> (<em>str</em>) – path to directory where to save context and graph</p></li>
+<li><p><strong>file_name</strong> (<em>str</em>) – prefix to use when saving artifacts</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deeploy.ir.deployment.NetworkDeployer.generate_buffer_allocation_code">
+<span class="sig-name descname"><span class="pre">generate_buffer_allocation_code</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="headerlink" href="#deeploy.ir.deployment.NetworkDeployer.generate_buffer_allocation_code" title="Link to this definition"></a></dt>
+<dd><p>Generates code to allocate space for the global input and output buffer of the network</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Allocation code for global IO buffers</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>str</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>RuntimeError</strong> – Raises a RuntimeError if network is not parsed and bound</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deeploy.ir.deployment.NetworkDeployer.generate_buffer_de_allocation_code">
+<span class="sig-name descname"><span class="pre">generate_buffer_de_allocation_code</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="headerlink" href="#deeploy.ir.deployment.NetworkDeployer.generate_buffer_de_allocation_code" title="Link to this definition"></a></dt>
+<dd><p>Generates code to deallocate all global buffers</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Code to deallocate buffers</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>str</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>RuntimeError</strong> – Raises a RuntimeError if network is not parsed and bound</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deeploy.ir.deployment.NetworkDeployer.generate_buffer_initialization_code">
+<span class="sig-name descname"><span class="pre">generate_buffer_initialization_code</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="headerlink" href="#deeploy.ir.deployment.NetworkDeployer.generate_buffer_initialization_code" title="Link to this definition"></a></dt>
+<dd><p>Generates code for all forward-declaration of buffers used during inference</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Returns forward-declaration code</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>str</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>RuntimeError</strong> – Raises a RuntimeError if network is not parsed and bound</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deeploy.ir.deployment.NetworkDeployer.generate_engine_initialization_code">
+<span class="sig-name descname"><span class="pre">generate_engine_initialization_code</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="headerlink" href="#deeploy.ir.deployment.NetworkDeployer.generate_engine_initialization_code" title="Link to this definition"></a></dt>
+<dd><p>Generate initialization code for all compute engines</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Initialization code for all engines</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>str</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deeploy.ir.deployment.NetworkDeployer.generate_global_definition_code">
+<span class="sig-name descname"><span class="pre">generate_global_definition_code</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="headerlink" href="#deeploy.ir.deployment.NetworkDeployer.generate_global_definition_code" title="Link to this definition"></a></dt>
+<dd><p>Generate all global definition code for inference</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Global Definition code</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>str</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>RuntimeError</strong> – Raises a RuntimeError if network is not parsed and bound</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deeploy.ir.deployment.NetworkDeployer.generate_include_string">
+<span class="sig-name descname"><span class="pre">generate_include_string</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="headerlink" href="#deeploy.ir.deployment.NetworkDeployer.generate_include_string" title="Link to this definition"></a></dt>
+<dd><p>Generate code to include platform-dependent includes</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Include code</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>str</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deeploy.ir.deployment.NetworkDeployer.generate_inference_code">
+<span class="sig-name descname"><span class="pre">generate_inference_code</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="headerlink" href="#deeploy.ir.deployment.NetworkDeployer.generate_inference_code" title="Link to this definition"></a></dt>
+<dd><p>Generate the actual inference function for the entire network</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The full inference method</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>str</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ValueError</strong> – Raises a RuntimeError if network is not parsed and bound</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deeploy.ir.deployment.NetworkDeployer.generate_inference_initialization_code">
+<span class="sig-name descname"><span class="pre">generate_inference_initialization_code</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="headerlink" href="#deeploy.ir.deployment.NetworkDeployer.generate_inference_initialization_code" title="Link to this definition"></a></dt>
+<dd><p>Generate initialization code, including static memory allocation and other setup tasks</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Initialization code</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>str</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>RuntimeError</strong> – Raises a RuntimeError if network is not parsed and bound</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deeploy.ir.deployment.NetworkDeployer.generate_io_buffer_initialization_code">
+<span class="sig-name descname"><span class="pre">generate_io_buffer_initialization_code</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="headerlink" href="#deeploy.ir.deployment.NetworkDeployer.generate_io_buffer_initialization_code" title="Link to this definition"></a></dt>
+<dd><p>Generate initialization code for global network inputs and outputs</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Initialization code</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>str</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>RuntimeError</strong> – Raises a RuntimeError if network is not parsed and bound</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deeploy.ir.deployment.NetworkDeployer.import_deeploy_state">
+<span class="sig-name descname"><span class="pre">import_deeploy_state</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">folder_path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">file_name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deeploy.ir.deployment.NetworkDeployer.import_deeploy_state" title="Link to this definition"></a></dt>
+<dd><p>Override this container’s graph and context with loaded compressed artifacts</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>folder_path</strong> (<em>str</em>) – Path to the artifact directory</p></li>
+<li><p><strong>file_name</strong> (<em>str</em>) – prefix of the saved artifacts</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deeploy.ir.deployment.NetworkDeployer.inputs">
+<span class="sig-name descname"><span class="pre">inputs</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="deeploy.ir.context.VariableBuffer.html#deeploy.ir.context.VariableBuffer" title="deeploy.ir.context.VariableBuffer"><span class="pre">VariableBuffer</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#deeploy.ir.deployment.NetworkDeployer.inputs" title="Link to this definition"></a></dt>
+<dd><p>Return a list of all VariableBuffers that are also global inputs of the network</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Global inputs</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>List[<a class="reference internal" href="deeploy.ir.context.VariableBuffer.html#deeploy.ir.context.VariableBuffer" title="deeploy.ir.context.VariableBuffer">VariableBuffer</a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deeploy.ir.deployment.NetworkDeployer.number_of_ops">
+<span class="sig-name descname"><span class="pre">number_of_ops</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">verbose</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">int</span></span></span><a class="headerlink" href="#deeploy.ir.deployment.NetworkDeployer.number_of_ops" title="Link to this definition"></a></dt>
+<dd><p>Returns the total number of operations per network inference</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>verbose</strong> (<em>bool</em>) – Control whether the number of operations are printed to
+STDOUT for each operator</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Number of operations (1 MAC = 2 Ops) per network inference</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>int</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>RuntimeError</strong> – Raises a RuntimeError if network is not parsed and bound</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deeploy.ir.deployment.NetworkDeployer.outputs">
+<span class="sig-name descname"><span class="pre">outputs</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="deeploy.ir.context.VariableBuffer.html#deeploy.ir.context.VariableBuffer" title="deeploy.ir.context.VariableBuffer"><span class="pre">VariableBuffer</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#deeploy.ir.deployment.NetworkDeployer.outputs" title="Link to this definition"></a></dt>
+<dd><p>Return a list of all VariableBuffers that are also global outputs of the network</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Global outputs</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>List[<a class="reference internal" href="deeploy.ir.context.VariableBuffer.html#deeploy.ir.context.VariableBuffer" title="deeploy.ir.context.VariableBuffer">VariableBuffer</a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deeploy.ir.deployment.NetworkDeployer.parse">
+<span class="sig-name descname"><span class="pre">parse</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">default_channels_first</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span><a class="headerlink" href="#deeploy.ir.deployment.NetworkDeployer.parse" title="Link to this definition"></a></dt>
+<dd><p>Parses the full network by iteratively exploring mapping and binding options with backtracking</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>default_channels_first</strong> (<em>bool</em>) – Whether the default data layout is CxHxW or HxWxC</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Returns a boolean to indicate whether parsing was
+successful</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>bool</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>RuntimeError</strong> – Raises a RuntimeError if backtracking was exhausted
+    without finding a mapping solution</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="deeploy.ir.deployment.NetworkDeployer.worst_case_buffer_size">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">worst_case_buffer_size</span></span><a class="headerlink" href="#deeploy.ir.deployment.NetworkDeployer.worst_case_buffer_size" title="Link to this definition"></a></dt>
+<dd><p>Return the worst-case buffer size occupied by the network implementaiton</p>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="deeploy.ir.deployment.NetworkContainer.html" class="btn btn-neutral float-left" title="deeploy.ir.deployment.NetworkContainer" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="deeploy.ir.nodes.html" class="btn btn-neutral float-right" title="deeploy.ir.nodes" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2024, Moritz Scherer, Philip Wiese, Luka Macan, Victor Jung.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <!--
+SPDX-FileCopyrightText: 2025 ETH Zurich and University of Bologna
+
+SPDX-License-Identifier: Apache-2.0
+-->
+
+<div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    Version: devel
+    <span class="fa fa-caret-down"></span>
+  </span>
+  <div class="rst-other-versions">
+    
+    
+    <dl>
+      <dt>Versions</dt>
+      
+      <dd><a href="https://pulp-platform.github.io/Deeploy/index.html">main</a></dd>
+      
+      <dd><a href="https://pulp-platform.github.io/Deeploy/branch/devel/index.html">devel</a></dd>
+      
+      <dd><a href="https://pulp-platform.github.io/Deeploy/tag/v0.2.0/index.html">v0.2.0</a></dd>
+      
+      <dd><a href="https://pulp-platform.github.io/Deeploy/tag/v0.2.1/index.html">v0.2.1</a></dd>
+      
+    </dl>
+    
+    <br>
+    </dl>
+  </div>
+</div><script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,39 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.parsers.activation.GELUParser
+============================================
+
+.. currentmodule:: deeploy.stdlib.parsers.activation
+
+.. autoclass:: GELUParser
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~GELUParser.__init__
+      ~GELUParser.parse
+      ~GELUParser.parse_inputs
+      ~GELUParser.parse_node
+      ~GELUParser.parse_node_ctxt
+      ~GELUParser.parse_outputs
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~GELUParser.op_repr
+   
+   

@@ -1,0 +1,45 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.gap9.platform.GAP9ConstantBuffer
+================================================
+
+.. currentmodule:: deeploy.targets.gap9.platform
+
+.. autoclass:: GAP9ConstantBuffer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~GAP9ConstantBuffer.__init__
+      ~GAP9ConstantBuffer.alloc
+      ~GAP9ConstantBuffer.dealloc
+      ~GAP9ConstantBuffer.from_node
+      ~GAP9ConstantBuffer.has_live_aliases
+      ~GAP9ConstantBuffer.init
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~GAP9ConstantBuffer.alloc_template
+      ~GAP9ConstantBuffer.dealloc_template
+      ~GAP9ConstantBuffer.init_template
+      ~GAP9ConstantBuffer.size_in_bytes
+      ~GAP9ConstantBuffer.values
+      ~GAP9ConstantBuffer.name
+      ~GAP9ConstantBuffer.shape
+   
+   

@@ -1,0 +1,6 @@
+deeploy.stdlib.passes.layout.prepend\_transpose
+===============================================
+
+.. currentmodule:: deeploy.stdlib.passes.layout
+
+.. autofunction:: prepend_transpose

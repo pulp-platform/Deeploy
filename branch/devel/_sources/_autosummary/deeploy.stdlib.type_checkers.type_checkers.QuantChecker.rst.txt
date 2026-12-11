@@ -1,0 +1,41 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.type\_checkers.type\_checkers.QuantChecker
+=========================================================
+
+.. currentmodule:: deeploy.stdlib.type_checkers.type_checkers
+
+.. autoclass:: QuantChecker
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~QuantChecker.__init__
+      ~QuantChecker.annotate_dict
+      ~QuantChecker.check_output_type
+      ~QuantChecker.signature
+      ~QuantChecker.type_check
+      ~QuantChecker.type_check_node_inputs
+      ~QuantChecker.type_infer_global_ctxt
+      ~QuantChecker.type_infer_output
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~QuantChecker.type_dict
+   
+   

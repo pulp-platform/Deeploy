@@ -1,0 +1,33 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.templates.pad\_template.Pad2DTemplate
+====================================================
+
+.. currentmodule:: deeploy.stdlib.templates.pad_template
+
+.. autoclass:: Pad2DTemplate
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~Pad2DTemplate.__init__
+      ~Pad2DTemplate.align_to_context
+      ~Pad2DTemplate.compute_transient_buffers_size
+      ~Pad2DTemplate.generate
+      ~Pad2DTemplate.hoist_transient_buffers
+      ~Pad2DTemplate.internal_size
+   
+   
+
+   
+   
+   

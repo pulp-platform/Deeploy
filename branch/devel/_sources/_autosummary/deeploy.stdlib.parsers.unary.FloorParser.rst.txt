@@ -1,0 +1,39 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.parsers.unary.FloorParser
+========================================
+
+.. currentmodule:: deeploy.stdlib.parsers.unary
+
+.. autoclass:: FloorParser
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~FloorParser.__init__
+      ~FloorParser.parse
+      ~FloorParser.parse_inputs
+      ~FloorParser.parse_node
+      ~FloorParser.parse_node_ctxt
+      ~FloorParser.parse_outputs
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~FloorParser.op_repr
+   
+   

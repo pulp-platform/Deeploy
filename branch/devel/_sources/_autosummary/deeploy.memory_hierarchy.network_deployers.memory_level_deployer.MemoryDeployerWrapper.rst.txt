@@ -1,0 +1,62 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.memory\_hierarchy.network\_deployers.memory\_level\_deployer.MemoryDeployerWrapper
+==========================================================================================
+
+.. currentmodule:: deeploy.memory_hierarchy.network_deployers.memory_level_deployer
+
+.. autoclass:: MemoryDeployerWrapper
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~MemoryDeployerWrapper.__init__
+      ~MemoryDeployerWrapper.back_end
+      ~MemoryDeployerWrapper.bind
+      ~MemoryDeployerWrapper.code_transform
+      ~MemoryDeployerWrapper.export_deeploy_state
+      ~MemoryDeployerWrapper.front_end
+      ~MemoryDeployerWrapper.generate_buffer_allocation_code
+      ~MemoryDeployerWrapper.generate_buffer_de_allocation_code
+      ~MemoryDeployerWrapper.generate_buffer_initialization_code
+      ~MemoryDeployerWrapper.generate_engine_initialization_code
+      ~MemoryDeployerWrapper.generate_function
+      ~MemoryDeployerWrapper.generate_global_definition_code
+      ~MemoryDeployerWrapper.generate_include_string
+      ~MemoryDeployerWrapper.generate_inference_code
+      ~MemoryDeployerWrapper.generate_inference_initialization_code
+      ~MemoryDeployerWrapper.generate_io_buffer_initialization_code
+      ~MemoryDeployerWrapper.get_target_memory_level_mapping
+      ~MemoryDeployerWrapper.import_deeploy_state
+      ~MemoryDeployerWrapper.inputs
+      ~MemoryDeployerWrapper.lower
+      ~MemoryDeployerWrapper.mid_end
+      ~MemoryDeployerWrapper.number_of_ops
+      ~MemoryDeployerWrapper.outputs
+      ~MemoryDeployerWrapper.parse
+      ~MemoryDeployerWrapper.prepare
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~MemoryDeployerWrapper.bound
+      ~MemoryDeployerWrapper.parsed
+      ~MemoryDeployerWrapper.prepared
+      ~MemoryDeployerWrapper.transformed
+      ~MemoryDeployerWrapper.worst_case_buffer_size
+   
+   

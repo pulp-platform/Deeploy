@@ -1,0 +1,39 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.pulpopen.parsers.PULPMatrixVecParser
+====================================================
+
+.. currentmodule:: deeploy.targets.pulpopen.parsers
+
+.. autoclass:: PULPMatrixVecParser
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~PULPMatrixVecParser.__init__
+      ~PULPMatrixVecParser.parse
+      ~PULPMatrixVecParser.parse_inputs
+      ~PULPMatrixVecParser.parse_node
+      ~PULPMatrixVecParser.parse_node_ctxt
+      ~PULPMatrixVecParser.parse_outputs
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~PULPMatrixVecParser.op_repr
+   
+   

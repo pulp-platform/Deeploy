@@ -1,0 +1,45 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.snitch.code\_transformation\_passes.snitch\_cluster\_tiling.SnitchClusterTilingDB
+=================================================================================================
+
+.. currentmodule:: deeploy.targets.snitch.code_transformation_passes.snitch_cluster_tiling
+
+.. autoclass:: SnitchClusterTilingDB
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~SnitchClusterTilingDB.__init__
+      ~SnitchClusterTilingDB.apply
+      ~SnitchClusterTilingDB.dereference_vars
+      ~SnitchClusterTilingDB.extract_dynamic_references
+      ~SnitchClusterTilingDB.generate_all_tiling_code
+      ~SnitchClusterTilingDB.generate_loop_code
+      ~SnitchClusterTilingDB.generate_setup_and_teardown_code
+      ~SnitchClusterTilingDB.generate_tiling_loop
+      ~SnitchClusterTilingDB.index_vars
+      ~SnitchClusterTilingDB.is_final_memory_level
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~SnitchClusterTilingDB.parse_tree_dict
+      ~SnitchClusterTilingDB.prefix
+      ~SnitchClusterTilingDB.tile_control_table_memory_level
+   
+   

@@ -1,0 +1,36 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.gap9.platform.MemoryGAP9Platform
+================================================
+
+.. currentmodule:: deeploy.targets.gap9.platform
+
+.. autoclass:: MemoryGAP9Platform
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~MemoryGAP9Platform.__init__
+      ~MemoryGAP9Platform.get_target_memory_level
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~MemoryGAP9Platform.untiled_ops
+      ~MemoryGAP9Platform.engines
+   
+   

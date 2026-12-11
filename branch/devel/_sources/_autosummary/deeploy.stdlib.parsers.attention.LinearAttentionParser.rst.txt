@@ -1,0 +1,39 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.parsers.attention.LinearAttentionParser
+======================================================
+
+.. currentmodule:: deeploy.stdlib.parsers.attention
+
+.. autoclass:: LinearAttentionParser
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~LinearAttentionParser.__init__
+      ~LinearAttentionParser.parse
+      ~LinearAttentionParser.parse_inputs
+      ~LinearAttentionParser.parse_node
+      ~LinearAttentionParser.parse_node_ctxt
+      ~LinearAttentionParser.parse_outputs
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~LinearAttentionParser.op_repr
+   
+   

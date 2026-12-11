@@ -1,0 +1,44 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.data\_types.abstract.IntegerImmediate
+=============================================
+
+.. currentmodule:: deeploy.data_types.abstract
+
+.. autoclass:: IntegerImmediate
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~IntegerImmediate.__init__
+      ~IntegerImmediate.check_promotion
+      ~IntegerImmediate.check_value
+      ~IntegerImmediate.fits_num_levels
+      ~IntegerImmediate.partial_order_upcast
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~IntegerImmediate.value
+      ~IntegerImmediate.n_levels
+      ~IntegerImmediate.type_max
+      ~IntegerImmediate.type_min
+      ~IntegerImmediate.signed
+      ~IntegerImmediate.type_name
+      ~IntegerImmediate.type_width
+   
+   

@@ -1,0 +1,47 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.layers.unary.FloorLayer
+======================================
+
+.. currentmodule:: deeploy.stdlib.layers.unary
+
+.. autoclass:: FloorLayer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~FloorLayer.__init__
+      ~FloorLayer.bind
+      ~FloorLayer.broadcast
+      ~FloorLayer.code_transform
+      ~FloorLayer.compute_ops
+      ~FloorLayer.compute_shapes
+      ~FloorLayer.discard_current_mapper
+      ~FloorLayer.generate
+      ~FloorLayer.parse
+      ~FloorLayer.reset_discarded_mappers
+      ~FloorLayer.type_check
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~FloorLayer.maps
+      ~FloorLayer.mapper
+      ~FloorLayer.discarded_mappers
+      ~FloorLayer.node
+   
+   

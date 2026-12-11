@@ -1,0 +1,39 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.parsers.elementwise.RQAddParser
+==============================================
+
+.. currentmodule:: deeploy.stdlib.parsers.elementwise
+
+.. autoclass:: RQAddParser
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~RQAddParser.__init__
+      ~RQAddParser.parse
+      ~RQAddParser.parse_inputs
+      ~RQAddParser.parse_node
+      ~RQAddParser.parse_node_ctxt
+      ~RQAddParser.parse_outputs
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~RQAddParser.op_repr
+   
+   

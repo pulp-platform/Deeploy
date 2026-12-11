@@ -1,0 +1,41 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.type\_checkers.type\_checkers.BatchNormChecker
+=============================================================
+
+.. currentmodule:: deeploy.stdlib.type_checkers.type_checkers
+
+.. autoclass:: BatchNormChecker
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~BatchNormChecker.__init__
+      ~BatchNormChecker.annotate_dict
+      ~BatchNormChecker.check_output_type
+      ~BatchNormChecker.signature
+      ~BatchNormChecker.type_check
+      ~BatchNormChecker.type_check_node_inputs
+      ~BatchNormChecker.type_infer_global_ctxt
+      ~BatchNormChecker.type_infer_output
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~BatchNormChecker.type_dict
+   
+   

@@ -1,0 +1,45 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.tile\_constraints.mul.MulTileConstraint
+======================================================
+
+.. currentmodule:: deeploy.stdlib.tile_constraints.mul
+
+.. autoclass:: MulTileConstraint
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~MulTileConstraint.__init__
+      ~MulTileConstraint.add_geometrical_constraint
+      ~MulTileConstraint.add_policy_constraint
+      ~MulTileConstraint.construct_symbolic_node_rep
+      ~MulTileConstraint.extract_base_addr
+      ~MulTileConstraint.get_base_addr
+      ~MulTileConstraint.input_level_index
+      ~MulTileConstraint.sanitize_tiling_schedule
+      ~MulTileConstraint.serialize_tiling_solution
+      ~MulTileConstraint.wrap_tiling_solution
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~MulTileConstraint.data_in1_name
+      ~MulTileConstraint.data_in2_name
+      ~MulTileConstraint.data_out_name
+   
+   

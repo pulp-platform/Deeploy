@@ -1,0 +1,39 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.parsers.quantization.DequantParser
+=================================================
+
+.. currentmodule:: deeploy.stdlib.parsers.quantization
+
+.. autoclass:: DequantParser
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~DequantParser.__init__
+      ~DequantParser.parse
+      ~DequantParser.parse_inputs
+      ~DequantParser.parse_node
+      ~DequantParser.parse_node_ctxt
+      ~DequantParser.parse_outputs
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~DequantParser.op_repr
+   
+   

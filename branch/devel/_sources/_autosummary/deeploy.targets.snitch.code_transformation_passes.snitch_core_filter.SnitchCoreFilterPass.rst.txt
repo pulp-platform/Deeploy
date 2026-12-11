@@ -1,0 +1,29 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.snitch.code\_transformation\_passes.snitch\_core\_filter.SnitchCoreFilterPass
+=============================================================================================
+
+.. currentmodule:: deeploy.targets.snitch.code_transformation_passes.snitch_core_filter
+
+.. autoclass:: SnitchCoreFilterPass
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~SnitchCoreFilterPass.__init__
+      ~SnitchCoreFilterPass.apply
+   
+   
+
+   
+   
+   

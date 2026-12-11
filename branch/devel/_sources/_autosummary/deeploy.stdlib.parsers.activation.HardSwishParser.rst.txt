@@ -1,0 +1,39 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.parsers.activation.HardSwishParser
+=================================================
+
+.. currentmodule:: deeploy.stdlib.parsers.activation
+
+.. autoclass:: HardSwishParser
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~HardSwishParser.__init__
+      ~HardSwishParser.parse
+      ~HardSwishParser.parse_inputs
+      ~HardSwishParser.parse_node
+      ~HardSwishParser.parse_node_ctxt
+      ~HardSwishParser.parse_outputs
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~HardSwishParser.op_repr
+   
+   

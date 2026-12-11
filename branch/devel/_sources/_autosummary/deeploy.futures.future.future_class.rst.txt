@@ -1,0 +1,6 @@
+deeploy.futures.future.future\_class
+====================================
+
+.. currentmodule:: deeploy.futures.future
+
+.. autofunction:: future_class

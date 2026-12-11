@@ -1,0 +1,39 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.parsers.quantization
+===================================
+
+.. automodule:: deeploy.stdlib.parsers.quantization
+
+   
+   
+   
+
+   
+   
+   
+
+   
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+      :toctree:
+      :template: custom-class-template.rst
+   
+      DequantParser
+      QuantParser
+      RQSParserInterface
+      RequantShiftParser
+      UniformRequantShiftParser
+   
+   
+
+   
+   
+   
+
+
+

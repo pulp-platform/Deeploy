@@ -1,0 +1,39 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.parsers.shape.ReshapeParser
+==========================================
+
+.. currentmodule:: deeploy.stdlib.parsers.shape
+
+.. autoclass:: ReshapeParser
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~ReshapeParser.__init__
+      ~ReshapeParser.parse
+      ~ReshapeParser.parse_inputs
+      ~ReshapeParser.parse_node
+      ~ReshapeParser.parse_node_ctxt
+      ~ReshapeParser.parse_outputs
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~ReshapeParser.op_repr
+   
+   

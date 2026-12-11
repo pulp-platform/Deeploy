@@ -1,0 +1,47 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.layers.training.SoftmaxCrossEntropyLossLayer
+===========================================================
+
+.. currentmodule:: deeploy.stdlib.layers.training
+
+.. autoclass:: SoftmaxCrossEntropyLossLayer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~SoftmaxCrossEntropyLossLayer.__init__
+      ~SoftmaxCrossEntropyLossLayer.bind
+      ~SoftmaxCrossEntropyLossLayer.broadcast
+      ~SoftmaxCrossEntropyLossLayer.code_transform
+      ~SoftmaxCrossEntropyLossLayer.compute_ops
+      ~SoftmaxCrossEntropyLossLayer.compute_shapes
+      ~SoftmaxCrossEntropyLossLayer.discard_current_mapper
+      ~SoftmaxCrossEntropyLossLayer.generate
+      ~SoftmaxCrossEntropyLossLayer.parse
+      ~SoftmaxCrossEntropyLossLayer.reset_discarded_mappers
+      ~SoftmaxCrossEntropyLossLayer.type_check
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~SoftmaxCrossEntropyLossLayer.maps
+      ~SoftmaxCrossEntropyLossLayer.mapper
+      ~SoftmaxCrossEntropyLossLayer.discarded_mappers
+      ~SoftmaxCrossEntropyLossLayer.node
+   
+   

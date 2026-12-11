@@ -1,0 +1,6 @@
+deeploy.targets.neureka.templates.conv\_template.get\_norm\_quant\_conf0
+========================================================================
+
+.. currentmodule:: deeploy.targets.neureka.templates.conv_template
+
+.. autofunction:: get_norm_quant_conf0

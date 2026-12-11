@@ -1,0 +1,39 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.parsers.activation.iHardswishParser
+==================================================
+
+.. currentmodule:: deeploy.stdlib.parsers.activation
+
+.. autoclass:: iHardswishParser
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~iHardswishParser.__init__
+      ~iHardswishParser.parse
+      ~iHardswishParser.parse_inputs
+      ~iHardswishParser.parse_node
+      ~iHardswishParser.parse_node_ctxt
+      ~iHardswishParser.parse_outputs
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~iHardswishParser.op_repr
+   
+   

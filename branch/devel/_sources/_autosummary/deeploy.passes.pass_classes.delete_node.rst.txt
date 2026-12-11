@@ -1,0 +1,6 @@
+deeploy.passes.pass\_classes.delete\_node
+=========================================
+
+.. currentmodule:: deeploy.passes.pass_classes
+
+.. autofunction:: delete_node

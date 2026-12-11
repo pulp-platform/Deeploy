@@ -1,0 +1,32 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.pulpopen.dma.l3\_dma.L3DmaFuture
+================================================
+
+.. currentmodule:: deeploy.targets.pulpopen.dma.l3_dma
+
+.. autoclass:: L3DmaFuture
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~L3DmaFuture.__init__
+      ~L3DmaFuture.alloc
+      ~L3DmaFuture.deinit
+      ~L3DmaFuture.init
+      ~L3DmaFuture.wait
+   
+   
+
+   
+   
+   

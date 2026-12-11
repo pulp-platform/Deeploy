@@ -1,0 +1,41 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.type\_checkers.type\_checkers.DequantChecker
+===========================================================
+
+.. currentmodule:: deeploy.stdlib.type_checkers.type_checkers
+
+.. autoclass:: DequantChecker
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~DequantChecker.__init__
+      ~DequantChecker.annotate_dict
+      ~DequantChecker.check_output_type
+      ~DequantChecker.signature
+      ~DequantChecker.type_check
+      ~DequantChecker.type_check_node_inputs
+      ~DequantChecker.type_infer_global_ctxt
+      ~DequantChecker.type_infer_output
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~DequantChecker.type_dict
+   
+   

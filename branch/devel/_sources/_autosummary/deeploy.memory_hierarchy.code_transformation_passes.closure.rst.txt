@@ -1,0 +1,35 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.memory\_hierarchy.code\_transformation\_passes.closure
+==============================================================
+
+.. automodule:: deeploy.memory_hierarchy.code_transformation_passes.closure
+
+   
+   
+   
+
+   
+   
+   
+
+   
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+      :toctree:
+      :template: custom-class-template.rst
+   
+      MemoryAwareClosureGeneration
+   
+   
+
+   
+   
+   
+
+
+

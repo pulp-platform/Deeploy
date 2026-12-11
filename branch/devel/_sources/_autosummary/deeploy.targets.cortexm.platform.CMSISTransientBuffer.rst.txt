@@ -1,0 +1,44 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.cortexm.platform.CMSISTransientBuffer
+=====================================================
+
+.. currentmodule:: deeploy.targets.cortexm.platform
+
+.. autoclass:: CMSISTransientBuffer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~CMSISTransientBuffer.__init__
+      ~CMSISTransientBuffer.alloc
+      ~CMSISTransientBuffer.dealloc
+      ~CMSISTransientBuffer.from_node
+      ~CMSISTransientBuffer.has_live_aliases
+      ~CMSISTransientBuffer.init
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~CMSISTransientBuffer.alloc_template
+      ~CMSISTransientBuffer.dealloc_template
+      ~CMSISTransientBuffer.init_template
+      ~CMSISTransientBuffer.size_in_bytes
+      ~CMSISTransientBuffer.name
+      ~CMSISTransientBuffer.shape
+   
+   

@@ -1,0 +1,39 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.parsers.conv\_transpose.Col2ImParser
+===================================================
+
+.. currentmodule:: deeploy.stdlib.parsers.conv_transpose
+
+.. autoclass:: Col2ImParser
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~Col2ImParser.__init__
+      ~Col2ImParser.parse
+      ~Col2ImParser.parse_inputs
+      ~Col2ImParser.parse_node
+      ~Col2ImParser.parse_node_ctxt
+      ~Col2ImParser.parse_outputs
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~Col2ImParser.op_repr
+   
+   

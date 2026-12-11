@@ -1,0 +1,42 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.pulpopen.platform
+=================================
+
+.. automodule:: deeploy.targets.pulpopen.platform
+
+   
+   
+   
+
+   
+   
+   
+
+   
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+      :toctree:
+      :template: custom-class-template.rst
+   
+      MemoryPULPPlatform
+      MemoryPULPPlatformWrapper
+      PULPClusterEngine
+      PULPConstantBuffer
+      PULPPlatform
+      PULPStructBuffer
+      PULPTransientBuffer
+      PULPVariableBuffer
+   
+   
+
+   
+   
+   
+
+
+

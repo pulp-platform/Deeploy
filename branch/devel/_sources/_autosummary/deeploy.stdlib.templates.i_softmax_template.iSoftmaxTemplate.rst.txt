@@ -1,0 +1,33 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.templates.i\_softmax\_template.iSoftmaxTemplate
+==============================================================
+
+.. currentmodule:: deeploy.stdlib.templates.i_softmax_template
+
+.. autoclass:: iSoftmaxTemplate
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~iSoftmaxTemplate.__init__
+      ~iSoftmaxTemplate.align_to_context
+      ~iSoftmaxTemplate.compute_transient_buffers_size
+      ~iSoftmaxTemplate.generate
+      ~iSoftmaxTemplate.hoist_transient_buffers
+      ~iSoftmaxTemplate.internal_size
+   
+   
+
+   
+   
+   

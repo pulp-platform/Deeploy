@@ -1,0 +1,34 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.xdna2.mlir.MLIRNodeTemplate
+===========================================
+
+.. currentmodule:: deeploy.targets.xdna2.mlir
+
+.. autoclass:: MLIRNodeTemplate
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~MLIRNodeTemplate.__init__
+      ~MLIRNodeTemplate.align_to_context
+      ~MLIRNodeTemplate.compute_transient_buffers_size
+      ~MLIRNodeTemplate.emit
+      ~MLIRNodeTemplate.generate
+      ~MLIRNodeTemplate.hoist_transient_buffers
+      ~MLIRNodeTemplate.internal_size
+   
+   
+
+   
+   
+   

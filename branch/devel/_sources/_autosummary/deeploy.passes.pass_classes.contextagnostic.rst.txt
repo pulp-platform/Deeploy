@@ -1,0 +1,6 @@
+deeploy.passes.pass\_classes.contextagnostic
+============================================
+
+.. currentmodule:: deeploy.passes.pass_classes
+
+.. autofunction:: contextagnostic

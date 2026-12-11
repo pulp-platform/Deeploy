@@ -1,0 +1,39 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.parsers.softmax.iSoftmaxParser
+=============================================
+
+.. currentmodule:: deeploy.stdlib.parsers.softmax
+
+.. autoclass:: iSoftmaxParser
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~iSoftmaxParser.__init__
+      ~iSoftmaxParser.parse
+      ~iSoftmaxParser.parse_inputs
+      ~iSoftmaxParser.parse_node
+      ~iSoftmaxParser.parse_node_ctxt
+      ~iSoftmaxParser.parse_outputs
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~iSoftmaxParser.op_repr
+   
+   

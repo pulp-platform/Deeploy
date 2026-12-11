@@ -1,0 +1,37 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.tile\_constraints.rqs\_i\_hardswish.RQSiHardswishTileConstraint
+==============================================================================
+
+.. currentmodule:: deeploy.stdlib.tile_constraints.rqs_i_hardswish
+
+.. autoclass:: RQSiHardswishTileConstraint
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~RQSiHardswishTileConstraint.__init__
+      ~RQSiHardswishTileConstraint.add_geometrical_constraint
+      ~RQSiHardswishTileConstraint.add_policy_constraint
+      ~RQSiHardswishTileConstraint.construct_symbolic_node_rep
+      ~RQSiHardswishTileConstraint.extract_base_addr
+      ~RQSiHardswishTileConstraint.get_base_addr
+      ~RQSiHardswishTileConstraint.input_level_index
+      ~RQSiHardswishTileConstraint.sanitize_tiling_schedule
+      ~RQSiHardswishTileConstraint.serialize_tiling_solution
+      ~RQSiHardswishTileConstraint.wrap_tiling_solution
+   
+   
+
+   
+   
+   

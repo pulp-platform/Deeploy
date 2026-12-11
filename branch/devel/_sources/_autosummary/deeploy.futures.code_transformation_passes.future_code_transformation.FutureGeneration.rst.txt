@@ -1,0 +1,38 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.futures.code\_transformation\_passes.future\_code\_transformation.FutureGeneration
+==========================================================================================
+
+.. currentmodule:: deeploy.futures.code_transformation_passes.future_code_transformation
+
+.. autoclass:: FutureGeneration
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~FutureGeneration.__init__
+      ~FutureGeneration.apply
+      ~FutureGeneration.dereference_vars
+      ~FutureGeneration.extract_dynamic_references
+      ~FutureGeneration.index_vars
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~FutureGeneration.parse_tree_dict
+   
+   

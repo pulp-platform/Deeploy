@@ -1,0 +1,57 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.xheep.deployer.XHeepDeployer
+============================================
+
+.. currentmodule:: deeploy.targets.xheep.deployer
+
+.. autoclass:: XHeepDeployer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~XHeepDeployer.__init__
+      ~XHeepDeployer.back_end
+      ~XHeepDeployer.bind
+      ~XHeepDeployer.code_transform
+      ~XHeepDeployer.export_deeploy_state
+      ~XHeepDeployer.front_end
+      ~XHeepDeployer.generate_buffer_allocation_code
+      ~XHeepDeployer.generate_buffer_de_allocation_code
+      ~XHeepDeployer.generate_buffer_initialization_code
+      ~XHeepDeployer.generate_engine_initialization_code
+      ~XHeepDeployer.generate_function
+      ~XHeepDeployer.generate_global_definition_code
+      ~XHeepDeployer.generate_include_string
+      ~XHeepDeployer.generate_inference_code
+      ~XHeepDeployer.generate_inference_initialization_code
+      ~XHeepDeployer.generate_io_buffer_initialization_code
+      ~XHeepDeployer.import_deeploy_state
+      ~XHeepDeployer.inputs
+      ~XHeepDeployer.lower
+      ~XHeepDeployer.mid_end
+      ~XHeepDeployer.number_of_ops
+      ~XHeepDeployer.outputs
+      ~XHeepDeployer.parse
+      ~XHeepDeployer.prepare
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~XHeepDeployer.worst_case_buffer_size
+   
+   

@@ -1,0 +1,33 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.tiling.async\_dma.BlockingDmaFromAsyncDmaAdapter
+========================================================
+
+.. currentmodule:: deeploy.tiling.async_dma
+
+.. autoclass:: BlockingDmaFromAsyncDmaAdapter
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~BlockingDmaFromAsyncDmaAdapter.__init__
+      ~BlockingDmaFromAsyncDmaAdapter.check_transfer
+      ~BlockingDmaFromAsyncDmaAdapter.get_future
+      ~BlockingDmaFromAsyncDmaAdapter.supported_transfer_ranks
+      ~BlockingDmaFromAsyncDmaAdapter.transfer
+      ~BlockingDmaFromAsyncDmaAdapter.transfer_op_repr
+   
+   
+
+   
+   
+   

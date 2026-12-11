@@ -1,0 +1,6 @@
+deeploy.tiling.schedule.pad\_stride
+===================================
+
+.. currentmodule:: deeploy.tiling.schedule
+
+.. autofunction:: pad_stride

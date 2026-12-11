@@ -1,0 +1,35 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.type\_checkers.sign\_prop\_type\_checker
+================================================
+
+.. automodule:: deeploy.type_checkers.sign_prop_type_checker
+
+   
+   
+   
+
+   
+   
+   
+
+   
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+      :toctree:
+      :template: custom-class-template.rst
+   
+      SignPropTypeChecker
+   
+   
+
+   
+   
+   
+
+
+

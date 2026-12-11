@@ -1,0 +1,41 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.type\_checkers.type\_checkers.PadChecker
+=======================================================
+
+.. currentmodule:: deeploy.stdlib.type_checkers.type_checkers
+
+.. autoclass:: PadChecker
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~PadChecker.__init__
+      ~PadChecker.annotate_dict
+      ~PadChecker.check_output_type
+      ~PadChecker.signature
+      ~PadChecker.type_check
+      ~PadChecker.type_check_node_inputs
+      ~PadChecker.type_infer_global_ctxt
+      ~PadChecker.type_infer_output
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~PadChecker.type_dict
+   
+   

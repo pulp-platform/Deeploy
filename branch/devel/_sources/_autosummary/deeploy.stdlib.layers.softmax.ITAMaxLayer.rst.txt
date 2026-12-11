@@ -1,0 +1,47 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.layers.softmax.ITAMaxLayer
+=========================================
+
+.. currentmodule:: deeploy.stdlib.layers.softmax
+
+.. autoclass:: ITAMaxLayer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~ITAMaxLayer.__init__
+      ~ITAMaxLayer.bind
+      ~ITAMaxLayer.broadcast
+      ~ITAMaxLayer.code_transform
+      ~ITAMaxLayer.compute_ops
+      ~ITAMaxLayer.compute_shapes
+      ~ITAMaxLayer.discard_current_mapper
+      ~ITAMaxLayer.generate
+      ~ITAMaxLayer.parse
+      ~ITAMaxLayer.reset_discarded_mappers
+      ~ITAMaxLayer.type_check
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~ITAMaxLayer.maps
+      ~ITAMaxLayer.mapper
+      ~ITAMaxLayer.discarded_mappers
+      ~ITAMaxLayer.node
+   
+   

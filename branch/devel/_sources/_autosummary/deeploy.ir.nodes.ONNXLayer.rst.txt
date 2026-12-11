@@ -1,0 +1,47 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.ir.nodes.ONNXLayer
+==========================
+
+.. currentmodule:: deeploy.ir.nodes
+
+.. autoclass:: ONNXLayer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~ONNXLayer.__init__
+      ~ONNXLayer.bind
+      ~ONNXLayer.broadcast
+      ~ONNXLayer.code_transform
+      ~ONNXLayer.compute_ops
+      ~ONNXLayer.compute_shapes
+      ~ONNXLayer.discard_current_mapper
+      ~ONNXLayer.generate
+      ~ONNXLayer.parse
+      ~ONNXLayer.reset_discarded_mappers
+      ~ONNXLayer.type_check
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~ONNXLayer.maps
+      ~ONNXLayer.mapper
+      ~ONNXLayer.discarded_mappers
+      ~ONNXLayer.node
+   
+   

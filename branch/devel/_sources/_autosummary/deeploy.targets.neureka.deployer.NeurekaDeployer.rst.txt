@@ -1,0 +1,58 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.neureka.deployer.NeurekaDeployer
+================================================
+
+.. currentmodule:: deeploy.targets.neureka.deployer
+
+.. autoclass:: NeurekaDeployer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~NeurekaDeployer.__init__
+      ~NeurekaDeployer.annotate_n_cores
+      ~NeurekaDeployer.back_end
+      ~NeurekaDeployer.bind
+      ~NeurekaDeployer.code_transform
+      ~NeurekaDeployer.export_deeploy_state
+      ~NeurekaDeployer.front_end
+      ~NeurekaDeployer.generate_buffer_allocation_code
+      ~NeurekaDeployer.generate_buffer_de_allocation_code
+      ~NeurekaDeployer.generate_buffer_initialization_code
+      ~NeurekaDeployer.generate_engine_initialization_code
+      ~NeurekaDeployer.generate_function
+      ~NeurekaDeployer.generate_global_definition_code
+      ~NeurekaDeployer.generate_include_string
+      ~NeurekaDeployer.generate_inference_code
+      ~NeurekaDeployer.generate_inference_initialization_code
+      ~NeurekaDeployer.generate_io_buffer_initialization_code
+      ~NeurekaDeployer.import_deeploy_state
+      ~NeurekaDeployer.inputs
+      ~NeurekaDeployer.lower
+      ~NeurekaDeployer.mid_end
+      ~NeurekaDeployer.number_of_ops
+      ~NeurekaDeployer.outputs
+      ~NeurekaDeployer.parse
+      ~NeurekaDeployer.prepare
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~NeurekaDeployer.worst_case_buffer_size
+   
+   

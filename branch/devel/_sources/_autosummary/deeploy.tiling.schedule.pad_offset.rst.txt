@@ -1,0 +1,6 @@
+deeploy.tiling.schedule.pad\_offset
+===================================
+
+.. currentmodule:: deeploy.tiling.schedule
+
+.. autofunction:: pad_offset

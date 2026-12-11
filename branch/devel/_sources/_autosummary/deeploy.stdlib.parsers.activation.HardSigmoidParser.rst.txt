@@ -1,0 +1,39 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.parsers.activation.HardSigmoidParser
+===================================================
+
+.. currentmodule:: deeploy.stdlib.parsers.activation
+
+.. autoclass:: HardSigmoidParser
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~HardSigmoidParser.__init__
+      ~HardSigmoidParser.parse
+      ~HardSigmoidParser.parse_inputs
+      ~HardSigmoidParser.parse_node
+      ~HardSigmoidParser.parse_node_ctxt
+      ~HardSigmoidParser.parse_outputs
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~HardSigmoidParser.op_repr
+   
+   

@@ -1,0 +1,47 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.layers.activation.RQSiGELULayer
+==============================================
+
+.. currentmodule:: deeploy.stdlib.layers.activation
+
+.. autoclass:: RQSiGELULayer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~RQSiGELULayer.__init__
+      ~RQSiGELULayer.bind
+      ~RQSiGELULayer.broadcast
+      ~RQSiGELULayer.code_transform
+      ~RQSiGELULayer.compute_ops
+      ~RQSiGELULayer.compute_shapes
+      ~RQSiGELULayer.discard_current_mapper
+      ~RQSiGELULayer.generate
+      ~RQSiGELULayer.parse
+      ~RQSiGELULayer.reset_discarded_mappers
+      ~RQSiGELULayer.type_check
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~RQSiGELULayer.maps
+      ~RQSiGELULayer.mapper
+      ~RQSiGELULayer.discarded_mappers
+      ~RQSiGELULayer.node
+   
+   

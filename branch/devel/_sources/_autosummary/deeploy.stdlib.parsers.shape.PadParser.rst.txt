@@ -1,0 +1,39 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.parsers.shape.PadParser
+======================================
+
+.. currentmodule:: deeploy.stdlib.parsers.shape
+
+.. autoclass:: PadParser
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~PadParser.__init__
+      ~PadParser.parse
+      ~PadParser.parse_inputs
+      ~PadParser.parse_node
+      ~PadParser.parse_node_ctxt
+      ~PadParser.parse_outputs
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~PadParser.op_repr
+   
+   

@@ -1,0 +1,57 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.softhier.deployer.SoftHierDeployer
+==================================================
+
+.. currentmodule:: deeploy.targets.softhier.deployer
+
+.. autoclass:: SoftHierDeployer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~SoftHierDeployer.__init__
+      ~SoftHierDeployer.back_end
+      ~SoftHierDeployer.bind
+      ~SoftHierDeployer.code_transform
+      ~SoftHierDeployer.export_deeploy_state
+      ~SoftHierDeployer.front_end
+      ~SoftHierDeployer.generate_buffer_allocation_code
+      ~SoftHierDeployer.generate_buffer_de_allocation_code
+      ~SoftHierDeployer.generate_buffer_initialization_code
+      ~SoftHierDeployer.generate_engine_initialization_code
+      ~SoftHierDeployer.generate_function
+      ~SoftHierDeployer.generate_global_definition_code
+      ~SoftHierDeployer.generate_include_string
+      ~SoftHierDeployer.generate_inference_code
+      ~SoftHierDeployer.generate_inference_initialization_code
+      ~SoftHierDeployer.generate_io_buffer_initialization_code
+      ~SoftHierDeployer.import_deeploy_state
+      ~SoftHierDeployer.inputs
+      ~SoftHierDeployer.lower
+      ~SoftHierDeployer.mid_end
+      ~SoftHierDeployer.number_of_ops
+      ~SoftHierDeployer.outputs
+      ~SoftHierDeployer.parse
+      ~SoftHierDeployer.prepare
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~SoftHierDeployer.worst_case_buffer_size
+   
+   

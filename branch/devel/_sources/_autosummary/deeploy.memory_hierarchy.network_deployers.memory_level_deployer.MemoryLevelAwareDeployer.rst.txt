@@ -1,0 +1,58 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.memory\_hierarchy.network\_deployers.memory\_level\_deployer.MemoryLevelAwareDeployer
+=============================================================================================
+
+.. currentmodule:: deeploy.memory_hierarchy.network_deployers.memory_level_deployer
+
+.. autoclass:: MemoryLevelAwareDeployer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~MemoryLevelAwareDeployer.__init__
+      ~MemoryLevelAwareDeployer.back_end
+      ~MemoryLevelAwareDeployer.bind
+      ~MemoryLevelAwareDeployer.code_transform
+      ~MemoryLevelAwareDeployer.export_deeploy_state
+      ~MemoryLevelAwareDeployer.front_end
+      ~MemoryLevelAwareDeployer.generate_buffer_allocation_code
+      ~MemoryLevelAwareDeployer.generate_buffer_de_allocation_code
+      ~MemoryLevelAwareDeployer.generate_buffer_initialization_code
+      ~MemoryLevelAwareDeployer.generate_engine_initialization_code
+      ~MemoryLevelAwareDeployer.generate_function
+      ~MemoryLevelAwareDeployer.generate_global_definition_code
+      ~MemoryLevelAwareDeployer.generate_include_string
+      ~MemoryLevelAwareDeployer.generate_inference_code
+      ~MemoryLevelAwareDeployer.generate_inference_initialization_code
+      ~MemoryLevelAwareDeployer.generate_io_buffer_initialization_code
+      ~MemoryLevelAwareDeployer.get_target_memory_level_mapping
+      ~MemoryLevelAwareDeployer.import_deeploy_state
+      ~MemoryLevelAwareDeployer.inputs
+      ~MemoryLevelAwareDeployer.lower
+      ~MemoryLevelAwareDeployer.mid_end
+      ~MemoryLevelAwareDeployer.number_of_ops
+      ~MemoryLevelAwareDeployer.outputs
+      ~MemoryLevelAwareDeployer.parse
+      ~MemoryLevelAwareDeployer.prepare
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~MemoryLevelAwareDeployer.worst_case_buffer_size
+   
+   

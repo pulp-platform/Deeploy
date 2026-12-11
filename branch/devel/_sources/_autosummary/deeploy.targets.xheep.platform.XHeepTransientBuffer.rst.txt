@@ -1,0 +1,44 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.xheep.platform.XHeepTransientBuffer
+===================================================
+
+.. currentmodule:: deeploy.targets.xheep.platform
+
+.. autoclass:: XHeepTransientBuffer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~XHeepTransientBuffer.__init__
+      ~XHeepTransientBuffer.alloc
+      ~XHeepTransientBuffer.dealloc
+      ~XHeepTransientBuffer.from_node
+      ~XHeepTransientBuffer.has_live_aliases
+      ~XHeepTransientBuffer.init
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~XHeepTransientBuffer.alloc_template
+      ~XHeepTransientBuffer.dealloc_template
+      ~XHeepTransientBuffer.init_template
+      ~XHeepTransientBuffer.size_in_bytes
+      ~XHeepTransientBuffer.name
+      ~XHeepTransientBuffer.shape
+   
+   

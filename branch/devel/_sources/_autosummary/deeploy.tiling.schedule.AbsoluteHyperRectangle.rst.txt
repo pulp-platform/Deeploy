@@ -1,0 +1,35 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.tiling.schedule.AbsoluteHyperRectangle
+==============================================
+
+.. currentmodule:: deeploy.tiling.schedule
+
+.. autoclass:: AbsoluteHyperRectangle
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~AbsoluteHyperRectangle.__init__
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~AbsoluteHyperRectangle.rectangle
+      ~AbsoluteHyperRectangle.absolute_offset
+   
+   

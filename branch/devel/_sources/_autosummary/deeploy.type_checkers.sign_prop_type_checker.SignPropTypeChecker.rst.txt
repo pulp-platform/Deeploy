@@ -1,0 +1,41 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.type\_checkers.sign\_prop\_type\_checker.SignPropTypeChecker
+====================================================================
+
+.. currentmodule:: deeploy.type_checkers.sign_prop_type_checker
+
+.. autoclass:: SignPropTypeChecker
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~SignPropTypeChecker.__init__
+      ~SignPropTypeChecker.annotate_dict
+      ~SignPropTypeChecker.check_output_type
+      ~SignPropTypeChecker.signature
+      ~SignPropTypeChecker.type_check
+      ~SignPropTypeChecker.type_check_node_inputs
+      ~SignPropTypeChecker.type_infer_global_ctxt
+      ~SignPropTypeChecker.type_infer_output
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~SignPropTypeChecker.type_dict
+   
+   

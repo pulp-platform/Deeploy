@@ -1,0 +1,44 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.xheep.platform.XHeepVariableBuffer
+==================================================
+
+.. currentmodule:: deeploy.targets.xheep.platform
+
+.. autoclass:: XHeepVariableBuffer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~XHeepVariableBuffer.__init__
+      ~XHeepVariableBuffer.alloc
+      ~XHeepVariableBuffer.dealloc
+      ~XHeepVariableBuffer.from_node
+      ~XHeepVariableBuffer.has_live_aliases
+      ~XHeepVariableBuffer.init
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~XHeepVariableBuffer.alloc_template
+      ~XHeepVariableBuffer.dealloc_template
+      ~XHeepVariableBuffer.init_template
+      ~XHeepVariableBuffer.size_in_bytes
+      ~XHeepVariableBuffer.name
+      ~XHeepVariableBuffer.shape
+   
+   

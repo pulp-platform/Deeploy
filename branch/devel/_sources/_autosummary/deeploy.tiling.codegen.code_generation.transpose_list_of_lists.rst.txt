@@ -1,0 +1,6 @@
+deeploy.tiling.codegen.code\_generation.transpose\_list\_of\_lists
+==================================================================
+
+.. currentmodule:: deeploy.tiling.codegen.code_generation
+
+.. autofunction:: transpose_list_of_lists

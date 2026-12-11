@@ -1,0 +1,45 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.pulpopen.platform.PULPConstantBuffer
+====================================================
+
+.. currentmodule:: deeploy.targets.pulpopen.platform
+
+.. autoclass:: PULPConstantBuffer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~PULPConstantBuffer.__init__
+      ~PULPConstantBuffer.alloc
+      ~PULPConstantBuffer.dealloc
+      ~PULPConstantBuffer.from_node
+      ~PULPConstantBuffer.has_live_aliases
+      ~PULPConstantBuffer.init
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~PULPConstantBuffer.alloc_template
+      ~PULPConstantBuffer.dealloc_template
+      ~PULPConstantBuffer.init_template
+      ~PULPConstantBuffer.size_in_bytes
+      ~PULPConstantBuffer.values
+      ~PULPConstantBuffer.name
+      ~PULPConstantBuffer.shape
+   
+   

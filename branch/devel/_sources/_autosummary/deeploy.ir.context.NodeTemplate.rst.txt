@@ -1,0 +1,33 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.ir.context.NodeTemplate
+===============================
+
+.. currentmodule:: deeploy.ir.context
+
+.. autoclass:: NodeTemplate
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~NodeTemplate.__init__
+      ~NodeTemplate.align_to_context
+      ~NodeTemplate.compute_transient_buffers_size
+      ~NodeTemplate.generate
+      ~NodeTemplate.hoist_transient_buffers
+      ~NodeTemplate.internal_size
+   
+   
+
+   
+   
+   

@@ -1,0 +1,43 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.tiling.tiler\_model.TilerModel
+======================================
+
+.. currentmodule:: deeploy.tiling.tiler_model
+
+.. autoclass:: TilerModel
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~TilerModel.__init__
+      ~TilerModel.add_constraint
+      ~TilerModel.add_min_tile_size_constraint
+      ~TilerModel.add_objective
+      ~TilerModel.add_tensor_dim_to_model
+      ~TilerModel.add_tensor_num_of_elt_to_model
+      ~TilerModel.add_tile_size_divisible_constraint
+      ~TilerModel.add_transient_buffer_size_to_model
+      ~TilerModel.add_variable
+      ~TilerModel.debug_constraints
+      ~TilerModel.exists_copy_idx
+      ~TilerModel.get_name_copy_idx
+      ~TilerModel.get_tensor_dim_var
+      ~TilerModel.get_tensor_number_of_elt_var
+      ~TilerModel.get_variable
+      ~TilerModel.try_solve_model
+   
+   
+
+   
+   
+   

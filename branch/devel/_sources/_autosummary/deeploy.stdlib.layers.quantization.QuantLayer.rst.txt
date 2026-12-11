@@ -1,0 +1,47 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.layers.quantization.QuantLayer
+=============================================
+
+.. currentmodule:: deeploy.stdlib.layers.quantization
+
+.. autoclass:: QuantLayer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~QuantLayer.__init__
+      ~QuantLayer.bind
+      ~QuantLayer.broadcast
+      ~QuantLayer.code_transform
+      ~QuantLayer.compute_ops
+      ~QuantLayer.compute_shapes
+      ~QuantLayer.discard_current_mapper
+      ~QuantLayer.generate
+      ~QuantLayer.parse
+      ~QuantLayer.reset_discarded_mappers
+      ~QuantLayer.type_check
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~QuantLayer.maps
+      ~QuantLayer.mapper
+      ~QuantLayer.discarded_mappers
+      ~QuantLayer.node
+   
+   

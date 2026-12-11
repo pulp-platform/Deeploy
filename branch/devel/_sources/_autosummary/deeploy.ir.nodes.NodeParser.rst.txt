@@ -1,0 +1,39 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.ir.nodes.NodeParser
+===========================
+
+.. currentmodule:: deeploy.ir.nodes
+
+.. autoclass:: NodeParser
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~NodeParser.__init__
+      ~NodeParser.parse
+      ~NodeParser.parse_inputs
+      ~NodeParser.parse_node
+      ~NodeParser.parse_node_ctxt
+      ~NodeParser.parse_outputs
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~NodeParser.op_repr
+   
+   

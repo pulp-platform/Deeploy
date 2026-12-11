@@ -1,0 +1,36 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.gap9.dma.l3\_dma
+================================
+
+.. automodule:: deeploy.targets.gap9.dma.l3_dma
+
+   
+   
+   
+
+   
+   
+   
+
+   
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+      :toctree:
+      :template: custom-class-template.rst
+   
+      GAP9L3Dma
+      GAP9L3DmaFuture
+   
+   
+
+   
+   
+   
+
+
+

@@ -1,0 +1,47 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.layers.normalization.RMSNormLayer
+================================================
+
+.. currentmodule:: deeploy.stdlib.layers.normalization
+
+.. autoclass:: RMSNormLayer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~RMSNormLayer.__init__
+      ~RMSNormLayer.bind
+      ~RMSNormLayer.broadcast
+      ~RMSNormLayer.code_transform
+      ~RMSNormLayer.compute_ops
+      ~RMSNormLayer.compute_shapes
+      ~RMSNormLayer.discard_current_mapper
+      ~RMSNormLayer.generate
+      ~RMSNormLayer.parse
+      ~RMSNormLayer.reset_discarded_mappers
+      ~RMSNormLayer.type_check
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~RMSNormLayer.maps
+      ~RMSNormLayer.mapper
+      ~RMSNormLayer.discarded_mappers
+      ~RMSNormLayer.node
+   
+   

@@ -1,0 +1,44 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.gap9.platform.GAP9StructBuffer
+==============================================
+
+.. currentmodule:: deeploy.targets.gap9.platform
+
+.. autoclass:: GAP9StructBuffer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~GAP9StructBuffer.__init__
+      ~GAP9StructBuffer.alloc
+      ~GAP9StructBuffer.dealloc
+      ~GAP9StructBuffer.from_node
+      ~GAP9StructBuffer.has_live_aliases
+      ~GAP9StructBuffer.init
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~GAP9StructBuffer.alloc_template
+      ~GAP9StructBuffer.dealloc_template
+      ~GAP9StructBuffer.init_template
+      ~GAP9StructBuffer.size_in_bytes
+      ~GAP9StructBuffer.name
+      ~GAP9StructBuffer.shape
+   
+   

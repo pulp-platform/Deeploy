@@ -1,0 +1,57 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.chimera.deployer.ChimeraDeployer
+================================================
+
+.. currentmodule:: deeploy.targets.chimera.deployer
+
+.. autoclass:: ChimeraDeployer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~ChimeraDeployer.__init__
+      ~ChimeraDeployer.back_end
+      ~ChimeraDeployer.bind
+      ~ChimeraDeployer.code_transform
+      ~ChimeraDeployer.export_deeploy_state
+      ~ChimeraDeployer.front_end
+      ~ChimeraDeployer.generate_buffer_allocation_code
+      ~ChimeraDeployer.generate_buffer_de_allocation_code
+      ~ChimeraDeployer.generate_buffer_initialization_code
+      ~ChimeraDeployer.generate_engine_initialization_code
+      ~ChimeraDeployer.generate_function
+      ~ChimeraDeployer.generate_global_definition_code
+      ~ChimeraDeployer.generate_include_string
+      ~ChimeraDeployer.generate_inference_code
+      ~ChimeraDeployer.generate_inference_initialization_code
+      ~ChimeraDeployer.generate_io_buffer_initialization_code
+      ~ChimeraDeployer.import_deeploy_state
+      ~ChimeraDeployer.inputs
+      ~ChimeraDeployer.lower
+      ~ChimeraDeployer.mid_end
+      ~ChimeraDeployer.number_of_ops
+      ~ChimeraDeployer.outputs
+      ~ChimeraDeployer.parse
+      ~ChimeraDeployer.prepare
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~ChimeraDeployer.worst_case_buffer_size
+   
+   

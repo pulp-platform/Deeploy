@@ -1,0 +1,41 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.type\_checkers.type\_checkers.RQGEMMChecker
+==========================================================
+
+.. currentmodule:: deeploy.stdlib.type_checkers.type_checkers
+
+.. autoclass:: RQGEMMChecker
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~RQGEMMChecker.__init__
+      ~RQGEMMChecker.annotate_dict
+      ~RQGEMMChecker.check_output_type
+      ~RQGEMMChecker.signature
+      ~RQGEMMChecker.type_check
+      ~RQGEMMChecker.type_check_node_inputs
+      ~RQGEMMChecker.type_infer_global_ctxt
+      ~RQGEMMChecker.type_infer_output
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~RQGEMMChecker.type_dict
+   
+   

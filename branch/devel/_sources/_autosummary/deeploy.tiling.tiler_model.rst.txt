@@ -1,0 +1,37 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.tiling.tiler\_model
+===========================
+
+.. automodule:: deeploy.tiling.tiler_model
+
+   
+   
+   
+
+   
+   
+   
+
+   
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+      :toctree:
+      :template: custom-class-template.rst
+   
+      AddConstraintStrategy
+      PerformanceHint
+      TilerModel
+   
+   
+
+   
+   
+   
+
+
+

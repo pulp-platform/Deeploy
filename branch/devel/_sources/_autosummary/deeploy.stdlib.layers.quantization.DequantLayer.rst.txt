@@ -1,0 +1,47 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.layers.quantization.DequantLayer
+===============================================
+
+.. currentmodule:: deeploy.stdlib.layers.quantization
+
+.. autoclass:: DequantLayer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~DequantLayer.__init__
+      ~DequantLayer.bind
+      ~DequantLayer.broadcast
+      ~DequantLayer.code_transform
+      ~DequantLayer.compute_ops
+      ~DequantLayer.compute_shapes
+      ~DequantLayer.discard_current_mapper
+      ~DequantLayer.generate
+      ~DequantLayer.parse
+      ~DequantLayer.reset_discarded_mappers
+      ~DequantLayer.type_check
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~DequantLayer.maps
+      ~DequantLayer.mapper
+      ~DequantLayer.discarded_mappers
+      ~DequantLayer.node
+   
+   

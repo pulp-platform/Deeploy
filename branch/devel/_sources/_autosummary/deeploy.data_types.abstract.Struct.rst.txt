@@ -1,0 +1,39 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.data\_types.abstract.Struct
+===================================
+
+.. currentmodule:: deeploy.data_types.abstract
+
+.. autoclass:: Struct
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~Struct.__init__
+      ~Struct.check_promotion
+      ~Struct.check_value
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~Struct.value
+      ~Struct.struct_type_dict
+      ~Struct.type_width
+      ~Struct.type_name
+   
+   

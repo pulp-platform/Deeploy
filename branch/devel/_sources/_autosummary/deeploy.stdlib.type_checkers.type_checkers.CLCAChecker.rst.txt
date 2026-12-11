@@ -1,0 +1,41 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.type\_checkers.type\_checkers.CLCAChecker
+========================================================
+
+.. currentmodule:: deeploy.stdlib.type_checkers.type_checkers
+
+.. autoclass:: CLCAChecker
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~CLCAChecker.__init__
+      ~CLCAChecker.annotate_dict
+      ~CLCAChecker.check_output_type
+      ~CLCAChecker.signature
+      ~CLCAChecker.type_check
+      ~CLCAChecker.type_check_node_inputs
+      ~CLCAChecker.type_infer_global_ctxt
+      ~CLCAChecker.type_infer_output
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~CLCAChecker.type_dict
+   
+   

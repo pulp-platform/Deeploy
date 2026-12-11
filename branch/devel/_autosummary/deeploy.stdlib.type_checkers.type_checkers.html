@@ -1,0 +1,315 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link href="../_static/DeeployIconGreen.svg" rel="icon" type="image/svg+xml">
+    <link href="../_static/DeeployIconGreen-32x32.png" sizes="32x32" rel="icon" type="image/png">
+    <link href="../_static/DeeployIconGreen-64x64.png" sizes="64x64" rel="icon" type="image/png">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>deeploy.stdlib.type_checkers.type_checkers &mdash; Deeploy 2024 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=6fefd858"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="deeploy.stdlib.type_checkers.type_checkers.AddChecker" href="deeploy.stdlib.type_checkers.type_checkers.AddChecker.html" />
+    <link rel="prev" title="deeploy.stdlib.type_checkers" href="deeploy.stdlib.type_checkers.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search"  style="background: white" >
+
+          
+          
+          <a href="../index.html">
+            
+              <img src="../_static/DeeployBannerGreen-640x-320.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../install.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tutorials/overview.html">Tutorials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../structure.html">Library Structure</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../apidocs.html">API Reference</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="deeploy.html">deeploy</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="deeploy.codegen.html">deeploy.codegen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="deeploy.data_types.html">deeploy.data_types</a></li>
+<li class="toctree-l3"><a class="reference internal" href="deeploy.engines.html">deeploy.engines</a></li>
+<li class="toctree-l3"><a class="reference internal" href="deeploy.futures.html">deeploy.futures</a></li>
+<li class="toctree-l3"><a class="reference internal" href="deeploy.ir.html">deeploy.ir</a></li>
+<li class="toctree-l3"><a class="reference internal" href="deeploy.logging.html">deeploy.logging</a></li>
+<li class="toctree-l3"><a class="reference internal" href="deeploy.memory_hierarchy.html">deeploy.memory_hierarchy</a></li>
+<li class="toctree-l3"><a class="reference internal" href="deeploy.network_deployers.html">deeploy.network_deployers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="deeploy.passes.html">deeploy.passes</a></li>
+<li class="toctree-l3 current"><a class="reference internal" href="deeploy.stdlib.html">deeploy.stdlib</a><ul class="current">
+<li class="toctree-l4"><a class="reference internal" href="deeploy.stdlib.bindings.html">deeploy.stdlib.bindings</a></li>
+<li class="toctree-l4"><a class="reference internal" href="deeploy.stdlib.buffers.html">deeploy.stdlib.buffers</a></li>
+<li class="toctree-l4"><a class="reference internal" href="deeploy.stdlib.layers.html">deeploy.stdlib.layers</a></li>
+<li class="toctree-l4"><a class="reference internal" href="deeploy.stdlib.parsers.html">deeploy.stdlib.parsers</a></li>
+<li class="toctree-l4"><a class="reference internal" href="deeploy.stdlib.passes.html">deeploy.stdlib.passes</a></li>
+<li class="toctree-l4"><a class="reference internal" href="deeploy.stdlib.templates.html">deeploy.stdlib.templates</a></li>
+<li class="toctree-l4"><a class="reference internal" href="deeploy.stdlib.tile_constraints.html">deeploy.stdlib.tile_constraints</a></li>
+<li class="toctree-l4 current"><a class="reference internal" href="deeploy.stdlib.type_checkers.html">deeploy.stdlib.type_checkers</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="deeploy.targets.html">deeploy.targets</a></li>
+<li class="toctree-l3"><a class="reference internal" href="deeploy.tiling.html">deeploy.tiling</a></li>
+<li class="toctree-l3"><a class="reference internal" href="deeploy.type_checkers.html">deeploy.type_checkers</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../releasing.html">Deeploy Release Guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu"  style="background: white" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Deeploy</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../apidocs.html">API Reference</a></li>
+          <li class="breadcrumb-item"><a href="deeploy.html">deeploy</a></li>
+          <li class="breadcrumb-item"><a href="deeploy.stdlib.html">deeploy.stdlib</a></li>
+          <li class="breadcrumb-item"><a href="deeploy.stdlib.type_checkers.html">deeploy.stdlib.type_checkers</a></li>
+      <li class="breadcrumb-item active">deeploy.stdlib.type_checkers.type_checkers</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/_autosummary/deeploy.stdlib.type_checkers.type_checkers.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="module-deeploy.stdlib.type_checkers.type_checkers">
+<span id="deeploy-stdlib-type-checkers-type-checkers"></span><h1>deeploy.stdlib.type_checkers.type_checkers<a class="headerlink" href="#module-deeploy.stdlib.type_checkers.type_checkers" title="Link to this heading"></a></h1>
+<p class="rubric">Classes</p>
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="deeploy.stdlib.type_checkers.type_checkers.AddChecker.html#deeploy.stdlib.type_checkers.type_checkers.AddChecker" title="deeploy.stdlib.type_checkers.type_checkers.AddChecker"><code class="xref py py-obj docutils literal notranslate"><span class="pre">AddChecker</span></code></a>(input_types, output_types)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="deeploy.stdlib.type_checkers.type_checkers.BatchNormChecker.html#deeploy.stdlib.type_checkers.type_checkers.BatchNormChecker" title="deeploy.stdlib.type_checkers.type_checkers.BatchNormChecker"><code class="xref py py-obj docutils literal notranslate"><span class="pre">BatchNormChecker</span></code></a>(input_types, output_types)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="deeploy.stdlib.type_checkers.type_checkers.CLCAChecker.html#deeploy.stdlib.type_checkers.type_checkers.CLCAChecker" title="deeploy.stdlib.type_checkers.type_checkers.CLCAChecker"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CLCAChecker</span></code></a>(input_types, output_types)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="deeploy.stdlib.type_checkers.type_checkers.ConcatChecker.html#deeploy.stdlib.type_checkers.type_checkers.ConcatChecker" title="deeploy.stdlib.type_checkers.type_checkers.ConcatChecker"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ConcatChecker</span></code></a>(input_types, output_types)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="deeploy.stdlib.type_checkers.type_checkers.ConvChecker.html#deeploy.stdlib.type_checkers.type_checkers.ConvChecker" title="deeploy.stdlib.type_checkers.type_checkers.ConvChecker"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ConvChecker</span></code></a>(input_types, output_types)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="deeploy.stdlib.type_checkers.type_checkers.DebugPrintChecker.html#deeploy.stdlib.type_checkers.type_checkers.DebugPrintChecker" title="deeploy.stdlib.type_checkers.type_checkers.DebugPrintChecker"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DebugPrintChecker</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="deeploy.stdlib.type_checkers.type_checkers.DequantChecker.html#deeploy.stdlib.type_checkers.type_checkers.DequantChecker" title="deeploy.stdlib.type_checkers.type_checkers.DequantChecker"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DequantChecker</span></code></a>(input_types, output_types)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="deeploy.stdlib.type_checkers.type_checkers.DivChecker.html#deeploy.stdlib.type_checkers.type_checkers.DivChecker" title="deeploy.stdlib.type_checkers.type_checkers.DivChecker"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DivChecker</span></code></a>(input_types, output_types)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="deeploy.stdlib.type_checkers.type_checkers.DummyChecker.html#deeploy.stdlib.type_checkers.type_checkers.DummyChecker" title="deeploy.stdlib.type_checkers.type_checkers.DummyChecker"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DummyChecker</span></code></a>(input_types, output_types)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="deeploy.stdlib.type_checkers.type_checkers.FloatConcatChecker.html#deeploy.stdlib.type_checkers.type_checkers.FloatConcatChecker" title="deeploy.stdlib.type_checkers.type_checkers.FloatConcatChecker"><code class="xref py py-obj docutils literal notranslate"><span class="pre">FloatConcatChecker</span></code></a>(input_types, output_types)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="deeploy.stdlib.type_checkers.type_checkers.GELUChecker.html#deeploy.stdlib.type_checkers.type_checkers.GELUChecker" title="deeploy.stdlib.type_checkers.type_checkers.GELUChecker"><code class="xref py py-obj docutils literal notranslate"><span class="pre">GELUChecker</span></code></a>(input_types, output_types)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="deeploy.stdlib.type_checkers.type_checkers.GEMMChecker.html#deeploy.stdlib.type_checkers.type_checkers.GEMMChecker" title="deeploy.stdlib.type_checkers.type_checkers.GEMMChecker"><code class="xref py py-obj docutils literal notranslate"><span class="pre">GEMMChecker</span></code></a>(input_types, output_types)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="deeploy.stdlib.type_checkers.type_checkers.GatherChecker.html#deeploy.stdlib.type_checkers.type_checkers.GatherChecker" title="deeploy.stdlib.type_checkers.type_checkers.GatherChecker"><code class="xref py py-obj docutils literal notranslate"><span class="pre">GatherChecker</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="deeploy.stdlib.type_checkers.type_checkers.HardswishChecker.html#deeploy.stdlib.type_checkers.type_checkers.HardswishChecker" title="deeploy.stdlib.type_checkers.type_checkers.HardswishChecker"><code class="xref py py-obj docutils literal notranslate"><span class="pre">HardswishChecker</span></code></a>(input_types, output_types)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="deeploy.stdlib.type_checkers.type_checkers.LayerNormChecker.html#deeploy.stdlib.type_checkers.type_checkers.LayerNormChecker" title="deeploy.stdlib.type_checkers.type_checkers.LayerNormChecker"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LayerNormChecker</span></code></a>(input_types, output_types)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="deeploy.stdlib.type_checkers.type_checkers.LinearAttentionChecker.html#deeploy.stdlib.type_checkers.type_checkers.LinearAttentionChecker" title="deeploy.stdlib.type_checkers.type_checkers.LinearAttentionChecker"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LinearAttentionChecker</span></code></a>(input_types, output_types)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="deeploy.stdlib.type_checkers.type_checkers.MHSAChecker.html#deeploy.stdlib.type_checkers.type_checkers.MHSAChecker" title="deeploy.stdlib.type_checkers.type_checkers.MHSAChecker"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MHSAChecker</span></code></a>(input_types, output_types)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="deeploy.stdlib.type_checkers.type_checkers.MatMulChecker.html#deeploy.stdlib.type_checkers.type_checkers.MatMulChecker" title="deeploy.stdlib.type_checkers.type_checkers.MatMulChecker"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MatMulChecker</span></code></a>(input_types, output_types)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="deeploy.stdlib.type_checkers.type_checkers.MaxPoolChecker.html#deeploy.stdlib.type_checkers.type_checkers.MaxPoolChecker" title="deeploy.stdlib.type_checkers.type_checkers.MaxPoolChecker"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MaxPoolChecker</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="deeploy.stdlib.type_checkers.type_checkers.MulChecker.html#deeploy.stdlib.type_checkers.type_checkers.MulChecker" title="deeploy.stdlib.type_checkers.type_checkers.MulChecker"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MulChecker</span></code></a>(input_types, output_types)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="deeploy.stdlib.type_checkers.type_checkers.PadChecker.html#deeploy.stdlib.type_checkers.type_checkers.PadChecker" title="deeploy.stdlib.type_checkers.type_checkers.PadChecker"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PadChecker</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="deeploy.stdlib.type_checkers.type_checkers.PassThroughTypeChecker.html#deeploy.stdlib.type_checkers.type_checkers.PassThroughTypeChecker" title="deeploy.stdlib.type_checkers.type_checkers.PassThroughTypeChecker"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PassThroughTypeChecker</span></code></a>(input_types, output_types)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="deeploy.stdlib.type_checkers.type_checkers.QuantChecker.html#deeploy.stdlib.type_checkers.type_checkers.QuantChecker" title="deeploy.stdlib.type_checkers.type_checkers.QuantChecker"><code class="xref py py-obj docutils literal notranslate"><span class="pre">QuantChecker</span></code></a>(input_types, output_types)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="deeploy.stdlib.type_checkers.type_checkers.RMSNormChecker.html#deeploy.stdlib.type_checkers.type_checkers.RMSNormChecker" title="deeploy.stdlib.type_checkers.type_checkers.RMSNormChecker"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RMSNormChecker</span></code></a>(input_types, output_types)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="deeploy.stdlib.type_checkers.type_checkers.RQAddChecker.html#deeploy.stdlib.type_checkers.type_checkers.RQAddChecker" title="deeploy.stdlib.type_checkers.type_checkers.RQAddChecker"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RQAddChecker</span></code></a>(input_types, output_types)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="deeploy.stdlib.type_checkers.type_checkers.RQGEMMChecker.html#deeploy.stdlib.type_checkers.type_checkers.RQGEMMChecker" title="deeploy.stdlib.type_checkers.type_checkers.RQGEMMChecker"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RQGEMMChecker</span></code></a>(input_types, output_types)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="deeploy.stdlib.type_checkers.type_checkers.RQHardswishChecker.html#deeploy.stdlib.type_checkers.type_checkers.RQHardswishChecker" title="deeploy.stdlib.type_checkers.type_checkers.RQHardswishChecker"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RQHardswishChecker</span></code></a>(input_types, output_types)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="deeploy.stdlib.type_checkers.type_checkers.RQIntegerDivChecker.html#deeploy.stdlib.type_checkers.type_checkers.RQIntegerDivChecker" title="deeploy.stdlib.type_checkers.type_checkers.RQIntegerDivChecker"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RQIntegerDivChecker</span></code></a>(input_types, output_types)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="deeploy.stdlib.type_checkers.type_checkers.RQMatMulChecker.html#deeploy.stdlib.type_checkers.type_checkers.RQMatMulChecker" title="deeploy.stdlib.type_checkers.type_checkers.RQMatMulChecker"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RQMatMulChecker</span></code></a>(input_types, output_types)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="deeploy.stdlib.type_checkers.type_checkers.ReduceLogSumExpChecker.html#deeploy.stdlib.type_checkers.type_checkers.ReduceLogSumExpChecker" title="deeploy.stdlib.type_checkers.type_checkers.ReduceLogSumExpChecker"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ReduceLogSumExpChecker</span></code></a>(input_types, output_types)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="deeploy.stdlib.type_checkers.type_checkers.ReduceMeanChecker.html#deeploy.stdlib.type_checkers.type_checkers.ReduceMeanChecker" title="deeploy.stdlib.type_checkers.type_checkers.ReduceMeanChecker"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ReduceMeanChecker</span></code></a>(input_types, output_types)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="deeploy.stdlib.type_checkers.type_checkers.ReduceSumChecker.html#deeploy.stdlib.type_checkers.type_checkers.ReduceSumChecker" title="deeploy.stdlib.type_checkers.type_checkers.ReduceSumChecker"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ReduceSumChecker</span></code></a>(input_types, output_types)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="deeploy.stdlib.type_checkers.type_checkers.ReluChecker.html#deeploy.stdlib.type_checkers.type_checkers.ReluChecker" title="deeploy.stdlib.type_checkers.type_checkers.ReluChecker"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ReluChecker</span></code></a>(input_types, output_types)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="deeploy.stdlib.type_checkers.type_checkers.RequantShiftChecker.html#deeploy.stdlib.type_checkers.type_checkers.RequantShiftChecker" title="deeploy.stdlib.type_checkers.type_checkers.RequantShiftChecker"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RequantShiftChecker</span></code></a>(input_types, output_types)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="deeploy.stdlib.type_checkers.type_checkers.ReshapeChecker.html#deeploy.stdlib.type_checkers.type_checkers.ReshapeChecker" title="deeploy.stdlib.type_checkers.type_checkers.ReshapeChecker"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ReshapeChecker</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="deeploy.stdlib.type_checkers.type_checkers.SGDChecker.html#deeploy.stdlib.type_checkers.type_checkers.SGDChecker" title="deeploy.stdlib.type_checkers.type_checkers.SGDChecker"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SGDChecker</span></code></a>(input_types, output_types)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="deeploy.stdlib.type_checkers.type_checkers.SigmoidChecker.html#deeploy.stdlib.type_checkers.type_checkers.SigmoidChecker" title="deeploy.stdlib.type_checkers.type_checkers.SigmoidChecker"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SigmoidChecker</span></code></a>(input_types, output_types)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="deeploy.stdlib.type_checkers.type_checkers.SignedOutputTypeChecker.html#deeploy.stdlib.type_checkers.type_checkers.SignedOutputTypeChecker" title="deeploy.stdlib.type_checkers.type_checkers.SignedOutputTypeChecker"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SignedOutputTypeChecker</span></code></a>(input_types, ...)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="deeploy.stdlib.type_checkers.type_checkers.SliceChecker.html#deeploy.stdlib.type_checkers.type_checkers.SliceChecker" title="deeploy.stdlib.type_checkers.type_checkers.SliceChecker"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SliceChecker</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="deeploy.stdlib.type_checkers.type_checkers.SoftmaxChecker.html#deeploy.stdlib.type_checkers.type_checkers.SoftmaxChecker" title="deeploy.stdlib.type_checkers.type_checkers.SoftmaxChecker"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SoftmaxChecker</span></code></a>(input_types, output_types)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="deeploy.stdlib.type_checkers.type_checkers.SoftmaxCrossEntropyLossChecker.html#deeploy.stdlib.type_checkers.type_checkers.SoftmaxCrossEntropyLossChecker" title="deeploy.stdlib.type_checkers.type_checkers.SoftmaxCrossEntropyLossChecker"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SoftmaxCrossEntropyLossChecker</span></code></a>(input_types, ...)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="deeploy.stdlib.type_checkers.type_checkers.SplitChecker.html#deeploy.stdlib.type_checkers.type_checkers.SplitChecker" title="deeploy.stdlib.type_checkers.type_checkers.SplitChecker"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SplitChecker</span></code></a>(input_types, output_types)</p></td>
+<td><p>Type checker for operators with a variadic number of outputs which all share the type of the first input, e.g. Split.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="deeploy.stdlib.type_checkers.type_checkers.TransposeChecker.html#deeploy.stdlib.type_checkers.type_checkers.TransposeChecker" title="deeploy.stdlib.type_checkers.type_checkers.TransposeChecker"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TransposeChecker</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="deeploy.stdlib.type_checkers.type_checkers.iNoNormChecker.html#deeploy.stdlib.type_checkers.type_checkers.iNoNormChecker" title="deeploy.stdlib.type_checkers.type_checkers.iNoNormChecker"><code class="xref py py-obj docutils literal notranslate"><span class="pre">iNoNormChecker</span></code></a>(input_types, output_types)</p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="deeploy.stdlib.type_checkers.html" class="btn btn-neutral float-left" title="deeploy.stdlib.type_checkers" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="deeploy.stdlib.type_checkers.type_checkers.AddChecker.html" class="btn btn-neutral float-right" title="deeploy.stdlib.type_checkers.type_checkers.AddChecker" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2024, Moritz Scherer, Philip Wiese, Luka Macan, Victor Jung.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <!--
+SPDX-FileCopyrightText: 2025 ETH Zurich and University of Bologna
+
+SPDX-License-Identifier: Apache-2.0
+-->
+
+<div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    Version: devel
+    <span class="fa fa-caret-down"></span>
+  </span>
+  <div class="rst-other-versions">
+    
+    
+    <dl>
+      <dt>Versions</dt>
+      
+      <dd><a href="https://pulp-platform.github.io/Deeploy/index.html">main</a></dd>
+      
+      <dd><a href="https://pulp-platform.github.io/Deeploy/branch/devel/index.html">devel</a></dd>
+      
+      <dd><a href="https://pulp-platform.github.io/Deeploy/tag/v0.2.0/index.html">v0.2.0</a></dd>
+      
+      <dd><a href="https://pulp-platform.github.io/Deeploy/tag/v0.2.1/index.html">v0.2.1</a></dd>
+      
+    </dl>
+    
+    <br>
+    </dl>
+  </div>
+</div><script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

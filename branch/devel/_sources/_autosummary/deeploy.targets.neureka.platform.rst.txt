@@ -1,0 +1,38 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.neureka.platform
+================================
+
+.. automodule:: deeploy.targets.neureka.platform
+
+   
+   
+   
+
+   
+   
+   
+
+   
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+      :toctree:
+      :template: custom-class-template.rst
+   
+      MemoryNeurekaPlatform
+      MemoryNeurekaPlatformWrapper
+      NeurekaConstantBuffer
+      NeurekaPlatform
+   
+   
+
+   
+   
+   
+
+
+

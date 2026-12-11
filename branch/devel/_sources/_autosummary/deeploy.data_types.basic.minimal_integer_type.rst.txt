@@ -1,0 +1,6 @@
+deeploy.data\_types.basic.minimal\_integer\_type
+================================================
+
+.. currentmodule:: deeploy.data_types.basic
+
+.. autofunction:: minimal_integer_type

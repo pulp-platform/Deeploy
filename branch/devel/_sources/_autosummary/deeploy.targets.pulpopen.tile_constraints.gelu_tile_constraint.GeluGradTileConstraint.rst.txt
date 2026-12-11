@@ -1,0 +1,45 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.pulpopen.tile\_constraints.gelu\_tile\_constraint.GeluGradTileConstraint
+========================================================================================
+
+.. currentmodule:: deeploy.targets.pulpopen.tile_constraints.gelu_tile_constraint
+
+.. autoclass:: GeluGradTileConstraint
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~GeluGradTileConstraint.__init__
+      ~GeluGradTileConstraint.add_geometrical_constraint
+      ~GeluGradTileConstraint.add_policy_constraint
+      ~GeluGradTileConstraint.construct_symbolic_node_rep
+      ~GeluGradTileConstraint.extract_base_addr
+      ~GeluGradTileConstraint.get_base_addr
+      ~GeluGradTileConstraint.input_level_index
+      ~GeluGradTileConstraint.sanitize_tiling_schedule
+      ~GeluGradTileConstraint.serialize_tiling_solution
+      ~GeluGradTileConstraint.wrap_tiling_solution
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~GeluGradTileConstraint.data_in1_name
+      ~GeluGradTileConstraint.data_in2_name
+      ~GeluGradTileConstraint.data_out_name
+   
+   

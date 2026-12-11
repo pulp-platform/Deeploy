@@ -1,0 +1,41 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.type\_checkers.type\_checkers.ReduceLogSumExpChecker
+===================================================================
+
+.. currentmodule:: deeploy.stdlib.type_checkers.type_checkers
+
+.. autoclass:: ReduceLogSumExpChecker
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~ReduceLogSumExpChecker.__init__
+      ~ReduceLogSumExpChecker.annotate_dict
+      ~ReduceLogSumExpChecker.check_output_type
+      ~ReduceLogSumExpChecker.signature
+      ~ReduceLogSumExpChecker.type_check
+      ~ReduceLogSumExpChecker.type_check_node_inputs
+      ~ReduceLogSumExpChecker.type_infer_global_ctxt
+      ~ReduceLogSumExpChecker.type_infer_output
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~ReduceLogSumExpChecker.type_dict
+   
+   

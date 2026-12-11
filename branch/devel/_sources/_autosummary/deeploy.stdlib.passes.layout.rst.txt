@@ -1,0 +1,45 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.passes.layout
+============================
+
+.. automodule:: deeploy.stdlib.passes.layout
+
+   
+   
+   
+
+   
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+      :toctree:
+   
+      append_transpose
+      create_reshape
+      invert_permutation
+      is_depthwise
+      nchw_to_nhwc_dw_fun
+      nchw_to_nhwc_fun
+      permute
+      prepend_transpose
+      single_node_pattern
+      swap_last_two_dims_permutation
+      transform_layout_const
+      transform_layout_permutation
+   
+   
+
+   
+   
+   
+
+   
+   
+   
+
+
+

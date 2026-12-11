@@ -1,0 +1,41 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.type\_checkers.type\_checkers.SoftmaxChecker
+===========================================================
+
+.. currentmodule:: deeploy.stdlib.type_checkers.type_checkers
+
+.. autoclass:: SoftmaxChecker
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~SoftmaxChecker.__init__
+      ~SoftmaxChecker.annotate_dict
+      ~SoftmaxChecker.check_output_type
+      ~SoftmaxChecker.signature
+      ~SoftmaxChecker.type_check
+      ~SoftmaxChecker.type_check_node_inputs
+      ~SoftmaxChecker.type_infer_global_ctxt
+      ~SoftmaxChecker.type_infer_output
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~SoftmaxChecker.type_dict
+   
+   

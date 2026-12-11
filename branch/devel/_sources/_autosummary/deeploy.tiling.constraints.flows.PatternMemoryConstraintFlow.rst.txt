@@ -1,0 +1,33 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.tiling.constraints.flows.PatternMemoryConstraintFlow
+============================================================
+
+.. currentmodule:: deeploy.tiling.constraints.flows
+
+.. autoclass:: PatternMemoryConstraintFlow
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~PatternMemoryConstraintFlow.__init__
+      ~PatternMemoryConstraintFlow.compute_gen_set
+      ~PatternMemoryConstraintFlow.compute_kill_set
+      ~PatternMemoryConstraintFlow.flow
+      ~PatternMemoryConstraintFlow.flow_step
+      ~PatternMemoryConstraintFlow.pre_compute_step
+   
+   
+
+   
+   
+   

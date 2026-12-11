@@ -1,0 +1,33 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.templates.i\_rms\_norm\_template.iRMSNormTemplate
+================================================================
+
+.. currentmodule:: deeploy.stdlib.templates.i_rms_norm_template
+
+.. autoclass:: iRMSNormTemplate
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~iRMSNormTemplate.__init__
+      ~iRMSNormTemplate.align_to_context
+      ~iRMSNormTemplate.compute_transient_buffers_size
+      ~iRMSNormTemplate.generate
+      ~iRMSNormTemplate.hoist_transient_buffers
+      ~iRMSNormTemplate.internal_size
+   
+   
+
+   
+   
+   

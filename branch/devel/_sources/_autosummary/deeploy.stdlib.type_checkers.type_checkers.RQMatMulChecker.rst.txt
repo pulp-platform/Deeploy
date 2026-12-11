@@ -1,0 +1,41 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.type\_checkers.type\_checkers.RQMatMulChecker
+============================================================
+
+.. currentmodule:: deeploy.stdlib.type_checkers.type_checkers
+
+.. autoclass:: RQMatMulChecker
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~RQMatMulChecker.__init__
+      ~RQMatMulChecker.annotate_dict
+      ~RQMatMulChecker.check_output_type
+      ~RQMatMulChecker.signature
+      ~RQMatMulChecker.type_check
+      ~RQMatMulChecker.type_check_node_inputs
+      ~RQMatMulChecker.type_infer_global_ctxt
+      ~RQMatMulChecker.type_infer_output
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~RQMatMulChecker.type_dict
+   
+   

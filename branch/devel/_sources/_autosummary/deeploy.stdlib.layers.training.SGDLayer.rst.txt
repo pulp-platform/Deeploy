@@ -1,0 +1,47 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.layers.training.SGDLayer
+=======================================
+
+.. currentmodule:: deeploy.stdlib.layers.training
+
+.. autoclass:: SGDLayer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~SGDLayer.__init__
+      ~SGDLayer.bind
+      ~SGDLayer.broadcast
+      ~SGDLayer.code_transform
+      ~SGDLayer.compute_ops
+      ~SGDLayer.compute_shapes
+      ~SGDLayer.discard_current_mapper
+      ~SGDLayer.generate
+      ~SGDLayer.parse
+      ~SGDLayer.reset_discarded_mappers
+      ~SGDLayer.type_check
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~SGDLayer.maps
+      ~SGDLayer.mapper
+      ~SGDLayer.discarded_mappers
+      ~SGDLayer.node
+   
+   

@@ -1,0 +1,6 @@
+deeploy.targets.neureka.templates.conv\_template.io\_strides\_from\_dimensions
+==============================================================================
+
+.. currentmodule:: deeploy.targets.neureka.templates.conv_template
+
+.. autofunction:: io_strides_from_dimensions

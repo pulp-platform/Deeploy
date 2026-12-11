@@ -1,0 +1,44 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.cortexm.platform.CMSISVariableBuffer
+====================================================
+
+.. currentmodule:: deeploy.targets.cortexm.platform
+
+.. autoclass:: CMSISVariableBuffer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~CMSISVariableBuffer.__init__
+      ~CMSISVariableBuffer.alloc
+      ~CMSISVariableBuffer.dealloc
+      ~CMSISVariableBuffer.from_node
+      ~CMSISVariableBuffer.has_live_aliases
+      ~CMSISVariableBuffer.init
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~CMSISVariableBuffer.alloc_template
+      ~CMSISVariableBuffer.dealloc_template
+      ~CMSISVariableBuffer.init_template
+      ~CMSISVariableBuffer.size_in_bytes
+      ~CMSISVariableBuffer.name
+      ~CMSISVariableBuffer.shape
+   
+   

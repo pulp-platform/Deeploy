@@ -1,0 +1,33 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.snitch.templates.gemm\_template.SnitchGemmTemplate
+==================================================================
+
+.. currentmodule:: deeploy.targets.snitch.templates.gemm_template
+
+.. autoclass:: SnitchGemmTemplate
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~SnitchGemmTemplate.__init__
+      ~SnitchGemmTemplate.align_to_context
+      ~SnitchGemmTemplate.compute_transient_buffers_size
+      ~SnitchGemmTemplate.generate
+      ~SnitchGemmTemplate.hoist_transient_buffers
+      ~SnitchGemmTemplate.internal_size
+   
+   
+
+   
+   
+   

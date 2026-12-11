@@ -1,0 +1,39 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.snitch.data\_types.SnitchDMACopy
+================================================
+
+.. currentmodule:: deeploy.targets.snitch.data_types
+
+.. autoclass:: SnitchDMACopy
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~SnitchDMACopy.__init__
+      ~SnitchDMACopy.check_promotion
+      ~SnitchDMACopy.check_value
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~SnitchDMACopy.value
+      ~SnitchDMACopy.struct_type_dict
+      ~SnitchDMACopy.type_name
+      ~SnitchDMACopy.type_width
+   
+   

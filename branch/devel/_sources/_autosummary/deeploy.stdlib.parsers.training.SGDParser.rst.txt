@@ -1,0 +1,39 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.parsers.training.SGDParser
+=========================================
+
+.. currentmodule:: deeploy.stdlib.parsers.training
+
+.. autoclass:: SGDParser
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~SGDParser.__init__
+      ~SGDParser.parse
+      ~SGDParser.parse_inputs
+      ~SGDParser.parse_node
+      ~SGDParser.parse_node_ctxt
+      ~SGDParser.parse_outputs
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~SGDParser.op_repr
+   
+   

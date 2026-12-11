@@ -1,0 +1,41 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.type\_checkers.type\_checkers.RequantShiftChecker
+================================================================
+
+.. currentmodule:: deeploy.stdlib.type_checkers.type_checkers
+
+.. autoclass:: RequantShiftChecker
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~RequantShiftChecker.__init__
+      ~RequantShiftChecker.annotate_dict
+      ~RequantShiftChecker.check_output_type
+      ~RequantShiftChecker.signature
+      ~RequantShiftChecker.type_check
+      ~RequantShiftChecker.type_check_node_inputs
+      ~RequantShiftChecker.type_infer_global_ctxt
+      ~RequantShiftChecker.type_infer_output
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~RequantShiftChecker.type_dict
+   
+   

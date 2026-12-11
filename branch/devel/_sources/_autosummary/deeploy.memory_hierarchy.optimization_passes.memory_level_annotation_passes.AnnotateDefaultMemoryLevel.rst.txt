@@ -1,0 +1,33 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.memory\_hierarchy.optimization\_passes.memory\_level\_annotation\_passes.AnnotateDefaultMemoryLevel
+===========================================================================================================
+
+.. currentmodule:: deeploy.memory_hierarchy.optimization_passes.memory_level_annotation_passes
+
+.. autoclass:: AnnotateDefaultMemoryLevel
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~AnnotateDefaultMemoryLevel.__init__
+      ~AnnotateDefaultMemoryLevel.apply
+      ~AnnotateDefaultMemoryLevel.named_subpasses
+      ~AnnotateDefaultMemoryLevel.register_subpass
+      ~AnnotateDefaultMemoryLevel.remove_subpass
+      ~AnnotateDefaultMemoryLevel.setup_passes
+   
+   
+
+   
+   
+   

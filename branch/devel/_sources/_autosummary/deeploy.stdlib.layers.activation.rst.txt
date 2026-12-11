@@ -1,0 +1,48 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.layers.activation
+================================
+
+.. automodule:: deeploy.stdlib.layers.activation
+
+   
+   
+   
+
+   
+   
+   
+
+   
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+      :toctree:
+      :template: custom-class-template.rst
+   
+      EluLayer
+      GELUGradLayer
+      GELULayer
+      HardSigmoidLayer
+      HardSwishLayer
+      LeakyReluLayer
+      RQSiGELULayer
+      RQSiHardswishLayer
+      ReluLayer
+      SeluLayer
+      SigmoidLayer
+      SwishLayer
+      TanhLayer
+      iHardswishLayer
+   
+   
+
+   
+   
+   
+
+
+

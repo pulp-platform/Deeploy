@@ -1,0 +1,41 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.type\_checkers.type\_checkers.FloatConcatChecker
+===============================================================
+
+.. currentmodule:: deeploy.stdlib.type_checkers.type_checkers
+
+.. autoclass:: FloatConcatChecker
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~FloatConcatChecker.__init__
+      ~FloatConcatChecker.annotate_dict
+      ~FloatConcatChecker.check_output_type
+      ~FloatConcatChecker.signature
+      ~FloatConcatChecker.type_check
+      ~FloatConcatChecker.type_check_node_inputs
+      ~FloatConcatChecker.type_infer_global_ctxt
+      ~FloatConcatChecker.type_infer_output
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~FloatConcatChecker.type_dict
+   
+   

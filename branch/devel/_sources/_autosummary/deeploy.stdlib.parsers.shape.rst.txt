@@ -1,0 +1,47 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.parsers.shape
+============================
+
+.. automodule:: deeploy.stdlib.parsers.shape
+
+   
+   
+   
+
+   
+   
+   
+
+   
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+      :toctree:
+      :template: custom-class-template.rst
+   
+      ConcatParser
+      FlattenParser
+      GatherParser
+      Pad1DParser
+      Pad2DParser
+      PadParser
+      ReshapeParser
+      ResizeParser
+      ScatterParser
+      SliceParser
+      SplitParser
+      TransposeParser
+      UnsqueezeParser
+   
+   
+
+   
+   
+   
+
+
+

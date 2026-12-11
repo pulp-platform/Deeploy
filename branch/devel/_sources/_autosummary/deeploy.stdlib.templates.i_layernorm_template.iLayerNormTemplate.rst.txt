@@ -1,0 +1,33 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.templates.i\_layernorm\_template.iLayerNormTemplate
+==================================================================
+
+.. currentmodule:: deeploy.stdlib.templates.i_layernorm_template
+
+.. autoclass:: iLayerNormTemplate
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~iLayerNormTemplate.__init__
+      ~iLayerNormTemplate.align_to_context
+      ~iLayerNormTemplate.compute_transient_buffers_size
+      ~iLayerNormTemplate.generate
+      ~iLayerNormTemplate.hoist_transient_buffers
+      ~iLayerNormTemplate.internal_size
+   
+   
+
+   
+   
+   

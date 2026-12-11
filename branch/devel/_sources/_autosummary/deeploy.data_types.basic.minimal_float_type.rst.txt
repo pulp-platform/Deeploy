@@ -1,0 +1,6 @@
+deeploy.data\_types.basic.minimal\_float\_type
+==============================================
+
+.. currentmodule:: deeploy.data_types.basic
+
+.. autofunction:: minimal_float_type

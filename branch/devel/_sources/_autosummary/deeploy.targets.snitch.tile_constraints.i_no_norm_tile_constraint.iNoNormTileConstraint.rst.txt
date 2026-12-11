@@ -1,0 +1,37 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.snitch.tile\_constraints.i\_no\_norm\_tile\_constraint.iNoNormTileConstraint
+============================================================================================
+
+.. currentmodule:: deeploy.targets.snitch.tile_constraints.i_no_norm_tile_constraint
+
+.. autoclass:: iNoNormTileConstraint
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~iNoNormTileConstraint.__init__
+      ~iNoNormTileConstraint.add_geometrical_constraint
+      ~iNoNormTileConstraint.add_policy_constraint
+      ~iNoNormTileConstraint.construct_symbolic_node_rep
+      ~iNoNormTileConstraint.extract_base_addr
+      ~iNoNormTileConstraint.get_base_addr
+      ~iNoNormTileConstraint.input_level_index
+      ~iNoNormTileConstraint.sanitize_tiling_schedule
+      ~iNoNormTileConstraint.serialize_tiling_solution
+      ~iNoNormTileConstraint.wrap_tiling_solution
+   
+   
+
+   
+   
+   

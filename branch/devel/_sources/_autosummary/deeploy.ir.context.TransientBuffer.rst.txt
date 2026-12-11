@@ -1,0 +1,44 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.ir.context.TransientBuffer
+==================================
+
+.. currentmodule:: deeploy.ir.context
+
+.. autoclass:: TransientBuffer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~TransientBuffer.__init__
+      ~TransientBuffer.alloc
+      ~TransientBuffer.dealloc
+      ~TransientBuffer.from_node
+      ~TransientBuffer.has_live_aliases
+      ~TransientBuffer.init
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~TransientBuffer.size_in_bytes
+      ~TransientBuffer.init_template
+      ~TransientBuffer.alloc_template
+      ~TransientBuffer.dealloc_template
+      ~TransientBuffer.name
+      ~TransientBuffer.shape
+   
+   

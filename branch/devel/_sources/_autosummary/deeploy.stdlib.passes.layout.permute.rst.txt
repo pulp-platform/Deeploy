@@ -1,0 +1,6 @@
+deeploy.stdlib.passes.layout.permute
+====================================
+
+.. currentmodule:: deeploy.stdlib.passes.layout
+
+.. autofunction:: permute

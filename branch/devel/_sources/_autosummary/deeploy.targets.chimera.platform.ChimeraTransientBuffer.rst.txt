@@ -1,0 +1,44 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.chimera.platform.ChimeraTransientBuffer
+=======================================================
+
+.. currentmodule:: deeploy.targets.chimera.platform
+
+.. autoclass:: ChimeraTransientBuffer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~ChimeraTransientBuffer.__init__
+      ~ChimeraTransientBuffer.alloc
+      ~ChimeraTransientBuffer.dealloc
+      ~ChimeraTransientBuffer.from_node
+      ~ChimeraTransientBuffer.has_live_aliases
+      ~ChimeraTransientBuffer.init
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~ChimeraTransientBuffer.alloc_template
+      ~ChimeraTransientBuffer.dealloc_template
+      ~ChimeraTransientBuffer.init_template
+      ~ChimeraTransientBuffer.size_in_bytes
+      ~ChimeraTransientBuffer.name
+      ~ChimeraTransientBuffer.shape
+   
+   

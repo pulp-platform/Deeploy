@@ -1,0 +1,39 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.parsers.elementwise.RQIntegerDivParser
+=====================================================
+
+.. currentmodule:: deeploy.stdlib.parsers.elementwise
+
+.. autoclass:: RQIntegerDivParser
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~RQIntegerDivParser.__init__
+      ~RQIntegerDivParser.parse
+      ~RQIntegerDivParser.parse_inputs
+      ~RQIntegerDivParser.parse_node
+      ~RQIntegerDivParser.parse_node_ctxt
+      ~RQIntegerDivParser.parse_outputs
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~RQIntegerDivParser.op_repr
+   
+   

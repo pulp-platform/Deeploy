@@ -1,0 +1,33 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.templates.reduce\_sum\_template.ReduceSumTemplate
+================================================================
+
+.. currentmodule:: deeploy.stdlib.templates.reduce_sum_template
+
+.. autoclass:: ReduceSumTemplate
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~ReduceSumTemplate.__init__
+      ~ReduceSumTemplate.align_to_context
+      ~ReduceSumTemplate.compute_transient_buffers_size
+      ~ReduceSumTemplate.generate
+      ~ReduceSumTemplate.hoist_transient_buffers
+      ~ReduceSumTemplate.internal_size
+   
+   
+
+   
+   
+   

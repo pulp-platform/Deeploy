@@ -1,0 +1,41 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.type\_checkers.type\_checkers.RQAddChecker
+=========================================================
+
+.. currentmodule:: deeploy.stdlib.type_checkers.type_checkers
+
+.. autoclass:: RQAddChecker
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~RQAddChecker.__init__
+      ~RQAddChecker.annotate_dict
+      ~RQAddChecker.check_output_type
+      ~RQAddChecker.signature
+      ~RQAddChecker.type_check
+      ~RQAddChecker.type_check_node_inputs
+      ~RQAddChecker.type_infer_global_ctxt
+      ~RQAddChecker.type_infer_output
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~RQAddChecker.type_dict
+   
+   

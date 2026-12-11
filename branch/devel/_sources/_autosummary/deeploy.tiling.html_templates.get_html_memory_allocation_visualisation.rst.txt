@@ -1,0 +1,6 @@
+deeploy.tiling.html\_templates.get\_html\_memory\_allocation\_visualisation
+===========================================================================
+
+.. currentmodule:: deeploy.tiling.html_templates
+
+.. autofunction:: get_html_memory_allocation_visualisation

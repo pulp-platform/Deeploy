@@ -1,0 +1,39 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.parsers.unary.CeilParser
+=======================================
+
+.. currentmodule:: deeploy.stdlib.parsers.unary
+
+.. autoclass:: CeilParser
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~CeilParser.__init__
+      ~CeilParser.parse
+      ~CeilParser.parse_inputs
+      ~CeilParser.parse_node
+      ~CeilParser.parse_node_ctxt
+      ~CeilParser.parse_outputs
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~CeilParser.op_repr
+   
+   
