@@ -122,8 +122,10 @@ forbidden_modules = [
   "deeploy.memory_hierarchy.*",
   "deeploy.futures.*",
   "deeploy.engines.*",
+  "deeploy.reference.bindings.*",
   "deeploy.reference.passes.*",
   "deeploy.reference.tile_constraints.*",
+  "deeploy.reference.type_checkers.*",
 ]
 allow_indirect_imports = true
 
