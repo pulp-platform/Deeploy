@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 [project]
-name = "deeploy-pulp"
+name = "deeploy-core"
 version = "0.2.1"
 description = "Deeploy - DNN Compiler for Heterogeneous SoCs"
 authors = [
@@ -45,6 +45,25 @@ requires = [
 ]
 build-backend = "setuptools.build_meta"
 
+[tool.ruff]
+line-length = 120
+extend-exclude = ["**/third_party", "install", "toolchain", "DeeployTest/Tests"]
+
+[tool.ruff.lint]
+select = ["N"]  # pep8-naming; formatting and imports stay with yapf and isort
+
+[tool.ruff.lint.pep8-naming]
+classmethod-decorators = ["_classproperty"]
+extend-ignore-names = [
+    "i[A-Z]*", "_i[A-Z]*",  # integer variants of operators (iSoftmax, iRQSGELU)
+    "*_t", "cmsis_nn_*", "DMA_copy", "_1HSATemplate",  # mirror C type and struct names
+    "log",  # `from deeploy.logging import DEFAULT_LOGGER as log`
+]
+
+[tool.ruff.lint.per-file-ignores]
+"scripts/pep8_rename/*" = ["N802", "N815"]  # LibCST visitor names (visit_FunctionDef)
+"DeeployTest/test_utils/testRunner.py" = ["N999"]  # kept until it is removed
+
 [tool.setuptools.packages.find]
-include = ["Deeploy*"]
+include = ["deeploy*"]
 exclude = ["DeeployTest*"]

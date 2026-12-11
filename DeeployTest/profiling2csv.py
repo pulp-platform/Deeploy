@@ -7,7 +7,7 @@ import csv
 import dataclasses
 
 from prettytable import PrettyTable
-from testUtils.ProfilingTraceParser import LayerProfiling, ProfilingTraceParser
+from test_utils.profiling_trace_parser import LayerProfiling, ProfilingTraceParser
 
 
 @dataclasses.dataclass

@@ -47,7 +47,7 @@ DeeployTest/**/BUILD/*
 DeeployTest/TEST_*/*
 DeeployTest/deeployStates*/*
 DeeployTest/DeeployState*
-DeeployTest/testUtils/graphDebug.py
+DeeployTest/test_utils/graph_debug.py
 DeeployTest/Tests/**/pactIntegerizationProto
 DeeployTest/Tests/**/quantlib
 DeeployTest/Tests/**/*.py

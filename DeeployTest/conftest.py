@@ -8,8 +8,8 @@ from pathlib import Path
 import coloredlogs
 import pytest
 
-from Deeploy.Logging import DEFAULT_FMT
-from Deeploy.Logging import DEFAULT_LOGGER as log
+from deeploy.logging import DEFAULT_FMT
+from deeploy.logging import DEFAULT_LOGGER as log
 
 
 def pytest_addoption(parser: pytest.Parser) -> None:

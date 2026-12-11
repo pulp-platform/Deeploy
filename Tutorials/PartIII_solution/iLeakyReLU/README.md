@@ -16,10 +16,10 @@ end-to-end, and unblock students who get stuck.
 | `iLeakyReLU.h` | Kernel header |
 | `iLeakyReLU.c` | Scalar baseline kernel (Step 3) |
 | `iLeakyReLU_simd.c` | XPULP SIMD kernel (Step 6b) |
-| `iLeakyReLUParser.py` | Full parser class for `Deeploy/Targets/Generic/Parsers.py` |
-| `iLeakyReLUTemplate.py` | Full Mako template for `Deeploy/Targets/PULPOpen/Templates/` |
-| `iLeakyReLUTileConstraint.py` | Full tile + perf constraint for `Deeploy/Targets/PULPOpen/TileConstraints/` |
-| `iLeakyReLU-core.patch` | The edits that wire the op into `Parsers.py`, `Bindings.py`, `Tiler.py`, `Platform.py` and `DeeployPULPMath.h` |
+| `iLeakyReLUParser.py` | Full parser class for `deeploy/targets/generic/parsers.py` |
+| `i_leaky_relu_template.py` | Full Mako template for `deeploy/targets/pulpopen/templates/` |
+| `i_leaky_relu_tile_constraint.py` | Full tile + perf constraint for `deeploy/targets/pulpopen/tile_constraints/` |
+| `iLeakyReLU-core.patch` | The edits that wire the op into `parsers.py`, `bindings.py`, `tiler.py`, `platform.py` and `DeeployPULPMath.h` |
 | `deploy.sh` | One-shot script that copies the kernel/template/constraint into the live tree and applies `iLeakyReLU-core.patch` with `git apply` |
 
 ## Quick start (TA workflow)
@@ -55,7 +55,7 @@ touches, it stops with an error and keeps the copied files, since the patch
 remnants still import the template and tile constraint and include the kernel
 header. It then prints a `git diff` limited to exactly the files the patch
 touches, so you can inspect and save those edits before deciding to discard them and re-run `./deploy.sh undo`.
-Nothing under `Deeploy/Targets` is ever reset wholesale.
+Nothing under `deeploy/targets` is ever reset wholesale.
 
 `deploy.sh` is idempotent, i.e. running it a second time is a no-op for
 the source patches. Re-running `./deploy.sh` after `./deploy.sh simd`
@@ -103,8 +103,8 @@ re-deploy from scratch.
 `deploy.sh` modifies these files in the live tree. They are NOT
 duplicated here, i.e. `deploy.sh` is the source of truth.
 
-- `Deeploy/Targets/Generic/Parsers.py`: appends `iLeakyReLUParser`
-- `Deeploy/Targets/PULPOpen/Bindings.py`: appends `pulp_i_leaky_relu_bindings`
-- `Deeploy/Targets/PULPOpen/Tiler.py`: appends `pulp_i_leaky_relu_tiling_ready_bindings`
-- `Deeploy/Targets/PULPOpen/Platform.py`: adds parser/layer imports, mapper, and `pulp_mapping` entry
+- `deeploy/targets/generic/parsers.py`: appends `iLeakyReLUParser`
+- `deeploy/targets/pulpopen/bindings.py`: appends `pulp_i_leaky_relu_bindings`
+- `deeploy/targets/pulpopen/tiler.py`: appends `pulp_i_leaky_relu_tiling_ready_bindings`
+- `deeploy/targets/pulpopen/platform.py`: adds parser/layer imports, mapper, and `pulp_mapping` entry
 - `TargetLibraries/PULPOpen/inc/DeeployPULPMath.h`: adds the kernel include

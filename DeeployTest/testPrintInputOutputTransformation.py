@@ -7,15 +7,15 @@ import os
 import numpy as np
 import onnx
 import onnx_graphsurgeon as gs
-from testUtils.platformMapping import map_deployer, map_platform
-from testUtils.testRunner import TestGeneratorArgumentParser, get_paths
-from testUtils.typeMapping import infer_type_and_offset
+from test_utils.platform_mapping import map_deployer, map_platform
+from test_utils.testRunner import TestGeneratorArgumentParser, get_paths
+from test_utils.type_mapping import infer_type_and_offset
 
-from Deeploy.CommonExtensions.CodeTransformationPasses.PrintInputs import PrintInputGeneration, PrintOutputGeneration
-from Deeploy.MemoryLevelExtension.CodeTransformationPasses.PrintInputs import MemoryAwarePrintInputGeneration, \
+from deeploy.common.code_transformation_passes.print_inputs import PrintInputGeneration, PrintOutputGeneration
+from deeploy.memory_hierarchy.code_transformation_passes.print_inputs import MemoryAwarePrintInputGeneration, \
     MemoryAwarePrintOutputGeneration
-from Deeploy.MemoryLevelExtension.MemoryLevels import MemoryHierarchy, MemoryLevel
-from Deeploy.MemoryLevelExtension.NetworkDeployers.MemoryLevelDeployer import MemoryPlatform
+from deeploy.memory_hierarchy.memory_levels import MemoryHierarchy, MemoryLevel
+from deeploy.memory_hierarchy.network_deployers.memory_level_deployer import MemoryPlatform
 
 if __name__ == "__main__":
 
