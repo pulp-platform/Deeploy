@@ -37,6 +37,8 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - REFACTOR: PEP 8 rename and modern type hints [#227](https://github.com/pulp-platform/Deeploy/pull/227)
 - REFACTOR: PEP 8 module and package names, PyPI name `deeploy-core` [#229](https://github.com/pulp-platform/Deeploy/pull/229)
 - REFACTOR: public API v1 [#232](https://github.com/pulp-platform/Deeploy/pull/232)
+- REFACTOR: reference C kernels and common headers in deeploy/stdlib/lib [#235](https://github.com/pulp-platform/Deeploy/pull/235)
+- Platform plugin interface: Cortex-M pilot [#230](https://github.com/pulp-platform/Deeploy/pull/230)
 
 ### Added
 - tests for Regular and DW Conv2D with 3x3 kernel
@@ -79,7 +81,8 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - `scripts/pep8_rename/module_rename.py`: derives the PEP 8 module and package names and applies them; also migrates branches and out-of-tree code
 - PEP 8 naming check in pre-commit (ruff `N` rules); the `i` prefix of integer variants and names that mirror C types are exempt
 - Public API v1. Tier 1, the core packages (`deeploy`, `codegen`, `data_types`, `engines`, `futures`, `logging`, `memory_hierarchy`, `passes`, `tiling`), each exporting its public names from `__init__` (e.g. `from deeploy import NetworkDeployer`). Tier 2, `deeploy.stdlib`, is the reference backend, imported by area (`parsers`, `layers`, `type_checkers`, `templates`, `bindings`, `passes`, `tile_constraints`, `buffers`).
-- import-linter checks in pre-commit: tier 1 never imports `deeploy.stdlib`; `deeploy.stdlib`, the targets and the test harness import core only through the public packages; no other platform imports `deeploy.targets.generic`.
+- import-linter checks in pre-commit: tier 1 never imports `deeploy.stdlib`; `deeploy.stdlib`, the targets and the test harness import core only through the public packages; no other platform imports `deeploy.targets.generic`; only Cortex-M and `test_utils.platform_plugins` import `deeploy.targets.cortexm`.
+- `PlatformPlugin` (`deeploy/plugins.py`, tier 1): what the test harness needs to know about a platform (platform and deployer factories, defaults, `cmake_dir`). The harness looks plugin platforms up by name in `test_utils/platform_plugins.py`
 
 ### Changed
 - Refactor the topology optimization pass `NeurekaReshapePointwiseConvolutionPass` and Neureka's Tile constraints
@@ -128,6 +131,10 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - **Breaking:** the Generic parsers, layers, type checkers, templates, bindings, topology passes, tile constraints and buffers, and the concrete passes from `common`, moved to `deeploy.stdlib`. `deeploy.targets.generic` keeps its tiler and platform. Templates without a reference kernel moved to the targets that use them (`rq_add_template` to PULPOpen and Snitch, `i_softmax_pre_allocated_buff_template` into Snitch's `i_softmax_template`), and PULPOpen and GAP9 use the reference `reshape_template`. The `deeploy.stdlib` template classes are public (e.g. `_AddTemplate` -> `AddTemplate`), and `deeploy.stdlib.templates` exports only its modules.
 - **Breaking:** helpers used outside their module are public (e.g. `_permute` -> `permute`, ...), `tiling.async_dma.Future` is `DmaFuture`, `Generic*Buffer` is `Reference*Buffer`, and `permute_hyper_rectangle` is exported from `deeploy.tiling`
 - `deeploy.tiling` internals reorganized into `constraints/`, `codegen/`, `schedule.py` (from `tiling_codegen.py`) and `tiler.py` (from `tiler_extension.py`)
+- **Breaking:** `TargetLibraries/Generic` is split. Everything moves to `deeploy/stdlib/lib/`: the common headers of the reference templates and kernels (types, macros, `SINGLE_CORE` defaults, hook declarations) are the header-only `deeployruntime`, included as `deeploy/runtime.h`; the kernels and the `PrintMatrix_*`/`PrintArray_*` helpers are `deeploystdlib` (formerly `deeploybasic`). Each platform defines `deeploy_malloc`, `deeploy_free` and `deeploy_log` in its own `utils.c`, and `DEEPLOY_GENERIC_PLATFORM` is gone
+- Chimera and SoftHier link only `deeployruntime`; SoftHier's generated code includes `DeeploySoftHierMath.h` instead of `DeeployBasicMath.h`
+- Cortex-M (`QEMU-ARM`) is a platform plugin: core no longer names it, the test harness only in `test_utils/platform_plugins.py` and its Cortex-M test lists, and its CMake files, C library, QEMU test app and the CMSIS-NN submodule moved into `deeploy/targets/cortexm/`.
+- The top-level `CMakeLists.txt` includes a plugin's `platform.cmake` from `-DDEEPLOY_PLATFORM_CMAKE_DIR`, configuring CMake by hand for `QEMU-ARM` now needs that flag
 
 ### Fixed
 - Reject non-finite outputs in the PULPOpen/Siracusa floating-point test comparison.
@@ -172,6 +179,7 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - Deployers and platforms no longer share state through default arguments: `SignPropDeployer`'s input offsets, the memory-level annotation passes and the platforms' default engines are created per instance, and each engine copies its operator mapping. Before, a second deployment in the same process could reuse the first one's offsets, memory hierarchy, engines or mapping changes.
 - The test harness logs a warning when `clang-format` fails on a generated file, instead of ignoring the failure and leaving the file unformatted without notice.
 - Fixed `ResizeTemplate` to reject spatial ranks above the kernel's limit (`RESIZE_MAX_SPATIAL_DIMS = 4`) for both `sizes` and `scales`, and to accept `scales` only when the ratio equals `output_shape/input_shape` exactly. Previously, ranks above the limit compiled and silently produced no output, and all `scales` were rejected outright.
+- Invalid `\%` escapes in the Cortex-M CLCA template (a `SyntaxWarning` since Python 3.12, an error under pytest)
 
 ### Removed
 - removed experimental `enable3x3` flag, from Neureka Engine. Now, 3x3 mode is enabled by default.
@@ -180,6 +188,8 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - Snitch's unused import of PULPOpen's `RQAddMapper` and unreachable code in `GenericConv2DParser`
 - The bindings optimization passes (`AutoTransposeMergePass` and its framework), whose only use in the PULPOpen deployer was commented out, and PULPOpen's `auto_transpose_utils.py` (its transposed DMA), unused since #105
 - The never-run `testReplaceInsertSubgraph.py`, `testSchedulingExtension.py`, `testEngineAwareOptimizerWrapper.py`, `testComponentGraph.py` and `test_utils/graph_coloring.py`
+- SoftHier's unused `types.h` and `util.h`
+- The unused `Apollo3`/`Apollo4` platform names in the test harness
 
 ## Release v0.2.1 (2026-02-05) [#158](https://github.com/pulp-platform/Deeploy/pull/158)
 

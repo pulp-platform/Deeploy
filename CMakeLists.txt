@@ -20,13 +20,14 @@ if(TOOLCHAIN STREQUAL GCC)
   set(CMAKE_INTERPROCEDURAL_OPTIMIZATION TRUE)
 endif()
 
-set(platform MemPool CACHE STRING "Platform (MemPool, SoftHier, QEMU, Siracusa, Siracusa_w_neureka, PULP-Open, GAP9, Generic, Snitch, Xheep)")
-set_property(CACHE platform PROPERTY STRINGS MemPool SoftHier QEMU Siracusa Siracusa_w_neureka PULP-Open GAP9 Generic Snitc Xheep)
+set(platform MemPool CACHE STRING "Platform (MemPool, SoftHier, Siracusa, Siracusa_w_neureka, PULP-Open, GAP9, Generic, Snitch, Xheep, or a plugin platform)")
+set_property(CACHE platform PROPERTY STRINGS MemPool SoftHier Siracusa Siracusa_w_neureka PULP-Open GAP9 Generic Snitc Xheep)
 
-if(platform STREQUAL MemPool)
+# Plugin platforms pass the directory of their platform.cmake
+if(DEFINED DEEPLOY_PLATFORM_CMAKE_DIR)
+  message(STATUS "Building for plugin platform '${platform}' from ${DEEPLOY_PLATFORM_CMAKE_DIR}")
+elseif(platform STREQUAL MemPool)
   message(STATUS "Building for platform 'MemPool'")
-elseif(platform STREQUAL QEMU-ARM)
-  message(STATUS "Building for platform 'QEMU-ARM'")
 elseif(platform STREQUAL Siracusa)
   message(STATUS "Building for platform 'Siracusa'")
 elseif(platform STREQUAL Siracusa_w_neureka)
@@ -60,7 +61,7 @@ elseif(platform STREQUAL XDNA2)
 elseif(platform STREQUAL Xheep)
   message(STATUS "Building for platform 'X-HEEP'")
 else()
-  message(FATAL_ERROR "Invalid platform '${platform}' specified!")
+  message(FATAL_ERROR "Invalid platform '${platform}' specified! Plugin platforms also need -DDEEPLOY_PLATFORM_CMAKE_DIR.")
 endif()
 
 # Import useful functions / macros
@@ -94,11 +95,11 @@ if(platform STREQUAL MemPool)
   project(deeploy LANGUAGES C ASM)
 
   add_subdirectory(TargetLibraries/MemPool)
-  add_subdirectory(TargetLibraries/Generic)
+  add_subdirectory(deeploy/stdlib/lib)
   add_subdirectory(DeeployTest)
-  target_include_directories(deeploymempool PUBLIC TargetLibraries/Generic/inc)
+  target_include_directories(deeploymempool PUBLIC deeploy/stdlib/lib/inc)
 
-  target_link_libraries(deeploylib INTERFACE deeploymempool deeploybasic)
+  target_link_libraries(deeploylib INTERFACE deeploymempool deeploystdlib)
 
   message(STATUS "============================= MemPool Configuration ============================")
   message(STATUS "[cMake  ]   mempool_flavour        = " ${mempool_flavour})
@@ -139,9 +140,9 @@ if(platform STREQUAL SoftHier)
 
   project(deeploy LANGUAGES C ASM)
 
-  add_subdirectory(TargetLibraries/Generic)
+  add_subdirectory(deeploy/stdlib/lib)
   add_subdirectory(TargetLibraries/SoftHier)
-  target_include_directories(deeploysofthier PUBLIC TargetLibraries/Generic/inc)
+  target_link_libraries(deeploysofthier PUBLIC deeployruntime)
 
   add_subdirectory(DeeployTest)
 
@@ -164,40 +165,17 @@ if(platform STREQUAL Generic)
   message(STATUS "================================================================================")
   message(STATUS "")
 
+  add_subdirectory(deeploy/stdlib/lib)
   add_subdirectory(TargetLibraries/Generic)
   add_subdirectory(DeeployTest)
 
-  target_link_libraries(deeploylib INTERFACE deeploybasic)
+  target_link_libraries(deeploylib INTERFACE deeploystdlib deeploygeneric)
 
 endif()
 
-if(platform STREQUAL QEMU-ARM)
-
-  if(TOOLCHAIN STREQUAL LLVM)
-    set(CMAKE_TOOLCHAIN_FILE ${CMAKE_CURRENT_LIST_DIR}/cmake/cmsis/toolchain_llvm.cmake)
-  else()
-    set(CMAKE_TOOLCHAIN_FILE ${CMAKE_CURRENT_LIST_DIR}/cmake/cmsis/toolchain_gcc.cmake)
-  endif()
-
-  include(${CMAKE_CURRENT_LIST_DIR}/cmake/cmsis/cmsis.cmake)
-  include(${CMAKE_CURRENT_LIST_DIR}/cmake/cmsis/qemu.cmake)
-
-  project(deeploy LANGUAGES C ASM)
-
-  message(STATUS "============================= QEMU Configuration ============================")
-  message(STATUS "[cMake  ]   CPU                    = " ${CPU})
-  message(STATUS "[cMake  ]   FABI                   = " ${FABI})
-  message(STATUS "[cMake  ]   FPU                    = " ${FPU})
-  message(STATUS "================================================================================")
-  message(STATUS "")
-
-  add_subdirectory(TargetLibraries/Generic)
-  add_subdirectory(TargetLibraries/CMSIS)
-  add_subdirectory(DeeployTest)
-
-  target_include_directories(deeploycmsis PUBLIC TargetLibraries/Generic/inc)
-  target_link_libraries(deeploylib INTERFACE deeploybasic deeploycmsis)
-
+if(DEFINED DEEPLOY_PLATFORM_CMAKE_DIR)
+  # Plugin platforms own their build: toolchain, project(), libraries
+  include(${DEEPLOY_PLATFORM_CMAKE_DIR}/platform.cmake)
 endif()
 
 if(platform STREQUAL Siracusa OR platform STREQUAL Siracusa_w_neureka OR platform STREQUAL PULPOpen)
@@ -226,12 +204,12 @@ if(platform STREQUAL Siracusa OR platform STREQUAL Siracusa_w_neureka OR platfor
   message(STATUS "================================================================================")
   message(STATUS "")
 
-  add_subdirectory(TargetLibraries/Generic)
+  add_subdirectory(deeploy/stdlib/lib)
   add_subdirectory(TargetLibraries/PULPOpen)
-  target_include_directories(deeploypulp PUBLIC TargetLibraries/Generic/inc)
+  target_include_directories(deeploypulp PUBLIC deeploy/stdlib/lib/inc)
 
   add_subdirectory(DeeployTest)
-  target_link_libraries(deeploylib INTERFACE deeploybasic deeploypulp)
+  target_link_libraries(deeploylib INTERFACE deeploystdlib deeploypulp)
 
 endif()
 
@@ -247,13 +225,13 @@ if(platform STREQUAL GAP9)
     DEEPLOY_GAP9_PLATFORM
   )
 
-  add_subdirectory(TargetLibraries/Generic)
+  add_subdirectory(deeploy/stdlib/lib)
   add_subdirectory(DeeployTest)
   setupos(${TESTNAME})
   add_subdirectory(TargetLibraries/GAP9)
-  target_include_directories(deeploygap9 PUBLIC TargetLibraries/Generic/inc)
+  target_include_directories(deeploygap9 PUBLIC deeploy/stdlib/lib/inc)
 
-  target_link_libraries(deeploylib INTERFACE deeploybasic deeploygap9)
+  target_link_libraries(deeploylib INTERFACE deeploystdlib deeploygap9)
 
 endif()
 
@@ -276,12 +254,12 @@ if(platform STREQUAL Snitch)
   message(STATUS "================================================================================")
   message(STATUS "")
 
-  add_subdirectory(TargetLibraries/Generic)
+  add_subdirectory(deeploy/stdlib/lib)
   add_subdirectory(TargetLibraries/Snitch)
-  target_include_directories(deeploysnitch PUBLIC TargetLibraries/Generic/inc)
+  target_include_directories(deeploysnitch PUBLIC deeploy/stdlib/lib/inc)
 
   add_subdirectory(DeeployTest)
-  target_link_libraries(deeploylib INTERFACE deeploybasic deeploysnitch)
+  target_link_libraries(deeploylib INTERFACE deeploystdlib deeploysnitch)
 
 endif()
 
@@ -304,12 +282,12 @@ if(platform STREQUAL Chimera)
   message(STATUS "====================================================================================")
   message(STATUS "")
 
-  add_subdirectory(TargetLibraries/Generic)
+  add_subdirectory(deeploy/stdlib/lib)
   add_subdirectory(TargetLibraries/Chimera)
-  target_include_directories(deeploychimera PUBLIC TargetLibraries/Generic/inc)
+  target_link_libraries(deeploychimera PUBLIC deeployruntime)
 
   add_subdirectory(DeeployTest)
-  target_link_libraries(deeploylib INTERFACE deeploybasic deeploychimera)
+  target_link_libraries(deeploylib INTERFACE deeploychimera)
 
 endif()
 
@@ -346,11 +324,11 @@ if(platform STREQUAL Xheep)
   message(STATUS "==============================================================================")
   message(STATUS "")
 
-  add_subdirectory(TargetLibraries/Generic)
+  add_subdirectory(deeploy/stdlib/lib)
   add_subdirectory(TargetLibraries/xheep)
   add_subdirectory(DeeployTest)
 
-  target_link_libraries(deeploylib INTERFACE deeploybasic deeployxheep)
+  target_link_libraries(deeploylib INTERFACE deeploystdlib deeployxheep)
 endif()
 
 

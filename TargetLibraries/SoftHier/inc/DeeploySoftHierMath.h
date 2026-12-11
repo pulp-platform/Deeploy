@@ -7,14 +7,6 @@
 #ifndef __DEEPLOY_MATH_HEADER_
 #define __DEEPLOY_MATH_HEADER_
 
-#include <ctype.h>
-#include <stdbool.h>
-#include <stdint.h>
-#include <stdio.h>
-#include <string.h>
-
-#include "types.h"
-
-#include "DeeployBasicMath.h"
+#include "deeploy/runtime.h"
 
 #endif // __DEEPLOY_MATH_HEADER_

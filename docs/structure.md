@@ -14,7 +14,7 @@ deeploy
 └── toolchain
 ```
 
-The core abstractions and framework of Deeploy is contained in `deeploy`. The folder `TargetLibraries` contains C microkernels for these platforms. `DeeployTest` contains the testing framework for Deeploy. The folders `install` and `toolchain` are used for local installations of the required compilation toolchain and its dependencies. `scripts` contains some helper scripts, mostly for code formatting. The `cmake` folder contains CMake configuration files which are used by the testing infrastructure to configure compiler flags and simulator targets.
+The core abstractions and framework of Deeploy is contained in `deeploy`. The folder `TargetLibraries` contains the platform-specific C kernels and runtime hooks; the reference kernels and their common headers live in `deeploy` (see [C libraries](#c-libraries)). `DeeployTest` contains the testing framework for Deeploy. The folders `install` and `toolchain` are used for local installations of the required compilation toolchain and its dependencies. `scripts` contains some helper scripts, mostly for code formatting. The `cmake` folder contains CMake configuration files which are used by the testing infrastructure to configure compiler flags and simulator targets.
 
 ## deeploy
 
@@ -40,7 +40,7 @@ deeploy
 
 ### stdlib
 
-The `stdlib` folder is the reference backend that the targets build on: the operator parsers, layers, type checkers, templates and bindings of the Generic platform, the concrete topology passes, the reference tile constraints and the reference buffers. It is imported by area, e.g. `from deeploy.stdlib.parsers import AddParser`:
+The `stdlib` folder is the reference backend that the targets build on: the operator parsers, layers, type checkers, templates and bindings of the Generic platform, the concrete topology passes, the reference tile constraints and the reference buffers; `lib` holds the C kernels of its templates (see [C libraries](#c-libraries)). It is imported by area, e.g. `from deeploy.stdlib.parsers import AddParser`:
 
 ```
 deeploy
@@ -49,6 +49,7 @@ deeploy
 		├── bindings
 		├── buffers.py
 		├── layers
+		├── lib
 		├── parsers
 		├── passes
 		├── templates
@@ -114,3 +115,23 @@ deeploy
 ```
 
 When adding new extensions, please try to structure them similiarly to the structure used for `targets` and the existing extensions.
+
+## C libraries
+
+The generated code builds against two layers of C libraries:
+
+```
+deeploy
+├── deeploy
+	└── stdlib
+		└── lib
+└── TargetLibraries
+	├── Generic
+	├── PULPOpen
+	└── ...
+```
+
+- `deeploy/stdlib/lib` holds the C side of the `deeploy.stdlib` templates.
+    - The common headers (header-only CMake target `deeployruntime`). `#include "deeploy/runtime.h"` provides the standard integer headers, `float32_t`/`float64_t`, `MIN`/`MAX`/`CLAMP`, the empty `SINGLE_CORE` defaults and the declarations of the hooks `deeploy_malloc`, `deeploy_free` and `deeploy_log`. A platform that uses the reference templates or kernels defines these hooks, by convention in the `src/utils.c` of its C library.
+    - The reference kernels (`deeploystdlib`). Their umbrella header `DeeployBasicMath.h` includes the common headers and every kernel header.
+- `TargetLibraries/<Platform>` holds the platform's own kernels and hooks. Its umbrella header (e.g. `DeeployPULPMath.h`) includes `DeeployBasicMath.h`, or only `deeploy/runtime.h` if the platform calls no reference kernel. Generic and X-HEEP have no umbrella header and include `DeeployBasicMath.h` directly. A plugin platform keeps its C library in its own package instead, e.g. Cortex-M in `deeploy/targets/cortexm/lib`.

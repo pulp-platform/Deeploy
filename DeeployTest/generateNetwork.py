@@ -11,6 +11,7 @@ import onnx_graphsurgeon as gs
 from test_utils.code_generate import generate_test_network
 from test_utils.graph_debug import generate_debug_config
 from test_utils.platform_mapping import map_deployer, map_platform
+from test_utils.platform_plugins import find_platform_plugin
 from test_utils.testRunner import TestGeneratorArgumentParser
 from test_utils.type_mapping import infer_type_and_offset, parse_data_type
 
@@ -18,7 +19,6 @@ from deeploy import NO_VERBOSITY
 from deeploy.data_types import integer_data_types, pointer_class
 from deeploy.logging import DEFAULT_LOGGER as log
 from deeploy.stdlib.passes import EmulateCMSISRequantPass
-from deeploy.targets.cortexm.platform import CMSISPlatform
 from deeploy.targets.pulpopen.platform import PULPClusterEngine, PULPPlatform
 
 
@@ -140,9 +140,12 @@ def generate_network(args):
 
     log.debug(f"Deployer: {deployer}")
 
-    if not isinstance(
-            platform, CMSISPlatform
-    ) and not "CNN_Linear1" in args.dir and not "GEMM/Regular_RQPerRow" in args.dir and not "MatMul/Regular_RQ" in args.dir:
+    # Golden outputs follow CMSIS requantization, except on platforms
+    # that implement it natively and for a few tests.
+    plugin = find_platform_plugin(platform)
+    emulate_cmsis_requant = plugin.emulate_cmsis_requant if plugin is not None else True
+    exempt_tests = ("CNN_Linear1", "GEMM/Regular_RQPerRow", "MatMul/Regular_RQ")
+    if emulate_cmsis_requant and not any(test in args.dir for test in exempt_tests):
         deployer.lowering_optimizer.passes.insert(0, EmulateCMSISRequantPass())
 
     verbosity_cfg = NO_VERBOSITY

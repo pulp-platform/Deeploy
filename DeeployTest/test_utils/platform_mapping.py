@@ -11,8 +11,6 @@ from deeploy.data_types import Pointer
 from deeploy.memory_hierarchy import MemoryHierarchy, MemoryLevel, MemoryPlatform, MemoryPlatformWrapper
 from deeploy.targets.chimera.deployer import ChimeraDeployer
 from deeploy.targets.chimera.platform import ChimeraPlatform, chimera_optimizer
-from deeploy.targets.cortexm.deployer import CMSISDeployer
-from deeploy.targets.cortexm.platform import CMSISPlatform, cmsis_optimizer
 from deeploy.targets.gap9.deployer import GAP9Deployer
 from deeploy.targets.gap9.platform import GAP9Platform, MemoryGAP9Platform, MemoryGAP9PlatformWrapper
 from deeploy.targets.generic.deployer import GenericDeployer
@@ -32,7 +30,9 @@ from deeploy.targets.softhier.platform import SoftHierPlatform, softhier_optimiz
 from deeploy.targets.xheep.deployer import XHeepDeployer
 from deeploy.targets.xheep.platform import XHeepPlatform, xheep_optimizer
 
-_SIGNPROP_PLATFORMS = ["Apollo3", "Apollo4", "QEMU-ARM", "Generic", "MemPool", "SoftHier", "Xheep"]
+from .platform_plugins import find_platform_plugin, get_platform_plugin
+
+_SIGNPROP_PLATFORMS = ["Generic", "MemPool", "SoftHier", "Xheep"]
 _NONSIGNPROP_PLATFORMS = ["Siracusa", "Siracusa_w_neureka", "PULPOpen", "Snitch", "Chimera", "GAP9", "XDNA2"]
 _PLATFORMS = _SIGNPROP_PLATFORMS + _NONSIGNPROP_PLATFORMS
 
@@ -43,6 +43,10 @@ def default_scheduler(graph: gs.Graph):
 
 def map_platform(platform_name: str) -> tuple[DeploymentPlatform, bool]:
 
+    plugin = get_platform_plugin(platform_name)
+    if plugin is not None:
+        return plugin.make_platform(), plugin.sign_prop
+
     assert platform_name in _PLATFORMS,\
         "Platform's signprop preference is unknown! Add it in platformMapping.py."
 
@@ -51,10 +55,7 @@ def map_platform(platform_name: str) -> tuple[DeploymentPlatform, bool]:
     else:
         sign_prop = False
 
-    if platform_name == "Apollo3" or platform_name == "Apollo4" or platform_name == "QEMU-ARM":
-        platform = CMSISPlatform()
-
-    elif platform_name == "MemPool":
+    if platform_name == "MemPool":
         platform = MemPoolPlatform()
 
     elif platform_name == "Generic":
@@ -125,25 +126,21 @@ def map_deployer(platform: DeploymentPlatform,
     if name is None:
         name = "DeeployNetwork"
 
-    if isinstance(platform, CMSISPlatform):
+    plugin = find_platform_plugin(platform)
+    if plugin is not None:
+        return plugin.make_deployer(
+            graph = graph,
+            platform = platform,
+            input_types = input_types,
+            lowering_optimizer = plugin.default_optimizer if lowering_optimizer is None else lowering_optimizer,
+            scheduler = scheduler,
+            name = name,
+            default_channels_first = plugin.default_channels_first
+            if default_channels_first is None else default_channels_first,
+            deeploy_state_dir = deeploy_state_dir,
+            input_offsets = input_offsets)
 
-        if lowering_optimizer is None:
-            lowering_optimizer = cmsis_optimizer
-
-        if default_channels_first is None:
-            default_channels_first = False
-
-        deployer = CMSISDeployer(graph,
-                                 platform,
-                                 input_types,
-                                 lowering_optimizer,
-                                 scheduler,
-                                 name = name,
-                                 default_channels_first = default_channels_first,
-                                 deeploy_state_dir = deeploy_state_dir,
-                                 input_offsets = input_offsets)
-
-    elif isinstance(platform, MemPoolPlatform):
+    if isinstance(platform, MemPoolPlatform):
 
         if lowering_optimizer is None:
             lowering_optimizer = mempool_optimizer
