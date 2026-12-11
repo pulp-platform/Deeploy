@@ -3,6 +3,8 @@
 # SPDX-License-Identifier: Apache-2.0
 """Test configuration for Generic platform."""
 
+from test_utils.platform_suites import PlatformSuite
+
 KERNEL_TESTS = [
     # FP32 Kernels
     "Kernels/FP32/ReLU",
@@ -137,4 +139,9 @@ MODEL_TESTS = [
     "Models/Autoencoder2D/MicroBlocks/EncoderPCMRLTra",
     "Models/Autoencoder2D/MicroBlocks/EncoderPCMRLin",
     "Models/Autoencoder2D/MicroBlocks/Encoder_mini",
+]
+
+SUITES = [
+    PlatformSuite("generic", "kernels", "Generic", "host", KERNEL_TESTS),
+    PlatformSuite("generic", "models", "Generic", "host", MODEL_TESTS),
 ]

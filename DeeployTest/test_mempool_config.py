@@ -7,6 +7,8 @@ Test configuration for MemPool platform.
 This module defines the test lists and default parameters for MemPool platform tests.
 """
 
+from test_utils.platform_suites import PlatformSuite
+
 # Default number of threads for MemPool
 DEFAULT_NUM_THREADS = 16
 
@@ -38,4 +40,11 @@ MODEL_TESTS = [
     "Models/CCT/Int/ICCT",
     "Models/CCT/Int/ICCT_8",
     "Models/CCT/Int/ICCT_ITA",
+]
+
+_CMAKE_ARGS = (f"num_threads={DEFAULT_NUM_THREADS}",)
+
+SUITES = [
+    PlatformSuite("mempool", "kernels", "MemPool", "banshee", KERNEL_TESTS, cmake_args = _CMAKE_ARGS),
+    PlatformSuite("mempool", "models", "MemPool", "banshee", MODEL_TESTS, cmake_args = _CMAKE_ARGS),
 ]

@@ -2,6 +2,10 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
+from functools import partial
+
+from test_utils.platform_suites import PlatformSuite
+
 PLATFORM_NAME = "Siracusa"
 SIMULATOR = "gvsoc"
 DEFAULT_CORES = 8
@@ -193,3 +197,18 @@ L3_DOUBLEBUFFER_MODELS = {
     "Models/CCT_Train/CCT2_FT2": [128000],
     "Models/TinyViT/Demo": [4000],
 }
+
+_suite = partial(PlatformSuite,
+                 "siracusa_tiled",
+                 platform = PLATFORM_NAME,
+                 simulator = SIMULATOR,
+                 cores = DEFAULT_CORES)
+
+SUITES = [
+    _suite("kernels", tests = L2_SINGLEBUFFER_KERNELS, mem_level = "L2"),
+    _suite("kernels", tests = L2_DOUBLEBUFFER_KERNELS, mem_level = "L2", double_buffer = True),
+    _suite("models", tests = L2_SINGLEBUFFER_MODELS, mem_level = "L2"),
+    _suite("models", tests = L2_DOUBLEBUFFER_MODELS, mem_level = "L2", double_buffer = True),
+    _suite("models", tests = L3_SINGLEBUFFER_MODELS, mem_level = "L3"),
+    _suite("models", tests = L3_DOUBLEBUFFER_MODELS, mem_level = "L3", double_buffer = True),
+]
