@@ -49,7 +49,7 @@ def _make_test(suite: PlatformSuite):
     def test(test_name, l1, deeploy_test_dir, toolchain, toolchain_dir, cmake_args, skipgen, skipsim,
              profile_untiled) -> None:
         config = create_test_config(
-            test_name = test_name,
+            test_dir = f"Tests/{test_name}",
             platform = suite.platform,
             simulator = suite.simulator,
             deeploy_test_dir = deeploy_test_dir,

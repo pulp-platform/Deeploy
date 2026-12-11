@@ -14,10 +14,5 @@ KERNEL_TESTS = [
 MODEL_TESTS = []
 
 SUITES = [
-    PlatformSuite("softhier",
-                  "kernels",
-                  "SoftHier",
-                  "gvsoc",
-                  KERNEL_TESTS,
-                  cmake_args = (f"num_clusters={DEFAULT_NUM_CLUSTERS}",)),
+    PlatformSuite("softhier", "kernels", "SoftHier", "gvsoc", KERNEL_TESTS),
 ]

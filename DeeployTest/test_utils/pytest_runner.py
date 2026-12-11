@@ -29,7 +29,7 @@ def get_worker_id() -> str:
 
 
 def create_test_config(
-    test_name: str,
+    test_dir: str,
     platform: str,
     simulator: Literal['gvsoc', 'banshee', 'qemu', 'vsim', 'vsim.gui', 'verilator', 'host', 'board', 'none'],
     deeploy_test_dir: str,
@@ -40,6 +40,7 @@ def create_test_config(
     cores: int | None = None,
     l1: int | None = None,
     l2: int = 1024000,
+    l3: int | None = None,
     default_mem_level: str = "L2",
     double_buffer: bool = False,
     mem_alloc_strategy: str = "MiniMalloc",
@@ -50,9 +51,9 @@ def create_test_config(
     randomized_mem_scheduler: bool = False,
     profile_untiled: bool = False,
     gen_args: list[str] | None = None,
+    verbose: int = 0,
+    debug: bool = False,
 ) -> DeeployTestConfig:
-
-    test_dir = f"Tests/{test_name}"
 
     gen_dir, test_dir_abs, test_name_clean = get_test_paths(test_dir, platform, base_dir = deeploy_test_dir)
 
@@ -82,6 +83,8 @@ def create_test_config(
             gen_args_list.append(f"--l1={l1}")
         if l2 != 1024000:
             gen_args_list.append(f"--l2={l2}")
+        if l3 is not None:
+            gen_args_list.append(f"--l3={l3}")
         if default_mem_level != "L2":
             gen_args_list.append(f"--defaultMemLevel={default_mem_level}")
         if double_buffer:
@@ -92,15 +95,15 @@ def create_test_config(
             gen_args_list.append(f"--searchStrategy={search_strategy}")
         if profile_tiling:
             gen_args_list.append("--profileTiling")
-        if profile_microbenchmark:
-            gen_args_list.append("--profileMicrobenchmark")
         if plot_mem_alloc:
             gen_args_list.append("--plotMemAlloc")
         if randomized_mem_scheduler:
             gen_args_list.append("--randomizedMemoryScheduler")
 
-    if profile_untiled and not tiling and platform == "Siracusa":
+    if profile_untiled and not tiling:
         gen_args_list.append("--profileUntiled")
+    if profile_microbenchmark:
+        gen_args_list.append("--profileMicrobenchmark")
 
     config = DeeployTestConfig(
         test_name = test_name_clean,
@@ -114,6 +117,8 @@ def create_test_config(
         toolchain_install_dir = toolchain_dir,
         cmake_args = cmake_args_list,
         gen_args = gen_args_list,
+        verbose = verbose,
+        debug = debug,
     )
 
     return config
