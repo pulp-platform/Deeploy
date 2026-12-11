@@ -10,9 +10,9 @@ from deeploy.codegen import ArgumentStructGeneration, ClosureGeneration, MemoryM
 from deeploy.data_types import float32_t, int8_t, int32_t, pointer_class, uint8_t
 from deeploy.futures import FutureGeneration
 from deeploy.memory_hierarchy import MemoryAwareClosureGeneration
-from deeploy.reference.templates import concat_template, gather_template, i_no_norm_template, mat_mul_template, \
+from deeploy.stdlib.templates import concat_template, gather_template, i_no_norm_template, mat_mul_template, \
     reshape_template
-from deeploy.reference.type_checkers import AddChecker, ConcatChecker, DivChecker, GatherChecker, GEMMChecker, \
+from deeploy.stdlib.type_checkers import AddChecker, ConcatChecker, DivChecker, GatherChecker, GEMMChecker, \
     HardswishChecker, MatMulChecker, MulChecker, ReshapeChecker, RMSNormChecker, RQAddChecker, SoftmaxChecker, \
     TransposeChecker, iNoNormChecker
 from deeploy.targets.snitch.code_transformation_passes import SnitchClusterTiling, SnitchCoreFilterPass, \

@@ -72,7 +72,7 @@ exclude = ["DeeployTest*"]
 root_packages = ["deeploy", "test_utils"]  # scripts in DeeployTest/ are not checked
 
 [[tool.importlinter.contracts]]
-name = "Tier 1 never imports the reference backend"
+name = "Tier 1 never imports deeploy.stdlib"
 type = "forbidden"
 source_modules = [
   "deeploy.ir",
@@ -87,12 +87,12 @@ source_modules = [
   "deeploy.engines",
   "deeploy.logging",
 ]
-forbidden_modules = ["deeploy.reference"]
+forbidden_modules = ["deeploy.stdlib"]
 
 [[tool.importlinter.contracts]]
-name = "The reference backend uses only the public core API"
+name = "deeploy.stdlib uses only the public core API"
 type = "forbidden"
-source_modules = ["deeploy.reference"]
+source_modules = ["deeploy.stdlib"]
 forbidden_modules = [
   "deeploy.ir",
   "deeploy.network_deployers",
@@ -122,12 +122,12 @@ forbidden_modules = [
   "deeploy.memory_hierarchy.*",
   "deeploy.futures.*",
   "deeploy.engines.*",
-  "deeploy.reference.bindings.*",
-  "deeploy.reference.layers.*",
-  "deeploy.reference.parsers.*",
-  "deeploy.reference.passes.*",
-  "deeploy.reference.tile_constraints.*",
-  "deeploy.reference.type_checkers.*",
+  "deeploy.stdlib.bindings.*",
+  "deeploy.stdlib.layers.*",
+  "deeploy.stdlib.parsers.*",
+  "deeploy.stdlib.passes.*",
+  "deeploy.stdlib.tile_constraints.*",
+  "deeploy.stdlib.type_checkers.*",
 ]
 allow_indirect_imports = true
 

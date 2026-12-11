@@ -8,20 +8,20 @@ import onnx_graphsurgeon as gs
 from deeploy import ConstantBuffer, DeploymentPlatform, NetworkContext, NodeMapper, NodeTemplate, StructBuffer, \
     TransientBuffer, VariableBuffer
 from deeploy.memory_hierarchy import MemoryHierarchy, MemoryLevel, MemoryPlatform, MemoryPlatformWrapper
-from deeploy.reference.bindings import basic_gemm_bindings, basic_pad1d_bindings, basic_pad2d_bindings, \
+from deeploy.stdlib.bindings import basic_gemm_bindings, basic_pad1d_bindings, basic_pad2d_bindings, \
     basic_rq_integer_div_binding
-from deeploy.reference.layers import AddLayer, ConcatLayer, ConvLayer, GatherLayer, GELULayer, GEMMLayer, \
-    LayerNormLayer, MatMulLayer, MaxPoolLayer, MulLayer, PadLayer, QuantLayer, ReduceMeanLayer, ReduceSumLayer, \
-    ReluLayer, RequantShiftLayer, ReshapeLayer, RQIntegerDivLayer, RQSiGELULayer, RQSiHardswishLayer, SGDLayer, \
-    SliceLayer, SoftmaxCrossEntropyLossGradLayer, SoftmaxCrossEntropyLossLayer, SoftmaxGradLayer, SoftmaxLayer, \
-    TransposeLayer, iHardswishLayer, iRMSNormLayer
-from deeploy.reference.parsers import AddParser, ConcatParser, DequantParser, FlattenParser, GatherParser, GELUParser, \
+from deeploy.stdlib.layers import AddLayer, ConcatLayer, ConvLayer, GatherLayer, GELULayer, GEMMLayer, LayerNormLayer, \
+    MatMulLayer, MaxPoolLayer, MulLayer, PadLayer, QuantLayer, ReduceMeanLayer, ReduceSumLayer, ReluLayer, \
+    RequantShiftLayer, ReshapeLayer, RQIntegerDivLayer, RQSiGELULayer, RQSiHardswishLayer, SGDLayer, SliceLayer, \
+    SoftmaxCrossEntropyLossGradLayer, SoftmaxCrossEntropyLossLayer, SoftmaxGradLayer, SoftmaxLayer, TransposeLayer, \
+    iHardswishLayer, iRMSNormLayer
+from deeploy.stdlib.parsers import AddParser, ConcatParser, DequantParser, FlattenParser, GatherParser, GELUParser, \
     GEMMParser, LayerNormParser, MatMulParser, MaxPool2DParser, MulParser, Pad1DParser, Pad2DParser, QuantParser, \
     ReduceMeanParser, ReduceSumParser, ReluParser, RequantShiftParser, ReshapeParser, RQAddParser, RQIntegerDivParser, \
     RQSiGELUParser, RQSiHardswishParser, SGDParser, SliceParser, SoftmaxCrossEntropyLossGradParser, \
     SoftmaxCrossEntropyLossParser, SoftmaxGradParser, SoftmaxParser, TransposeParser, UniformRequantShiftParser, \
     UnsqueezeParser, iHardswishParser, iRMSNormParser, iSoftmaxParser
-from deeploy.reference.templates import allocate_template as basic_allocate_template
+from deeploy.stdlib.templates import allocate_template as basic_allocate_template
 from deeploy.targets.gap9.templates import allocate_template, free_template
 # Import GAP9-specific tiler bindings
 from deeploy.targets.gap9.tiler import gap9_add_tiling_ready_bindings, gap9_concat_tiling_ready_bindings, \

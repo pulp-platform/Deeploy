@@ -4,7 +4,7 @@
 
 import copy
 
-from deeploy.reference.tile_constraints import AddTileConstraint, ConcatTileConstraint, MulTileConstraint, \
+from deeploy.stdlib.tile_constraints import AddTileConstraint, ConcatTileConstraint, MulTileConstraint, \
     NOPTileConstraint, RQSiGELUTileConstraint, RQSiHardswishTileConstraint, TransposeTileConstraint, \
     UnaryTileConstraint, iHardswishTileConstraint, iRMSNormTileConstraint
 from deeploy.targets.pulpopen.bindings import pulp_add_bindings, pulp_batch_norm_bindings, pulp_concat_bindings, \

@@ -8,7 +8,7 @@ import numpy as np
 import onnx_graphsurgeon as gs
 
 from deeploy.passes import Match, NonBranchingMatcher, ReplaceSequentialPatternPass, SequentialPass, contextagnostic
-from deeploy.reference.passes import NCHWtoNHWCMaxPoolPass, NCHWtoNHWCPadPass, append_transpose, is_depthwise, \
+from deeploy.stdlib.passes import NCHWtoNHWCMaxPoolPass, NCHWtoNHWCPadPass, append_transpose, is_depthwise, \
     nchw_to_nhwc_fun, prepend_transpose, single_node_pattern, transform_layout_const, transform_layout_permutation
 
 

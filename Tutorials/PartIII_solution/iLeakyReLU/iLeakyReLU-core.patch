@@ -43,7 +43,7 @@ index 267733e9..e278a242 100644
  
 -from deeploy import NetworkContext
 +from deeploy import NetworkContext, NodeParser
- from deeploy.reference.parsers import Conv2DParser, ConvTranspose2DParser, GEMMParser, ReduceMeanParser, \
+ from deeploy.stdlib.parsers import Conv2DParser, ConvTranspose2DParser, GEMMParser, ReduceMeanParser, \
      RQSConv1DParser, RQSConv2DParser, RQSParserInterface
  from deeploy.targets.pulpopen.topology_optimization_passes.layout_passes import is_pulp_pointwise, is_pulp_stem_conv
 @@ -583,3 +584,37 @@ class PULPReduceMeanParser(ReduceMeanParser):

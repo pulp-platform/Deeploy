@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from deeploy.reference.tile_constraints import BOPTileConstraint
+from deeploy.stdlib.tile_constraints import BOPTileConstraint
 
 
 class GeluGradTileConstraint(BOPTileConstraint):

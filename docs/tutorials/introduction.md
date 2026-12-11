@@ -182,7 +182,7 @@ Now that we understand Deeploy's input, let's check the output-generated code!
 
 The generated code is located in the following directory: `DeeployTest/TEST_<PlatformName>/Tests`, and the `Network.c` file is the interesting one.
 
-The generated code is trivial for the `Tests/Kernels/Integer/Add/Regular` graph; we simply use the template for the `Add` node of the Generic platform. You can find the template declaration in `deeploy/reference/templates/add_template.py`.
+The generated code is trivial for the `Tests/Kernels/Integer/Add/Regular` graph; we simply use the template for the `Add` node of the Generic platform. You can find the template declaration in `deeploy/stdlib/templates/add_template.py`.
 
 Now, if you want to look at something a bit more complex, run `python deeployRunner_generic.py  -t ./Tests/Models/miniMobileNetv2` (from `DeeployTest`) and look at the generated code. There are two interesting points you can notice:
 - We hoist the constants at the top of the file.
@@ -413,7 +413,7 @@ This first run will fail later in the pipeline (no template/binding/kernel yet) 
 <details>
  <summary><span style="font-weight: bold; font-size: 1.3em;">Hint</span></summary>
 
- > Pattern to copy: `iHardswishParser` in `deeploy/reference/parsers/activation.py`. Its only attrs are `one_over_six / three / six`, the same shape as your `mul / shift`. The `iRMSNormParser` in `deeploy/reference/parsers/normalization.py` is also useful.
+ > Pattern to copy: `iHardswishParser` in `deeploy/stdlib/parsers/activation.py`. Its only attrs are `one_over_six / three / six`, the same shape as your `mul / shift`. The `iRMSNormParser` in `deeploy/stdlib/parsers/normalization.py` is also useful.
 
 </details>
 
@@ -482,7 +482,7 @@ Three small pieces wire the parser to the kernel.
  > Imports near the existing Hardswish ones:
  > ```python
  > from deeploy.targets.pulpopen.parsers import iLeakyReLUParser   # add to the list
- > from deeploy.reference.layers import iHardswishLayer            # already imported
+ > from deeploy.stdlib.layers import iHardswishLayer            # already imported
  > from deeploy.targets.pulpopen.bindings import pulp_i_leaky_relu_bindings  # add to the list
  > ```
  > ⚠️ All three imports are required. The parser import in particular is easy to
@@ -548,7 +548,7 @@ python deeployRunner_tiled_siracusa.py -t Tests/Kernels/Integer/LeakyReLU/Regula
 <details>
  <summary><span style="font-weight: bold; font-size: 1.3em;">Hint on the constraint itself</span></summary>
 
- > If you want a worked example of a unary quantized op, see `deeploy/reference/tile_constraints/i_hardswish.py`.
+ > If you want a worked example of a unary quantized op, see `deeploy/stdlib/tile_constraints/i_hardswish.py`.
 
 </details>
 

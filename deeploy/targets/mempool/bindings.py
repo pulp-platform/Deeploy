@@ -6,7 +6,7 @@ from deeploy import CodeTransformation, NodeBinding
 from deeploy.codegen import ArgumentStructGeneration, MemoryManagementGeneration
 from deeploy.data_types import int8_t, int32_t, integer_data_types, pointer_class
 from deeploy.futures import FutureGeneration
-from deeploy.reference.type_checkers import ConvChecker, GEMMChecker, MatMulChecker, MaxPoolChecker, MHSAChecker, \
+from deeploy.stdlib.type_checkers import ConvChecker, GEMMChecker, MatMulChecker, MaxPoolChecker, MHSAChecker, \
     RequantShiftChecker, RQGEMMChecker, RQMatMulChecker, SoftmaxChecker
 from deeploy.targets.mempool.templates import conv_template, dw_conv_template, gemm_template, ita_max_template, \
     ita_template, mat_mul_template, max_pool_template, requant_shift_template, rq_gemm_template, rq_mat_mul_template

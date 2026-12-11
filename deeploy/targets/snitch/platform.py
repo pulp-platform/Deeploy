@@ -7,18 +7,18 @@ import numpy as np
 from deeploy import ConstantBuffer, DeploymentEngine, DeploymentPlatform, NodeMapper, NodeTemplate, StructBuffer, \
     TopologyOptimizer, TransientBuffer, VariableBuffer
 from deeploy.data_types import Pointer, VoidType, pointer_class
-from deeploy.reference.bindings import basic_layer_norm_bindings, basic_pad1d_bindings, basic_pad2d_bindings, \
+from deeploy.stdlib.bindings import basic_layer_norm_bindings, basic_pad1d_bindings, basic_pad2d_bindings, \
     basic_rq_integer_div_binding
-from deeploy.reference.layers import AddLayer, ConcatLayer, DivLayer, GatherLayer, GEMMLayer, HardSwishLayer, \
+from deeploy.stdlib.layers import AddLayer, ConcatLayer, DivLayer, GatherLayer, GEMMLayer, HardSwishLayer, \
     LayerNormLayer, MatMulLayer, MulLayer, PadLayer, ReshapeLayer, RMSNormLayer, RQGEMMLayer, RQIntegerDivLayer, \
     SoftmaxLayer, TransposeLayer, iNoNormLayer
-from deeploy.reference.parsers import ConcatParser, GatherParser, MatMulParser, Pad1DParser, Pad2DParser, \
-    ReshapeParser, RQAddParser, RQIntegerDivParser, SoftmaxParser, TransposeParser, UnsqueezeParser, iLayerNormParser, \
-    iNoNormParser, iSoftmaxParser
-from deeploy.reference.passes import AddRequantMergePass, GEMMRequantMergePass, IntegerDivRequantMergePass, \
+from deeploy.stdlib.parsers import ConcatParser, GatherParser, MatMulParser, Pad1DParser, Pad2DParser, ReshapeParser, \
+    RQAddParser, RQIntegerDivParser, SoftmaxParser, TransposeParser, UnsqueezeParser, iLayerNormParser, iNoNormParser, \
+    iSoftmaxParser
+from deeploy.stdlib.passes import AddRequantMergePass, GEMMRequantMergePass, IntegerDivRequantMergePass, \
     MergeConstAddAndRequantPass, MergeTrueIntegerDivRequantShiftPass, RQSSplitPass, SkipEmptyConcatPass, \
     SkipUnityRequantPass, iGELURequantMergePass, iHardswishRequantMergePass
-from deeploy.reference.templates import allocate_template as basic_allocate_template
+from deeploy.stdlib.templates import allocate_template as basic_allocate_template
 from deeploy.targets.snitch.parsers import SnitchAddParser, SnitchDivParser, SnitchGEMMParser, SnitchHardSwishParser, \
     SnitchMulParser, SnitchRMSNormParser, SnitchRQGEMMParser
 from deeploy.targets.snitch.templates import allocate_template, free_template

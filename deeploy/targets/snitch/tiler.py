@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from deeploy.reference.tile_constraints import AddTileConstraint, ConcatTileConstraint, MulTileConstraint, \
+from deeploy.stdlib.tile_constraints import AddTileConstraint, ConcatTileConstraint, MulTileConstraint, \
     NOPTileConstraint, TransposeTileConstraint, iHardswishTileConstraint, iRMSNormTileConstraint
 from deeploy.targets.pulpopen.tile_constraints.gather_tile_constraint import GatherTileConstraint
 from deeploy.targets.pulpopen.tile_constraints.mat_mul_tile_constraint import MatMulTileConstraint

@@ -78,8 +78,8 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - `scripts/pep8_rename/`: inventory, reviewed rename map and LibCST codemod used for the PEP 8 rename; the codemod also migrates out-of-tree code that uses Deeploy's API
 - `scripts/pep8_rename/module_rename.py`: derives the PEP 8 module and package names and applies them; also migrates branches and out-of-tree code
 - PEP 8 naming check in pre-commit (ruff `N` rules); the `i` prefix of integer variants and names that mirror C types are exempt
-- Public API v1. Tier 1, the core packages (`deeploy`, `codegen`, `data_types`, `engines`, `futures`, `logging`, `memory_hierarchy`, `passes`, `tiling`). Tier 2, `deeploy.reference`, is the reference backend, imported by area (`parsers`, `layers`, `type_checkers`, `templates`, `bindings`, `passes`, `tile_constraints`, `buffers`).
-- import-linter checks in pre-commit: tier 1 never imports `deeploy.reference`; `deeploy.reference`, the targets and the test harness import core only through the public packages; no other platform imports `deeploy.targets.generic`.
+- Public API v1. Tier 1, the core packages (`deeploy`, `codegen`, `data_types`, `engines`, `futures`, `logging`, `memory_hierarchy`, `passes`, `tiling`). Tier 2, `deeploy.stdlib`, is the reference backend, imported by area (`parsers`, `layers`, `type_checkers`, `templates`, `bindings`, `passes`, `tile_constraints`, `buffers`).
+- import-linter checks in pre-commit: tier 1 never imports `deeploy.stdlib`; `deeploy.stdlib`, the targets and the test harness import core only through the public packages; no other platform imports `deeploy.targets.generic`.
 
 ### Changed
 - Refactor the topology optimization pass `NeurekaReshapePointwiseConvolutionPass` and Neureka's Tile constraints
@@ -125,7 +125,7 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - PyPI distribution renamed from `deeploy-pulp` to `deeploy-core`
 - Part III lab: the template and tile constraint files are `i_leaky_relu_template.py` and `i_leaky_relu_tile_constraint.py`
 - **Breaking:** `deeploy/deeploy_types.py` is split into `deeploy/ir/` (`context`, `nodes`, `optimizers`, `deployment`), with its public names exported from `deeploy`. The pass framework (matchers and pass classes) moved to `deeploy.passes`, code transformation passes to `deeploy.codegen`, `abstract_data_types` and `common.data_types` to `deeploy.data_types` (`abstract` and `basic`), and `mlir_aie_types` to `deeploy.targets.xdna2.mlir`
-- **Breaking:** the Generic parsers, layers, type checkers, templates, bindings, topology passes, tile constraints and buffers, and the concrete passes from `common`, moved to `deeploy.reference`. The template classes other targets subclass are public (`_SliceTemplate` -> `SliceTemplate`, `_ReshapeTemplate` -> `ReshapeTemplate`, `_Pad2DTemplate` -> `Pad2DTemplate`). `deeploy.targets.generic` keeps its tiler and platform.
+- **Breaking:** the Generic parsers, layers, type checkers, templates, bindings, topology passes, tile constraints and buffers, and the concrete passes from `common`, moved to `deeploy.stdlib`. The template classes other targets subclass are public (`_SliceTemplate` -> `SliceTemplate`, `_ReshapeTemplate` -> `ReshapeTemplate`, `_Pad2DTemplate` -> `Pad2DTemplate`). `deeploy.targets.generic` keeps its tiler and platform.
 - **Breaking:** helpers used outside their module are public (e.g. `_permute` -> `permute`, ...), `tiling.async_dma.Future` is `DmaFuture`, `Generic*Buffer` is `Reference*Buffer`, and `permute_hyper_rectangle` is exported from `deeploy.tiling`
 - `deeploy.tiling` internals reorganized into `constraints/`, `codegen/`, `schedule.py` (from `tiling_codegen.py`) and `tiler.py` (from `tiler_extension.py`)
 
