@@ -2,18 +2,15 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from deeploy.abstract_data_types import Pointer, pointer_class
-from deeploy.common.data_types import uint8_t, uint16_t, uint32_t
-from deeploy.deeploy_types import NetworkContext, OperatorRepresentation, VariableBuffer
+from deeploy import NetworkContext, OperatorRepresentation, VariableBuffer
+from deeploy.data_types import Pointer, pointer_class, uint8_t, uint16_t, uint32_t
 from deeploy.targets.neureka.templates.conv_template import NeurekaConvTemplate, get_input_addr_offset, \
     io_strides_from_dimensions
 from deeploy.targets.neureka.tile_constraints.requant_helpers import requant_add_geometrical_constraint, \
     requant_load_schedule
 from deeploy.targets.pulpopen.tile_constraints.conv_tile_constraint import Conv2DTileConstraint
-from deeploy.tiling.memory_constraints import NodeMemoryConstraint
-from deeploy.tiling.tile_constraint import TileConstraint
-from deeploy.tiling.tiling_codegen import AbsoluteHyperRectangle, HyperRectangle, TilingSchedule, \
-    VariableReplacementScheme
+from deeploy.tiling import AbsoluteHyperRectangle, HyperRectangle, NodeMemoryConstraint, TileConstraint, \
+    TilingSchedule, VariableReplacementScheme
 
 # Order in which the N-EUREKA hardware subtile counters are returned by every template's getCounters().
 _COUNTER_NAMES = ("nKo", "nKi", "nHo", "nWo", "bKo", "bKi", "bHo", "bWo", "bHi", "bWi")

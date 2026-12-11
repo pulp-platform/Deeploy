@@ -22,10 +22,10 @@ import aie.ir as ir
 from aie.dialects import aie as aie_d
 from aie.dialects import aiex as aiex_d
 
-from deeploy.mlir_aie_types import MLIRCodeTransformationPass, MLIRExecutionBlock
+from deeploy.targets.xdna2.mlir import MLIRCodeTransformationPass, MLIRExecutionBlock
 
 if TYPE_CHECKING:
-    from deeploy.deeploy_types import NetworkContext
+    from deeploy import NetworkContext
 
 
 class MLIRRuntimeSequencePass(MLIRCodeTransformationPass):

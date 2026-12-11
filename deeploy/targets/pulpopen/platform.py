@@ -5,30 +5,27 @@
 import numpy as np
 import onnx_graphsurgeon as gs
 
-from deeploy.common.optimization_passes.topology_optimization_passes.lowering_optimization_passes import \
-    RemoveEmptyConvBiasPass, RemoveOnlySingletonReduceMeanPass
-from deeploy.deeploy_types import ConstantBuffer, DeploymentEngine, DeploymentPlatform, NetworkContext, NodeMapper, \
-    NodeTemplate, StructBuffer, TopologyOptimizer, TransientBuffer, VariableBuffer
-from deeploy.memory_hierarchy.memory_levels import MemoryHierarchy, MemoryLevel
-from deeploy.memory_hierarchy.network_deployers.memory_level_deployer import MemoryPlatform, MemoryPlatformWrapper
-from deeploy.targets.generic.bindings import basic_gemm_bindings, basic_rq_integer_div_binding
-from deeploy.targets.generic.layers import AddLayer, BatchNormalizationLayer, ConcatLayer, ConvLayer, \
-    ConvTransposeLayer, GatherLayer, GELUGradLayer, GELULayer, GEMMLayer, LayerNormGradLayer, LayerNormLayer, \
-    MatMulLayer, MaxPoolLayer, MulLayer, PadLayer, QuantLayer, ReduceLogSumExpLayer, ReduceMeanLayer, ReduceSumLayer, \
-    ReluLayer, RequantShiftLayer, ReshapeLayer, RQIntegerDivLayer, RQSiGELULayer, RQSiHardswishLayer, SGDLayer, \
-    SliceLayer, SoftmaxCrossEntropyLossGradLayer, SoftmaxCrossEntropyLossLayer, SoftmaxGradLayer, SoftmaxLayer, \
-    TransposeLayer, iHardswishLayer, iRMSNormLayer
-from deeploy.targets.generic.parsers import AddParser, BatchNormParser, ConcatParser, DequantParser, FlattenParser, \
+from deeploy import ConstantBuffer, DeploymentEngine, DeploymentPlatform, NetworkContext, NodeMapper, NodeTemplate, \
+    StructBuffer, TopologyOptimizer, TransientBuffer, VariableBuffer
+from deeploy.memory_hierarchy import MemoryHierarchy, MemoryLevel, MemoryPlatform, MemoryPlatformWrapper
+from deeploy.stdlib.bindings import basic_gemm_bindings, basic_rq_integer_div_binding
+from deeploy.stdlib.layers import AddLayer, BatchNormalizationLayer, ConcatLayer, ConvLayer, ConvTransposeLayer, \
+    GatherLayer, GELUGradLayer, GELULayer, GEMMLayer, LayerNormGradLayer, LayerNormLayer, MatMulLayer, MaxPoolLayer, \
+    MulLayer, PadLayer, QuantLayer, ReduceLogSumExpLayer, ReduceMeanLayer, ReduceSumLayer, ReluLayer, \
+    RequantShiftLayer, ReshapeLayer, RQIntegerDivLayer, RQSiGELULayer, RQSiHardswishLayer, SGDLayer, SliceLayer, \
+    SoftmaxCrossEntropyLossGradLayer, SoftmaxCrossEntropyLossLayer, SoftmaxGradLayer, SoftmaxLayer, TransposeLayer, \
+    iHardswishLayer, iRMSNormLayer
+from deeploy.stdlib.parsers import AddParser, BatchNormParser, ConcatParser, DequantParser, FlattenParser, \
     GatherParser, GELUGradParser, GELUParser, GEMMParser, LayerNormGradParser, LayerNormParser, MatMulParser, \
     MaxPool1DParser, MaxPool2DParser, MulParser, Pad1DParser, Pad2DParser, QuantParser, ReduceLogSumExpParser, \
     ReduceSumParser, ReluParser, RequantShiftParser, ReshapeParser, RQAddParser, RQIntegerDivParser, RQSiGELUParser, \
     RQSiHardswishParser, SGDParser, SliceParser, SoftmaxCrossEntropyLossGradParser, SoftmaxCrossEntropyLossParser, \
     SoftmaxGradParser, SoftmaxParser, TransposeParser, UniformRequantShiftParser, UnsqueezeParser, iHardswishParser, \
     iRMSNormParser, iSoftmaxParser
-from deeploy.targets.generic.templates import allocate_template as basic_allocate_template
-from deeploy.targets.generic.topology_optimization_passes.passes import DequantPatternPass, \
-    IntegerDivRequantMergePass, MergeConstAddAndRequantPass, MergeTrueIntegerDivRequantShiftPass, QuantPatternPass, \
+from deeploy.stdlib.passes import DequantPatternPass, IntegerDivRequantMergePass, MergeConstAddAndRequantPass, \
+    MergeTrueIntegerDivRequantShiftPass, QuantPatternPass, RemoveEmptyConvBiasPass, RemoveOnlySingletonReduceMeanPass, \
     RQSSplitPass, SkipEmptyConcatPass, SkipUnityRequantPass, iGELURequantMergePass, iHardswishRequantMergePass
+from deeploy.stdlib.templates import allocate_template as basic_allocate_template
 from deeploy.targets.pulpopen.bindings import basic_dequant_bindings, basic_quant_bindings, pulp_dma_slice_bindings, \
     pulp_dw_conv1d_binding
 from deeploy.targets.pulpopen.layers import PULPRQSConvLayer, PULPRQSGEMMLayer

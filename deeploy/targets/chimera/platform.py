@@ -2,14 +2,13 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-
-from deeploy.deeploy_types import ConstantBuffer, DeploymentEngine, DeploymentPlatform, NodeMapper, NodeTemplate, \
-    StructBuffer, TopologyOptimizer, TransientBuffer, VariableBuffer
+from deeploy import ConstantBuffer, DeploymentEngine, DeploymentPlatform, NodeMapper, NodeTemplate, StructBuffer, \
+    TopologyOptimizer, TransientBuffer, VariableBuffer
+from deeploy.stdlib.bindings import basic_add_bindings
+from deeploy.stdlib.layers import AddLayer
+from deeploy.stdlib.parsers import AddParser
+from deeploy.stdlib.templates import allocate_template as basic_allocate_template
 from deeploy.targets.chimera.templates import allocate_template as chimera_allocate_template
-from deeploy.targets.generic.bindings import basic_add_bindings
-from deeploy.targets.generic.layers import AddLayer
-from deeploy.targets.generic.parsers import AddParser
-from deeploy.targets.generic.templates import allocate_template as basic_allocate_template
 
 add_mapper = NodeMapper(AddParser(), basic_add_bindings)
 

@@ -7,8 +7,7 @@ from functools import partial
 import numpy as np
 import onnx_graphsurgeon as gs
 
-from deeploy.common.optimization_passes.matchers import BranchingMatcher, Match, NonBranchingMatcher
-from deeploy.common.optimization_passes.pass_classes import ReplaceSequentialPatternPass, contextagnostic
+from deeploy.passes import BranchingMatcher, Match, NonBranchingMatcher, ReplaceSequentialPatternPass, contextagnostic
 
 
 def merge_matmul_rq_fun(graph: gs.Graph, match: Match, name: str):

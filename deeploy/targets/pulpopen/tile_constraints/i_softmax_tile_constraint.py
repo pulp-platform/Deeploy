@@ -5,13 +5,10 @@
 import numpy as np
 from ortools.constraint_solver.pywrapcp import IntVar
 
-from deeploy.abstract_data_types import pointer_class
-from deeploy.common.data_types import uint32_t
-from deeploy.deeploy_types import NetworkContext, OperatorRepresentation
-from deeploy.tiling.memory_constraints import NodeMemoryConstraint
-from deeploy.tiling.tile_constraint import TileConstraint
-from deeploy.tiling.tiler_model import TilerModel
-from deeploy.tiling.tiling_codegen import AbsoluteHyperRectangle, TilingSchedule, VariableReplacementScheme
+from deeploy import NetworkContext, OperatorRepresentation
+from deeploy.data_types import pointer_class, uint32_t
+from deeploy.tiling import AbsoluteHyperRectangle, NodeMemoryConstraint, TileConstraint, TilerModel, TilingSchedule, \
+    VariableReplacementScheme
 
 
 class iSoftmaxTileConstraint(TileConstraint):

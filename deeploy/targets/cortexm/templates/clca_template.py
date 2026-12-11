@@ -6,9 +6,9 @@ import copy
 
 import numpy as np
 
-from deeploy.common.data_types import integer_data_types
-from deeploy.deeploy_types import NetworkContext, NodeTemplate, OperatorRepresentation, VariableBuffer
-from deeploy.targets.generic.templates import reduce_mean_template, requant_shift_template, transpose_template
+from deeploy import NetworkContext, NodeTemplate, OperatorRepresentation, VariableBuffer
+from deeploy.data_types import integer_data_types
+from deeploy.stdlib.templates import reduce_mean_template, requant_shift_template, transpose_template
 
 from . import conv_template, gemm_template
 

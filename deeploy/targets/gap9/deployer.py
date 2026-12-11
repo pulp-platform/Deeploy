@@ -13,9 +13,9 @@ from collections.abc import Callable
 import numpy as np
 import onnx_graphsurgeon as gs
 
-from deeploy.abstract_data_types import Pointer
-from deeploy.common.network_deployers.sign_prop_deployer import SignPropDeployer
-from deeploy.deeploy_types import ConstantBuffer, DeploymentPlatform, NodeTemplate, TopologyOptimizer, VariableBuffer
+from deeploy import ConstantBuffer, DeploymentPlatform, NodeTemplate, SignPropDeployer, TopologyOptimizer, \
+    VariableBuffer
+from deeploy.data_types import Pointer
 from deeploy.targets.gap9.bindings import gap9_cluster_transformer, gap9_simple_transformer, gap9_transformer
 from deeploy.targets.pulpopen.deployer import PULPDeployer
 

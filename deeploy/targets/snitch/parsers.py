@@ -5,9 +5,9 @@
 import numpy as np
 import onnx_graphsurgeon as gs
 
-from deeploy.deeploy_types import NetworkContext
-from deeploy.targets.generic.parsers import AddParser, DivParser, GEMMParser, MulParser, RQGEMMParser, \
-    iHardswishParser, iRMSNormParser
+from deeploy import NetworkContext
+from deeploy.stdlib.parsers import AddParser, DivParser, GEMMParser, MulParser, RQGEMMParser, iHardswishParser, \
+    iRMSNormParser
 
 
 class SnitchGEMMParser(GEMMParser):

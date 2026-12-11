@@ -6,9 +6,8 @@ from collections.abc import Callable
 
 import onnx_graphsurgeon as gs
 
-from deeploy.abstract_data_types import Pointer
-from deeploy.common.network_deployers.sign_prop_deployer import SignPropDeployer
-from deeploy.deeploy_types import DeploymentPlatform, TopologyOptimizer
+from deeploy import DeploymentPlatform, SignPropDeployer, TopologyOptimizer
+from deeploy.data_types import Pointer
 
 
 class ChimeraDeployer(SignPropDeployer):

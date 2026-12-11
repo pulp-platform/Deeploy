@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from deeploy.deeploy_types import NodeTemplate, OperatorRepresentation
+from deeploy import NodeTemplate, OperatorRepresentation
 
 
 class _MulTemplate(NodeTemplate, OperatorRepresentation):

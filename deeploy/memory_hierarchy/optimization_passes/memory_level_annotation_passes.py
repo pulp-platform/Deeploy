@@ -4,9 +4,9 @@
 
 import onnx_graphsurgeon as gs
 
-from deeploy.common.optimization_passes.pass_classes import SequentialPass
-from deeploy.deeploy_types import NetworkContext, VariableBuffer
+from deeploy.ir.context import NetworkContext, VariableBuffer
 from deeploy.memory_hierarchy.memory_levels import MemoryHierarchy
+from deeploy.passes.pass_classes import SequentialPass
 
 
 class AnnotateDefaultMemoryLevel(SequentialPass):

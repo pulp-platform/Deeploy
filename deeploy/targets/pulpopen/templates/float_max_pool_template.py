@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from deeploy.deeploy_types import NodeTemplate
+from deeploy import NodeTemplate
 
 # The parser and tiler use x/y for height/width. The FP32 kernel takes
 # height/width pairs for input dimensions, kernel dimensions and strides.

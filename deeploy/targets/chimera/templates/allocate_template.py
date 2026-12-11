@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from deeploy.deeploy_types import NodeTemplate
+from deeploy import NodeTemplate
 
 memory_island_allocate_template = NodeTemplate(
     "${name} = (${type.type_name}) memory_island_malloc(${type.referenced_type.type_width//8} * ${size});\n")

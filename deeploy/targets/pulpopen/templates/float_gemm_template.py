@@ -2,9 +2,8 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from deeploy.abstract_data_types import pointer_class
-from deeploy.common.data_types import float32_t
-from deeploy.deeploy_types import NetworkContext, NodeTemplate, OperatorRepresentation
+from deeploy import NetworkContext, NodeTemplate, OperatorRepresentation
+from deeploy.data_types import float32_t, pointer_class
 
 
 class PULPFloatGEMMTemplate(NodeTemplate):

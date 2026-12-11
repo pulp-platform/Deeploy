@@ -10,15 +10,12 @@ import numpy as np
 import numpy.typing as npt
 import onnx_graphsurgeon as gs
 
-from deeploy.common.optimization_passes.matchers import Match, NonBranchingMatcher
-from deeploy.common.optimization_passes.pass_classes import ReplaceSequentialPatternPass, SequentialPass, \
-    contextagnostic
-from deeploy.common.optimization_passes.topology_optimization_passes.lowering_optimization_passes import \
-    NCHWtoNHWCConvPass, NCHWtoNHWCMaxPoolPass, NCHWtoNHWCPadPass, RemoveGlobalOutputReshapePass, _create_reshape, \
-    _is_depthwise, _ncwh_to_nhwc_dw_fun, _pulp_nchw_to_nhwc_dw_fun, _single_node_pattern
-from deeploy.engines.optimization_passes.topology_optimization_passes.engine_coloring_passes import \
-    EngineDiscolorationPass
-from deeploy.targets.generic.topology_optimization_passes.passes import ReshapeConstOptPass, ReshapeMergePass
+from deeploy.engines import EngineDiscolorationPass
+from deeploy.passes import Match, NonBranchingMatcher, ReplaceSequentialPatternPass, SequentialPass, contextagnostic
+from deeploy.stdlib.passes import NCHWtoNHWCConvPass, NCHWtoNHWCMaxPoolPass, NCHWtoNHWCPadPass, \
+    RemoveGlobalOutputReshapePass, ReshapeConstOptPass, ReshapeMergePass, create_reshape, is_depthwise, \
+    nchw_to_nhwc_dw_fun, single_node_pattern
+from deeploy.targets.pulpopen.topology_optimization_passes.layout_passes import _pulp_nchw_to_nhwc_dw_fun
 
 
 def _weight_encode(weight: npt.NDArray[np.uint8], bits: int, depthwise: bool = False) -> npt.NDArray[np.uint8]:
@@ -231,13 +228,13 @@ def _neureka_reshape_pointwise_convolution_fun(graph: gs.Graph, match: Match, na
         return graph
 
     new_input_shape = _replace_spatial_dims(_input.shape, new_spatial_dims, channels_first)
-    input_reshape_node, reshaped_input = _create_reshape(_input, name, new_input_shape)
+    input_reshape_node, reshaped_input = create_reshape(_input, name, new_input_shape)
     graph.nodes.append(input_reshape_node)
     node.inputs[0] = reshaped_input
 
     new_output_shape = _replace_spatial_dims(output.shape, new_spatial_dims, channels_first)
     reshaped_output = gs.Variable(output.name + "_Reshaped", dtype = output.dtype, shape = new_output_shape)
-    output_reshape_node, _ = _create_reshape(reshaped_output, name, output.shape, output)
+    output_reshape_node, _ = create_reshape(reshaped_output, name, output.shape, output)
     graph.nodes.append(output_reshape_node)
     node.outputs[0] = reshaped_output
 
@@ -267,7 +264,7 @@ def _neureka_nchw_to_nhwc_dw_conv_fun(graph: gs.Graph, match: Match, name: str, 
                                       neureka_engine_name: str) -> gs.Graph:
     node = next(iter(match.nodes_map.values()))
 
-    if not _is_depthwise(node):
+    if not is_depthwise(node):
         return graph
 
     # DW convs have different data layouts depending on the engine that executes them:
@@ -278,7 +275,7 @@ def _neureka_nchw_to_nhwc_dw_conv_fun(graph: gs.Graph, match: Match, name: str, 
     # merge preserves the convolution's engine color (see PULPConvRequantMergePass), so the coloring interleaved
     # before this pass has already assigned the fused RequantizedConv to the correct engine.
     if node.attrs.get("engine") == neureka_engine_name:
-        return _ncwh_to_nhwc_dw_fun(graph, match, name, default_channels_first)
+        return nchw_to_nhwc_dw_fun(graph, match, name, default_channels_first)
     return _pulp_nchw_to_nhwc_dw_fun(graph, match, name, default_channels_first)
 
 
@@ -286,7 +283,7 @@ def _neureka_nchw_to_nhwc_dw_conv_fun(graph: gs.Graph, match: Match, name: str, 
 class NeurekaNCHWtoNHWCDwConvPass(ReplaceSequentialPatternPass):
 
     def __init__(self, default_channels_first: bool, neureka_engine_name: str):
-        graph = _single_node_pattern(op = "RequantizedConv|Conv")
+        graph = single_node_pattern(op = "RequantizedConv|Conv")
         name = "_NEUREKA_NCHW_TO_NHWC_DW_CONV_PASS"
         super().__init__(
             graph,

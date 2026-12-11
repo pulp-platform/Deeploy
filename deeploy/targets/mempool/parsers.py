@@ -4,8 +4,8 @@
 
 import onnx_graphsurgeon as gs
 
-from deeploy.deeploy_types import NetworkContext
-from deeploy.targets.generic.parsers import MHSAParser
+from deeploy import NetworkContext
+from deeploy.stdlib.parsers import MHSAParser
 
 
 class MemPoolMHSAParser(MHSAParser):

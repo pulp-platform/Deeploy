@@ -14,9 +14,8 @@ from test_utils.platform_mapping import map_deployer, setup_memory_platform
 from test_utils.testRunner import escape_ansi
 from test_utils.type_mapping import infer_type_and_offset
 
-from deeploy.deeploy_types import _no_verbosity
-from deeploy.memory_hierarchy.memory_levels import MemoryHierarchy, MemoryLevel
-from deeploy.memory_hierarchy.network_deployers.memory_level_deployer import MemoryDeployerWrapper
+from deeploy import NO_VERBOSITY
+from deeploy.memory_hierarchy import MemoryDeployerWrapper, MemoryHierarchy, MemoryLevel
 from deeploy.targets.pulpopen.platform import PULPPlatform
 from deeploy.targets.pulpopen.templates.allocate_template import pulp_l1_allocate_template
 from deeploy.targets.pulpopen.templates.free_template import pulp_l1_free_template
@@ -100,7 +99,7 @@ if __name__ == "__main__":
                 values -= buffer.n_levels // 2
 
     generate_test_network(deployer, test_inputs, test_outputs, 'TEST_SIRACUSA/Tests/Kernels/Integer/Slice',
-                          _no_verbosity)
+                          NO_VERBOSITY)
 
     os.system(
         f"$CMAKE -DTOOLCHAIN={args.toolchain} -DTOOLCHAIN_INSTALL_DIR={_TOOLCHAIN_DIR}  -DTESTNAME=Slice -DGENERATED_SOURCE=TEST_SIRACUSA/Tests/Kernels/Integer/Slice -Dplatform=Siracusa -B TEST_SIRACUSA/build -DNUM_CORES=1 .."

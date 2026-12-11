@@ -36,6 +36,7 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - Move to numpy 2 [#226](https://github.com/pulp-platform/Deeploy/pull/226)
 - REFACTOR: PEP 8 rename and modern type hints [#227](https://github.com/pulp-platform/Deeploy/pull/227)
 - REFACTOR: PEP 8 module and package names, PyPI name `deeploy-core` [#229](https://github.com/pulp-platform/Deeploy/pull/229)
+- REFACTOR: public API v1 [#232](https://github.com/pulp-platform/Deeploy/pull/232)
 
 ### Added
 - tests for Regular and DW Conv2D with 3x3 kernel
@@ -77,6 +78,8 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - `scripts/pep8_rename/`: inventory, reviewed rename map and LibCST codemod used for the PEP 8 rename; the codemod also migrates out-of-tree code that uses Deeploy's API
 - `scripts/pep8_rename/module_rename.py`: derives the PEP 8 module and package names and applies them; also migrates branches and out-of-tree code
 - PEP 8 naming check in pre-commit (ruff `N` rules); the `i` prefix of integer variants and names that mirror C types are exempt
+- Public API v1. Tier 1, the core packages (`deeploy`, `codegen`, `data_types`, `engines`, `futures`, `logging`, `memory_hierarchy`, `passes`, `tiling`), each exporting its public names from `__init__` (e.g. `from deeploy import NetworkDeployer`). Tier 2, `deeploy.stdlib`, is the reference backend, imported by area (`parsers`, `layers`, `type_checkers`, `templates`, `bindings`, `passes`, `tile_constraints`, `buffers`).
+- import-linter checks in pre-commit: tier 1 never imports `deeploy.stdlib`; `deeploy.stdlib`, the targets and the test harness import core only through the public packages; no other platform imports `deeploy.targets.generic`.
 
 ### Changed
 - Refactor the topology optimization pass `NeurekaReshapePointwiseConvolutionPass` and Neureka's Tile constraints
@@ -121,6 +124,10 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - **Breaking:** the package is `deeploy` and its modules and packages are `snake_case` (e.g. `Deeploy.DeeployTypes` -> `deeploy.deeploy_types`); the extension packages are `deeploy.common`, `engines`, `futures`, `memory_hierarchy` and `tiling`. `scripts/pep8_rename/` migrates out-of-tree code to the new names. Generated code is unchanged
 - PyPI distribution renamed from `deeploy-pulp` to `deeploy-core`
 - Part III lab: the template and tile constraint files are `i_leaky_relu_template.py` and `i_leaky_relu_tile_constraint.py`
+- **Breaking:** `deeploy/deeploy_types.py` is split into `deeploy/ir/` (`context`, `nodes`, `optimizers`, `deployment`), with its public names exported from `deeploy`. The pass framework (matchers and pass classes) moved to `deeploy.passes`, code transformation passes to `deeploy.codegen`, `abstract_data_types` and `common.data_types` to `deeploy.data_types` (`abstract` and `basic`), and `mlir_aie_types` to `deeploy.targets.xdna2.mlir`. `deeploy.common` is unrolled into `deeploy.network_deployers` and `deeploy.type_checkers`, and `DeploymentPlatformWrapper` moved from `memory_hierarchy` to `deeploy.ir`; all are exported from `deeploy`
+- **Breaking:** the Generic parsers, layers, type checkers, templates, bindings, topology passes, tile constraints and buffers, and the concrete passes from `common`, moved to `deeploy.stdlib`. `deeploy.targets.generic` keeps its tiler and platform. Templates without a reference kernel moved to the targets that use them (`rq_add_template` to PULPOpen and Snitch, `i_softmax_pre_allocated_buff_template` into Snitch's `i_softmax_template`), and PULPOpen and GAP9 use the reference `reshape_template`. The `deeploy.stdlib` template classes are public (e.g. `_AddTemplate` -> `AddTemplate`), and `deeploy.stdlib.templates` exports only its modules.
+- **Breaking:** helpers used outside their module are public (e.g. `_permute` -> `permute`, ...), `tiling.async_dma.Future` is `DmaFuture`, `Generic*Buffer` is `Reference*Buffer`, and `permute_hyper_rectangle` is exported from `deeploy.tiling`
+- `deeploy.tiling` internals reorganized into `constraints/`, `codegen/`, `schedule.py` (from `tiling_codegen.py`) and `tiler.py` (from `tiler_extension.py`)
 
 ### Fixed
 - Reject non-finite outputs in the PULPOpen/Siracusa floating-point test comparison.
@@ -171,6 +178,8 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - `testDMA.py` was an old test; we now have `test_dmas.py` instead.
 - Legacy `_alias` workaround in Generic/PULPOpen `ReshapeTemplate` (tiling now uses `alias_of`)
 - Snitch's unused import of PULPOpen's `RQAddMapper` and unreachable code in `GenericConv2DParser`
+- The bindings optimization passes (`AutoTransposeMergePass` and its framework), whose only use in the PULPOpen deployer was commented out, and PULPOpen's `auto_transpose_utils.py` (its transposed DMA), unused since #105
+- The never-run `testReplaceInsertSubgraph.py`, `testSchedulingExtension.py`, `testEngineAwareOptimizerWrapper.py`, `testComponentGraph.py` and `test_utils/graph_coloring.py`
 
 ## Release v0.2.1 (2026-02-05) [#158](https://github.com/pulp-platform/Deeploy/pull/158)
 

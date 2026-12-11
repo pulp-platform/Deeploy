@@ -2,8 +2,23 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from deeploy.deeploy_types import ConstantBuffer, DeploymentEngine, DeploymentPlatform, NodeMapper, NodeTemplate, \
-    StructBuffer, TopologyOptimizer, TransientBuffer, VariableBuffer
+from deeploy import ConstantBuffer, DeploymentEngine, DeploymentPlatform, NodeMapper, NodeTemplate, StructBuffer, \
+    TopologyOptimizer, TransientBuffer, VariableBuffer
+from deeploy.stdlib.bindings import basic_add_bindings, basic_debug_print_bindings, basic_div_bindings, \
+    basic_gather_bindings, basic_gelu_bindings, basic_layer_norm_bindings, basic_mat_mul_bindings, basic_mul_bindings, \
+    basic_pad1d_bindings, basic_pad2d_bindings, basic_reduce_mean_bindings, basic_reduce_sum_bindings, \
+    basic_reshape_bindings, basic_rq_integer_div_binding, basic_rqs_bindings, basic_rqs_gelu_binding, \
+    basic_slice_bindings, basic_softmax_bindings, basic_transpose_bindings, dummy_binding
+from deeploy.stdlib.layers import AddLayer, CLCALayer, DebugPrintLayer, DivLayer, GatherLayer, GELULayer, \
+    LayerNormLayer, LinearAttentionLayer, MatMulLayer, MaxPoolLayer, MulLayer, PadLayer, ReduceMeanLayer, \
+    ReduceSumLayer, RequantShiftLayer, ReshapeLayer, RQIntegerDivLayer, RQSiGELULayer, SliceLayer, SoftmaxLayer, \
+    TransposeLayer
+from deeploy.stdlib.parsers import AddParser, DebugParser, DummyParser, FlattenParser, GatherParser, GELUParser, \
+    IntegerDivParser, MatMulParser, MulParser, Pad1DParser, Pad2DParser, ReduceMeanParser, ReduceSumParser, \
+    RequantShiftParser, ReshapeParser, RQIntegerDivParser, RQSiGELUParser, SliceParser, TransposeParser, \
+    UnsqueezeParser, iLayerNormParser, iSoftmaxParser
+from deeploy.stdlib.passes import IntegerDivRequantMergePass, MergeConstAddAndRequantPass, iGELURequantMergePass
+from deeploy.stdlib.templates import allocate_template, free_template
 from deeploy.targets.cortexm.bindings import cmsis_clca_binding, cmsis_conv1d_bindings, cmsis_conv2d_binding, \
     cmsis_dw_conv1d_bindings, cmsis_dw_conv2d_binding, cmsis_gemm_bindings, cmsis_linear_attention_binding, \
     cmsis_max_pool2d_binding
@@ -12,22 +27,6 @@ from deeploy.targets.cortexm.parsers import CMSISCLCAParser, CMSISConv1DParser, 
     CMSISDWConv1DParser, CMSISDWConv2DParser, CMSISGEMMParser, CMSISLinearAttentionParser, CMSISMaxPool2DParser
 from deeploy.targets.cortexm.topology_optimization_passes.passes import ConvRequantMergePass, GEMMRequantMergePass, \
     LinearAttentionAlignmentPass, MatMulRequantMergePass, MHSAAlignmentPass
-from deeploy.targets.generic.bindings import basic_add_bindings, basic_debug_print_bindings, basic_div_bindings, \
-    basic_gather_bindings, basic_gelu_bindings, basic_layer_norm_bindings, basic_mat_mul_bindings, basic_mul_bindings, \
-    basic_pad1d_bindings, basic_pad2d_bindings, basic_reduce_mean_bindings, basic_reduce_sum_bindings, \
-    basic_reshape_bindings, basic_rq_integer_div_binding, basic_rqs_bindings, basic_rqs_gelu_binding, \
-    basic_slice_bindings, basic_softmax_bindings, basic_transpose_bindings, dummy_binding
-from deeploy.targets.generic.layers import AddLayer, CLCALayer, DebugPrintLayer, DivLayer, GatherLayer, GELULayer, \
-    LayerNormLayer, LinearAttentionLayer, MatMulLayer, MaxPoolLayer, MulLayer, PadLayer, ReduceMeanLayer, \
-    ReduceSumLayer, RequantShiftLayer, ReshapeLayer, RQIntegerDivLayer, RQSiGELULayer, SliceLayer, SoftmaxLayer, \
-    TransposeLayer
-from deeploy.targets.generic.parsers import AddParser, DebugParser, DummyParser, FlattenParser, GatherParser, \
-    GELUParser, IntegerDivParser, MatMulParser, MulParser, Pad1DParser, Pad2DParser, ReduceMeanParser, \
-    ReduceSumParser, RequantShiftParser, ReshapeParser, RQIntegerDivParser, RQSiGELUParser, SliceParser, \
-    TransposeParser, UnsqueezeParser, iLayerNormParser, iSoftmaxParser
-from deeploy.targets.generic.templates import allocate_template, free_template
-from deeploy.targets.generic.topology_optimization_passes.passes import IntegerDivRequantMergePass, \
-    MergeConstAddAndRequantPass, iGELURequantMergePass
 
 add_mapper = NodeMapper(AddParser(), basic_add_bindings)
 clca_int8_mapper = NodeMapper(CMSISCLCAParser(), [cmsis_clca_binding])

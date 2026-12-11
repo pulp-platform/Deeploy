@@ -2,8 +2,8 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from deeploy.deeploy_types import NodeMapper, Shape
-from deeploy.targets.generic.layers import RQGEMMLayer, RQSConvLayer
+from deeploy import NodeMapper, Shape
+from deeploy.stdlib.layers import RQGEMMLayer, RQSConvLayer
 
 
 class CMSISRQSConvLayer(RQSConvLayer):

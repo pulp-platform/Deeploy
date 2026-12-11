@@ -4,9 +4,10 @@
 
 import onnx_graphsurgeon as gs
 
-from deeploy.common.optimization_passes.matchers import Match, SubgraphMatcher
-from deeploy.common.optimization_passes.pass_classes import ReplaceSequentialPatternPass, contextagnostic
-from deeploy.deeploy_types import DeploymentEngine, TopologyOptimizationPass
+from deeploy.ir.deployment import DeploymentEngine
+from deeploy.ir.optimizers import TopologyOptimizationPass
+from deeploy.passes.matchers import Match, SubgraphMatcher
+from deeploy.passes.pass_classes import ReplaceSequentialPatternPass, contextagnostic
 
 
 class EngineMapper:

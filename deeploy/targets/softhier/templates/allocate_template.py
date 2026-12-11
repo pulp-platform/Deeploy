@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from deeploy.deeploy_types import NodeTemplate
+from deeploy import NodeTemplate
 
 softhier_init_template = NodeTemplate("${type.type_name} ${name} __attribute__((section(\".l1\")));\n")
 softhier_allocate_template = NodeTemplate("""

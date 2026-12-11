@@ -2,14 +2,13 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from deeploy.common.data_types import uint32_t
-from deeploy.deeploy_types import NetworkContext, OperatorRepresentation, VariableBuffer
+from deeploy import NetworkContext, OperatorRepresentation, VariableBuffer
+from deeploy.data_types import uint32_t
 from deeploy.targets.neureka.templates.conv_template import Neureka2DDenseConvTemplate
 from deeploy.targets.neureka.tile_constraints.neureka_conv_tile_constraint import NeurekaConvTileConstraint, \
     NeurekaRQSConvTileConstraint, PerTileReplacements
-from deeploy.tiling.memory_constraints import NodeMemoryConstraint
-from deeploy.tiling.tiler_model import PerformanceHint, TilerModel
-from deeploy.tiling.tiling_codegen import AbsoluteHyperRectangle, HyperRectangle, calculate_flat_offset_in_bytes
+from deeploy.tiling import AbsoluteHyperRectangle, HyperRectangle, NodeMemoryConstraint, PerformanceHint, TilerModel, \
+    calculate_flat_offset_in_bytes
 
 
 class NeurekaDenseConv2DTileConstraint(NeurekaConvTileConstraint):

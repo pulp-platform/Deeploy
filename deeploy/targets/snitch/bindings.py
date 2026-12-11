@@ -4,17 +4,15 @@
 
 from functools import partial
 
-from deeploy.abstract_data_types import pointer_class
-from deeploy.common.code_transformation_passes.closure import ClosureGeneration
-from deeploy.common.code_transformation_passes.memory_allocation import ArgumentStructGeneration, \
-    MemoryManagementGeneration, MemoryPassthroughGeneration
-from deeploy.common.data_types import float32_t, int8_t, int32_t, uint8_t
-from deeploy.deeploy_types import CodeTransformation, NodeBinding
-from deeploy.futures.code_transformation_passes.future_code_transformation import FutureGeneration
-from deeploy.memory_hierarchy.code_transformation_passes.closure import MemoryAwareClosureGeneration
-from deeploy.targets.generic.templates import concat_template, gather_template, i_no_norm_template, mat_mul_template, \
+from deeploy import CodeTransformation, NodeBinding
+from deeploy.codegen import ArgumentStructGeneration, ClosureGeneration, MemoryManagementGeneration, \
+    MemoryPassthroughGeneration
+from deeploy.data_types import float32_t, int8_t, int32_t, pointer_class, uint8_t
+from deeploy.futures import FutureGeneration
+from deeploy.memory_hierarchy import MemoryAwareClosureGeneration
+from deeploy.stdlib.templates import concat_template, gather_template, i_no_norm_template, mat_mul_template, \
     reshape_template
-from deeploy.targets.generic.type_checkers import AddChecker, ConcatChecker, DivChecker, GatherChecker, GEMMChecker, \
+from deeploy.stdlib.type_checkers import AddChecker, ConcatChecker, DivChecker, GatherChecker, GEMMChecker, \
     HardswishChecker, MatMulChecker, MulChecker, ReshapeChecker, RMSNormChecker, RQAddChecker, SoftmaxChecker, \
     TransposeChecker, iNoNormChecker
 from deeploy.targets.snitch.code_transformation_passes import SnitchClusterTiling, SnitchCoreFilterPass, \
@@ -26,8 +24,7 @@ from deeploy.targets.snitch.templates import add_template, float_add_template, f
 from deeploy.targets.snitch.templates.float_softmax_template import float_softmax_template
 from deeploy.targets.snitch.templates.gemm_template import snitch_gemm_template
 from deeploy.targets.snitch.templates.rq_gemm_template import snitch_rq_gemm_template
-from deeploy.tiling.code_transformation_passes.tiling_variable_replacement import TilingVariableReplacement, \
-    TilingVariableReplacementUpdate
+from deeploy.tiling import TilingVariableReplacement, TilingVariableReplacementUpdate
 
 tiling_call_closure = partial(ClosureGeneration, closure_suffix = "_tiling_closure")
 memory_aware_function_call_closure = partial(MemoryAwareClosureGeneration,

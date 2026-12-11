@@ -7,9 +7,9 @@ import math
 import numpy as np
 import onnx_graphsurgeon as gs
 
-from deeploy.deeploy_types import ConstantBuffer, NetworkContext
-from deeploy.targets.generic.parsers import CLCAParser, GEMMParser, LinearAttentionParser, MaxPool2DParser, \
-    MHSAParser, RQSConv1DParser, RQSConv2DParser, RQSParserInterface
+from deeploy import ConstantBuffer, NetworkContext
+from deeploy.stdlib.parsers import CLCAParser, GEMMParser, LinearAttentionParser, MaxPool2DParser, MHSAParser, \
+    RQSConv1DParser, RQSConv2DParser, RQSParserInterface
 
 
 class CMSISMaxPool2DParser(MaxPool2DParser):

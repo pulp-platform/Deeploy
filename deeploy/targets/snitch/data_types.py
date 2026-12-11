@@ -2,8 +2,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from deeploy.abstract_data_types import Struct, VoidType, pointer_class
-from deeploy.common.data_types import uint16_t
+from deeploy.data_types import Struct, VoidType, pointer_class, uint16_t
 
 
 class SnitchDMACopy(Struct):

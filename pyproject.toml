@@ -67,3 +67,83 @@ extend-ignore-names = [
 [tool.setuptools.packages.find]
 include = ["deeploy*"]
 exclude = ["DeeployTest*"]
+
+[tool.importlinter]
+root_packages = ["deeploy", "test_utils"]  # scripts in DeeployTest/ are not checked
+
+[[tool.importlinter.contracts]]
+name = "Tier 1 never imports deeploy.stdlib"
+type = "forbidden"
+source_modules = [
+  "deeploy.ir",
+  "deeploy.network_deployers",
+  "deeploy.type_checkers",
+  "deeploy.data_types",
+  "deeploy.passes",
+  "deeploy.codegen",
+  "deeploy.tiling",
+  "deeploy.memory_hierarchy",
+  "deeploy.futures",
+  "deeploy.engines",
+  "deeploy.logging",
+]
+forbidden_modules = ["deeploy.stdlib"]
+
+[[tool.importlinter.contracts]]
+name = "deeploy.stdlib uses only the public core API"
+type = "forbidden"
+source_modules = ["deeploy.stdlib"]
+forbidden_modules = [
+  "deeploy.ir",
+  "deeploy.network_deployers",
+  "deeploy.type_checkers",
+  "deeploy.data_types.*",
+  "deeploy.passes.*",
+  "deeploy.codegen.*",
+  "deeploy.tiling.*",
+  "deeploy.memory_hierarchy.*",
+  "deeploy.futures.*",
+  "deeploy.engines.*",
+]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "Targets and the test harness use only the public core API"
+type = "forbidden"
+source_modules = ["deeploy.targets", "test_utils"]
+forbidden_modules = [
+  "deeploy.ir",
+  "deeploy.network_deployers",
+  "deeploy.type_checkers",
+  "deeploy.data_types.*",
+  "deeploy.passes.*",
+  "deeploy.codegen.*",
+  "deeploy.tiling.*",
+  "deeploy.memory_hierarchy.*",
+  "deeploy.futures.*",
+  "deeploy.engines.*",
+  "deeploy.stdlib.bindings.*",
+  "deeploy.stdlib.layers.*",
+  "deeploy.stdlib.parsers.*",
+  "deeploy.stdlib.passes.*",
+  "deeploy.stdlib.tile_constraints.*",
+  "deeploy.stdlib.type_checkers.*",
+]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "No other platform imports the Generic platform"
+type = "forbidden"
+source_modules = [
+  "deeploy.targets.chimera",
+  "deeploy.targets.cortexm",
+  "deeploy.targets.gap9",
+  "deeploy.targets.mempool",
+  "deeploy.targets.neureka",
+  "deeploy.targets.pulpopen",
+  "deeploy.targets.snitch",
+  "deeploy.targets.softhier",
+  "deeploy.targets.xdna2",
+  "deeploy.targets.xheep",
+]
+forbidden_modules = ["deeploy.targets.generic"]

@@ -182,7 +182,7 @@ Now that we understand Deeploy's input, let's check the output-generated code!
 
 The generated code is located in the following directory: `DeeployTest/TEST_<PlatformName>/Tests`, and the `Network.c` file is the interesting one.
 
-The generated code is trivial for the `Tests/Kernels/Integer/Add/Regular` graph; we simply use the template for the `Add` node of the Generic platform. You can find the template declaration in `deeploy/targets/generic/templates/add_template.py`.
+The generated code is trivial for the `Tests/Kernels/Integer/Add/Regular` graph; we simply use the template for the `Add` node of the Generic platform. You can find the template declaration in `deeploy/stdlib/templates/add_template.py`.
 
 Now, if you want to look at something a bit more complex, run `python deeployRunner_generic.py  -t ./Tests/Models/miniMobileNetv2` (from `DeeployTest`) and look at the generated code. There are two interesting points you can notice:
 - We hoist the constants at the top of the file.
@@ -381,7 +381,7 @@ With `mul=1, shift=3` you get a slope of $\alpha \approx 0.125$, which is close 
 
 A starting kit lives under `Tutorials/PartIII_skeletons/iLeakyReLU/`. Each file contains the surrounding boilerplate plus `TODO(student)` markers. You'll fill the blanks **in place** (no need to copy them anywhere yet). In the steps below, each file then gets *installed* into a specific location in the live source tree (every skeleton's header comment names that destination). If you get stuck, the full reference is in `Tutorials/PartIII_solution/iLeakyReLU/`. We rely on your independence, and only peek **after** you've tried. Otherwise you won't have any learning effect.
 
-> ✅ **Task:** Open every file in `Tutorials/PartIII_skeletons/iLeakyReLU/` and read its header comment. Note where each one will eventually be installed (e.g. parser → `deeploy/targets/generic/parsers.py`, kernel → `TargetLibraries/PULPOpen/src/`). Don't edit anything yet. Just get an idea of how operators are structured in Deeploy.
+> ✅ **Task:** Open every file in `Tutorials/PartIII_skeletons/iLeakyReLU/` and read its header comment. Note where each one will eventually be installed (e.g. parser → `deeploy/targets/pulpopen/parsers.py`, kernel → `TargetLibraries/PULPOpen/src/`). Don't edit anything yet. Just get an idea of how operators are structured in Deeploy.
 
 ### Step 1: Generate the ONNX graph + golden values
 
@@ -398,7 +398,7 @@ cp network.onnx inputs.npz outputs.npz ../../../DeeployTest/Tests/Kernels/Intege
 
 ### Step 2: Write the parser
 
-Open `iLeakyReLUParser.py` and fill in `parse_node` (validate attrs + inputs) and `parse_node_ctxt` (extract input/output tensor names and `size`). Paste the finished class into `deeploy/targets/generic/parsers.py`.
+Open `iLeakyReLUParser.py` and fill in `parse_node` (validate attrs + inputs) and `parse_node_ctxt` (extract input/output tensor names and `size`). Paste the finished class into `deeploy/targets/pulpopen/parsers.py`, and extend that file's imports with `import numpy as np` and `NodeParser` (`from deeploy import NetworkContext, NodeParser`).
 
 A parser should also refuse attributes your kernels can't implement, so the build fails instead of producing wrong results on the device. Reject `mul != 1` (the SIMD kernel has no per-lane multiply) and any `shift` outside `[0, 8)` (it shifts 8-bit `v4s` lanes).
 
@@ -413,7 +413,7 @@ This first run will fail later in the pipeline (no template/binding/kernel yet) 
 <details>
  <summary><span style="font-weight: bold; font-size: 1.3em;">Hint</span></summary>
 
- > Pattern to copy: `iHardswishParser` in `deeploy/targets/generic/parsers.py`. Its only attrs are `one_over_six / three / six`, the same shape as your `mul / shift`. The `iRMSNormParser` higher up in the same file is also useful.
+ > Pattern to copy: `iHardswishParser` in `deeploy/stdlib/parsers/activation.py`. Its only attrs are `one_over_six / three / six`, the same shape as your `mul / shift`. The `iRMSNormParser` in `deeploy/stdlib/parsers/normalization.py` is also useful.
 
 </details>
 
@@ -481,12 +481,12 @@ Three small pieces wire the parser to the kernel.
 
  > Imports near the existing Hardswish ones:
  > ```python
- > from deeploy.targets.generic.parsers import iLeakyReLUParser   # add to the list
- > from deeploy.targets.generic.layers  import iHardswishLayer    # already imported
+ > from deeploy.targets.pulpopen.parsers import iLeakyReLUParser   # add to the list
+ > from deeploy.stdlib.layers import iHardswishLayer            # already imported
  > from deeploy.targets.pulpopen.bindings import pulp_i_leaky_relu_bindings  # add to the list
  > ```
  > ⚠️ All three imports are required. The parser import in particular is easy to
- > miss because `platform.py` pulls the Generic parsers in via a single wrapped
+ > miss because `platform.py` pulls the PULP parsers in via a single wrapped
  > multi-line `from ... import` block: append `iLeakyReLUParser` inside that block
  > (or add a separate import line). Forgetting it fails at *import* time with
  > `NameError: name 'iLeakyReLUParser' is not defined`, which breaks **every** PULP
@@ -548,7 +548,7 @@ python deeployRunner_tiled_siracusa.py -t Tests/Kernels/Integer/LeakyReLU/Regula
 <details>
  <summary><span style="font-weight: bold; font-size: 1.3em;">Hint on the constraint itself</span></summary>
 
- > If you want a worked example of a unary quantized op, see `deeploy/targets/generic/tile_constraints/i_hardswish_tile_constraint.py`.
+ > If you want a worked example of a unary quantized op, see `deeploy/stdlib/tile_constraints/i_hardswish.py`.
 
 </details>
 

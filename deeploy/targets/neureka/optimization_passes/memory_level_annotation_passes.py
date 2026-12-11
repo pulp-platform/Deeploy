@@ -5,9 +5,9 @@
 import numpy as np
 import onnx_graphsurgeon as gs
 
-from deeploy.common.optimization_passes.pass_classes import SequentialPass
-from deeploy.deeploy_types import ConstantBuffer, NetworkContext
-from deeploy.memory_hierarchy.memory_levels import MemoryLevel
+from deeploy import ConstantBuffer, NetworkContext
+from deeploy.memory_hierarchy import MemoryLevel
+from deeploy.passes import SequentialPass
 
 
 class AnnotateNeurekaWeightMemoryLevel(SequentialPass):

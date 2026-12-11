@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from deeploy.deeploy_types import ConstantBuffer, NetworkContext, NodeTemplate, OperatorRepresentation
+from deeploy import ConstantBuffer, NetworkContext, NodeTemplate, OperatorRepresentation
 
 
 class _RQMatMulTemplate(NodeTemplate, OperatorRepresentation):

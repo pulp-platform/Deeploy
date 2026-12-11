@@ -2,10 +2,11 @@
 # File: iLeakyReLUParser.py  (SoCDAML Part III - Step 2 skeleton)
 #
 # Paste this class into:
-#   deeploy/targets/generic/parsers.py
+#   deeploy/targets/pulpopen/parsers.py
 #
-# Imports already present in that file (math, numpy as np,
-# onnx_graphsurgeon as gs, NodeParser, NetworkContext).
+# That file already imports onnx_graphsurgeon as gs and
+# NetworkContext; add `import numpy as np` and NodeParser
+# (`from deeploy import NetworkContext, NodeParser`).
 # ----------------------------------------------------------------------
 # SPDX-FileCopyrightText: 2026 ETH Zurich and University of Bologna
 #

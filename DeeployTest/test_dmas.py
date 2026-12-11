@@ -22,10 +22,9 @@ from test_utils.dma_utils import MemcpyLayer, MemcpyParser, MemcpyTileConstraint
 from test_utils.pytest_runner import build_binary, configure_cmake, get_test_paths, get_worker_id
 from test_utils.type_mapping import base_type_from_name, dtype_from_deeploy_type
 
-from deeploy.abstract_data_types import pointer_class
-from deeploy.common.code_transformation_passes.memory_allocation import ArgumentStructGeneration, \
-    MemoryManagementGeneration
-from deeploy.deeploy_types import CodeTransformation, NodeBinding, NodeMapper, _no_verbosity
+from deeploy import NO_VERBOSITY, CodeTransformation, NodeBinding, NodeMapper
+from deeploy.codegen import ArgumentStructGeneration, MemoryManagementGeneration
+from deeploy.data_types import pointer_class
 from deeploy.targets.pulpopen.bindings import l3_memory_aware_function_call_closure
 from deeploy.targets.pulpopen.bindings import \
     memory_aware_function_call_closure as pulp_memory_aware_function_call_closure
@@ -41,9 +40,7 @@ from deeploy.targets.snitch.code_transformation_passes.snitch_core_filter import
 from deeploy.targets.snitch.code_transformation_passes.snitch_profile_execution_block import \
     SnitchProfileExecutionBlockPass
 from deeploy.targets.snitch.dma.snitch_dma import SnitchDma
-from deeploy.tiling.code_transformation_passes.tiling_variable_replacement import TilingVariableReplacement, \
-    TilingVariableReplacementUpdate
-from deeploy.tiling.tiler_extension import tiling_ready_node_bindings
+from deeploy.tiling import TilingVariableReplacement, TilingVariableReplacementUpdate, tiling_ready_node_bindings
 
 
 @pytest.fixture(autouse = True)
@@ -54,7 +51,7 @@ def clear_deeploy_state():
     struct classes (like _memcpy_0_tiling_closure_args_t) persist and cause
     conflicts when tests with different configurations try to create new versions.
     """
-    import deeploy.abstract_data_types as adt
+    import deeploy.data_types.abstract as adt
 
     # Get list of all attributes before test
     attrs_to_remove = []
@@ -243,7 +240,7 @@ def test_mchan_dma(test_shape, doublebuffer, deeploy_test_dir, toolchain, toolch
     if not skipgen:
         deployer, test_inputs, test_outputs = setup_dma_deployer("MchanDma", input_shape, tile_shape, node_count,
                                                                  data_type, doublebuffer, gen_dir)
-        generate_test_network(deployer, [test_inputs], [test_outputs], gen_dir, _no_verbosity)
+        generate_test_network(deployer, [test_inputs], [test_outputs], gen_dir, NO_VERBOSITY)
 
     # Build and run
     worker_id = get_worker_id()
@@ -293,7 +290,7 @@ def test_l3_dma(test_shape, doublebuffer, deeploy_test_dir, toolchain, toolchain
     if not skipgen:
         deployer, test_inputs, test_outputs = setup_dma_deployer("L3Dma", input_shape, tile_shape, node_count,
                                                                  data_type, doublebuffer, gen_dir)
-        generate_test_network(deployer, [test_inputs], [test_outputs], gen_dir, _no_verbosity)
+        generate_test_network(deployer, [test_inputs], [test_outputs], gen_dir, NO_VERBOSITY)
 
     # Build and run
     worker_id = get_worker_id()
@@ -343,7 +340,7 @@ def test_snitch_dma(test_shape, doublebuffer, deeploy_test_dir, toolchain, toolc
     if not skipgen:
         deployer, test_inputs, test_outputs = setup_dma_deployer("SnitchDma", input_shape, tile_shape, node_count,
                                                                  data_type, doublebuffer, gen_dir)
-        generate_test_network(deployer, [test_inputs], [test_outputs], gen_dir, _no_verbosity)
+        generate_test_network(deployer, [test_inputs], [test_outputs], gen_dir, NO_VERBOSITY)
 
     # Build and run
     worker_id = get_worker_id()

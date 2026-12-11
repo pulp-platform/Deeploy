@@ -12,7 +12,7 @@ from deeploy.targets.neureka.tile_constraints.neureka_depthwise_constraint impor
     NeurekaRQSDWConv2DTileConstraint
 from deeploy.targets.neureka.tile_constraints.neureka_pointwise_constraint import NeurekaPWConv2DTileConstraint, \
     NeurekaRQSPWConv2DTileConstraint
-from deeploy.tiling.tiler_extension import tiling_ready_node_bindings
+from deeploy.tiling import tiling_ready_node_bindings
 
 neureka_rqs_pw_conv2d_tiling_ready_bindings = tiling_ready_node_bindings(
     node_bindings = neureka_rqs_pw_conv2d_bindings, tile_constraint = NeurekaRQSPWConv2DTileConstraint())

@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from deeploy.deeploy_types import NodeTemplate
+from deeploy import NodeTemplate
 
 neureka_generic_global_init_template = NodeTemplate("""
 % if _memoryLevel == "L1":

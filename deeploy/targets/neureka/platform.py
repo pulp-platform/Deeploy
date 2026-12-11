@@ -4,10 +4,9 @@
 
 import onnx_graphsurgeon as gs
 
-from deeploy.common.optimization_passes.topology_optimization_passes.lowering_optimization_passes import \
-    RequantizedGemmToPwPass
-from deeploy.deeploy_types import ConstantBuffer, NetworkContext, NodeTemplate, TopologyOptimizer
-from deeploy.memory_hierarchy.memory_levels import MemoryHierarchy, MemoryLevel
+from deeploy import ConstantBuffer, NetworkContext, NodeTemplate, TopologyOptimizer
+from deeploy.memory_hierarchy import MemoryHierarchy, MemoryLevel
+from deeploy.stdlib.passes import RequantizedGemmToPwPass
 from deeploy.targets.neureka.engine import NeurekaEngine
 from deeploy.targets.neureka.templates.allocate_template import neureka_generic_global_init_template
 from deeploy.targets.pulpopen.platform import MemoryPULPPlatform, MemoryPULPPlatformWrapper, PULPClusterEngine, \

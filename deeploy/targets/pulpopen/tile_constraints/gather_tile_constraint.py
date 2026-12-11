@@ -4,11 +4,9 @@
 
 from ortools.constraint_solver.pywrapcp import IntVar
 
-from deeploy.deeploy_types import NetworkContext, OperatorRepresentation, TransientBuffer
-from deeploy.tiling.memory_constraints import NodeMemoryConstraint
-from deeploy.tiling.tile_constraint import TileConstraint
-from deeploy.tiling.tiler_model import TilerModel
-from deeploy.tiling.tiling_codegen import AbsoluteHyperRectangle, TilingSchedule, VariableReplacementScheme
+from deeploy import NetworkContext, OperatorRepresentation, TransientBuffer
+from deeploy.tiling import AbsoluteHyperRectangle, NodeMemoryConstraint, TileConstraint, TilerModel, TilingSchedule, \
+    VariableReplacementScheme
 
 
 class GatherTileConstraint(TileConstraint):

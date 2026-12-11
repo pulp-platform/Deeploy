@@ -4,8 +4,7 @@
 
 from typing import Literal
 
-from deeploy.deeploy_types import CodeGenVerbosity, CodeTransformationPass, ExecutionBlock, NetworkContext, \
-    NodeTemplate, _no_verbosity
+from deeploy import NO_VERBOSITY, CodeGenVerbosity, CodeTransformationPass, ExecutionBlock, NetworkContext, NodeTemplate
 
 
 class SnitchCoreFilterPass(CodeTransformationPass):
@@ -18,7 +17,7 @@ class SnitchCoreFilterPass(CodeTransformationPass):
               ctxt: NetworkContext,
               execution_block: ExecutionBlock,
               name: str,
-              verbose: CodeGenVerbosity = _no_verbosity) -> tuple[NetworkContext, ExecutionBlock]:
+              verbose: CodeGenVerbosity = NO_VERBOSITY) -> tuple[NetworkContext, ExecutionBlock]:
         execution_block.add_left(NodeTemplate(f"if (snrt_is_{self.core_type}_core()) {{\n"), {})
         if self.core_type == "compute":
             # The FPU is decoupled from the integer core: wait until all issued

@@ -4,16 +4,9 @@
 
 import copy
 
-from deeploy.targets.generic.tile_constraints.add_tile_constraint import AddTileConstraint
-from deeploy.targets.generic.tile_constraints.concat_tile_constraint import ConcatTileConstraint
-from deeploy.targets.generic.tile_constraints.i_hardswish_tile_constraint import iHardswishTileConstraint
-from deeploy.targets.generic.tile_constraints.i_rms_norm_tile_constraint import iRMSNormTileConstraint
-from deeploy.targets.generic.tile_constraints.mul_tile_constraint import MulTileConstraint
-from deeploy.targets.generic.tile_constraints.nop_tile_constraint import NOPTileConstraint
-from deeploy.targets.generic.tile_constraints.rqs_i_gelu_tile_constraint import RQSiGELUTileConstraint
-from deeploy.targets.generic.tile_constraints.rqs_i_hardswish_tile_constraint import RQSiHardswishTileConstraint
-from deeploy.targets.generic.tile_constraints.transpose_tile_constraint import TransposeTileConstraint
-from deeploy.targets.generic.tile_constraints.unary_tile_constraint import UnaryTileConstraint
+from deeploy.stdlib.tile_constraints import AddTileConstraint, ConcatTileConstraint, MulTileConstraint, \
+    NOPTileConstraint, RQSiGELUTileConstraint, RQSiHardswishTileConstraint, TransposeTileConstraint, \
+    UnaryTileConstraint, iHardswishTileConstraint, iRMSNormTileConstraint
 from deeploy.targets.pulpopen.bindings import pulp_add_bindings, pulp_batch_norm_bindings, pulp_concat_bindings, \
     pulp_float_conv2d_bindings, pulp_float_conv_transpose2d_bindings, pulp_float_dw_conv2d_bindings, \
     pulp_float_gelu_binding, pulp_float_gelu_grad_binding, pulp_float_gemm_bindings, pulp_gather_bindings, \
@@ -51,8 +44,7 @@ from deeploy.targets.pulpopen.tile_constraints.slice_constraint import SliceTile
 from deeploy.targets.pulpopen.tile_constraints.softmax_cross_entropy_tile_constraint import \
     SoftmaxCrossEntropyGradTileConstraint, SoftmaxCrossEntropyTileConstraint
 from deeploy.targets.pulpopen.tile_constraints.stem_conv_tile_constraint import RQStemConv2DTileConstraint
-from deeploy.tiling.tiler_extension import tiling_ready_node_bindings
-from deeploy.tiling.untiled_tile_constraint import UntiledTileConstraint
+from deeploy.tiling import UntiledTileConstraint, tiling_ready_node_bindings
 
 pulp_rqs_conv1d_tiling_ready_bindings = tiling_ready_node_bindings(node_bindings = pulp_rqs_conv1d_bindings,
                                                                    tile_constraint = RQConv1DTileConstraint())

@@ -4,8 +4,7 @@
 
 from dataclasses import dataclass
 
-from deeploy.abstract_data_types import Struct, pointer_class
-from deeploy.common.data_types import int32_t, uint8_t
+from deeploy.data_types import Struct, int32_t, pointer_class, uint8_t
 
 
 class ita_quant_t(Struct):
