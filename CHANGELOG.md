@@ -37,6 +37,7 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - REFACTOR: PEP 8 rename and modern type hints [#227](https://github.com/pulp-platform/Deeploy/pull/227)
 - REFACTOR: PEP 8 module and package names, PyPI name `deeploy-core` [#229](https://github.com/pulp-platform/Deeploy/pull/229)
 - REFACTOR: public API v1 [#232](https://github.com/pulp-platform/Deeploy/pull/232)
+- Small fixes (again) [#236](https://github.com/pulp-platform/Deeploy/pull/236)
 
 ### Added
 - tests for Regular and DW Conv2D with 3x3 kernel
@@ -172,6 +173,12 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - Deployers and platforms no longer share state through default arguments: `SignPropDeployer`'s input offsets, the memory-level annotation passes and the platforms' default engines are created per instance, and each engine copies its operator mapping. Before, a second deployment in the same process could reuse the first one's offsets, memory hierarchy, engines or mapping changes.
 - The test harness logs a warning when `clang-format` fails on a generated file, instead of ignoring the failure and leaving the file unformatted without notice.
 - Fixed `ResizeTemplate` to reject spatial ranks above the kernel's limit (`RESIZE_MAX_SPATIAL_DIMS = 4`) for both `sizes` and `scales`, and to accept `scales` only when the ratio equals `output_shape/input_shape` exactly. Previously, ranks above the limit compiled and silently produced no output, and all `scales` were rejected outright.
+- Deploying several networks in one Python process no longer repeats the lowering passes. Each platform creates its lowering optimizer once, at import, and every deployer appended its passes to that shared list, so the N-th deployment ran each of the platform's passes N times. A deployer now extends its own copy of the list.
+- The Cortex-M CLCA template writes `\\%` instead of the invalid escape `\%`, which Python 3.12 reports as a `SyntaxWarning` and the test suite's warning filter turns into an error.
+- `deeployRunner_siracusa.py` and `deeployRunner_gap9.py` pass `--cores` to the code generator, as the tiled runners and the tests do. Without it, FP32 Conv im2col buffers were sized for 1 core while 8 cores ran.
+- `deeployRunner_mempool.py` sets the number of simulated cores: its option, renamed from `--num-cores` to `--num-threads`, sets the CMake variable `num_threads`. It used to set `NUM_CORES`, which MemPool's CMake never reads, so runs from the command line always used 1 core.
+- The PULPOpen FP32 DW Conv template no longer retypes its im2col buffer through the pointer class that all transient buffers share. With a DW Conv in the network, every transient buffer became a `float32_t` buffer allocated with `sizeof(float32_t)` times its size in bytes, 4 times what it needs.
+- `struct_class` and `pointer_class` reuse a cached class only if it has the same fields or referenced type. They looked classes up by name alone, so a second deployment in the same Python process got the first one's classes: a closure argument struct with the same name kept the first network's fields, and code generation failed.
 
 ### Removed
 - removed experimental `enable3x3` flag, from Neureka Engine. Now, 3x3 mode is enabled by default.
@@ -180,6 +187,8 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - Snitch's unused import of PULPOpen's `RQAddMapper` and unreachable code in `GenericConv2DParser`
 - The bindings optimization passes (`AutoTransposeMergePass` and its framework), whose only use in the PULPOpen deployer was commented out, and PULPOpen's `auto_transpose_utils.py` (its transposed DMA), unused since #105
 - The never-run `testReplaceInsertSubgraph.py`, `testSchedulingExtension.py`, `testEngineAwareOptimizerWrapper.py`, `testComponentGraph.py` and `test_utils/graph_coloring.py`
+- `--enable-3x3` of `deeployRunner_tiled_siracusa_w_neureka.py`, which was never passed on (3x3 mode is the default)
+- `--num-clusters` and `--cores` of `deeployRunner_softhier.py` and the `num_clusters` CMake argument of the SoftHier tests, which no CMake file reads; SoftHier takes its core and cluster counts from the SDK's `flex_cluster_arch.h`
 
 ## Release v0.2.1 (2026-02-05) [#158](https://github.com/pulp-platform/Deeploy/pull/158)
 

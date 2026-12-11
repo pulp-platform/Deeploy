@@ -970,7 +970,8 @@ class NetworkDeployer(NetworkContainer):
                          name,
                          deeploy_state_dir = deeploy_state_dir)
 
-        self.lowering_optimizer = lowering_optimizer
+        self.lowering_optimizer = copy.copy(lowering_optimizer)
+        self.lowering_optimizer.passes = list(lowering_optimizer.passes)
         self.default_channels_first = default_channels_first
 
         self.prepared = False

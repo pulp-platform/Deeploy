@@ -40,7 +40,6 @@ from test_snitch_config import KERNEL_TESTS as SNITCH_KERNEL_TESTS
 from test_snitch_config import MODEL_TESTS as SNITCH_MODEL_TESTS
 from test_snitch_tiled_config import L2_SINGLEBUFFER_KERNELS as SNITCH_L2_SINGLEBUFFER_KERNELS
 from test_snitch_tiled_config import L2_SINGLEBUFFER_MODELS as SNITCH_L2_SINGLEBUFFER_MODELS
-from test_softhier_config import DEFAULT_NUM_CLUSTERS as SOFTHIER_DEFAULT_NUM_CLUSTERS
 from test_softhier_config import KERNEL_TESTS as SOFTHIER_KERNEL_TESTS
 from test_softhier_config import MODEL_TESTS as SOFTHIER_MODEL_TESTS
 from test_utils.pytest_runner import create_test_config, run_and_assert_test
@@ -104,7 +103,6 @@ PLATFORM_CONFIGS = {
         "simulator": "gvsoc",
         "kernel_tests": SOFTHIER_KERNEL_TESTS,
         "model_tests": SOFTHIER_MODEL_TESTS,
-        "default_num_clusters": SOFTHIER_DEFAULT_NUM_CLUSTERS,
     },
     "snitch": {
         "platform": "Snitch",
@@ -511,9 +509,6 @@ def test_chimera_kernels(test_name, deeploy_test_dir, toolchain, toolchain_dir, 
 def test_softhier_kernels(test_name, deeploy_test_dir, toolchain, toolchain_dir, cmake_args, skipgen, skipsim) -> None:
     platform_config = PLATFORM_CONFIGS["softhier"]
 
-    # Add SoftHier-specific CMake args for number of clusters
-    softhier_cmake_args = cmake_args + [f"num_clusters={platform_config['default_num_clusters']}"]
-
     config = create_test_config(
         test_name = test_name,
         platform = platform_config["platform"],
@@ -521,7 +516,7 @@ def test_softhier_kernels(test_name, deeploy_test_dir, toolchain, toolchain_dir,
         deeploy_test_dir = deeploy_test_dir,
         toolchain = toolchain,
         toolchain_dir = toolchain_dir,
-        cmake_args = softhier_cmake_args,
+        cmake_args = cmake_args,
         tiling = False,
     )
     run_and_assert_test(test_name, config, skipgen, skipsim)
