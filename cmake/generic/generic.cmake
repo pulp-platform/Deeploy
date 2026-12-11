@@ -2,10 +2,6 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-add_compile_definitions(
-    DEEPLOY_GENERIC_PLATFORM
-)
-
 if(APPLE)
   add_link_options(
     -Wl,-dead_strip

@@ -92,7 +92,7 @@ class SoftHierStructBuffer(StructBuffer):
 
 
 softhier_optimizer = TopologyOptimizer([], name = "SoftHierOptimizer")
-include_list = ["DeeployBasicMath.h", "flex_alloc_api.h"]
+include_list = ["DeeploySoftHierMath.h", "flex_alloc_api.h"]
 
 
 class SoftHierEngine(DeploymentEngine):

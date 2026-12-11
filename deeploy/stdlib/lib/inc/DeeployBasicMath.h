@@ -7,30 +7,7 @@
 #ifndef __DEEPLOY_BASIC_MATH_HEADER_
 #define __DEEPLOY_BASIC_MATH_HEADER_
 
-// Define default empty wrapper for single core section
-#ifndef BEGIN_SINGLE_CORE
-#define BEGIN_SINGLE_CORE
-#endif
-
-#ifndef END_SINGLE_CORE
-#define END_SINGLE_CORE
-#endif
-
-#ifndef SINGLE_CORE
-#define SINGLE_CORE
-#endif
-
-#include <ctype.h>
-#include <inttypes.h>
-
-#include <stdbool.h>
-#include <stdint.h>
-#include <stdio.h>
-#include <string.h>
-
-#include "macros.h"
-#include "types.h"
-#include "utils.h"
+#include "deeploy/runtime.h"
 
 #include "kernel/AveragePool.h"
 #include "kernel/BatchNorm.h"
@@ -40,6 +17,7 @@
 #include "kernel/ConvTranspose_fp32.h"
 #include "kernel/Convolution.h"
 #include "kernel/DWConvolution.h"
+#include "kernel/DebugPrint.h"
 #include "kernel/Div.h"
 #include "kernel/Elu.h"
 #include "kernel/Exp.h"
