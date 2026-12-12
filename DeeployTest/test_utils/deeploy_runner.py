@@ -358,20 +358,6 @@ def main(default_platform: str | None = None,
         print("Error: Platform must be specified with -p or provided as default", file = sys.stderr)
         sys.exit(1)
 
-    if simulator is None:
-        simulator_map = {
-            "Generic": "host",
-            "QEMU-ARM": "qemu",
-            "MemPool": "banshee",
-            "Siracusa": "gvsoc",
-            "Siracusa_w_neureka": "gvsoc",
-            "Snitch": "gvsoc",
-            "Chimera": "gvsoc",
-            "SoftHier": "gvsoc",
-        }
-        simulator = simulator_map.get(platform, "host")
-        log.info(f"No simulator specified, using default for {platform}: {simulator}")
-
     # Extract platform-specific CMake args from parsed args if available
     if platform_specific_cmake_args is None:
         platform_specific_cmake_args = []
