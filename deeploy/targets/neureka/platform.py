@@ -2,15 +2,12 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-import onnx_graphsurgeon as gs
-
-from deeploy import ConstantBuffer, NetworkContext, NodeTemplate, TopologyOptimizer
-from deeploy.memory_hierarchy import MemoryHierarchy, MemoryLevel
+from deeploy import ConstantBuffer, NodeTemplate, TopologyOptimizer
 from deeploy.stdlib.passes import RequantizedGemmToPwPass
 from deeploy.targets.neureka.engine import NeurekaEngine
 from deeploy.targets.neureka.templates.allocate_template import neureka_generic_global_init_template
-from deeploy.targets.pulpopen.platform import MemoryPULPPlatform, MemoryPULPPlatformWrapper, PULPClusterEngine, \
-    PULPPlatform, PULPStructBuffer, PULPTransientBuffer, PULPVariableBuffer, pulp_optimizer
+from deeploy.targets.pulpopen.platform import PULPClusterEngine, PULPPlatform, PULPStructBuffer, PULPTransientBuffer, \
+    PULPVariableBuffer, pulp_optimizer
 
 neureka_optimizer = TopologyOptimizer([
     *pulp_optimizer.passes,
@@ -41,46 +38,3 @@ class NeurekaPlatform(PULPPlatform):
         if engines is None:
             engines = [NeurekaEngine("Neureka"), PULPClusterEngine("PULPCluster")]
         super().__init__(engines, variable_buffer, constant_buffer, struct_buffer, transient_buffer)
-
-
-class MemoryNeurekaPlatform(MemoryPULPPlatform):
-
-    def __init__(self,
-                 memory_hierarchy: MemoryHierarchy,
-                 default_target_memory_level: MemoryLevel,
-                 weight_memory_level: MemoryLevel | None = None,
-                 engines = None,
-                 variable_buffer = PULPVariableBuffer,
-                 constant_buffer = NeurekaConstantBuffer,
-                 struct_buffer = PULPStructBuffer,
-                 transient_buffer = PULPTransientBuffer) -> None:
-        if engines is None:
-            engines = [NeurekaEngine("Neureka"), PULPClusterEngine("PULPCluster")]
-        super().__init__(memory_hierarchy, default_target_memory_level, engines, variable_buffer, constant_buffer,
-                         struct_buffer, transient_buffer)
-        self.weight_memory_level = weight_memory_level
-
-    def get_target_memory_level(self, node: gs.Node, tensor_name: str, ctxt: NetworkContext) -> str:
-        if self.weight_memory_level is not None and ctxt.lookup(
-                tensor_name)._memoryLevel == self.weight_memory_level.name:
-            return self.weight_memory_level.name
-        return super().get_target_memory_level(node, tensor_name, ctxt)
-
-
-class MemoryNeurekaPlatformWrapper(MemoryPULPPlatformWrapper):
-
-    def __init__(self,
-                 platform: NeurekaPlatform,
-                 memory_hierarchy: MemoryHierarchy,
-                 default_target_memory_level: MemoryLevel,
-                 weight_memory_level: MemoryLevel | None = None):
-        assert isinstance(platform, NeurekaPlatform), \
-        f"Given platform is not an instance of NeurekaPlatform. Platform type: {type(platform).__name__}"
-        super().__init__(platform, memory_hierarchy, default_target_memory_level)
-        self.weight_memory_level = weight_memory_level
-
-    def get_target_memory_level(self, node: gs.Node, tensor_name: str, ctxt: NetworkContext) -> str:
-        if self.weight_memory_level is not None and ctxt.lookup(
-                tensor_name)._memoryLevel == self.weight_memory_level.name:
-            return self.weight_memory_level.name
-        return super().get_target_memory_level(node, tensor_name, ctxt)

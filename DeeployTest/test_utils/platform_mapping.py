@@ -21,8 +21,7 @@ from deeploy.targets.generic.platform import GenericPlatform, generic_optimizer
 from deeploy.targets.mempool.deployer import MemPoolDeployer
 from deeploy.targets.mempool.platform import MemPoolPlatform, mempool_optimizer
 from deeploy.targets.neureka.deployer import NeurekaDeployer
-from deeploy.targets.neureka.platform import MemoryNeurekaPlatform, MemoryNeurekaPlatformWrapper, NeurekaPlatform, \
-    neureka_optimizer
+from deeploy.targets.neureka.platform import NeurekaPlatform, neureka_optimizer
 from deeploy.targets.pulpopen.deployer import PULPDeployer
 from deeploy.targets.pulpopen.platform import MemoryPULPPlatform, MemoryPULPPlatformWrapper, PULPPlatform, \
     pulp_optimizer
@@ -111,7 +110,7 @@ _PLATFORMS = (
                     default_channels_first = True,
                     sign_prop = True),
     HarnessPlatform(names = ("Siracusa_w_neureka",),
-                    platform_types = (NeurekaPlatform, MemoryNeurekaPlatform, MemoryNeurekaPlatformWrapper),
+                    platform_types = (NeurekaPlatform,),
                     make_platform = NeurekaPlatform,
                     make_deployer = NeurekaDeployer,
                     default_optimizer = neureka_optimizer,

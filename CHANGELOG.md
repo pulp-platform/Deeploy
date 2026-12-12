@@ -194,6 +194,7 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - SoftHier's unused `types.h` and `util.h`
 - `--enable-3x3` of `deeployRunner_tiled_siracusa_w_neureka.py`, which was never passed on (3x3 mode is the default)
 - `--num-clusters` and `--cores` of `deeployRunner_softhier.py` and the `num_clusters` CMake argument of the SoftHier tests, which no CMake file reads; SoftHier takes its core and cluster counts from the SDK's `flex_cluster_arch.h`
+- `MemoryNeurekaPlatform` and `MemoryNeurekaPlatformWrapper`, which nothing created: Neureka deployments use `MemoryPULPPlatformWrapper`. Weights in `WeightMemory_SRAM` stay there without them, because that level has no neighbours to move them to
 
 ## Release v0.2.1 (2026-02-05) [#158](https://github.com/pulp-platform/Deeploy/pull/158)
 
