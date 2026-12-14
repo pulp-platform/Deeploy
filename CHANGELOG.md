@@ -37,7 +37,7 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - REFACTOR: PEP 8 rename and modern type hints [#227](https://github.com/pulp-platform/Deeploy/pull/227)
 - REFACTOR: PEP 8 module and package names, PyPI name `deeploy-core` [#229](https://github.com/pulp-platform/Deeploy/pull/229)
 - REFACTOR: public API v1 [#232](https://github.com/pulp-platform/Deeploy/pull/232)
-- REFACTOR: reference C kernels and common headers in deeploy/stdlib/lib [#235](https://github.com/pulp-platform/Deeploy/pull/235)
+- REFACTOR: reference C kernels and common headers in stdlib_kernels [#235](https://github.com/pulp-platform/Deeploy/pull/235)
 
 ### Added
 - tests for Regular and DW Conv2D with 3x3 kernel
@@ -129,7 +129,7 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - **Breaking:** the Generic parsers, layers, type checkers, templates, bindings, topology passes, tile constraints and buffers, and the concrete passes from `common`, moved to `deeploy.stdlib`. `deeploy.targets.generic` keeps its tiler and platform. Templates without a reference kernel moved to the targets that use them (`rq_add_template` to PULPOpen and Snitch, `i_softmax_pre_allocated_buff_template` into Snitch's `i_softmax_template`), and PULPOpen and GAP9 use the reference `reshape_template`. The `deeploy.stdlib` template classes are public (e.g. `_AddTemplate` -> `AddTemplate`), and `deeploy.stdlib.templates` exports only its modules.
 - **Breaking:** helpers used outside their module are public (e.g. `_permute` -> `permute`, ...), `tiling.async_dma.Future` is `DmaFuture`, `Generic*Buffer` is `Reference*Buffer`, and `permute_hyper_rectangle` is exported from `deeploy.tiling`
 - `deeploy.tiling` internals reorganized into `constraints/`, `codegen/`, `schedule.py` (from `tiling_codegen.py`) and `tiler.py` (from `tiler_extension.py`)
-- **Breaking:** `TargetLibraries/Generic` is split. Everything moves to `deeploy/stdlib/lib/`: the common headers of the reference templates and kernels (types, macros, `SINGLE_CORE` defaults, hook declarations) are the header-only `deeployruntime`, included as `deeploy/runtime.h`; the kernels and the `PrintMatrix_*`/`PrintArray_*` helpers are `deeploystdlib` (formerly `deeploybasic`). Each platform defines `deeploy_malloc`, `deeploy_free` and `deeploy_log` in its own `utils.c`, and `DEEPLOY_GENERIC_PLATFORM` is gone
+- **Breaking:** `TargetLibraries/Generic` is split. Everything moves to `stdlib_kernels/`: the common headers of the reference templates and kernels (types, macros, `SINGLE_CORE` defaults, hook declarations) are the header-only `deeployruntime`, included as `deeploy/runtime.h`; the kernels and the `PrintMatrix_*`/`PrintArray_*` helpers are `deeploystdlib` (formerly `deeploybasic`). Each platform defines `deeploy_malloc`, `deeploy_free` and `deeploy_log` in its own `utils.c`, and `DEEPLOY_GENERIC_PLATFORM` is gone
 - Chimera and SoftHier link only `deeployruntime`; SoftHier's generated code includes `DeeploySoftHierMath.h` instead of `DeeployBasicMath.h`
 
 ### Fixed
