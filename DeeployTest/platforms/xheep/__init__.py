@@ -4,3 +4,6 @@
 """X-HEEP platform tests."""
 
 from .suites import SUITES
+
+NAMES = ("Xheep",)
+MARKERS = {"xheep": "mark test as an X-HEEP platform test"}

@@ -4,3 +4,6 @@
 """SoftHier platform tests."""
 
 from .suites import SUITES
+
+NAMES = ("SoftHier",)
+MARKERS = {"softhier": "mark test as a SoftHier platform test"}

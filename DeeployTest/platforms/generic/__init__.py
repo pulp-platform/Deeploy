@@ -4,3 +4,6 @@
 """Generic platform tests."""
 
 from .suites import SUITES
+
+NAMES = ("Generic",)
+MARKERS = {"generic": "mark test as a Generic platform test"}

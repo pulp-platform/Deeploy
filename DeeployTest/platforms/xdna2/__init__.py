@@ -7,3 +7,6 @@
 """
 
 from .suites import SUITES
+
+NAMES = ("XDNA2",)
+MARKERS = {"xdna2": "mark test as an XDNA2 (AIE2p) platform test"}

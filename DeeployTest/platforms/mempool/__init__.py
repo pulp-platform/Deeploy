@@ -4,3 +4,6 @@
 """MemPool platform tests."""
 
 from .suites import SUITES
+
+NAMES = ("MemPool",)
+MARKERS = {"mempool": "mark test as a MemPool platform test"}

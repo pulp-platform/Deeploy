@@ -4,3 +4,6 @@
 """Chimera platform tests."""
 
 from .suites import SUITES
+
+NAMES = ("Chimera",)
+MARKERS = {"chimera": "mark test as a Chimera platform test"}

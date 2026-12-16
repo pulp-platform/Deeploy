@@ -2,35 +2,17 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
+import importlib
 from collections.abc import Callable
 from dataclasses import dataclass
+from types import ModuleType
 
 import onnx_graphsurgeon as gs
+import platforms
 
 from deeploy import DeploymentPlatform, NetworkDeployer, TopologyOptimizer
 from deeploy.data_types import Pointer
 from deeploy.memory_hierarchy import MemoryHierarchy, MemoryLevel, MemoryPlatform, MemoryPlatformWrapper
-from deeploy.targets.chimera.deployer import ChimeraDeployer
-from deeploy.targets.chimera.platform import ChimeraPlatform, chimera_optimizer
-from deeploy.targets.cortexm.deployer import CMSISDeployer
-from deeploy.targets.cortexm.platform import CMSISPlatform, cmsis_optimizer
-from deeploy.targets.gap9.deployer import GAP9Deployer
-from deeploy.targets.gap9.platform import GAP9Platform, MemoryGAP9Platform, MemoryGAP9PlatformWrapper
-from deeploy.targets.generic.deployer import GenericDeployer
-from deeploy.targets.generic.platform import GenericPlatform, generic_optimizer
-from deeploy.targets.mempool.deployer import MemPoolDeployer
-from deeploy.targets.mempool.platform import MemPoolPlatform, mempool_optimizer
-from deeploy.targets.neureka.deployer import NeurekaDeployer
-from deeploy.targets.neureka.platform import NeurekaPlatform, neureka_optimizer
-from deeploy.targets.pulpopen.deployer import PULPDeployer
-from deeploy.targets.pulpopen.platform import MemoryPULPPlatform, MemoryPULPPlatformWrapper, PULPPlatform, \
-    pulp_optimizer
-from deeploy.targets.snitch.deployer import SnitchDeployer
-from deeploy.targets.snitch.platform import SnitchPlatform, snitch_optimizer
-from deeploy.targets.softhier.deployer import SoftHierDeployer
-from deeploy.targets.softhier.platform import SoftHierPlatform, softhier_optimizer
-from deeploy.targets.xheep.deployer import XHeepDeployer
-from deeploy.targets.xheep.platform import XHeepPlatform, xheep_optimizer
 
 
 @dataclass(frozen = True)
@@ -72,117 +54,32 @@ class HarnessPlatform:
     emulate_cmsis_requant: bool = True
 
 
-_PLATFORMS = (
-    HarnessPlatform(names = ("QEMU-ARM", "Apollo3", "Apollo4"),
-                    platform_types = (CMSISPlatform,),
-                    make_platform = CMSISPlatform,
-                    make_deployer = CMSISDeployer,
-                    default_optimizer = cmsis_optimizer,
-                    default_channels_first = False,
-                    sign_prop = True,
-                    emulate_cmsis_requant = False),
-    HarnessPlatform(names = ("MemPool",),
-                    platform_types = (MemPoolPlatform,),
-                    make_platform = MemPoolPlatform,
-                    make_deployer = MemPoolDeployer,
-                    default_optimizer = mempool_optimizer,
-                    default_channels_first = True,
-                    sign_prop = True),
-    HarnessPlatform(names = ("SoftHier",),
-                    platform_types = (SoftHierPlatform,),
-                    make_platform = SoftHierPlatform,
-                    make_deployer = SoftHierDeployer,
-                    default_optimizer = softhier_optimizer,
-                    default_channels_first = True,
-                    sign_prop = True),
-    HarnessPlatform(names = ("Generic",),
-                    platform_types = (GenericPlatform,),
-                    make_platform = GenericPlatform,
-                    make_deployer = GenericDeployer,
-                    default_optimizer = generic_optimizer,
-                    default_channels_first = True,
-                    sign_prop = True),
-    HarnessPlatform(names = ("Xheep",),
-                    platform_types = (XHeepPlatform,),
-                    make_platform = XHeepPlatform,
-                    make_deployer = XHeepDeployer,
-                    default_optimizer = xheep_optimizer,
-                    default_channels_first = True,
-                    sign_prop = True),
-    HarnessPlatform(names = ("Siracusa_w_neureka",),
-                    platform_types = (NeurekaPlatform,),
-                    make_platform = NeurekaPlatform,
-                    make_deployer = NeurekaDeployer,
-                    default_optimizer = neureka_optimizer,
-                    default_channels_first = False,
-                    sign_prop = False,
-                    wrap_memory = MemoryPULPPlatformWrapper),
-    HarnessPlatform(names = ("GAP9",),
-                    platform_types = (GAP9Platform, MemoryGAP9Platform, MemoryGAP9PlatformWrapper),
-                    make_platform = GAP9Platform,
-                    make_deployer = GAP9Deployer,
-                    default_optimizer = pulp_optimizer,
-                    default_channels_first = False,
-                    sign_prop = False,
-                    wrap_memory = MemoryGAP9PlatformWrapper),
-    HarnessPlatform(names = ("Siracusa", "PULPOpen"),
-                    platform_types = (PULPPlatform, MemoryPULPPlatform, MemoryPULPPlatformWrapper),
-                    make_platform = PULPPlatform,
-                    make_deployer = PULPDeployer,
-                    default_optimizer = pulp_optimizer,
-                    default_channels_first = False,
-                    sign_prop = False,
-                    wrap_memory = MemoryPULPPlatformWrapper),
-    HarnessPlatform(names = ("Snitch",),
-                    platform_types = (SnitchPlatform,),
-                    make_platform = SnitchPlatform,
-                    make_deployer = SnitchDeployer,
-                    default_optimizer = snitch_optimizer,
-                    default_channels_first = False,
-                    sign_prop = False),
-    HarnessPlatform(names = ("Chimera",),
-                    platform_types = (ChimeraPlatform,),
-                    make_platform = ChimeraPlatform,
-                    make_deployer = ChimeraDeployer,
-                    default_optimizer = chimera_optimizer,
-                    default_channels_first = False,
-                    sign_prop = False),
-)
-
-
-def _xdna2_platform() -> HarnessPlatform:
-    from deeploy.targets.xdna2.deployer import XDNA2Deployer
-    from deeploy.targets.xdna2.platform import MemoryXDNA2Platform, MemoryXDNA2PlatformWrapper, XDNA2Platform, \
-        xdna2_optimizer
-    return HarnessPlatform(names = ("XDNA2",),
-                           platform_types = (XDNA2Platform, MemoryXDNA2Platform, MemoryXDNA2PlatformWrapper),
-                           make_platform = XDNA2Platform,
-                           make_deployer = XDNA2Deployer,
-                           default_optimizer = xdna2_optimizer,
-                           default_channels_first = False,
-                           sign_prop = False)
+def _harness_platforms(package: ModuleType) -> tuple[HarnessPlatform, ...]:
+    return importlib.import_module(f"{package.__name__}.harness").PLATFORMS
 
 
 def get_harness_platform(name: str) -> HarnessPlatform:
     """Return the platform called ``name`` on the command line."""
-    for entry in _PLATFORMS:
+    for entry in _harness_platforms(platforms.package_for(name)):
         if name in entry.names:
             return entry
-    if name == "XDNA2":
-        return _xdna2_platform()
     raise RuntimeError(f"Deployment platform {name} is not implemented")
 
 
 def find_harness_platform(platform: DeploymentPlatform) -> HarnessPlatform | None:
-    """Return the platform ``platform`` is an instance of, or None."""
-    for entry in _PLATFORMS:
-        if isinstance(platform, entry.platform_types):
-            return entry
-    try:
-        entry = _xdna2_platform()
-    except ImportError:
-        return None
-    return entry if isinstance(platform, entry.platform_types) else None
+    """Return the platform ``platform`` is an instance of, or None.
+
+    Platforms whose dependencies are not installed are skipped.
+    """
+    for package in platforms.PACKAGES:
+        try:
+            entries = _harness_platforms(package)
+        except ModuleNotFoundError:
+            continue
+        for entry in entries:
+            if isinstance(platform, entry.platform_types):
+                return entry
+    return None
 
 
 def default_scheduler(graph: gs.Graph):

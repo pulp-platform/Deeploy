@@ -69,7 +69,7 @@ include = ["deeploy*"]
 exclude = ["DeeployTest*"]
 
 [tool.importlinter]
-root_packages = ["deeploy", "test_utils"]  # scripts in DeeployTest/ are not checked
+root_packages = ["deeploy", "test_utils", "platforms"]  # scripts in DeeployTest/ are not checked
 
 [[tool.importlinter.contracts]]
 name = "Tier 1 never imports deeploy.stdlib"
@@ -110,7 +110,7 @@ allow_indirect_imports = true
 [[tool.importlinter.contracts]]
 name = "Targets and the test harness use only the public core API"
 type = "forbidden"
-source_modules = ["deeploy.targets", "test_utils"]
+source_modules = ["deeploy.targets", "test_utils", "platforms"]
 forbidden_modules = [
   "deeploy.ir",
   "deeploy.network_deployers",

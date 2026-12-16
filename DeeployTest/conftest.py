@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 
 import coloredlogs
+import platforms
 import pytest
 
 from deeploy.logging import DEFAULT_FMT
@@ -55,33 +56,18 @@ def pytest_addoption(parser: pytest.Parser) -> None:
 def pytest_configure(config: pytest.Config) -> None:
     """Native PyTest hook: configure pytest for Deeploy tests."""
     # Register custom markers
-    config.addinivalue_line("markers", "generic: mark test as a Generic platform test")
-    config.addinivalue_line("markers", "cortexm: mark test as a Cortex-M (QEMU-ARM) platform test")
-    config.addinivalue_line("markers", "mempool: mark test as a MemPool platform test")
-    config.addinivalue_line("markers", "chimera: mark test as a Chimera platform test")
-    config.addinivalue_line("markers", "softhier: mark test as a SoftHier platform test")
-    config.addinivalue_line("markers", "snitch: mark test as a Snitch platform test")
-    config.addinivalue_line("markers", "snitch_tiled: mark test as a Snitch platform test (tiled)")
-    config.addinivalue_line("markers", "siracusa: mark test as a Siracusa platform test (untiled)")
-    config.addinivalue_line("markers", "siracusa_tiled: mark test as a Siracusa platform test (tiled)")
-    config.addinivalue_line("markers",
-                            "siracusa_neureka_tiled: mark test as a Siracusa + Neureka platform test (tiled)")
-    config.addinivalue_line("markers", "gap9: mark test as a GAP9 platform test")
-    config.addinivalue_line("markers", "gap9_tiled: mark test as a GAP9 platform test (tiled)")
-    config.addinivalue_line("markers", "xdna2: mark test as an XDNA2 (AIE2p) platform test")
+    for marker, text in platforms.MARKERS.items():
+        config.addinivalue_line("markers", f"{marker}: {text}")
     config.addinivalue_line("markers", "kernels: mark test as a kernel test (individual operators)")
     config.addinivalue_line("markers", "models: mark test as a model test (full networks)")
     config.addinivalue_line("markers", "singlebuffer: mark test as single-buffer configuration")
     config.addinivalue_line("markers", "doublebuffer: mark test as double-buffer configuration")
     config.addinivalue_line("markers", "l2: mark test as L2 default memory level")
     config.addinivalue_line("markers", "l3: mark test as L3 default memory level")
-    config.addinivalue_line("markers", "wmem: mark test as using Neureka weight memory")
     config.addinivalue_line("markers", "dma: mark test as DMA test")
     config.addinivalue_line(
         "markers",
         "deeploy_internal: mark test as internal Deeploy test (state serialization, extensions, transformations)")
-
-    config.addinivalue_line("markers", "xheep: mark test as an X-HEEP platform test")
 
     # Configure logging based on verbosity
     verbosity = config.option.verbose

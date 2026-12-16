@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Platform tests.
 
-Each suite in the ``SUITES`` of a ``platforms/<target>`` package
+Each suite in the ``SUITES`` of a ``platforms/<platform>`` package
 becomes one test function here, e.g. ``test_gap9_models``.
 """
 
