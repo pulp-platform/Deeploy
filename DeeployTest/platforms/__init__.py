@@ -11,6 +11,7 @@ is its C test app.
 
 import importlib
 import pkgutil
+from pathlib import Path
 from types import ModuleType
 
 PACKAGES = [
@@ -26,3 +27,8 @@ def package_for(name: str) -> ModuleType:
         if name in package.NAMES:
             return package
     raise RuntimeError(f"Deployment platform {name} is not implemented")
+
+
+def app_dir(name: str) -> Path:
+    """Return the C test app folder of the platform called ``name``."""
+    return Path(package_for(name).__file__).parent / "app"

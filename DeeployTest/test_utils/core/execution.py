@@ -9,6 +9,8 @@ import shutil
 import subprocess
 from pathlib import Path
 
+import platforms
+
 from deeploy.logging import DEFAULT_LOGGER as log
 
 from .config import DeeployTestConfig
@@ -78,6 +80,7 @@ def configure_cmake(config: DeeployTestConfig) -> None:
         f"-DTOOLCHAIN_INSTALL_DIR={config.toolchain_install_dir}",
         f"-DGENERATED_SOURCE={config.gen_dir}",
         f"-Dplatform={config.platform}",
+        f"-DTEST_APP_DIR={platforms.app_dir(config.platform)}",
         f"-DTESTNAME={config.test_name}",
         f"-B{config.build_dir}",
     ]

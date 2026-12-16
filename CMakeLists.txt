@@ -23,6 +23,10 @@ endif()
 set(platform MemPool CACHE STRING "Platform (MemPool, SoftHier, QEMU, Siracusa, Siracusa_w_neureka, PULP-Open, GAP9, Generic, Snitch, Xheep)")
 set_property(CACHE platform PROPERTY STRINGS MemPool SoftHier QEMU Siracusa Siracusa_w_neureka PULP-Open GAP9 Generic Snitc Xheep)
 
+if(NOT TEST_APP_DIR)
+  message(FATAL_ERROR "TEST_APP_DIR not set: give the folder of the platform's test app")
+endif()
+
 if(platform STREQUAL MemPool)
   message(STATUS "Building for platform 'MemPool'")
 elseif(platform STREQUAL QEMU-ARM)
@@ -38,11 +42,13 @@ elseif(platform STREQUAL GAP9)
   set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
 
   # Select SDK config based on simulator type
+  # The GAP SDK joins KCONFIG_CONFIG to the source folder
+  file(RELATIVE_PATH GAP9_APP_DIR ${CMAKE_SOURCE_DIR} ${TEST_APP_DIR})
   if(SIMULATOR STREQUAL "board")
-    set(ENV{KCONFIG_CONFIG} DeeployTest/platforms/gap9/app/sdk_board.config)
+    set(ENV{KCONFIG_CONFIG} ${GAP9_APP_DIR}/sdk_board.config)
     message(STATUS "[GAP9] Using board SDK configuration")
   else()
-    set(ENV{KCONFIG_CONFIG} DeeployTest/platforms/gap9/app/sdk_gvsoc.config)
+    set(ENV{KCONFIG_CONFIG} ${GAP9_APP_DIR}/sdk_gvsoc.config)
     message(STATUS "[GAP9] Using GVSoC SDK configuration")
   endif()
 
@@ -325,7 +331,7 @@ if(platform STREQUAL XDNA2)
   message(STATUS "")
 
   add_subdirectory(TargetLibraries/XDNA2)
-  add_subdirectory(DeeployTest/platforms/xdna2/app)
+  add_subdirectory(${TEST_APP_DIR} DeeployTest/app)
 
 endif()
 
