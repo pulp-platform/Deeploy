@@ -39,10 +39,10 @@ elseif(platform STREQUAL GAP9)
 
   # Select SDK config based on simulator type
   if(SIMULATOR STREQUAL "board")
-    set(ENV{KCONFIG_CONFIG} DeeployTest/Platforms/GAP9/sdk_board.config)
+    set(ENV{KCONFIG_CONFIG} DeeployTest/platforms/gap9/app/sdk_board.config)
     message(STATUS "[GAP9] Using board SDK configuration")
   else()
-    set(ENV{KCONFIG_CONFIG} DeeployTest/Platforms/GAP9/sdk_gvsoc.config)
+    set(ENV{KCONFIG_CONFIG} DeeployTest/platforms/gap9/app/sdk_gvsoc.config)
     message(STATUS "[GAP9] Using GVSoC SDK configuration")
   endif()
 
@@ -325,7 +325,7 @@ if(platform STREQUAL XDNA2)
   message(STATUS "")
 
   add_subdirectory(TargetLibraries/XDNA2)
-  add_subdirectory(DeeployTest/Platforms/XDNA2)
+  add_subdirectory(DeeployTest/platforms/xdna2/app)
 
 endif()
 

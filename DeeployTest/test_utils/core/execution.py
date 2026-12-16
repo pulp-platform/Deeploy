@@ -27,7 +27,7 @@ def generate_network(config: DeeployTestConfig, skip: bool = False) -> None:
         return
 
     if config.platform == "XDNA2":
-        generator = importlib.import_module("generateNetwork_xdna2")
+        generator = importlib.import_module("platforms.xdna2.generate_network")
     elif config.tiling:
         generator = importlib.import_module("testMVP")
     else:

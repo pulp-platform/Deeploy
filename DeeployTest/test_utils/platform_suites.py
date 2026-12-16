@@ -5,8 +5,8 @@
 
 A suite is a group of tests that run on one platform with one
 configuration, e.g. Siracusa's tiled kernels in L2 with single
-buffering. Each platform lists its suites in ``SUITES`` in its
-``test_<platform>_config.py``; ``test_platforms.py`` turns every
+buffering. Each platform lists its suites in the ``SUITES`` of its
+``platforms/<target>`` package; ``test_platforms.py`` turns every
 suite into one test function.
 """
 
