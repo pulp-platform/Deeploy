@@ -4,13 +4,10 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-#ifndef __DEEPLOY_BASIC_MATH_UTIL_HEADER_
-#define __DEEPLOY_BASIC_MATH_UTIL_HEADER_
+#ifndef __DEEPLOY_BASIC_MATH_DEBUGPRINT_KERNEL_HEADER_
+#define __DEEPLOY_BASIC_MATH_DEBUGPRINT_KERNEL_HEADER_
 
-int deeploy_log(const char *__restrict fmt, ...)
-    __attribute__((__format__(__printf__, 1, 2)));
-void *deeploy_malloc(const size_t size);
-void deeploy_free(void *const ptr);
+#include "DeeployBasicMath.h"
 
 void PrintMatrix_s8_NCHW(int8_t const *__restrict__ pSrcA, uint32_t N,
                          uint32_t C, uint32_t H, uint32_t W, int32_t offset);
@@ -66,4 +63,4 @@ void PrintArray_u16(uint16_t const *__restrict__ pSrcA, uint32_t N,
 void PrintArray_u32(uint32_t const *__restrict__ pSrcA, uint32_t N,
                     uint32_t offset);
 
-#endif //__DEEPLOY_BASIC_MATH_UTIL_HEADER_
+#endif //__DEEPLOY_BASIC_MATH_DEBUGPRINT_KERNEL_HEADER_

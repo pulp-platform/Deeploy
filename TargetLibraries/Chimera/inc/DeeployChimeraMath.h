@@ -7,25 +7,7 @@
 #ifndef __DEEPLOY_CHIMERA_MATH_HEADER_
 #define __DEEPLOY_CHIMERA_MATH_HEADER_
 
-// Define default empty wrapper for single core section
-#ifndef BEGIN_SINGLE_CORE
-#define BEGIN_SINGLE_CORE
-#endif
-
-#ifndef END_SINGLE_CORE
-#define END_SINGLE_CORE
-#endif
-
-#ifndef SINGLE_CORE
-#define SINGLE_CORE
-#endif
-
-#include <ctype.h>
-#include <inttypes.h>
-#include <stdbool.h>
-#include <stdint.h>
-#include <stdio.h>
-#include <string.h>
+#include "deeploy/runtime.h"
 
 // Memory island allocator, defined in chimera-sdk generic_runtime/src/alloc.c
 // (the SDK provides no header for it).

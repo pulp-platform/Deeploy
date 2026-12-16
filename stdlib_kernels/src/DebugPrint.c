@@ -5,27 +5,6 @@
  */
 
 #include "DeeployBasicMath.h"
-#include <stdarg.h>
-#include <stdio.h>
-#include <stdlib.h>
-
-// WIESEP: Provide implementation for the generic platform as it has no
-// dedicated library
-#ifdef DEEPLOY_GENERIC_PLATFORM
-int deeploy_log(const char *__restrict fmt, ...) {
-  va_list args;
-  va_start(args, fmt);
-  int ret = vprintf(fmt, args);
-  va_end(args);
-  return ret;
-}
-void *deeploy_malloc(const size_t size) { return malloc(size); }
-void deeploy_free(void *const ptr) { free(ptr); }
-#else
-extern int deeploy_log(const char *__restrict fmt, ...);
-extern void *deeploy_malloc(const size_t size);
-extern void deeploy_free(void *const ptr);
-#endif
 
 void PrintMatrix_s8_NCHW(int8_t const *__restrict__ pSrcA, uint32_t N,
                          uint32_t C, uint32_t H, uint32_t W, int32_t offset) {

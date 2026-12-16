@@ -1,14 +1,7 @@
-# SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+# SPDX-FileCopyrightText: 2026 ETH Zurich and University of Bologna
 #
 # SPDX-License-Identifier: Apache-2.0
 
-file(GLOB_RECURSE SOURCES
-    "src/**"
-)
+add_deeploy_library(deeploygeneric STATIC ${CMAKE_CURRENT_LIST_DIR}/src/utils.c)
 
-add_deeploy_library(deeploybasic STATIC ${SOURCES})
-
-target_include_directories(deeploybasic
-    PUBLIC
-    ${CMAKE_CURRENT_LIST_DIR}/inc
-)
+target_link_libraries(deeploygeneric PUBLIC deeployruntime)
