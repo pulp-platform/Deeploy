@@ -96,7 +96,7 @@ class TestGeneratorArgumentParser(argparse.ArgumentParser):
                           help = 'Set the output dump folder\n')
         self.add_argument('-v', action = 'count', dest = 'verbose', default = 0, help = 'Increase verbosity level\n')
 
-        # Tiling-related arguments (for XDNA2 and other tiled platforms)
+        # Tiling-related arguments
         if self.tiling_arguments:
             self.add_argument('--l1',
                               metavar = '<size>',

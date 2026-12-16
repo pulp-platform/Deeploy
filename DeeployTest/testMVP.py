@@ -13,18 +13,15 @@ import onnx_graphsurgeon as gs
 import pytest
 from test_utils.code_generate import generate_test_network
 from test_utils.graph_debug import generate_debug_config
-from test_utils.platform_mapping import map_deployer, map_platform, setup_memory_platform
+from test_utils.platform_mapping import get_harness_platform, map_deployer, map_platform, setup_memory_platform
 from test_utils.testRunner import TestGeneratorArgumentParser, install_logger
 from test_utils.tiling_utils import DBOnlyL3Tiler, DBTiler, SBTiler
 from test_utils.type_mapping import infer_type_and_offset
 
 from deeploy import CodeGenVerbosity, NetworkDeployer, ONNXLayer
-from deeploy.engines import EngineColoringDeployerWrapper
 from deeploy.logging import DEFAULT_LOGGER as log
 from deeploy.memory_hierarchy import AnnotateDefaultMemoryLevel, AnnotateIOMemoryLevel, MemoryDeployerWrapper, \
     MemoryHierarchy, MemoryLevel
-from deeploy.targets.neureka.optimization_passes.memory_level_annotation_passes import AnnotateNeurekaWeightMemoryLevel
-from deeploy.targets.pulpopen.platform import PULPClusterEngine
 from deeploy.tiling import TilerDeployerWrapper
 
 
@@ -70,14 +67,11 @@ def setup_deployer(graph: gs.Graph, memory_hierarchy: MemoryHierarchy, default_t
     test_input_original_dtypes = [inputs[x].dtype for x in inputs.files]
     test_inputs = [inputs[x].reshape(-1).astype(np.float64) for x in inputs.files]
 
+    entry = get_harness_platform(args.platform)
     platform, sign_prop = map_platform(args.platform)
 
-    if args.enable_strides:
-        platform.engines[0].enable_strides = True
-
-    clusters = [engine for engine in platform.engines if isinstance(engine, PULPClusterEngine)]
-    for cluster in clusters:
-        cluster.n_cores = args.cores
+    if entry.set_cores is not None:
+        entry.set_cores(platform, args.cores)
 
     for index, num in enumerate(test_inputs):
         original_dtype = test_input_original_dtypes[index] if index < len(test_input_original_dtypes) else None
@@ -92,10 +86,6 @@ def setup_deployer(graph: gs.Graph, memory_hierarchy: MemoryHierarchy, default_t
                             input_offsets = input_offsets,
                             scheduler = _mock_scheduler)
 
-    # Make the deployer engine-color-aware
-    if args.platform == "Siracusa_w_neureka":
-        deployer = EngineColoringDeployerWrapper(deployer)
-
     # Make platform memory-aware after mapDeployer because it requires the platform to be an instance of an unwrapped platform
     deployer.platform = setup_memory_platform(deployer.platform, memory_hierarchy, default_target_memory_level)
 
@@ -104,11 +94,8 @@ def setup_deployer(graph: gs.Graph, memory_hierarchy: MemoryHierarchy, default_t
         AnnotateDefaultMemoryLevel(memory_hierarchy)
     ]
 
-    if args.neureka_wmem:
-        weight_memory_level = memory_hierarchy.memory_levels["WeightMemory_SRAM"]
-        memory_level_annotation_passes.append(
-            AnnotateNeurekaWeightMemoryLevel(neureka_engine_name = deployer.platform.engines[0].name,
-                                             weight_memory_level = weight_memory_level))
+    if entry.prepare_tiling is not None:
+        memory_level_annotation_passes += entry.prepare_tiling(deployer, memory_hierarchy, args)
 
     # Make the deployer memory-level aware
     deployer = MemoryDeployerWrapper(deployer, memory_level_annotation_passes)
@@ -152,16 +139,6 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
                         type = str,
                         default = "L2",
                         help = 'Set default memory level\n')
-    parser.add_argument('--neureka-wmem',
-                        dest = "neureka_wmem",
-                        action = "store_true",
-                        default = False,
-                        help = 'Adds weight memory and neureka engine color\n')
-    parser.add_argument('--enableStrides',
-                        dest = "enable_strides",
-                        action = "store_true",
-                        default = False,
-                        help = 'Adds EXPERIMENTAL support for strided convolutions on N-EUREKA\n')
     parser.add_argument('--doublebuffer', action = 'store_true')
     parser.add_argument('--l1',
                         metavar = 'l1',
@@ -199,19 +176,20 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument('--profileTiling', action = "store_true", help = 'Enable tiling profiling')
     parser.add_argument('--profileMicrobenchmark',
                         action = "store_true",
-                        help = 'Wrap each layer with PULP perf-counter microbenchmark instrumentation')
+                        help = 'Wrap each layer with perf-counter microbenchmark instrumentation')
     parser.add_argument('--plotMemAlloc',
                         action = 'store_true',
                         help = 'Turn on plotting of the memory allocation and save it in the deeployState folder\n')
-    parser.add_argument(
-        "--cores",
-        type = int,
-        default = 1,
-        help =
-        "Number of cores on which the network is run. Currently, required for im2col buffer sizing on Siracusa. Default: 1."
-    )
+    parser.add_argument("--cores",
+                        type = int,
+                        default = 1,
+                        help = "Number of cores on which the network is run. Default: 1.")
 
     parser.set_defaults(shouldFail = False)
+    platform = parser.parse_known_args(argv)[0].platform
+    add_tiling_args = get_harness_platform(platform).add_tiling_args
+    if add_tiling_args is not None:
+        add_tiling_args(parser)
     return parser.parse_args(argv)
 
 
@@ -260,8 +238,9 @@ def main(args: argparse.Namespace) -> None:
     l1 = MemoryLevel(name = "L1", neighbour_names = ["L2"], size = args.l1)
     memory_levels = [l3, l2, l1]
 
-    if args.neureka_wmem:
-        memory_levels.append(MemoryLevel(name = "WeightMemory_SRAM", neighbour_names = [], size = 4 * 1024 * 1024))
+    extra_memory_levels = get_harness_platform(args.platform).extra_memory_levels
+    if extra_memory_levels is not None:
+        memory_levels += extra_memory_levels(args)
 
     memory_hierarchy = MemoryHierarchy(memory_levels)
     memory_hierarchy.set_default_memory_level(args.defaultMemLevel)

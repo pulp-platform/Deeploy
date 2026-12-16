@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """How the test harness deploys on XDNA2."""
 
+from platforms.xdna2 import generate_network
 from test_utils.platform_mapping import HarnessPlatform
 
 from deeploy.targets.xdna2.deployer import XDNA2Deployer
@@ -15,4 +16,6 @@ PLATFORMS = (HarnessPlatform(names = ("XDNA2",),
                              make_deployer = XDNA2Deployer,
                              default_optimizer = xdna2_optimizer,
                              default_channels_first = False,
-                             sign_prop = False),)
+                             sign_prop = False,
+                             generator = generate_network,
+                             host_verbose_flag = "-v"),)

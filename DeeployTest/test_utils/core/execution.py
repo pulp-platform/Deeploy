@@ -10,6 +10,7 @@ import subprocess
 from pathlib import Path
 
 import platforms
+from test_utils.platform_mapping import get_harness_platform
 
 from deeploy.logging import DEFAULT_LOGGER as log
 
@@ -28,8 +29,9 @@ def generate_network(config: DeeployTestConfig, skip: bool = False) -> None:
         log.info(f"Skipping network generation for {config.test_name}")
         return
 
-    if config.platform == "XDNA2":
-        generator = importlib.import_module("platforms.xdna2.generate_network")
+    entry = get_harness_platform(config.platform)
+    if entry.generator is not None:
+        generator = entry.generator
     elif config.tiling:
         generator = importlib.import_module("testMVP")
     else:
@@ -133,9 +135,7 @@ def build_binary(config: DeeployTestConfig) -> None:
         config.test_name,
     ]
 
-    # GAP9 requires the 'image' target to generate MRAM .bin files for GVSOC
-    if config.platform == 'GAP9':
-        cmd.append("image")
+    cmd.extend(get_harness_platform(config.platform).build_targets)
 
     env = os.environ.copy()
     if config.verbose >= 3:
@@ -174,9 +174,9 @@ def run_simulation(config: DeeployTestConfig, skip: bool = False) -> TestResult:
         # Run binary directly
         binary_path = Path(config.build_dir) / "bin" / config.test_name
         cmd = [str(binary_path)]
-        # Propagate verbosity to the host binary (e.g. XDNA2 main.cpp uses -v)
-        if config.platform == "XDNA2" and config.verbose >= 1:
-            cmd.append("-v")
+        host_verbose_flag = get_harness_platform(config.platform).host_verbose_flag
+        if host_verbose_flag is not None and config.verbose >= 1:
+            cmd.append(host_verbose_flag)
     else:
         # Run via CMake target
         cmake_cmd = os.environ.get("CMAKE", "cmake")

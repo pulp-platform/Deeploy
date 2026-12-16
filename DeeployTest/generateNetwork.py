@@ -18,7 +18,6 @@ from deeploy import CodeGenVerbosity
 from deeploy.data_types import integer_data_types, pointer_class
 from deeploy.logging import DEFAULT_LOGGER as log
 from deeploy.stdlib.passes import EmulateCMSISRequantPass
-from deeploy.targets.pulpopen.platform import PULPClusterEngine, PULPPlatform
 
 
 def generate_network(args):
@@ -81,11 +80,11 @@ def generate_network(args):
             test_inputs = [test_inputs[0]]
             test_outputs = [test_outputs[-2]]
 
+    entry = get_harness_platform(args.platform)
     platform, sign_prop = map_platform(args.platform)
 
-    clusters = [engine for engine in platform.engines if isinstance(engine, PULPClusterEngine)]
-    for cluster in clusters:
-        cluster.n_cores = args.cores
+    if entry.set_cores is not None:
+        entry.set_cores(platform, args.cores)
 
     input_types = {}
     input_offsets = {}
@@ -139,13 +138,12 @@ def generate_network(args):
 
     log.debug(f"Deployer: {deployer}")
 
-    emulate_cmsis_requant = get_harness_platform(args.platform).emulate_cmsis_requant
     exempt_tests = ("CNN_Linear1", "GEMM/Regular_RQPerRow", "MatMul/Regular_RQ")
-    if emulate_cmsis_requant and not any(test in args.dir for test in exempt_tests):
+    if entry.emulate_cmsis_requant and not any(test in args.dir for test in exempt_tests):
         deployer.lowering_optimizer.passes.insert(0, EmulateCMSISRequantPass())
 
     verbosity_cfg = CodeGenVerbosity(None)
-    if isinstance(platform, PULPPlatform):
+    if entry.supports_profiling:
         verbosity_cfg.untiled_profiling = args.profile_untiled
         verbosity_cfg.microbenchmark_profiling = args.profileMicrobenchmark
 
@@ -182,7 +180,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
                         action = 'store_true',
                         dest = 'profileMicrobenchmark',
                         default = False,
-                        help = 'Wrap each layer with PULP perf-counter microbenchmark\n')
+                        help = 'Wrap each layer with perf-counter microbenchmark\n')
     parser.add_argument('--input-type-map',
                         nargs = '*',
                         default = [],
@@ -202,8 +200,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         "--cores",
         type = int,
         default = 1,
-        help =
-        "Number of cores on which the network is run. Currently, required for im2col buffer sizing on Siracusa. Default: 1.",
+        help = "Number of cores on which the network is run. Default: 1.",
     )
     parser.set_defaults(shouldFail = False)
     return parser.parse_args(argv)

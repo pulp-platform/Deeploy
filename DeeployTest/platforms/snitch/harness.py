@@ -14,4 +14,5 @@ PLATFORMS = (HarnessPlatform(names = ("Snitch",),
                              make_deployer = SnitchDeployer,
                              default_optimizer = snitch_optimizer,
                              default_channels_first = False,
-                             sign_prop = False),)
+                             sign_prop = False,
+                             file_scope_buffers = True),)

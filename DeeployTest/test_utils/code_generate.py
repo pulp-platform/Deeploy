@@ -5,12 +5,10 @@
 import os
 
 import numpy as np
+from test_utils.platform_mapping import find_harness_platform
 
 from deeploy import CodeGenVerbosity, ConstantBuffer, NetworkDeployer, VariableBuffer
 from deeploy.logging import DEFAULT_LOGGER as log
-from deeploy.targets.mempool.platform import MemPoolPlatform
-from deeploy.targets.pulpopen.platform import MemoryPULPPlatform, MemoryPULPPlatformWrapper, PULPPlatform
-from deeploy.targets.snitch.platform import SnitchPlatform
 
 _TEXT_ALIGN = 30
 
@@ -123,6 +121,13 @@ def generate_test_outputs_header(deployer: NetworkDeployer, test_outputs: list[n
     return ret_str
 
 
+def _network_conventions(deployer: NetworkDeployer) -> tuple[bool, bool]:
+    entry = find_harness_platform(deployer.platform)
+    if entry is None:
+        return True, False
+    return entry.network_core_args, entry.file_scope_buffers
+
+
 def generate_test_network_header(deployer: NetworkDeployer) -> str:
 
     ret_str = ""
@@ -135,7 +140,8 @@ def generate_test_network_header(deployer: NetworkDeployer) -> str:
     #include <stdlib.h>
     """
     ret_str += deployer.generate_include_string()
-    if isinstance(deployer.platform, (PULPPlatform, MemoryPULPPlatform, MemoryPULPPlatformWrapper)):
+    core_args, _ = _network_conventions(deployer)
+    if not core_args:
         ret_str += """
         void RunNetwork();
         void InitNetwork();
@@ -173,25 +179,22 @@ def generate_test_network_implementation(deployer: NetworkDeployer, verbosity_cf
     ret_str += deployer.generate_buffer_initialization_code()
     ret_str += deployer.generate_global_definition_code()
 
-    # MemPool and Snitch declare intermediate buffers at file scope (before RunNetwork) so they are shared across cores.
-    if isinstance(deployer.platform, (MemPoolPlatform, SnitchPlatform)):
+    core_args, file_scope_buffers = _network_conventions(deployer)
+    if file_scope_buffers:
         ret_str += deployer.generate_inference_initialization_code()
+    if core_args:
         ret_str += """
         void RunNetwork(__attribute__((unused)) uint32_t core_id, __attribute__((unused)) uint32_t numThreads){
         """
-    elif isinstance(deployer.platform, (PULPPlatform, MemoryPULPPlatform, MemoryPULPPlatformWrapper)):
+    else:
         ret_str += """
         void RunNetwork(){
         """
-        ret_str += deployer.generate_inference_initialization_code()
-    else:
-        ret_str += """
-        void RunNetwork(__attribute__((unused)) uint32_t core_id, __attribute__((unused)) uint32_t numThreads){
-        """
+    if not file_scope_buffers:
         ret_str += deployer.generate_inference_initialization_code()
 
     ret_str += deployer.generate_function(verbosity_cfg)
-    if isinstance(deployer.platform, (PULPPlatform, MemoryPULPPlatform, MemoryPULPPlatformWrapper)):
+    if not core_args:
         ret_str += """
         }
 

@@ -22,4 +22,5 @@ PLATFORMS = (HarnessPlatform(names = ("MemPool",),
                              default_optimizer = mempool_optimizer,
                              default_channels_first = True,
                              sign_prop = True,
-                             make_mock_platform = _make_mock_platform),)
+                             make_mock_platform = _make_mock_platform,
+                             file_scope_buffers = True),)

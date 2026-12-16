@@ -31,7 +31,7 @@ def pytest_addoption(parser: pytest.Parser) -> None:
         "--profile-untiled",
         action = "store_true",
         default = False,
-        help = "Enable profiling for untiled Siracusa runs",
+        help = "Enable profiling for untiled runs on platforms that support it",
     )
     parser.addoption(
         "--toolchain",

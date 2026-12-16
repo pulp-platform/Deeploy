@@ -2,6 +2,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
+import argparse
 import importlib
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass
@@ -10,7 +11,7 @@ from types import ModuleType
 import onnx_graphsurgeon as gs
 import platforms
 
-from deeploy import DeploymentPlatform, NetworkDeployer, TopologyOptimizer
+from deeploy import DeploymentPlatform, NetworkDeployer, NetworkOptimizationPass, TopologyOptimizer
 from deeploy.data_types import Pointer
 from deeploy.memory_hierarchy import MemoryHierarchy, MemoryLevel, MemoryPlatform, MemoryPlatformWrapper
 
@@ -45,6 +46,33 @@ class HarnessPlatform:
     make_mock_platform : Callable[[], DeploymentPlatform] or None
         Builds the platform of the memory-level test's mock deployer.
         Only platforms with one run the state and memory-level tests.
+    set_cores : Callable[[DeploymentPlatform, int], None] or None
+        Sets the number of cores the network runs on.
+    supports_profiling : bool
+        Whether untiled networks can be profiled.
+    network_core_args : bool
+        Whether ``RunNetwork`` and ``InitNetwork`` take the core id and
+        the number of threads.
+    file_scope_buffers : bool
+        Whether ``Network.c`` declares the intermediate buffers at file
+        scope, where all cores share them, rather than in
+        ``RunNetwork``.
+    add_tiling_args : Callable[[argparse.ArgumentParser], None] or None
+        Adds the platform's options to the tiled generator.
+    extra_memory_levels : Callable[..., list[MemoryLevel]] or None
+        Returns the memory levels the platform's options add to the
+        tiled generator's memory hierarchy.
+    prepare_tiling : Callable[..., list] or None
+        Applies the platform's options to the tiled deployer, given its
+        memory hierarchy, and returns the memory-level annotation
+        passes they add.
+    generator : ModuleType or None
+        Generates the network instead of ``generateNetwork`` or
+        ``testMVP``, through the same ``parse_args`` and ``main``.
+    build_targets : tuple[str, ...]
+        CMake targets to build besides the test binary.
+    host_verbose_flag : str or None
+        Flag that makes the host binary verbose in verbose runs.
     """
     names: tuple[str, ...]
     platform_types: tuple[type, ...]
@@ -56,6 +84,17 @@ class HarnessPlatform:
     wrap_memory: Callable[..., MemoryPlatformWrapper] = MemoryPlatformWrapper
     emulate_cmsis_requant: bool = True
     make_mock_platform: Callable[[], DeploymentPlatform] | None = None
+    set_cores: Callable[[DeploymentPlatform, int], None] | None = None
+    supports_profiling: bool = False
+    network_core_args: bool = True
+    file_scope_buffers: bool = False
+    add_tiling_args: Callable[[argparse.ArgumentParser], None] | None = None
+    extra_memory_levels: Callable[[argparse.Namespace], list[MemoryLevel]] | None = None
+    prepare_tiling: Callable[[NetworkDeployer, MemoryHierarchy, argparse.Namespace],
+                             list[NetworkOptimizationPass]] | None = None
+    generator: ModuleType | None = None
+    build_targets: tuple[str, ...] = ()
+    host_verbose_flag: str | None = None
 
 
 def _harness_platforms(package: ModuleType) -> tuple[HarnessPlatform, ...]:
