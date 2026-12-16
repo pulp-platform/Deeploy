@@ -39,6 +39,7 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - REFACTOR: public API v1 [#232](https://github.com/pulp-platform/Deeploy/pull/232)
 - REFACTOR: reference C kernels and common headers in stdlib_kernels [#235](https://github.com/pulp-platform/Deeploy/pull/235)
 - Small fixes (again) [#236](https://github.com/pulp-platform/Deeploy/pull/236)
+- REFACTOR: test suites and harness [#238](https://github.com/pulp-platform/Deeploy/pull/238)
 
 ### Added
 - tests for Regular and DW Conv2D with 3x3 kernel
@@ -132,6 +133,10 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - `deeploy.tiling` internals reorganized into `constraints/`, `codegen/`, `schedule.py` (from `tiling_codegen.py`) and `tiler.py` (from `tiler_extension.py`)
 - **Breaking:** `TargetLibraries/Generic` is split. Everything moves to `stdlib_kernels/`: the common headers of the reference templates and kernels (types, macros, `SINGLE_CORE` defaults, hook declarations) are the header-only `deeployruntime`, included as `deeploy/runtime.h`; the kernels and the `PrintMatrix_*`/`PrintArray_*` helpers are `deeploystdlib` (formerly `deeploybasic`). Each platform defines `deeploy_malloc`, `deeploy_free` and `deeploy_log` in its own `utils.c`, and `DEEPLOY_GENERIC_PLATFORM` is gone
 - Chimera and SoftHier link only `deeployruntime`; SoftHier's generated code includes `DeeploySoftHierMath.h` instead of `DeeployBasicMath.h`
+- `test_platforms.py` generates its 36 test functions from the `SUITES` that each `test_<platform>_config.py` lists (`PlatformSuite` in `test_utils/platform_suites.py`). Test names, markers and parameters are unchanged.
+- The `deeployRunner_*.py` scripts and the tests build their test configuration with the same function, `create_test_config`.
+- The test harness generates networks in the test process: `generateNetwork.py`, `testMVP.py` and `generateNetwork_xdna2.py` are split into `parse_args` and `main`, and the harness imports them instead of starting a Python subprocess per test.
+- The test harness looks up each platform's deployer, optimizer, data layout and memory wrapper in one table, `HarnessPlatform` in `test_utils/platform_mapping.py`, instead of `if`/`isinstance` chains.
 
 ### Fixed
 - Reject non-finite outputs in the PULPOpen/Siracusa floating-point test comparison.
@@ -194,6 +199,7 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - SoftHier's unused `types.h` and `util.h`
 - `--enable-3x3` of `deeployRunner_tiled_siracusa_w_neureka.py`, which was never passed on (3x3 mode is the default)
 - `--num-clusters` and `--cores` of `deeployRunner_softhier.py` and the `num_clusters` CMake argument of the SoftHier tests, which no CMake file reads; SoftHier takes its core and cluster counts from the SDK's `flex_cluster_arch.h`
+- `TestRunner`, `TestRunnerArgumentParser` and `cmake_str` in `test_utils/testRunner.py`, and the default simulators in `deeploy_runner.py`, which no runner used: each `deeployRunner_*.py` passes its own
 - `MemoryNeurekaPlatform` and `MemoryNeurekaPlatformWrapper`, which nothing created: Neureka deployments use `MemoryPULPPlatformWrapper`. Weights in `WeightMemory_SRAM` stay there without them, because that level has no neighbours to move them to
 
 ## Release v0.2.1 (2026-02-05) [#158](https://github.com/pulp-platform/Deeploy/pull/158)
