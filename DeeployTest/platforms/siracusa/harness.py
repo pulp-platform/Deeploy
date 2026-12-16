@@ -3,13 +3,20 @@
 # SPDX-License-Identifier: Apache-2.0
 """How the test harness deploys on Siracusa, also with Neureka."""
 
+import copy
+
 from test_utils.platform_mapping import HarnessPlatform
 
 from deeploy.targets.neureka.deployer import NeurekaDeployer
 from deeploy.targets.neureka.platform import NeurekaPlatform, neureka_optimizer
 from deeploy.targets.pulpopen.deployer import PULPDeployer
-from deeploy.targets.pulpopen.platform import MemoryPULPPlatform, MemoryPULPPlatformWrapper, PULPPlatform, \
-    pulp_optimizer
+from deeploy.targets.pulpopen.platform import MemoryPULPPlatform, MemoryPULPPlatformWrapper, PULPClusterEngine, \
+    PULPPlatform, pulp_mapping, pulp_optimizer
+
+
+def _make_mock_platform() -> PULPPlatform:
+    return PULPPlatform(engines = [PULPClusterEngine("MockPulpCluster", mapping = copy.copy(pulp_mapping))])
+
 
 # Neureka first: a NeurekaPlatform is also a PULPPlatform.
 PLATFORMS = (
@@ -28,5 +35,6 @@ PLATFORMS = (
                     default_optimizer = pulp_optimizer,
                     default_channels_first = False,
                     sign_prop = False,
-                    wrap_memory = MemoryPULPPlatformWrapper),
+                    wrap_memory = MemoryPULPPlatformWrapper,
+                    make_mock_platform = _make_mock_platform),
 )

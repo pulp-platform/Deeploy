@@ -3,10 +3,17 @@
 # SPDX-License-Identifier: Apache-2.0
 """How the test harness deploys on Cortex-M."""
 
+import copy
+
 from test_utils.platform_mapping import HarnessPlatform
 
 from deeploy.targets.cortexm.deployer import CMSISDeployer
-from deeploy.targets.cortexm.platform import CMSISPlatform, cmsis_optimizer
+from deeploy.targets.cortexm.platform import CMSISEngine, CMSISPlatform, cmsis_mapping, cmsis_optimizer
+
+
+def _make_mock_platform() -> CMSISPlatform:
+    return CMSISPlatform(engines = [CMSISEngine("MockCmsis", mapping = copy.copy(cmsis_mapping))])
+
 
 PLATFORMS = (HarnessPlatform(names = ("QEMU-ARM", "Apollo3", "Apollo4"),
                              platform_types = (CMSISPlatform,),
@@ -15,4 +22,5 @@ PLATFORMS = (HarnessPlatform(names = ("QEMU-ARM", "Apollo3", "Apollo4"),
                              default_optimizer = cmsis_optimizer,
                              default_channels_first = False,
                              sign_prop = True,
-                             emulate_cmsis_requant = False),)
+                             emulate_cmsis_requant = False,
+                             make_mock_platform = _make_mock_platform),)

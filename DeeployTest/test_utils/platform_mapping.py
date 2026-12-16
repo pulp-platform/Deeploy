@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 import importlib
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from types import ModuleType
 
@@ -42,6 +42,9 @@ class HarnessPlatform:
     emulate_cmsis_requant : bool
         Whether the golden outputs follow CMSIS requantization, which
         the platform then emulates.
+    make_mock_platform : Callable[[], DeploymentPlatform] or None
+        Builds the platform of the memory-level test's mock deployer.
+        Only platforms with one run the state and memory-level tests.
     """
     names: tuple[str, ...]
     platform_types: tuple[type, ...]
@@ -52,10 +55,19 @@ class HarnessPlatform:
     sign_prop: bool
     wrap_memory: Callable[..., MemoryPlatformWrapper] = MemoryPlatformWrapper
     emulate_cmsis_requant: bool = True
+    make_mock_platform: Callable[[], DeploymentPlatform] | None = None
 
 
 def _harness_platforms(package: ModuleType) -> tuple[HarnessPlatform, ...]:
     return importlib.import_module(f"{package.__name__}.harness").PLATFORMS
+
+
+def _available_harness_platforms() -> Iterator[HarnessPlatform]:
+    for package in platforms.PACKAGES:
+        try:
+            yield from _harness_platforms(package)
+        except ModuleNotFoundError:
+            continue
 
 
 def get_harness_platform(name: str) -> HarnessPlatform:
@@ -71,15 +83,15 @@ def find_harness_platform(platform: DeploymentPlatform) -> HarnessPlatform | Non
 
     Platforms whose dependencies are not installed are skipped.
     """
-    for package in platforms.PACKAGES:
-        try:
-            entries = _harness_platforms(package)
-        except ModuleNotFoundError:
-            continue
-        for entry in entries:
-            if isinstance(platform, entry.platform_types):
-                return entry
+    for entry in _available_harness_platforms():
+        if isinstance(platform, entry.platform_types):
+            return entry
     return None
+
+
+def internal_test_platforms() -> list[str]:
+    """Return the platforms the state and memory-level tests run on."""
+    return [entry.names[0] for entry in _available_harness_platforms() if entry.make_mock_platform is not None]
 
 
 def default_scheduler(graph: gs.Graph):

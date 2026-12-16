@@ -2,13 +2,13 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-import copy
 import os
 
 import numpy as np
 import onnx
 import onnx_graphsurgeon as gs
-from test_utils.platform_mapping import default_scheduler, map_deployer, map_platform, setup_memory_platform
+from test_utils.platform_mapping import default_scheduler, get_harness_platform, map_deployer, map_platform, \
+    setup_memory_platform
 from test_utils.testRunner import TestGeneratorArgumentParser, get_paths, install_logger
 from test_utils.type_mapping import infer_type_and_offset
 
@@ -16,10 +16,6 @@ from deeploy import StructBuffer, VariableBuffer
 from deeploy.memory_hierarchy import MemoryDeployerWrapper, MemoryHierarchy, MemoryLevel, \
     MemoryLevelAwareSignPropDeployer
 from deeploy.stdlib.passes import NCHWtoNHWCPass, TransposeConstOptPass, TransposeMatmulInputsPass, TransposeMergePass
-from deeploy.targets.cortexm.platform import CMSISEngine, CMSISPlatform, cmsis_mapping, cmsis_optimizer
-from deeploy.targets.generic.platform import GenericEngine, GenericPlatform, generic_mapping, generic_optimizer
-from deeploy.targets.mempool.platform import MemPoolEngine, MemPoolPlatform, mempool_mapping, mempool_optimizer
-from deeploy.targets.pulpopen.platform import PULPClusterEngine, PULPPlatform, pulp_mapping, pulp_optimizer
 
 if __name__ == '__main__':
 
@@ -75,84 +71,28 @@ if __name__ == '__main__':
                             deeploy_state_dir = _deeploy_state_dir,
                             input_offsets = input_offsets)
 
-    if args.platform == "QEMU-ARM":
+    entry = get_harness_platform(args.platform)
+    if entry.make_mock_platform is None:
+        raise RuntimeError(f"Platform {args.platform} has no mock platform")
 
-        mock_engine = CMSISEngine("MockCmsis", mapping = copy.copy(cmsis_mapping))
-        mock_platform = CMSISPlatform(engines = [mock_engine])
-        mock_platform = setup_memory_platform(mock_platform, memory_hierarchy, default_target_memory_level)
+    mock_platform = setup_memory_platform(entry.make_mock_platform(), memory_hierarchy, default_target_memory_level)
+    mock_deployer = MemoryLevelAwareSignPropDeployer(mock_graph,
+                                                     mock_platform,
+                                                     input_types,
+                                                     entry.default_optimizer,
+                                                     default_scheduler,
+                                                     name = "DeeployNetworkMock",
+                                                     deeploy_state_dir = _DEEPLOYSTATEDIRMOCK,
+                                                     default_channels_first = entry.default_channels_first)
 
-        mock_deployer = MemoryLevelAwareSignPropDeployer(mock_graph,
-                                                         mock_platform,
-                                                         input_types,
-                                                         cmsis_optimizer,
-                                                         default_scheduler,
-                                                         name = "DeeployNetwork",
-                                                         deeploy_state_dir = _deeploy_state_dir,
-                                                         default_channels_first = False)
-
-        # # Manually add the necessary optimization passes to parse WaveFormer
-        mock_deployer.lowering_optimizer.passes += [
-            TransposeMatmulInputsPass(),
-            NCHWtoNHWCPass(deployer.default_channels_first),
-            TransposeMergePass(),
-            TransposeConstOptPass()
-        ]
-
-    elif args.platform == "MemPool":
-
-        mock_engine = MemPoolEngine("MockMemPool", mapping = copy.copy(mempool_mapping))
-        mock_platform = MemPoolPlatform(engines = [mock_engine])
-        mock_platform = setup_memory_platform(mock_platform, memory_hierarchy, default_target_memory_level)
-
-        mock_deployer = MemoryLevelAwareSignPropDeployer(mock_graph,
-                                                         mock_platform,
-                                                         input_types,
-                                                         mempool_optimizer,
-                                                         default_scheduler,
-                                                         name = "DeeployNetwork",
-                                                         deeploy_state_dir = _deeploy_state_dir,
-                                                         default_channels_first = True)
-
-    elif args.platform == "Generic":
-
-        mock_engine = GenericEngine("MockGeneric", mapping = copy.copy(generic_mapping))
-        mock_platform = GenericPlatform(engines = [mock_engine])
-        mock_platform = setup_memory_platform(mock_platform, memory_hierarchy, default_target_memory_level)
-
-        mock_deployer = MemoryLevelAwareSignPropDeployer(mock_graph,
-                                                         mock_platform,
-                                                         input_types,
-                                                         generic_optimizer,
-                                                         default_scheduler,
-                                                         name = "DeeployNetworkMock",
-                                                         deeploy_state_dir = _DEEPLOYSTATEDIRMOCK,
-                                                         default_channels_first = True)
-
-    elif args.platform == "Siracusa":
-
-        mock_engine = PULPClusterEngine("MockPulpCluster", mapping = copy.copy(pulp_mapping))
-        mock_platform = PULPPlatform(engines = [mock_engine])
-        mock_platform = setup_memory_platform(mock_platform, memory_hierarchy, default_target_memory_level)
-
-        mock_deployer = MemoryLevelAwareSignPropDeployer(mock_graph,
-                                                         mock_platform,
-                                                         input_types,
-                                                         pulp_optimizer,
-                                                         default_scheduler,
-                                                         name = "DeeployNetworkMock",
-                                                         deeploy_state_dir = _DEEPLOYSTATEDIRMOCK,
-                                                         default_channels_first = False)
-
-        # Manually add the necessary optimization pass to parse WaveFormer
+    # Channels-last platforms need the layout passes their deployers add
+    if not mock_deployer.default_channels_first:
         mock_deployer.lowering_optimizer.passes += [
             TransposeMatmulInputsPass(),
             NCHWtoNHWCPass(mock_deployer.default_channels_first),
             TransposeMergePass(),
             TransposeConstOptPass()
         ]
-
-    else:
-        raise RuntimeError(f"Deployment platform {args.platform} is not implemented")
 
     # Make the deployer memory-level aware
     deployer.platform = setup_memory_platform(deployer.platform, memory_hierarchy, default_target_memory_level)

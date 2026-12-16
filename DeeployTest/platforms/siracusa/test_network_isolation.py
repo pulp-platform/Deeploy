@@ -17,7 +17,7 @@ import pytest
 
 pytestmark = pytest.mark.deeploy_internal
 
-DEEPLOY_TEST_DIR = Path(__file__).parent
+DEEPLOY_TEST_DIR = Path(__file__).parents[2]
 
 TILED = "testMVP.py"
 
