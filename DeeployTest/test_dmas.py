@@ -42,43 +42,6 @@ from deeploy.targets.snitch.code_transformation_passes.snitch_profile_execution_
 from deeploy.targets.snitch.dma.snitch_dma import SnitchDma
 from deeploy.tiling import TilingVariableReplacement, TilingVariableReplacementUpdate, tiling_ready_node_bindings
 
-
-@pytest.fixture(autouse = True)
-def clear_deeploy_state():
-    """Clear dynamically generated struct classes from AbstractDataTypes before each test.
-
-    This prevents state pollution between DMA tests where dynamically generated
-    struct classes (like _memcpy_0_tiling_closure_args_t) persist and cause
-    conflicts when tests with different configurations try to create new versions.
-    """
-    import deeploy.data_types.abstract as adt
-
-    # Get list of all attributes before test
-    attrs_to_remove = []
-    for attr_name in dir(adt):
-        # Remove dynamically generated struct classes (closure args, etc.)
-        if attr_name.startswith('_') and ('closure_args' in attr_name or 'memcpy' in attr_name.lower()):
-            attr = getattr(adt, attr_name, None)
-            if isinstance(attr, type):
-                attrs_to_remove.append(attr_name)
-
-    # Remove stale struct classes
-    for attr_name in attrs_to_remove:
-        delattr(adt, attr_name)
-
-    yield  # Run the test
-
-    # Clean up after test as well
-    for attr_name in dir(adt):
-        if attr_name.startswith('_') and ('closure_args' in attr_name or 'memcpy' in attr_name.lower()):
-            attr = getattr(adt, attr_name, None)
-            if isinstance(attr, type):
-                try:
-                    delattr(adt, attr_name)
-                except AttributeError:
-                    pass
-
-
 # Test shape configurations: (input_shape, tile_shape, node_count, data_type)
 DMA_TEST_SHAPES = [
     ((10, 10), (10, 10), 1, "uint8_t"),
