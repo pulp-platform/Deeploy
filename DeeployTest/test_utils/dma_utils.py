@@ -3,24 +3,22 @@
 # SPDX-License-Identifier: Apache-2.0
 
 import math
+import os
+from collections.abc import Callable
 
+import numpy as np
 import numpy.typing as npt
 import onnx_graphsurgeon as gs
 
-from deeploy import NetworkContext, NetworkDeployer, NodeParser, NodeTemplate, NodeTypeChecker, ONNXLayer, \
-    OperatorRepresentation, VariableBuffer
-from deeploy.data_types import BaseType, Pointer, minimal_integer_type, pointer_class
-from deeploy.memory_hierarchy import AnnotateDefaultMemoryLevel, AnnotateIOMemoryLevel, MemoryDeployerWrapper, \
-    MemoryHierarchy, MemoryLevel, MemoryPlatformWrapper
-from deeploy.targets.pulpopen.deployer import PULPDeployer
-from deeploy.targets.pulpopen.platform import MemoryPULPPlatform, pulp_optimizer
-from deeploy.targets.snitch.deployer import SnitchDeployer
-from deeploy.targets.snitch.platform import SnitchPlatform, snitch_optimizer
+from deeploy import CodeTransformation, NetworkContext, NetworkDeployer, NodeBinding, NodeMapper, NodeParser, \
+    NodeTemplate, NodeTypeChecker, ONNXLayer, OperatorRepresentation, VariableBuffer
+from deeploy.data_types import BaseType, minimal_integer_type, pointer_class
+from deeploy.memory_hierarchy import MemoryHierarchy
 from deeploy.tiling import AbsoluteHyperRectangle, MemoryBlock, MemoryConstraint, MemoryMap, NodeMemoryConstraint, \
     PatternMemoryConstraints, TensorMemoryConstraint, TileConstraint, TilerDeployerWrapper, TilingSchedule, \
-    TilingSolution, VariableReplacementScheme
+    TilingSolution, VariableReplacementScheme, tiling_ready_node_bindings
 
-from .tiling_utils import DBOnlyL3Tiler, DBTiler, SBTiler
+from .type_mapping import base_type_from_name, dtype_from_deeploy_type
 
 memcpy_template = NodeTemplate("""
 memcpy((void *)${dest}, (void *)${src}, ${size});
@@ -273,89 +271,6 @@ def default_scheduler(graph: gs.Graph) -> list[list[gs.Node]]:
     return [[node] for node in graph.nodes]
 
 
-def setup_pulp_deployer(default_memory: str, target_memory: str, graph: gs.Graph, input_types: dict[str, type[Pointer]],
-                        doublebuffer: bool, deeploy_state_dir: str) -> NetworkDeployer:
-    l3 = MemoryLevel(name = "L3", neighbour_names = ["L2"], size = 64000000)
-    l2 = MemoryLevel(name = "L2", neighbour_names = ["L3", "L1"], size = 1024000)
-    l1 = MemoryLevel(name = "L1", neighbour_names = ["L2"], size = 64000)
-    memory_levels = [l3, l2, l1]
-    memory_level_map = {mem.name: mem for mem in memory_levels}
-
-    assert default_memory in memory_level_map, f"defaultMemory {default_memory} is not part of PULP's memory hierarchy {list(memory_level_map.keys())}"
-    assert target_memory in memory_level_map, f"targetMemory {target_memory} is not part of PULP's memory hierarchy {list(memory_level_map.keys())}"
-
-    memory_hierarchy = MemoryHierarchy(memory_levels)
-    memory_hierarchy.set_default_memory_level(default_memory)
-
-    platform = MemoryPULPPlatform(memory_hierarchy, memory_level_map[target_memory])
-
-    deployer = PULPDeployer(graph,
-                            platform,
-                            input_types,
-                            pulp_optimizer,
-                            default_scheduler,
-                            default_channels_first = True,
-                            deeploy_state_dir = deeploy_state_dir)
-
-    memory_level_annotation_passes = [
-        AnnotateIOMemoryLevel(default_memory),
-        AnnotateDefaultMemoryLevel(memory_hierarchy)
-    ]
-    # Make the deployer memory-level aware
-    deployer = MemoryDeployerWrapper(deployer, memory_level_annotation_passes)
-
-    if doublebuffer:
-        assert default_memory in ["L3", "L2"]
-        if default_memory == "L3":
-            deployer = TilerDeployerWrapper(deployer, DBOnlyL3Tiler)
-        else:
-            deployer = TilerDeployerWrapper(deployer, DBTiler)
-    else:
-        deployer = TilerDeployerWrapper(deployer, SBTiler)
-
-    return deployer
-
-
-def setup_snitch_deployer(default_memory: str, target_memory: str, graph: gs.Graph, input_types: dict[str,
-                                                                                                      type[Pointer]],
-                          doublebuffer: bool, deeploy_state_dir: str) -> NetworkDeployer:
-    l3 = MemoryLevel(name = "L3", neighbour_names = ["L2"], size = 64000000)
-    l2 = MemoryLevel(name = "L2", neighbour_names = ["L3", "L1"], size = 1024000)
-    l1 = MemoryLevel(name = "L1", neighbour_names = ["L2"], size = 64000)
-    memory_levels = [l3, l2, l1]
-    memory_level_map = {mem.name: mem for mem in memory_levels}
-
-    assert default_memory in memory_level_map, f"defaultMemory {default_memory} is not part of PULP's memory hierarchy {list(memory_level_map.keys())}"
-    assert target_memory in memory_level_map, f"targetMemory {target_memory} is not part of PULP's memory hierarchy {list(memory_level_map.keys())}"
-
-    memory_hierarchy = MemoryHierarchy(memory_levels)
-    memory_hierarchy.set_default_memory_level(default_memory)
-
-    platform = SnitchPlatform()
-    platform = MemoryPlatformWrapper(platform, memory_hierarchy, memory_level_map[target_memory])
-
-    deployer = SnitchDeployer(graph,
-                              platform,
-                              input_types,
-                              snitch_optimizer,
-                              default_scheduler,
-                              deeploy_state_dir = deeploy_state_dir)
-    memory_level_annotation_passes = [
-        AnnotateIOMemoryLevel(default_memory),
-        AnnotateDefaultMemoryLevel(memory_hierarchy)
-    ]
-    # Make the deployer memory-level aware
-    deployer = MemoryDeployerWrapper(deployer, memory_level_annotation_passes)
-
-    assert default_memory == "L2"
-    if doublebuffer:
-        deployer = TilerDeployerWrapper(deployer, DBTiler)
-    else:
-        deployer = TilerDeployerWrapper(deployer, SBTiler)
-
-    return deployer
-
-
 def prepare_deployer_with_custom_tiling(deployer: NetworkDeployer, default_memory: str, target_memory: str,
                                         tile_shape: tuple[int, ...], doublebuffer: bool) -> None:
     # Decomposed deployer.prepare() to enter a custom tiling solution
@@ -376,3 +291,74 @@ def prepare_deployer_with_custom_tiling(deployer: NetworkDeployer, default_memor
     deployer.tile(tiling_solution, memory_map)
     deployer.back_end()
     deployer.prepared = True
+
+
+# Test shape configurations: (input_shape, tile_shape, node_count, data_type)
+DMA_TEST_SHAPES = [
+    ((10, 10), (10, 10), 1, "uint8_t"),
+    ((10, 10), (10, 4), 1, "uint8_t"),
+    ((10, 10), (10, 4), 1, "uint16_t"),
+    ((10, 10), (10, 4), 1, "uint32_t"),
+    ((10, 10), (3, 4), 1, "uint32_t"),
+    ((10, 10), (3, 4), 2, "uint32_t"),
+    ((10, 10, 10), (2, 3, 4), 1, "uint8_t"),
+    ((10, 10, 10, 10), (2, 3, 5, 4), 1, "uint8_t"),
+    ((10, 10, 10, 10), (2, 3, 5, 4), 1, "uint32_t"),
+    ((10, 10, 10, 10, 10), (2, 3, 5, 7, 4), 1, "uint8_t"),
+]
+
+
+def param_id_dma(val):
+    """Generate readable test IDs for DMA parametrized tests."""
+    if isinstance(val, tuple) and len(val) == 4:
+        input_shape, tile_shape, node_count, data_type = val
+        shape_str = "x".join(map(str, input_shape))
+        tile_str = "x".join(map(str, tile_shape))
+        return f"{shape_str}_tile{tile_str}_n{node_count}_{data_type}"
+    elif isinstance(val, bool):
+        return "doublebuffer" if val else "singlebuffer"
+    return str(val)
+
+
+def setup_memcpy_deployer(setup_deployer: Callable[..., NetworkDeployer], transformer: CodeTransformation,
+                          default_memory: str, target_memory: str, input_shape: tuple, tile_shape: tuple,
+                          node_count: int, data_type: str, doublebuffer: bool, gen_dir: str):
+    """Set up the deployer of a Memcpy chain with custom tiling.
+
+    `setup_deployer` builds the platform's tiled deployer and
+    `transformer` holds the DMA-specific passes of the Memcpy binding.
+    Returns (deployer, test_inputs, test_outputs).
+    """
+    _type = base_type_from_name(data_type)
+    dtype = dtype_from_deeploy_type(_type)
+
+    # Validate shapes
+    assert len(input_shape) == len(tile_shape), \
+        f'Input and tile shape must have same dimensionality: {len(input_shape)}D vs {len(tile_shape)}D'
+    assert all(tile_dim <= in_dim for in_dim, tile_dim in zip(input_shape, tile_shape)), \
+        f'Tile shape {tile_shape} must be <= input shape {input_shape}'
+
+    # Generate graph and setup deployer
+    graph = generate_graph(node_count, input_shape, dtype)
+    input_types = {"input_0": pointer_class(_type)}
+    _deeploy_state_dir = os.path.join(gen_dir, "deeployStates")
+    deployer = setup_deployer(default_memory, target_memory, graph, input_types, doublebuffer, _deeploy_state_dir)
+
+    # Set up bindings
+    binding = NodeBinding(MemcpyTypeChecker(), memcpy_template, transformer)
+    tiling_ready_bindings = tiling_ready_node_bindings([binding], MemcpyTileConstraint())
+    memcpy_mapper = NodeMapper(MemcpyParser(), tiling_ready_bindings)
+    memcpy_mapping = {"Memcpy": MemcpyLayer([memcpy_mapper])}
+    deployer.platform.engines[0].mapping.update(memcpy_mapping)
+
+    # Prepare custom tiling
+    prepare_deployer_with_custom_tiling(deployer, default_memory, target_memory, tile_shape, doublebuffer)
+
+    # Generate test inputs/outputs
+    if dtype == np.float32:
+        test_inputs = np.random.rand(*input_shape)
+    else:
+        test_inputs = np.arange(stop = np.prod(input_shape), dtype = dtype).reshape(input_shape)
+    test_outputs = test_inputs
+
+    return deployer, test_inputs, test_outputs
