@@ -35,15 +35,15 @@ cd Deeploy
 pip install -e .
 ```
 
-From the `DeeployTest` folder, you can use the `deeployRunner` to compile ONNXs and execute the output code using the appropriate simulators.
+From the `DeeployTest` folder, you can use `deeploy_runner.py` to compile ONNXs and execute the output code using the appropriate simulators.
 
 To validate your installation, you can run a simple Add node on each platform:
 ```
-python deeployRunner_generic.py -t Tests/Kernels/Integer/Add/Regular
-python deeployRunner_cortexm.py -t Tests/Kernels/Integer/Add/Regular
-python deeployRunner_mempool.py -t Tests/Kernels/Integer/Add/Regular
-python deeployRunner_snitch.py -t Tests/Kernels/Integer/Add/Regular
-python deeployRunner_siracusa.py -t Tests/Kernels/Integer/Add/Regular --cores=8
+python deeploy_runner.py -p Generic -t Tests/Kernels/Integer/Add/Regular
+python deeploy_runner.py -p QEMU-ARM -t Tests/Kernels/Integer/Add/Regular
+python deeploy_runner.py -p MemPool -t Tests/Kernels/Integer/Add/Regular
+python deeploy_runner.py -p Snitch -t Tests/Kernels/Integer/Add/Regular
+python deeploy_runner.py -p Siracusa -t Tests/Kernels/Integer/Add/Regular --cores=8
 ```
 Once all these basic tests are passed, we can jump into the basics of Deeploy.
 
@@ -149,7 +149,7 @@ cd /app/Deeploy
 pip install -e .
 ```
 
-Then navigate to `DeeployTest/` and validate the install with the same five `deeployRunner_*.py` commands listed in the general install above.
+Then navigate to `DeeployTest/` and validate the install with the same five `deeploy_runner.py` commands listed in the general install above.
 
 ## Deeploy 101
 
@@ -162,7 +162,7 @@ Hence, Deeploy's inputs are:
 
 Deeploy is shipped with a comprehensive testing framework conveniently named DeeployTest. This testing framework contains Test Runners for end-to-end testing of your network on a given platform. More specifically, a Test Runner compiles a given ONNX file, builds the project, feeds the inputs into the compiled neural network, and compares the output with the golden values to ensure correctness.
 
-If you followed this tutorial correctly, you already used Test Runners (e.g., `deeployRunner_siracusa.py`) to validate the Deeploy installation! We will dive into the details of the Test Runners CLI very soon, but first, let's look at the tools and libraries used downstream in Deeploy.
+If you followed this tutorial correctly, you already used Test Runners (e.g., `deeploy_runner.py -p Siracusa`) to validate the Deeploy installation! We will dive into the details of the Test Runners CLI very soon, but first, let's look at the tools and libraries used downstream in Deeploy.
 
 The figure below gives an overview of the deployment stack. As you can see, there are several steps to take before actually running the application. For the build system (*e.g.,* the tool to organize compilation and linking), we use [CMake](https://cmake.org/). The default C compiler shipped with Deeploy is [LLVM 15](https://llvm.org/), but it supports GCC, given that you provide a local installation. To generate the Application Binary, we link the Network Code with the necessary Kernel Libraries and a Standard C Library (here [Picolibc](https://github.com/picolibc/picolibc)). Then, we feed this Application Binary to the appropriate simulator; from there, you can verify the correctness and benchmark the application.
 
@@ -184,13 +184,13 @@ The generated code is located in the following directory: `DeeployTest/TEST_<Pla
 
 The generated code is trivial for the `Tests/Kernels/Integer/Add/Regular` graph; we simply use the template for the `Add` node of the Generic platform. You can find the template declaration in `deeploy/stdlib/templates/add_template.py`.
 
-Now, if you want to look at something a bit more complex, run `python deeployRunner_generic.py  -t ./Tests/Models/miniMobileNetv2` (from `DeeployTest`) and look at the generated code. There are two interesting points you can notice:
+Now, if you want to look at something a bit more complex, run `python deeploy_runner.py -p Generic -t ./Tests/Models/miniMobileNetv2` (from `DeeployTest`) and look at the generated code. There are two interesting points you can notice:
 - We hoist the constants at the top of the file.
 - In the `RunNetwork` function, we sequentially have node templates to execute the operands and malloc/free to manage the memory. You can open the ONNX graph of `Tests/Models/miniMobileNetv2` on the side to try to match the nodes of the graph with their generated code.
 
 > ✅ **Task:** Visualize the effect of passes on the ONNX graph for the Siracusa platform.
 
-Deeploy applies passes on the ONNX graph to transform its topology and optimize its execution. Let's visualize the effect of the passes used in the Siracusa Platform. First, let's execute our `miniMobileNetv2` on Siracusa with `python deeployRunner_siracusa.py  -t ./Tests/Models/miniMobileNetv2`. You can find the original ONNX graph at `Tests/Models/miniMobileNetv2/network.onnx`, and the transformed ONNX graph at `TEST_SIRACUSA/Tests/Models/miniMobileNetv2/deeployStates/backend_post_binding.onnx`. Open both ONNX graphs side by side to compare them.
+Deeploy applies passes on the ONNX graph to transform its topology and optimize its execution. Let's visualize the effect of the passes used in the Siracusa Platform. First, let's execute our `miniMobileNetv2` on Siracusa with `python deeploy_runner.py -p Siracusa -t ./Tests/Models/miniMobileNetv2`. You can find the original ONNX graph at `Tests/Models/miniMobileNetv2/network.onnx`, and the transformed ONNX graph at `TEST_SIRACUSA/Tests/Models/miniMobileNetv2/deeployStates/backend_post_binding.onnx`. Open both ONNX graphs side by side to compare them.
 
 You can notice the effect of two passes on the graph:
 - One pass fuses the `Conv` and `RequantShift` nodes. This is a common technique named [Operator Fusion](https://medium.com/data-science/how-pytorch-2-0-accelerates-deep-learning-with-operator-fusion-and-cpu-gpu-code-generation-35132a85bd26) and used in many DNN compilers.
@@ -240,12 +240,12 @@ Now that you understand the hardware and the kind of workload we want to execute
 
 > ✅ **Task:** Measure and compare the runtime of the `microLlama128` model using 1 and 8 cores. Compute the speedup ratio; why is it not 8?
 
-*Hint:* `python deeployRunner_siracusa.py --help` will list and explain the available flags.
+*Hint:* `python deeploy_runner.py -p Siracusa --help` will list and explain the available flags.
 
 <details>
  <summary><span style="font-weight: bold; font-size: 1.3em;">Solution</span></summary>
 
- > If you run `python deeployRunner_siracusa.py -t Tests/Models/microLlama/microLlama128 --cores=1` and then `python deeployRunner_siracusa.py -t Tests/Models/microLlama/microLlama128 --cores=8`, you should measure a runtime of ~16,1M cycles for 1 core and 3.1M cycles for 8 cores.
+ > If you run `python deeploy_runner.py -p Siracusa -t Tests/Models/microLlama/microLlama128 --cores=1` and then `python deeploy_runner.py -p Siracusa -t Tests/Models/microLlama/microLlama128 --cores=8`, you should measure a runtime of ~16,1M cycles for 1 core and 3.1M cycles for 8 cores.
  >
  > The speedup ratio is obtained via $\frac{\text{Runtime 1 cores}}{\text{Runtime 8 cores}} = 5.2$. Hence, using 8 cores instead of 1 leads to a 5.2 times speedup.
  >
@@ -254,22 +254,22 @@ Now that you understand the hardware and the kind of workload we want to execute
 
 ### Tiling Basics
 
-It's due time to talk about data movement now! We use all 8 cluster cores, which is great, but where do these cores fetch the data from? By default, when using `deeployRunner_siracusa.py`, all data is in L2; there is no tiling, and cores read and write data directly to/from L2. As the L2 memory is "further away" from the cluster, load/store takes several cycles, which is non-optimal.
+It's due time to talk about data movement now! We use all 8 cluster cores, which is great, but where do these cores fetch the data from? By default, when using `deeploy_runner.py -p Siracusa`, all data is in L2; there is no tiling, and cores read and write data directly to/from L2. As the L2 memory is "further away" from the cluster, load/store takes several cycles, which is non-optimal.
 
 What we really want is to use the L1 memory, which provides 1 cycle latency load/store! But as the capacity is relatively small (256KB), we need to **tile our layers**. Tiling operands for an accelerator featuring only scratchpad memories is not trivial (unlike in architectures with data caches). For each layer, the compiler has to decide on tile size, a tiling schedule, a buffering strategy (single buffer, double buffer, etc...), and a memory allocation strategy. Then, the compiler must generate the code to configure and launch each transfer and place barriers accordingly to maximize concurrency.
 
 The good news is that Deeploy can already do that! So, let's generate and run some tiled code to see the impact of tiling on the runtime.
 
-> ✅ **Task:** Get familiar with the CLI arguments of `deeployRunner_tiled_siracusa.py`, then run `microLlama64_parallel` with different configurations. Find one "bad" and one "good" configuration, and explain why.
+> ✅ **Task:** Get familiar with the CLI arguments of `deeploy_runner.py -p Siracusa --tiled`, then run `microLlama64_parallel` with different configurations. Find one "bad" and one "good" configuration, and explain why.
 
 *Hint:* Use the `--help` flag to list and explain the available flags.
 
 <details>
  <summary><span style="font-weight: bold; font-size: 1.3em;">Solution</span></summary>
 
- > Bad configuration: `python deeployRunner_tiled_siracusa.py -t Tests/Models/microLlama/microLlama64_parallel --cores=8 --l1 8000 --defaultMemLevel=L2` -> Runtime: 47.5 MCycles
+ > Bad configuration: `python deeploy_runner.py -p Siracusa --tiled -t Tests/Models/microLlama/microLlama64_parallel --cores=8 --l1 8000 --defaultMemLevel=L2` -> Runtime: 47.5 MCycles
  >
- > Good configuration `python deeployRunner_tiled_siracusa.py -t Tests/Models/microLlama/microLlama64_parallel --cores=8 --l1 64000 --defaultMemLevel=L2`: -> Runtime: 35.3 MCycles
+ > Good configuration `python deeploy_runner.py -p Siracusa --tiled -t Tests/Models/microLlama/microLlama64_parallel --cores=8 --l1 64000 --defaultMemLevel=L2`: -> Runtime: 35.3 MCycles
  >
  > Justification: As the size of the L1 memory gets smaller, tiles also get smaller and smaller. Smaller tiles usually mean that it's harder to keep the core properly utilized.
 
@@ -290,7 +290,7 @@ With this profiling trace, you can clearly measure the overhead of DMA transfers
 
 > ⚠️ **Known bug (as of this writing).** `--profileTiling` currently crashes GVSOC on
 > the larger microLlama graphs. On
-> `deeployRunner_tiled_siracusa.py -t Tests/Models/microLlama/microLlama64_parallel --cores=8 --l1 64000 --defaultMemLevel=L2 --profileTiling`
+> `deeploy_runner.py -p Siracusa --tiled -t Tests/Models/microLlama/microLlama64_parallel --cores=8 --l1 64000 --defaultMemLevel=L2 --profileTiling`
 > the simulator aborts with
 > `Invalid access (pc: 0x1c00b944, offset: 0x57575757, size: 0x1, is_write: 0)`,
 > while the exact same command *without* `--profileTiling` passes cleanly
@@ -301,7 +301,7 @@ With this profiling trace, you can clearly measure the overhead of DMA transfers
 
 ### Using the NPU and the Neural Memory Subsystem (NMS)
 
-To use the NPU, you can use the `deeployRunner_tiled_siracusa_w_neureka.py`. The Linear layers will automatically be executed by the NPU. To enable the NMS, use the `--neureka-wmem` flag. When the NMS is enabled, the constant tensors used by the accelerator will be placed in the Weight Memory.
+To use the NPU, you can use `deeploy_runner.py -p Siracusa_w_neureka --tiled`. The Linear layers will automatically be executed by the NPU. To enable the NMS, use the `--neureka-wmem` flag. When the NMS is enabled, the constant tensors used by the accelerator will be placed in the Weight Memory.
 
 > ✅ **Task:** Execute Micro Llama in parallel and autoregressive mode using the NPU, derive the speedup at the model level and at the layer level compared to execution without NPU.
 
@@ -315,7 +315,7 @@ To use the NPU, you can use the `deeployRunner_tiled_siracusa_w_neureka.py`. The
  > The runtime in parallel mode with NPU is obtained with:
  >
  >`
- python deeployRunner_tiled_siracusa_w_neureka.py -t Tests/Models/microLlama/microLlama64_parallel --cores=8 --l1 64000 --defaultMemLevel=L2
+ python deeploy_runner.py -p Siracusa_w_neureka --tiled -t Tests/Models/microLlama/microLlama64_parallel --cores=8 --l1 64000 --defaultMemLevel=L2
  `
  >
  > And returns 28.6 MCycles of runtime. The runtime without NPU was measured above and is 35.3 MCycles. Hence, the speedup is ~1.23 times.
@@ -363,7 +363,7 @@ To use the NPU, you can use the `deeployRunner_tiled_siracusa_w_neureka.py`. The
 
 ## Adding a New Operator
 
-So far you've used Deeploy as a black box: you fed in ONNX graphs and looked at the C it spat out. In this last hour you'll open the box and add your own operator from scratch, which will be an int8 LeakyReLU. You will be walking through every stage of the compiler that the previous sections merely showed you in passing. By the end you'll have written a parser, a C kernel, a Mako template, a tiling constraint and (if you're quick) an XPULP SIMD intrinsic version. We stay on the Siracusa platform throughout (the same target as the previous section), so every `deeployRunner_*` command below uses the Siracusa runner.
+So far you've used Deeploy as a black box: you fed in ONNX graphs and looked at the C it spat out. In this last hour you'll open the box and add your own operator from scratch, which will be an int8 LeakyReLU. You will be walking through every stage of the compiler that the previous sections merely showed you in passing. By the end you'll have written a parser, a C kernel, a Mako template, a tiling constraint and (if you're quick) an XPULP SIMD intrinsic version. We stay on the Siracusa platform throughout (the same target as the previous section), so every `deeploy_runner.py` command below uses `-p Siracusa`.
 
 > 💡 **Recommended background:** the internal Deeploy training guide (Parts 1–2) covers the main classes (Parser / Mapper / Binding / Template / TypeChecker / TileConstraint) you're about to touch. Reference PRs to skim: [#25](https://github.com/pulp-platform/Deeploy/pull/25) (basic op on Generic), [#26](https://github.com/pulp-platform/Deeploy/pull/26) (adding tiling + PULP), [#29](https://github.com/pulp-platform/Deeploy/pull/29) (multi-op for a real model).
 
@@ -405,7 +405,7 @@ A parser should also refuse attributes your kernels can't implement, so the buil
 Test in *verbose* mode (Step 1 left you in `Tutorials/PartIII_skeletons/iLeakyReLU`, so walk back up to the repo root first):
 ```bash
 cd ../../../DeeployTest
-python deeployRunner_siracusa.py -t Tests/Kernels/Integer/LeakyReLU/Regular --cores=8 -vv
+python deeploy_runner.py -p Siracusa -t Tests/Kernels/Integer/LeakyReLU/Regular --cores=8 -vv
 ```
 
 This first run will fail later in the pipeline (no template/binding/kernel yet) but you should see your parser fire and accept the node. Use `-vvv` if you want even more diagnostics from the build system and simulator.
@@ -504,7 +504,7 @@ Three small pieces wire the parser to the kernel.
 
 Test untiled execution on Siracusa:
 ```bash
-python deeployRunner_siracusa.py -t Tests/Kernels/Integer/LeakyReLU/Regular --cores=8
+python deeploy_runner.py -p Siracusa -t Tests/Kernels/Integer/LeakyReLU/Regular --cores=8
 ```
 Do you observe any mismatches? How many cycles does the execution take?
 
@@ -542,7 +542,7 @@ Drop the file into `deeploy/targets/pulpopen/tile_constraints/`. Then **register
 
 Run the tiled flow:
 ```bash
-python deeployRunner_tiled_siracusa.py -t Tests/Kernels/Integer/LeakyReLU/Regular --cores=8 --l1=32768 --defaultMemLevel=L2
+python deeploy_runner.py -p Siracusa --tiled -t Tests/Kernels/Integer/LeakyReLU/Regular --cores=8 --l1=32768 --defaultMemLevel=L2
 ```
 
 <details>
@@ -614,10 +614,10 @@ Re-run with `--profileTiling`. Compare per-tile kernel cycles to your scalar bas
 To wrap up, measure your own cycle counts at each step and compute the speedups vs the single-core untiled baseline and step-to-step. Grab the missing baseline numbers with:
 
 ```bash
-python deeployRunner_siracusa.py        -t Tests/Kernels/Integer/LeakyReLU/Regular --cores=1                                                # baseline
-python deeployRunner_siracusa.py        -t Tests/Kernels/Integer/LeakyReLU/Regular --cores=8                                                # Step 4
-python deeployRunner_tiled_siracusa.py  -t Tests/Kernels/Integer/LeakyReLU/Regular --cores=8 --l1=32768 --defaultMemLevel=L2                # Step 5 (scalar)
-python deeployRunner_tiled_siracusa.py  -t Tests/Kernels/Integer/LeakyReLU/Regular --cores=8 --l1=32768 --defaultMemLevel=L2                # Step 6 (after deploying SIMD kernel)
+python deeploy_runner.py -p Siracusa         -t Tests/Kernels/Integer/LeakyReLU/Regular --cores=1                                                # baseline
+python deeploy_runner.py -p Siracusa         -t Tests/Kernels/Integer/LeakyReLU/Regular --cores=8                                                # Step 4
+python deeploy_runner.py -p Siracusa --tiled -t Tests/Kernels/Integer/LeakyReLU/Regular --cores=8 --l1=32768 --defaultMemLevel=L2                # Step 5 (scalar)
+python deeploy_runner.py -p Siracusa --tiled -t Tests/Kernels/Integer/LeakyReLU/Regular --cores=8 --l1=32768 --defaultMemLevel=L2                # Step 6 (after deploying SIMD kernel)
 ```
 
 > ✅ **Task:** Build a table comparing each step's cycle count to the baseline and to the previous step. Which transformation contributes the most? Is SIMD or parallelism the bigger lever for this op?

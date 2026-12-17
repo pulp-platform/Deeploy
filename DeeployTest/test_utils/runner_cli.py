@@ -5,21 +5,28 @@
 import argparse
 import codecs
 import os
-import sys
 from pathlib import Path
 
 import coloredlogs
+import platforms
 
 from deeploy.logging import DEFAULT_FMT
 from deeploy.logging import DEFAULT_LOGGER as log
 from deeploy.logging import DETAILED_FILE_LOG_FORMAT
 
 from .core import DeeployTestConfig, run_complete_test
+from .platform_mapping import get_harness_platform
 from .pytest_runner import create_test_config
+
+_PLATFORM_NAMES = {name.lower(): name for package in platforms.PACKAGES for name in package.NAMES}
 
 
 def cmake_str(arg_str):
     return "-D" + codecs.decode(str(arg_str), 'unicode_escape')
+
+
+def _platform_name(name: str) -> str:
+    return _PLATFORM_NAMES.get(name.lower(), name)
 
 
 class _ArgumentDefaultMetavarTypeFormatter(argparse.ArgumentDefaultsHelpFormatter, argparse.MetavarTypeHelpFormatter):
@@ -30,17 +37,10 @@ class _ArgumentDefaultMetavarTypeFormatter(argparse.ArgumentDefaultsHelpFormatte
 
 class DeeployRunnerArgumentParser(argparse.ArgumentParser):
 
-    def __init__(self,
-                 tiling_arguments: bool,
-                 description: str | None = None,
-                 platform_required: bool = True,
-                 allow_extra_args: bool = False):
-        formatter = _ArgumentDefaultMetavarTypeFormatter
-
+    def __init__(self, tiling_arguments: bool, description: str | None = None, allow_extra_args: bool = False):
         if description is None:
-            super().__init__(description = "Deeploy Code Generation and Test Utility.", formatter_class = formatter)
-        else:
-            super().__init__(description = description, formatter_class = formatter)
+            description = "Deeploy Code Generation and Test Utility."
+        super().__init__(description = description, formatter_class = _ArgumentDefaultMetavarTypeFormatter)
 
         self.allow_extra_args = allow_extra_args
 
@@ -55,17 +55,24 @@ class DeeployRunnerArgumentParser(argparse.ArgumentParser):
         self.add_argument('-p',
                           metavar = '<platform>',
                           dest = 'platform',
-                          type = str,
-                          required = platform_required,
+                          type = _platform_name,
+                          choices = tuple(_PLATFORM_NAMES.values()),
+                          required = True,
                           default = None,
-                          help = 'Target platform (e.g., Generic, QEMU-ARM, Siracusa, Snitch)\n')
+                          help = f"Target platform: {', '.join(_PLATFORM_NAMES.values())}. "
+                          "With -h, also lists the platform's options\n")
+        self.add_argument('--tiled',
+                          dest = 'tiled',
+                          action = 'store_true',
+                          default = False,
+                          help = 'Tile the network; platforms that only run tiled always do\n')
         self.add_argument('-s',
                           metavar = '<simulator>',
                           dest = 'simulator',
                           type = str,
                           default = None,
                           help = 'Simulator to use: gvsoc, banshee, qemu, vsim, host, none — '
-                          'or "board" to flash and run on the physical target (GAP9 only)\n')
+                          'or "board" to flash and run on the physical target, where supported\n')
         self.add_argument('-v', action = 'count', dest = 'verbose', default = 0, help = 'Increase verbosity level\n')
         self.add_argument('-D',
                           dest = 'cmake',
@@ -93,13 +100,13 @@ class DeeployRunnerArgumentParser(argparse.ArgumentParser):
                           dest = 'profile_untiled',
                           action = 'store_true',
                           default = False,
-                          help = 'Enable untiled profiling (Siracusa only)\n')
+                          help = 'Enable untiled profiling, on platforms that support it\n')
         self.add_argument('--profileMicrobenchmark',
                           '--profile-microbenchmark',
                           dest = 'profileMicrobenchmark',
                           action = 'store_true',
                           default = False,
-                          help = 'Wrap each layer with PULP perf-counter microbenchmark\n')
+                          help = 'Wrap each layer with a perf-counter microbenchmark, on platforms that support it\n')
         self.add_argument('--toolchain',
                           metavar = '<LLVM|GCC>',
                           dest = 'toolchain',
@@ -193,15 +200,15 @@ def create_config_from_args(args: argparse.Namespace,
                             platform: str,
                             simulator: str,
                             tiling: bool,
-                            platform_specific_cmake_args: list | None = None) -> DeeployTestConfig:
+                            platform_specific_cmake_args: list | None = None,
+                            platform_specific_gen_args: list | None = None) -> DeeployTestConfig:
 
     gen_args = []
     if args.input_type_map:
         gen_args += ["--input-type-map", *args.input_type_map]
     if args.input_offset_map:
         gen_args += ["--input-offset-map", *args.input_offset_map]
-    if getattr(args, 'neureka_wmem', False):
-        gen_args.append("--neureka-wmem")
+    gen_args += platform_specific_gen_args or []
 
     tiling_args = {}
     if tiling:
@@ -224,7 +231,7 @@ def create_config_from_args(args: argparse.Namespace,
                               toolchain_dir = args.toolchain_install_dir,
                               cmake_args = [*(args.cmake or []), *(platform_specific_cmake_args or [])],
                               tiling = tiling,
-                              cores = getattr(args, 'cores', getattr(args, 'num_cores', None)),
+                              cores = getattr(args, 'cores', None),
                               profile_untiled = args.profile_untiled,
                               profile_microbenchmark = args.profileMicrobenchmark,
                               gen_args = gen_args,
@@ -286,92 +293,33 @@ def print_configuration(config: DeeployTestConfig):
     print(f"\n{bold}{cyan}═══════════════════════════════════════════════════════════════{reset}\n")
 
 
-def main(default_platform: str | None = None,
-         default_simulator: str | None = None,
-         tiling_enabled: bool = False,
-         platform_specific_cmake_args: list | None = None,
-         parsed_args: argparse.Namespace | None = None,
-         parser_setup_callback = None):
+def main() -> int:
+    """Run the test given with ``-t`` on the platform given with ``-p``.
+
+    The platform's harness entry gives the default simulator, whether
+    the network is tiled, and the platform's own options.
     """
-    Main entry point for Deeploy test runners.
+    pre_parser = argparse.ArgumentParser(add_help = False)
+    pre_parser.add_argument('-p', dest = 'platform', type = _platform_name)
+    pre_parser.add_argument('--tiled', action = 'store_true')
+    known, _ = pre_parser.parse_known_args()
 
-    Args:
-        default_platform: Default platform if not specified via -p
-        default_simulator: Default simulator if not specified via -s
-        tiling_enabled: Whether tiling is enabled
-        platform_specific_cmake_args: Additional CMake arguments for platform-specific configurations
-        parsed_args: Pre-parsed arguments (if None, will parse from sys.argv)
-        parser_setup_callback: Optional callback to configure parser before parsing (receives parser as arg)
-    """
+    entry = get_harness_platform(known.platform) if known.platform in _PLATFORM_NAMES.values() else None
+    tiled = known.tiled or (entry is not None and not entry.runner_untiled)
 
-    if parsed_args is None:
-        # Make -p optional if default_platform is provided
-        parser = DeeployRunnerArgumentParser(tiling_arguments = tiling_enabled,
-                                             platform_required = (default_platform is None))
+    parser = DeeployRunnerArgumentParser(tiling_arguments = tiled)
+    if entry is not None:
+        if tiled and not entry.runner_tiled:
+            parser.error(f"platform {known.platform} does not run tiled")
+        parser.set_defaults(simulator = entry.runner_simulator)
+        if entry.add_runner_args is not None:
+            entry.add_runner_args(parser)
 
-        # Allow platform-specific runners to add their own arguments
-        if parser_setup_callback:
-            parser_setup_callback(parser)
+    args = parser.parse_args()
 
-        args = parser.parse_args()
-    else:
-        args = parsed_args
-
-    platform_map = {
-        "generic": "Generic",
-        "qemu-arm": "QEMU-ARM",
-        "mempool": "MemPool",
-        "siracusa": "Siracusa",
-        "siracusa_w_neureka": "Siracusa_w_neureka",
-        "snitch": "Snitch",
-        "chimera": "Chimera",
-        "softhier": "SoftHier",
-        "xdna2": "XDNA2",
-        "xheep": "Xheep"
-    }
-
-    if args.platform:
-        platform = platform_map.get(args.platform.lower(), args.platform)
-    else:
-        platform = default_platform
-
-    # Validate platform if default is provided
-    if default_platform and args.platform:
-        normalized_specified = platform_map.get(args.platform.lower(), args.platform)
-        if normalized_specified != default_platform:
-            red = '\033[91m'
-            bold = '\033[1m'
-            reset = '\033[0m'
-            print(f"\n{red}{bold}ERROR: Platform mismatch!{reset}", file = sys.stderr)
-            print(f"{red}This runner is designed for the '{default_platform}' platform.{reset}", file = sys.stderr)
-            print(f"{red}You specified platform: '{args.platform}' (normalized to '{normalized_specified}'){reset}\n",
-                  file = sys.stderr)
-            print(f"Please use one of the following options:", file = sys.stderr)
-            print(f"  1. Remove the '-p {args.platform}' argument to use the default platform", file = sys.stderr)
-            print(f"  2. Use the correct platform-specific runner script for '{normalized_specified}'",
-                  file = sys.stderr)
-            sys.exit(1)
-
-    simulator = args.simulator if args.simulator else default_simulator
-
-    if platform is None:
-        print("Error: Platform must be specified with -p or provided as default", file = sys.stderr)
-        sys.exit(1)
-
-    # Extract platform-specific CMake args from parsed args if available
-    if platform_specific_cmake_args is None:
-        platform_specific_cmake_args = []
-    # Check for platform-specific arguments in args object and build CMake args
-    if hasattr(args, 'num_threads'):
-        platform_specific_cmake_args.append(f"-Dnum_threads={args.num_threads}")
-
-    if hasattr(args, 'powerMeasurement') and args.powerMeasurement:
-        platform_specific_cmake_args.append("-DPOWER_MEASUREMENT=ON")
-
-    if platform == 'GAP9':
-        platform_specific_cmake_args.append("-D SIMULATOR=" + simulator)
-
-    config = create_config_from_args(args, platform, simulator, tiling_enabled, platform_specific_cmake_args)
+    cmake_args = entry.runner_cmake_args(args) if entry.runner_cmake_args is not None else []
+    gen_args = entry.runner_gen_args(args) if entry.runner_gen_args is not None else []
+    config = create_config_from_args(args, args.platform, args.simulator, tiled, cmake_args, gen_args)
 
     print_configuration(config)
 
@@ -387,7 +335,3 @@ def main(default_platform: str | None = None,
         reset = '\033[0m'
         print(f"\n{red}✗ Test {config.test_name} FAILED with exception: {e}{reset}")
         return 1
-
-
-if __name__ == "__main__":
-    sys.exit(main())

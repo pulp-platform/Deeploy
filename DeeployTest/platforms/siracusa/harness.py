@@ -29,6 +29,10 @@ def _set_cores(platform: PULPPlatform, cores: int) -> None:
             engine.n_cores = cores
 
 
+def _add_runner_args(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument('--cores', type = int, default = 8, help = 'Number of cores\n')
+
+
 _WEIGHT_MEMORY = "WeightMemory_SRAM"
 
 
@@ -67,6 +71,15 @@ def _prepare_neureka_tiling(deployer: NetworkDeployer, memory_hierarchy: MemoryH
     ]
 
 
+def _add_neureka_runner_args(parser: argparse.ArgumentParser) -> None:
+    _add_runner_args(parser)
+    parser.add_argument('--neureka-wmem', action = 'store_true', help = 'Enable Neureka weight memory\n')
+
+
+def _neureka_runner_gen_args(args: argparse.Namespace) -> list[str]:
+    return ["--neureka-wmem"] if args.neureka_wmem else []
+
+
 # Neureka first: a NeurekaPlatform is also a PULPPlatform.
 PLATFORMS = (
     HarnessPlatform(names = ("Siracusa_w_neureka",),
@@ -76,13 +89,18 @@ PLATFORMS = (
                     default_optimizer = neureka_optimizer,
                     default_channels_first = False,
                     sign_prop = False,
+                    runner_simulator = "gvsoc",
                     wrap_memory = MemoryPULPPlatformWrapper,
                     set_cores = _set_cores,
                     supports_profiling = True,
                     network_core_args = False,
                     add_tiling_args = _add_neureka_tiling_args,
                     extra_memory_levels = _neureka_memory_levels,
-                    prepare_tiling = _prepare_neureka_tiling),
+                    prepare_tiling = _prepare_neureka_tiling,
+                    runner_untiled = False,
+                    runner_tiled = True,
+                    add_runner_args = _add_neureka_runner_args,
+                    runner_gen_args = _neureka_runner_gen_args),
     HarnessPlatform(names = ("Siracusa", "PULPOpen"),
                     platform_types = (PULPPlatform, MemoryPULPPlatform, MemoryPULPPlatformWrapper),
                     make_platform = PULPPlatform,
@@ -90,9 +108,12 @@ PLATFORMS = (
                     default_optimizer = pulp_optimizer,
                     default_channels_first = False,
                     sign_prop = False,
+                    runner_simulator = "gvsoc",
                     wrap_memory = MemoryPULPPlatformWrapper,
                     make_mock_platform = _make_mock_platform,
                     set_cores = _set_cores,
                     supports_profiling = True,
-                    network_core_args = False),
+                    network_core_args = False,
+                    runner_tiled = True,
+                    add_runner_args = _add_runner_args),
 )

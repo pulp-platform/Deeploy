@@ -17,5 +17,8 @@ PLATFORMS = (HarnessPlatform(names = ("XDNA2",),
                              default_optimizer = xdna2_optimizer,
                              default_channels_first = False,
                              sign_prop = False,
+                             runner_simulator = "host",
                              generator = generate_network,
-                             host_verbose_flag = "-v"),)
+                             host_verbose_flag = "-v",
+                             runner_untiled = False,
+                             runner_tiled = True),)

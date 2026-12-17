@@ -14,4 +14,5 @@ PLATFORMS = (HarnessPlatform(names = ("SoftHier",),
                              make_deployer = SoftHierDeployer,
                              default_optimizer = softhier_optimizer,
                              default_channels_first = True,
-                             sign_prop = True),)
+                             sign_prop = True,
+                             runner_simulator = "gvsoc"),)

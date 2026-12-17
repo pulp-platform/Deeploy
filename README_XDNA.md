@@ -24,7 +24,7 @@ Once the container is started you can run a simple Add node, from ONNX to execut
 ```
 pip install -e ./ && \
 cd DeeployTest && \
-python deeployRunner_xdna2.py -t ./Tests/Kernels/BF16/Add/Regular/
+python deeploy_runner.py -p XDNA2 -t ./Tests/Kernels/BF16/Add/Regular/
 ```
 
 ## CI with a Self-Hosted Runner

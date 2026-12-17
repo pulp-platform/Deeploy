@@ -22,4 +22,5 @@ PLATFORMS = (HarnessPlatform(names = ("Generic",),
                              default_optimizer = generic_optimizer,
                              default_channels_first = True,
                              sign_prop = True,
+                             runner_simulator = "host",
                              make_mock_platform = _make_mock_platform),)

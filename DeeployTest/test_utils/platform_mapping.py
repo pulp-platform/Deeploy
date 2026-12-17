@@ -38,6 +38,8 @@ class HarnessPlatform:
     sign_prop : bool
         Whether the deployer propagates signedness, so that the
         inputs' offsets are passed on to it.
+    runner_simulator : str
+        Simulator ``deeploy_runner.py`` uses when ``-s`` is not given.
     wrap_memory : Callable[..., MemoryPlatformWrapper]
         Makes a platform instance memory-aware.
     emulate_cmsis_requant : bool
@@ -73,6 +75,17 @@ class HarnessPlatform:
         CMake targets to build besides the test binary.
     host_verbose_flag : str or None
         Flag that makes the host binary verbose in verbose runs.
+    runner_untiled : bool
+        Whether ``deeploy_runner.py`` runs networks untiled.
+    runner_tiled : bool
+        Whether ``deeploy_runner.py`` runs networks tiled. A platform
+        that only runs tiled does so without ``--tiled``.
+    add_runner_args : Callable[[argparse.ArgumentParser], None] or None
+        Adds the platform's options to ``deeploy_runner.py``.
+    runner_cmake_args : Callable[[argparse.Namespace], list[str]] or None
+        Returns the CMake arguments the runner's options set.
+    runner_gen_args : Callable[[argparse.Namespace], list[str]] or None
+        Returns the generator arguments the runner's options set.
     """
     names: tuple[str, ...]
     platform_types: tuple[type, ...]
@@ -81,6 +94,7 @@ class HarnessPlatform:
     default_optimizer: TopologyOptimizer
     default_channels_first: bool
     sign_prop: bool
+    runner_simulator: str
     wrap_memory: Callable[..., MemoryPlatformWrapper] = MemoryPlatformWrapper
     emulate_cmsis_requant: bool = True
     make_mock_platform: Callable[[], DeploymentPlatform] | None = None
@@ -95,6 +109,11 @@ class HarnessPlatform:
     generator: ModuleType | None = None
     build_targets: tuple[str, ...] = ()
     host_verbose_flag: str | None = None
+    runner_untiled: bool = True
+    runner_tiled: bool = False
+    add_runner_args: Callable[[argparse.ArgumentParser], None] | None = None
+    runner_cmake_args: Callable[[argparse.Namespace], list[str]] | None = None
+    runner_gen_args: Callable[[argparse.Namespace], list[str]] | None = None
 
 
 def _harness_platforms(package: ModuleType) -> tuple[HarnessPlatform, ...]:

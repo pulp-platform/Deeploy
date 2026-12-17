@@ -22,5 +22,6 @@ PLATFORMS = (HarnessPlatform(names = ("QEMU-ARM", "Apollo3", "Apollo4"),
                              default_optimizer = cmsis_optimizer,
                              default_channels_first = False,
                              sign_prop = True,
+                             runner_simulator = "qemu",
                              emulate_cmsis_requant = False,
                              make_mock_platform = _make_mock_platform),)
