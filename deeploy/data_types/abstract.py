@@ -523,14 +523,13 @@ def struct_class(type_name: str, _struct_type_dict: dict[str, type[BaseType]]) -
 
     """
 
-    if type_name not in globals().keys():
+    ret_cls = globals().get(type_name)
+    if ret_cls is None or ret_cls.struct_type_dict != _struct_type_dict:
         ret_cls = type(type_name, (Struct,), {
             "type_name": type_name,
             "struct_type_dict": _struct_type_dict,
         })
         globals()[type_name] = ret_cls
-    else:
-        ret_cls = globals()[type_name]
 
     return ret_cls
 
@@ -552,10 +551,9 @@ def pointer_class(deeploy_type: _DeeployType) -> type[Pointer[BaseType]]:  # typ
     """
 
     type_name = deeploy_type.type_name + "Ptr"
-    if type_name not in globals().keys():
+    ret_cls = globals().get(type_name)
+    if ret_cls is None or ret_cls.referenced_type is not deeploy_type:
         ret_cls = type(type_name, (Pointer,), {"type_width": 32, "referenced_type": deeploy_type})
         globals()[type_name] = ret_cls
-    else:
-        ret_cls = globals()[type_name]
 
     return ret_cls

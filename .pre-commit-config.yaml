@@ -12,7 +12,7 @@ exclude: |
     | .*toolchain/.*
     | .*TEST_.*
     | .*TestFiles.*
-    | .*runtime.*
+    | .*runtime/.*
     | .*\.patch
     | .*prebuilt/.*
   )

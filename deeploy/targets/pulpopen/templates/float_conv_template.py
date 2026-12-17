@@ -53,9 +53,6 @@ class PULP2DFloatDWConvIm2ColTemplate(NodeTemplate):
         im2col_name, im2col_dim = self.compute_transient_buffers_size(ctxt, op_repr)[0]
         ctxt.hoist_transient_buffer(im2col_name, im2col_dim)
 
-        # Manually set the type of the im2col buffer to match the input type, since it defaults to void for transient buffers
-        ctxt.lookup(im2col_name)._type.referenced_type = ctxt.lookup(op_repr['data_in'])._type.referenced_type
-
         op_repr['ctxtBuffer'] = im2col_name
         op_repr['ctxtBufferSize'] = im2col_dim
         return ctxt, op_repr, [im2col_name]
