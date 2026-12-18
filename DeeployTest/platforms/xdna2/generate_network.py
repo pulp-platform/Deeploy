@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """XDNA2 network generation script.
 
-Replaces the generic ``generateNetwork.py`` for the XDNA2 platform.
+Replaces the generic ``test_utils.generator_cli`` for the XDNA2 platform.
 Instead of emitting C code it:
 
 1. Loads the ONNX model and npz test-data.

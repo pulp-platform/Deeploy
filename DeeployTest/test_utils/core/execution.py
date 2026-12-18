@@ -2,7 +2,6 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-import importlib
 import os
 import re
 import shutil
@@ -10,6 +9,7 @@ import subprocess
 from pathlib import Path
 
 import platforms
+from test_utils import generator_cli
 from test_utils.platform_mapping import get_harness_platform
 
 from deeploy.logging import DEFAULT_LOGGER as log
@@ -30,12 +30,7 @@ def generate_network(config: DeeployTestConfig, skip: bool = False) -> None:
         return
 
     entry = get_harness_platform(config.platform)
-    if entry.generator is not None:
-        generator = entry.generator
-    elif config.tiling:
-        generator = importlib.import_module("testMVP")
-    else:
-        generator = importlib.import_module("generateNetwork")
+    generator = entry.generator or generator_cli
 
     argv = [
         "-d",
@@ -45,6 +40,9 @@ def generate_network(config: DeeployTestConfig, skip: bool = False) -> None:
         "-p",
         config.platform,
     ]
+
+    if config.tiling and entry.generator is None:
+        argv.append("--tiled")
 
     # Add verbosity flags
     if config.verbose > 0:

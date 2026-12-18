@@ -69,8 +69,8 @@ class HarnessPlatform:
         memory hierarchy, and returns the memory-level annotation
         passes they add.
     generator : ModuleType or None
-        Generates the network instead of ``generateNetwork`` or
-        ``testMVP``, through the same ``parse_args`` and ``main``.
+        Generates the network instead of ``generator_cli``, through
+        the same ``parse_args`` and ``main``.
     build_targets : tuple[str, ...]
         CMake targets to build besides the test binary.
     host_verbose_flag : str or None

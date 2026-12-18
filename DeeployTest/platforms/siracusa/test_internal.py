@@ -18,7 +18,8 @@ class TestMemoryAllocation:
         script_dir = deeploy_test_dir
         cmd = [
             "python",
-            str(script_dir / "testMVP.py"),
+            str(script_dir / "generate_network.py"),
+            "--tiled",
             "-t",
             "Tests/Models/CCT/FP32/CCT_1_16_16_8",
             "-p",
@@ -39,7 +40,8 @@ class TestMemoryAllocation:
         script_dir = deeploy_test_dir
         cmd = [
             "python",
-            str(script_dir / "testMVP.py"),
+            str(script_dir / "generate_network.py"),
+            "--tiled",
             "-t",
             "Tests/Models/CCT/FP32/CCT_1_16_16_8",
             "-p",
@@ -62,7 +64,8 @@ class TestMemoryAllocation:
         script_dir = deeploy_test_dir
         cmd = [
             "python",
-            str(script_dir / "testMVP.py"),
+            str(script_dir / "generate_network.py"),
+            "--tiled",
             "-t",
             "Tests/Models/CCT/FP32/CCT_1_16_16_8",
             "-p",
@@ -83,7 +86,8 @@ class TestMemoryAllocation:
         script_dir = deeploy_test_dir
         cmd = [
             "python",
-            str(script_dir / "testMVP.py"),
+            str(script_dir / "generate_network.py"),
+            "--tiled",
             "-t",
             "Tests/Models/CCT/FP32/CCT_1_16_16_8",
             "-p",

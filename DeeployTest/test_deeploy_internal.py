@@ -124,7 +124,7 @@ class TestTypeInference:
         script_dir = Path(__file__).parent
         cmd = [
             "python",
-            str(script_dir / "generateNetwork.py"),
+            str(script_dir / "generate_network.py"),
             "-p",
             "Generic",
             "-t",
@@ -151,7 +151,7 @@ class TestTypeInference:
         script_dir = Path(__file__).parent
         cmd = [
             "python",
-            str(script_dir / "generateNetwork.py"),
+            str(script_dir / "generate_network.py"),
             "-p",
             "Generic",
             "-t",
@@ -179,7 +179,7 @@ class TestTypeInference:
         script_dir = Path(__file__).parent
         cmd = [
             "python",
-            str(script_dir / "generateNetwork.py"),
+            str(script_dir / "generate_network.py"),
             "-p",
             "Generic",
             "-t",

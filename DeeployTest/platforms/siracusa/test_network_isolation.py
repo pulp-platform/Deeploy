@@ -19,14 +19,14 @@ pytestmark = pytest.mark.deeploy_internal
 
 DEEPLOY_TEST_DIR = Path(__file__).parents[2]
 
-TILED = "testMVP.py"
+TILED = "generate_network.py"
 
 # A network is a test directory and the arguments of the generation script.
 Network = tuple[str, list[str]]
 
 
 def _siracusa_tiled(test: str, l1: int) -> Network:
-    return test, ["-p", "Siracusa", f"--l1={l1}", "--defaultMemLevel=L2"]
+    return test, ["-p", "Siracusa", "--tiled", f"--l1={l1}", "--defaultMemLevel=L2"]
 
 
 # Sequence to networks to generate in a row

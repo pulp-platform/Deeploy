@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """XDNA2 platform tests.
 
-``generate_network`` replaces ``generateNetwork.py`` for XDNA2.
+``generate_network`` replaces ``test_utils.generator_cli`` for XDNA2.
 """
 
 from .suites import SUITES

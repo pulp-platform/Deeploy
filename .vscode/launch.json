@@ -8,7 +8,7 @@
       "name": "Deeploy Generate Untiled",
       "type": "debugpy",
       "request": "launch",
-      "program": "generateNetwork.py",
+      "program": "generate_network.py",
       "console": "integratedTerminal",
       "cwd": "${workspaceFolder}/DeeployTest",
       "justMyCode": false,
@@ -19,12 +19,12 @@
       "name": "Deeploy Generate Tiled",
       "type": "debugpy",
       "request": "launch",
-      "program": "testMVP.py",
+      "program": "generate_network.py",
       "console": "integratedTerminal",
       "cwd": "${workspaceFolder}/DeeployTest",
       "justMyCode": false,
       "args":
-          "-p${input:platformTiled} -t${input:model} ${input:additionalArgsTiled}"
+          "-p${input:platformTiled} -t${input:model} --tiled ${input:additionalArgsTiled}"
     }
   ],
   "inputs": [

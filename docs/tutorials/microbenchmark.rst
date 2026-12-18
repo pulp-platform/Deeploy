@@ -5,7 +5,7 @@
 Microbenchmark
 ==============
 
-Pass ``--profileMicrobenchmark`` to any PULPOpen runner (``testMVP.py``, ``generateNetwork.py``, ``deeploy_runner.py``) to wrap each layer in ``RunNetwork`` with PULP performance counters. Off by default; zero overhead when unused.
+Pass ``--profileMicrobenchmark`` to any PULPOpen runner (``generate_network.py``, ``deeploy_runner.py``) to wrap each layer in ``RunNetwork`` with PULP performance counters. Off by default; zero overhead when unused.
 
 The flag flows through :py:attr:`deeploy.ir.context.CodeGenVerbosity.microbenchmark_profiling` into :py:class:`deeploy.targets.pulpopen.code_transformation_passes.pulp_microbenchmark.PULPMicrobenchmark`, which is registered last in the PULPOpen ``fork_transformer`` and ``cluster_transformer`` chains so it covers the full per-layer body (tiling, DMA, memory management). The C-side helpers live in ``TargetLibraries/PULPOpen/inc/perf_utils.h``.
 
