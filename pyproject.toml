@@ -62,7 +62,6 @@ extend-ignore-names = [
 
 [tool.ruff.lint.per-file-ignores]
 "scripts/pep8_rename/*" = ["N802", "N815"]  # LibCST visitor names (visit_FunctionDef)
-"DeeployTest/test_utils/testRunner.py" = ["N999"]  # kept until it is removed
 
 [tool.setuptools.packages.find]
 include = ["deeploy*"]

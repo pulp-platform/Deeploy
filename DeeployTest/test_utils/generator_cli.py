@@ -20,10 +20,10 @@ from deeploy.memory_hierarchy import AnnotateDefaultMemoryLevel, AnnotateIOMemor
 from deeploy.stdlib.passes import EmulateCMSISRequantPass
 from deeploy.tiling import TilerDeployerWrapper
 
+from .cli import TestGeneratorArgumentParser
 from .code_generate import generate_test_network
 from .graph_debug import generate_debug_config
 from .platform_mapping import HarnessPlatform, get_harness_platform, map_deployer, map_platform, setup_memory_platform
-from .testRunner import TestGeneratorArgumentParser
 from .tiling_utils import DBOnlyL3Tiler, DBTiler, SBTiler
 from .type_mapping import infer_type_and_offset, parse_data_type
 

@@ -7,9 +7,9 @@ import os
 import numpy as np
 import onnx
 import onnx_graphsurgeon as gs
+from test_utils.cli import TestGeneratorArgumentParser, get_paths, install_logger
 from test_utils.platform_mapping import default_scheduler, get_harness_platform, map_deployer, map_platform, \
     setup_memory_platform
-from test_utils.testRunner import TestGeneratorArgumentParser, get_paths, install_logger
 from test_utils.type_mapping import infer_type_and_offset
 
 from deeploy import StructBuffer, VariableBuffer

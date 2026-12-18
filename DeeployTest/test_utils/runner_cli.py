@@ -7,13 +7,9 @@ import codecs
 import os
 from pathlib import Path
 
-import coloredlogs
 import platforms
 
-from deeploy.logging import DEFAULT_FMT
-from deeploy.logging import DEFAULT_LOGGER as log
-from deeploy.logging import DETAILED_FILE_LOG_FORMAT
-
+from .cli import ArgumentDefaultMetavarTypeFormatter, install_logger
 from .core import DeeployTestConfig, run_complete_test
 from .platform_mapping import get_harness_platform
 from .pytest_runner import create_test_config
@@ -29,18 +25,12 @@ def _platform_name(name: str) -> str:
     return _PLATFORM_NAMES.get(name.lower(), name)
 
 
-class _ArgumentDefaultMetavarTypeFormatter(argparse.ArgumentDefaultsHelpFormatter, argparse.MetavarTypeHelpFormatter):
-
-    def __init__(self, prog: str, indent_increment: int = 2, max_help_position: int = 100, width = None) -> None:
-        super().__init__(prog, indent_increment, max_help_position, width)
-
-
 class DeeployRunnerArgumentParser(argparse.ArgumentParser):
 
     def __init__(self, tiling_arguments: bool, description: str | None = None, allow_extra_args: bool = False):
         if description is None:
             description = "Deeploy Code Generation and Test Utility."
-        super().__init__(description = description, formatter_class = _ArgumentDefaultMetavarTypeFormatter)
+        super().__init__(description = description, formatter_class = ArgumentDefaultMetavarTypeFormatter)
 
         self.allow_extra_args = allow_extra_args
 
@@ -183,16 +173,7 @@ class DeeployRunnerArgumentParser(argparse.ArgumentParser):
     def parse_args(self, args = None, namespace = None) -> argparse.Namespace:
 
         self.args = super().parse_args(args, namespace)
-
-        if self.args.verbose > 2:
-            coloredlogs.install(level = 'DEBUG', logger = log, fmt = DETAILED_FILE_LOG_FORMAT)
-        elif self.args.verbose > 1:
-            coloredlogs.install(level = 'DEBUG', logger = log, fmt = DEFAULT_FMT)
-        elif self.args.verbose > 0:
-            coloredlogs.install(level = 'INFO', logger = log, fmt = DEFAULT_FMT)
-        else:
-            coloredlogs.install(level = 'WARNING', logger = log, fmt = DEFAULT_FMT)
-
+        install_logger(self.args.verbose)
         return self.args
 
 

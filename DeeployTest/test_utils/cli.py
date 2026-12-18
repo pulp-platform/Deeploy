@@ -1,22 +1,16 @@
 # SPDX-FileCopyrightText: 2022 ETH Zurich and University of Bologna
 #
 # SPDX-License-Identifier: Apache-2.0
+"""Command-line helpers shared by the test scripts."""
 
 import argparse
 import os
-import re
 
 import coloredlogs
 
 from deeploy.logging import DEFAULT_FMT
 from deeploy.logging import DEFAULT_LOGGER as log
 from deeploy.logging import DETAILED_FILE_LOG_FORMAT
-
-
-# Source: https://stackoverflow.com/a/38662876
-def escape_ansi(line):
-    ansi_escape = re.compile(r'(?:\x1B[@-_]|[\x80-\x9F])[0-?]*[ -/]*[@-~]')
-    return ansi_escape.sub('', line)
 
 
 def get_paths(path_test: str, gendir_name: str) -> tuple[str, str]:
@@ -57,7 +51,7 @@ def install_logger(verbose: int) -> None:
         coloredlogs.install(level = 'WARNING', logger = log, fmt = DEFAULT_FMT)
 
 
-class _ArgumentDefaultMetavarTypeFormatter(argparse.ArgumentDefaultsHelpFormatter, argparse.MetavarTypeHelpFormatter):
+class ArgumentDefaultMetavarTypeFormatter(argparse.ArgumentDefaultsHelpFormatter, argparse.MetavarTypeHelpFormatter):
 
     def __init__(self, prog: str, indent_increment: int = 2, max_help_position: int = 100, width = None) -> None:
         super().__init__(prog, indent_increment, max_help_position, width)
@@ -67,7 +61,7 @@ class TestGeneratorArgumentParser(argparse.ArgumentParser):
 
     def __init__(self, tiling_arguments: bool = False, description = None):
 
-        formatter = _ArgumentDefaultMetavarTypeFormatter
+        formatter = ArgumentDefaultMetavarTypeFormatter
 
         if description is None:
             super().__init__(description = "Test Utility.", formatter_class = formatter)

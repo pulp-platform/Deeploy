@@ -18,8 +18,8 @@ import os
 import numpy as np
 import onnx
 import onnx_graphsurgeon as gs
+from test_utils.cli import TestGeneratorArgumentParser
 from test_utils.platform_mapping import map_deployer
-from test_utils.testRunner import TestGeneratorArgumentParser
 
 from deeploy.data_types import bfloat16_t, pointer_class
 from deeploy.logging import DEFAULT_LOGGER as log
