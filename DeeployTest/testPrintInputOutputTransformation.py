@@ -7,8 +7,8 @@ import os
 import numpy as np
 import onnx
 import onnx_graphsurgeon as gs
+from test_utils.cli import TestGeneratorArgumentParser, get_paths, install_logger
 from test_utils.platform_mapping import map_deployer, map_platform
-from test_utils.testRunner import TestGeneratorArgumentParser, get_paths
 from test_utils.type_mapping import infer_type_and_offset
 
 from deeploy.codegen import PrintInputGeneration, PrintOutputGeneration
@@ -20,6 +20,7 @@ if __name__ == "__main__":
     parser = TestGeneratorArgumentParser(
         description = "Deeploy Code Generation Utility with Print Input/Output Code Transformation")
     args = parser.parse_args()
+    install_logger(args.verbose)
 
     input_types = {}
     input_offsets = {}

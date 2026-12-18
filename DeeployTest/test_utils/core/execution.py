@@ -8,6 +8,10 @@ import shutil
 import subprocess
 from pathlib import Path
 
+import platforms
+from test_utils import generator_cli
+from test_utils.platform_mapping import get_harness_platform
+
 from deeploy.logging import DEFAULT_LOGGER as log
 
 from .config import DeeployTestConfig
@@ -25,18 +29,10 @@ def generate_network(config: DeeployTestConfig, skip: bool = False) -> None:
         log.info(f"Skipping network generation for {config.test_name}")
         return
 
-    script_dir = Path(__file__).parent.parent.parent
+    entry = get_harness_platform(config.platform)
+    generator = entry.generator or generator_cli
 
-    if config.platform == "XDNA2":
-        generation_script = script_dir / "generateNetwork_xdna2.py"
-    elif config.tiling:
-        generation_script = script_dir / "testMVP.py"
-    else:
-        generation_script = script_dir / "generateNetwork.py"
-
-    cmd = [
-        "python",
-        str(generation_script),
+    argv = [
         "-d",
         config.gen_dir,
         "-t",
@@ -45,24 +41,27 @@ def generate_network(config: DeeployTestConfig, skip: bool = False) -> None:
         config.platform,
     ]
 
+    if config.tiling and entry.generator is None:
+        argv.append("--tiled")
+
     # Add verbosity flags
     if config.verbose > 0:
-        cmd.append("-" + "v" * config.verbose)
+        argv.append("-" + "v" * config.verbose)
 
     # Add debug flag
     if config.debug:
-        cmd.append("--debug")
+        argv.append("--debug")
 
     # Add additional generation arguments
-    cmd.extend(config.gen_args)
+    argv.extend(config.gen_args)
 
-    log.debug(f"[Execution] Generation command: {' '.join(cmd)}")
+    log.debug(f"[Execution] Generation: {generator.__name__} {' '.join(argv)}")
 
-    result = subprocess.run(cmd, check = False)
-
-    if result.returncode != 0:
-        log.error(f"Network generation failed with return code {result.returncode}")
-        raise RuntimeError(f"Network generation failed for {config.test_name}")
+    try:
+        generator.main(generator.parse_args(argv))
+    except (Exception, SystemExit) as exc:
+        log.error(f"Network generation failed: {exc!r}")
+        raise RuntimeError(f"Network generation failed for {config.test_name}") from exc
 
 
 def configure_cmake(config: DeeployTestConfig) -> None:
@@ -81,6 +80,7 @@ def configure_cmake(config: DeeployTestConfig) -> None:
         f"-DTOOLCHAIN_INSTALL_DIR={config.toolchain_install_dir}",
         f"-DGENERATED_SOURCE={config.gen_dir}",
         f"-Dplatform={config.platform}",
+        f"-DTEST_APP_DIR={platforms.app_dir(config.platform)}",
         f"-DTESTNAME={config.test_name}",
         f"-B{config.build_dir}",
     ]
@@ -133,9 +133,7 @@ def build_binary(config: DeeployTestConfig) -> None:
         config.test_name,
     ]
 
-    # GAP9 requires the 'image' target to generate MRAM .bin files for GVSOC
-    if config.platform == 'GAP9':
-        cmd.append("image")
+    cmd.extend(get_harness_platform(config.platform).build_targets)
 
     env = os.environ.copy()
     if config.verbose >= 3:
@@ -174,9 +172,9 @@ def run_simulation(config: DeeployTestConfig, skip: bool = False) -> TestResult:
         # Run binary directly
         binary_path = Path(config.build_dir) / "bin" / config.test_name
         cmd = [str(binary_path)]
-        # Propagate verbosity to the host binary (e.g. XDNA2 main.cpp uses -v)
-        if config.platform == "XDNA2" and config.verbose >= 1:
-            cmd.append("-v")
+        host_verbose_flag = get_harness_platform(config.platform).host_verbose_flag
+        if host_verbose_flag is not None and config.verbose >= 1:
+            cmd.append(host_verbose_flag)
     else:
         # Run via CMake target
         cmake_cmd = os.environ.get("CMAKE", "cmake")

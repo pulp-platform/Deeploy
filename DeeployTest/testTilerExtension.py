@@ -9,8 +9,8 @@ import numpy as np
 import onnx
 import onnx_graphsurgeon as gs
 import pytest
+from test_utils.cli import TestGeneratorArgumentParser, install_logger
 from test_utils.platform_mapping import map_deployer, map_platform, setup_memory_platform
-from test_utils.testRunner import TestGeneratorArgumentParser
 from test_utils.type_mapping import infer_type_and_offset
 
 from deeploy import GlobalDefinition, NetworkDeployer, ONNXLayer, Schedule, TransientBuffer
@@ -180,6 +180,7 @@ if __name__ == '__main__':
     parser.add_argument('--shouldFail', action = 'store_true')
     parser.set_defaults(shouldFail = False)
     args = parser.parse_args()
+    install_logger(args.verbose)
 
     onnx_graph = onnx.load_model(f'./{args.dir}/network.onnx')
     graph = gs.import_onnx(onnx_graph)

@@ -81,8 +81,9 @@ def main():
     onnx.save(model, 'network.onnx')
     # Store int8 under the same names the ONNX graph uses. The harness casts
     # whatever it finds to float64 before inferring types and matches tensors
-    # positionally (see DeeployTest/generateNetwork.py), so both the dtype and
-    # the key names are free choices; int8 keeps the committed fixtures small.
+    # positionally (see DeeployTest/test_utils/generator_cli.py), so both the
+    # dtype and the key names are free choices; int8 keeps the committed
+    # fixtures small.
     np.savez('inputs.npz', data_in = x)
     np.savez('outputs.npz', data_out = y)
 

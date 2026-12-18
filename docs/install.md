@@ -76,5 +76,5 @@ For example, you can run
 
 ```
 cd DeeployTest
-python deeployRunner_generic.py -t Tests/Models/CNN_Linear1
+python deeploy_runner.py -p Generic -t Tests/Models/CNN_Linear1
 ```

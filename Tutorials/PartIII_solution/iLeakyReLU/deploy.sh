@@ -135,6 +135,6 @@ fi
 
 echo
 echo "Done. Now run the verification tests from DeeployTest/:"
-echo "  python deeployRunner_siracusa.py        -t Tests/Kernels/Integer/LeakyReLU/Regular --cores=1                  # baseline"
-echo "  python deeployRunner_siracusa.py        -t Tests/Kernels/Integer/LeakyReLU/Regular --cores=8                  # Step 4"
-echo "  python deeployRunner_tiled_siracusa.py  -t Tests/Kernels/Integer/LeakyReLU/Regular --cores=8 --l1=32768 --defaultMemLevel=L2   # Step 5/6"
+echo "  python deeploy_runner.py -p Siracusa         -t Tests/Kernels/Integer/LeakyReLU/Regular --cores=1                  # baseline"
+echo "  python deeploy_runner.py -p Siracusa         -t Tests/Kernels/Integer/LeakyReLU/Regular --cores=8                  # Step 4"
+echo "  python deeploy_runner.py -p Siracusa --tiled -t Tests/Kernels/Integer/LeakyReLU/Regular --cores=8 --l1=32768 --defaultMemLevel=L2   # Step 5/6"

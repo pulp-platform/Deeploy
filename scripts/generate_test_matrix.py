@@ -16,7 +16,7 @@ from pathlib import Path
 # Add DeeployTest to path to import config
 sys.path.insert(0, str(Path(__file__).parent.parent / "DeeployTest"))
 
-from test_siracusa_tiled_config import L2_DOUBLEBUFFER_MODELS, L2_SINGLEBUFFER_MODELS, L3_DOUBLEBUFFER_MODELS, \
+from platforms.siracusa.suites_tiled import L2_DOUBLEBUFFER_MODELS, L2_SINGLEBUFFER_MODELS, L3_DOUBLEBUFFER_MODELS, \
     L3_SINGLEBUFFER_MODELS
 
 
