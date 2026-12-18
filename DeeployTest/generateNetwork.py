@@ -2,23 +2,22 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
+import argparse
 import os
-import sys
 
 import numpy as np
 import onnx
 import onnx_graphsurgeon as gs
 from test_utils.code_generate import generate_test_network
 from test_utils.graph_debug import generate_debug_config
-from test_utils.platform_mapping import map_deployer, map_platform
-from test_utils.testRunner import TestGeneratorArgumentParser
+from test_utils.platform_mapping import get_harness_platform, map_deployer, map_platform
+from test_utils.testRunner import TestGeneratorArgumentParser, install_logger
 from test_utils.type_mapping import infer_type_and_offset, parse_data_type
 
-from deeploy import NO_VERBOSITY
+from deeploy import CodeGenVerbosity
 from deeploy.data_types import integer_data_types, pointer_class
 from deeploy.logging import DEFAULT_LOGGER as log
 from deeploy.stdlib.passes import EmulateCMSISRequantPass
-from deeploy.targets.cortexm.platform import CMSISPlatform
 from deeploy.targets.pulpopen.platform import PULPClusterEngine, PULPPlatform
 
 
@@ -140,12 +139,12 @@ def generate_network(args):
 
     log.debug(f"Deployer: {deployer}")
 
-    if not isinstance(
-            platform, CMSISPlatform
-    ) and not "CNN_Linear1" in args.dir and not "GEMM/Regular_RQPerRow" in args.dir and not "MatMul/Regular_RQ" in args.dir:
+    emulate_cmsis_requant = get_harness_platform(args.platform).emulate_cmsis_requant
+    exempt_tests = ("CNN_Linear1", "GEMM/Regular_RQPerRow", "MatMul/Regular_RQ")
+    if emulate_cmsis_requant and not any(test in args.dir for test in exempt_tests):
         deployer.lowering_optimizer.passes.insert(0, EmulateCMSISRequantPass())
 
-    verbosity_cfg = NO_VERBOSITY
+    verbosity_cfg = CodeGenVerbosity(None)
     if isinstance(platform, PULPPlatform):
         verbosity_cfg.untiled_profiling = args.profile_untiled
         verbosity_cfg.microbenchmark_profiling = args.profileMicrobenchmark
@@ -167,8 +166,7 @@ def generate_network(args):
     generate_test_network(deployer, test_inputs, test_outputs, args.dumpdir, verbosity_cfg)
 
 
-if __name__ == '__main__':
-
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = TestGeneratorArgumentParser(description = "Deeploy Code Generation Utility.")
     parser.add_argument('--debug',
                         dest = 'debug',
@@ -208,17 +206,23 @@ if __name__ == '__main__':
         "Number of cores on which the network is run. Currently, required for im2col buffer sizing on Siracusa. Default: 1.",
     )
     parser.set_defaults(shouldFail = False)
+    return parser.parse_args(argv)
 
-    args = parser.parse_args()
 
+def main(args: argparse.Namespace) -> None:
     try:
         generate_network(args)
-    except Exception as e:
+    except Exception:
         if args.shouldFail:
             print("\033[92mNetwork generation ended, failed as expected!\033[0m")
-            sys.exit(0)
-        else:
-            raise e
+            return
+        raise
 
     if args.shouldFail:
         raise RuntimeError("Expected to fail!")
+
+
+if __name__ == '__main__':
+    args = parse_args()
+    install_logger(args.verbose)
+    main(args)

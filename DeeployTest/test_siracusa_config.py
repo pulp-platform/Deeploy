@@ -2,6 +2,8 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
+from test_utils.platform_suites import PlatformSuite
+
 PLATFORM_NAME = "Siracusa"
 SIMULATOR = "gvsoc"
 DEFAULT_CORES = 8
@@ -94,4 +96,9 @@ MODEL_TESTS = [
     "Models/Autoencoder2D/MicroBlocks/EncoderPCMRLTra",
     "Models/Autoencoder2D/MicroBlocks/EncoderPCMRLin",
     "Models/Autoencoder2D/MicroBlocks/Encoder_mini",
+]
+
+SUITES = [
+    PlatformSuite("siracusa", "kernels", PLATFORM_NAME, SIMULATOR, KERNEL_TESTS, cores = DEFAULT_CORES),
+    PlatformSuite("siracusa", "models", PLATFORM_NAME, SIMULATOR, MODEL_TESTS, cores = DEFAULT_CORES),
 ]

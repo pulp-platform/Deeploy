@@ -3,6 +3,8 @@
 # SPDX-License-Identifier: Apache-2.0
 """Test configuration for GAP9 platform."""
 
+from test_utils.platform_suites import PlatformSuite
+
 DEFAULT_NUM_CORES = 8
 
 KERNEL_TESTS = [
@@ -24,4 +26,9 @@ MODEL_TESTS = [
     "Models/MLPerf/KeywordSpotting",
     "Models/MLPerf/ImageClassification",
     "Models/MLPerf/AnomalyDetection",
+]
+
+SUITES = [
+    PlatformSuite("gap9", "kernels", "GAP9", "gvsoc", KERNEL_TESTS, cores = DEFAULT_NUM_CORES),
+    PlatformSuite("gap9", "models", "GAP9", "gvsoc", MODEL_TESTS, cores = DEFAULT_NUM_CORES),
 ]

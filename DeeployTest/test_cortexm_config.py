@@ -3,6 +3,8 @@
 # SPDX-License-Identifier: Apache-2.0
 """Test configuration for Cortex-M (QEMU-ARM) platform."""
 
+from test_utils.platform_suites import PlatformSuite
+
 KERNEL_TESTS = [
     "Kernels/Integer/Add/Regular",
     "Kernels/Integer/Add/MultIO",
@@ -20,4 +22,9 @@ KERNEL_TESTS = [
 MODEL_TESTS = [
     "Models/CNN_Linear2",
     "Models/WaveFormer",
+]
+
+SUITES = [
+    PlatformSuite("cortexm", "kernels", "QEMU-ARM", "qemu", KERNEL_TESTS),
+    PlatformSuite("cortexm", "models", "QEMU-ARM", "qemu", MODEL_TESTS),
 ]

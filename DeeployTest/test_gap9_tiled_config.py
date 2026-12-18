@@ -2,6 +2,10 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
+from functools import partial
+
+from test_utils.platform_suites import PlatformSuite
+
 PLATFORM_NAME = "GAP9"
 SIMULATOR = "gvsoc"
 DEFAULT_CORES = 8
@@ -88,3 +92,14 @@ L3_DOUBLEBUFFER_MODELS = {
     "Models/miniMobileNet": [60000, 24000, 12000, 6000],
     "Models/miniMobileNetv2": [60000, 32000, 24000, 16000],
 }
+
+_suite = partial(PlatformSuite, "gap9_tiled", platform = PLATFORM_NAME, simulator = SIMULATOR, cores = DEFAULT_CORES)
+
+SUITES = [
+    _suite("kernels", tests = L2_SINGLEBUFFER_KERNELS, mem_level = "L2"),
+    _suite("kernels", tests = L2_DOUBLEBUFFER_KERNELS, mem_level = "L2", double_buffer = True),
+    _suite("models", tests = L2_SINGLEBUFFER_MODELS, mem_level = "L2"),
+    _suite("models", tests = L2_DOUBLEBUFFER_MODELS, mem_level = "L2", double_buffer = True),
+    _suite("models", tests = L3_SINGLEBUFFER_MODELS, mem_level = "L3"),
+    _suite("models", tests = L3_DOUBLEBUFFER_MODELS, mem_level = "L3", double_buffer = True),
+]

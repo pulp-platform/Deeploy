@@ -3,6 +3,8 @@
 # SPDX-License-Identifier: Apache-2.0
 """Test configuration for Snitch platform."""
 
+from test_utils.platform_suites import PlatformSuite
+
 # Snitch platform supports gvsoc, banshee, vsim simulators
 # Default configuration: 9 cores
 
@@ -32,4 +34,11 @@ KERNEL_TESTS = [
 
 MODEL_TESTS = [
     "Models/microLlama/FP32/microLlama1",
+]
+
+_CMAKE_ARGS = (f"NUM_CORES={DEFAULT_NUM_CORES}",)
+
+SUITES = [
+    PlatformSuite("snitch", "kernels", "Snitch", "gvsoc", KERNEL_TESTS, cmake_args = _CMAKE_ARGS),
+    PlatformSuite("snitch", "models", "Snitch", "gvsoc", MODEL_TESTS, cmake_args = _CMAKE_ARGS),
 ]

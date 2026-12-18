@@ -3,6 +3,10 @@
 # SPDX-License-Identifier: Apache-2.0
 """Test configuration for Siracusa platform with Neureka accelerator (tiled)."""
 
+from functools import partial
+
+from test_utils.platform_suites import PlatformSuite
+
 # Siracusa + Neureka platform with tiling support
 # Default configuration: 8 cores, gvsoc simulator
 
@@ -70,3 +74,19 @@ L3_DOUBLEBUFFER_MODELS_WMEM = {
     "Kernels/Integer/Attention": [3500],
     "Models/microLlama/INT8/microLlama1": [10000],
 }
+
+_suite = partial(PlatformSuite,
+                 "siracusa_neureka_tiled",
+                 platform = "Siracusa_w_neureka",
+                 simulator = "gvsoc",
+                 cores = DEFAULT_CORES)
+_WMEM = {"variant": "wmem", "gen_args": ("--neureka-wmem",)}
+
+SUITES = [
+    _suite("kernels", tests = L2_SINGLEBUFFER_KERNELS, mem_level = "L2"),
+    _suite("kernels", tests = L2_DOUBLEBUFFER_KERNELS, mem_level = "L2", double_buffer = True),
+    _suite("models", tests = L3_SINGLEBUFFER_MODELS, mem_level = "L3"),
+    _suite("models", tests = L3_DOUBLEBUFFER_MODELS, mem_level = "L3", double_buffer = True),
+    _suite("kernels", tests = L2_SINGLEBUFFER_KERNELS_WMEM, mem_level = "L2", **_WMEM),
+    _suite("models", tests = L3_DOUBLEBUFFER_MODELS_WMEM, mem_level = "L3", double_buffer = True, **_WMEM),
+]

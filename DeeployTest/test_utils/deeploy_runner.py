@@ -15,7 +15,7 @@ from deeploy.logging import DEFAULT_LOGGER as log
 from deeploy.logging import DETAILED_FILE_LOG_FORMAT
 
 from .core import DeeployTestConfig, run_complete_test
-from .core.paths import get_test_paths
+from .pytest_runner import create_test_config
 
 
 def cmake_str(arg_str):
@@ -195,92 +195,42 @@ def create_config_from_args(args: argparse.Namespace,
                             tiling: bool,
                             platform_specific_cmake_args: list | None = None) -> DeeployTestConfig:
 
-    script_path = Path(__file__).resolve()
-    base_dir = script_path.parent.parent
-
-    test_dir = args.dir
-    gen_dir, test_dir_abs, test_name = get_test_paths(test_dir, platform, base_dir = str(base_dir))
-
-    # Use worker-specific build directory to avoid collisions with parallel execution with pytest-xdist
-    worker_id = os.environ.get("PYTEST_XDIST_WORKER", "master")
-    if worker_id == "master":
-        build_dir = str(base_dir / f"TEST_{platform.upper()}" / "build_master")
-    else:
-        build_dir = str(base_dir / f"TEST_{platform.upper()}" / f"build_{worker_id}")
-
-    cmake_args_list = list(args.cmake) if args.cmake else []
-
-    # Add platform-specific CMake args
-    if platform_specific_cmake_args:
-        cmake_args_list.extend(platform_specific_cmake_args)
-
-    # Prepare generation args
-    gen_args_list = []
-
+    gen_args = []
     if args.input_type_map:
-        gen_args_list.append("--input-type-map")
-        gen_args_list.extend(args.input_type_map)
+        gen_args += ["--input-type-map", *args.input_type_map]
     if args.input_offset_map:
-        gen_args_list.append("--input-offset-map")
-        gen_args_list.extend(args.input_offset_map)
+        gen_args += ["--input-offset-map", *args.input_offset_map]
+    if getattr(args, 'neureka_wmem', False):
+        gen_args.append("--neureka-wmem")
 
+    tiling_args = {}
     if tiling:
-        # The generator needs the core count to configure engine metadata and
-        # core-dependent scratch buffers. CMake receives the same value separately
-        # through NUM_CORES to configure the compiled runtime.
-        if hasattr(args, 'cores'):
-            gen_args_list.append(f"--cores={args.cores}")
-        elif hasattr(args, 'num_cores'):
-            gen_args_list.append(f"--cores={args.num_cores}")
-        if hasattr(args, 'defaultMemLevel') and args.defaultMemLevel:
-            gen_args_list.append(f"--defaultMemLevel={args.defaultMemLevel}")
-        if hasattr(args, 'doublebuffer') and args.doublebuffer:
-            gen_args_list.append("--doublebuffer")
-        if hasattr(args, 'l1') and args.l1:
-            gen_args_list.append(f"--l1={args.l1}")
-        if hasattr(args, 'l2') and args.l2 and args.l2 != 1024000:
-            gen_args_list.append(f"--l2={args.l2}")
-        if hasattr(args, 'l3') and args.l3:
-            gen_args_list.append(f"--l3={args.l3}")
-        if hasattr(args, 'randomizedMemoryScheduler') and args.randomizedMemoryScheduler:
-            gen_args_list.append("--randomizedMemoryScheduler")
-        if hasattr(args, 'profileTiling') and args.profileTiling:
-            gen_args_list.append("--profileTiling")
-        if hasattr(args, 'memAllocStrategy') and args.memAllocStrategy:
-            gen_args_list.append(f"--memAllocStrategy={args.memAllocStrategy}")
-        if hasattr(args, 'search_strategy') and args.search_strategy:
-            gen_args_list.append(f"--searchStrategy={args.search_strategy}")
-        if hasattr(args, 'plotMemAlloc') and args.plotMemAlloc:
-            gen_args_list.append("--plotMemAlloc")
-        if hasattr(args, 'neureka_wmem') and args.neureka_wmem:
-            gen_args_list.append("--neureka-wmem")
-    elif hasattr(args, 'cores') and platform in ["Siracusa", "GAP9"]:
-        gen_args_list.append(f"--cores={args.cores}")
+        tiling_args = dict(l1 = args.l1,
+                           l2 = args.l2,
+                           l3 = args.l3,
+                           default_mem_level = args.defaultMemLevel,
+                           double_buffer = args.doublebuffer,
+                           mem_alloc_strategy = args.memAllocStrategy,
+                           search_strategy = args.search_strategy,
+                           profile_tiling = args.profileTiling,
+                           plot_mem_alloc = args.plotMemAlloc,
+                           randomized_mem_scheduler = args.randomizedMemoryScheduler)
 
-    if not tiling and getattr(args, 'profile_untiled', False):
-        gen_args_list.append("--profileUntiled")
-
-    if getattr(args, 'profileMicrobenchmark', False):
-        gen_args_list.append("--profileMicrobenchmark")
-
-    config = DeeployTestConfig(
-        test_name = test_name,
-        test_dir = test_dir_abs,
-        platform = platform,
-        simulator = simulator,
-        tiling = tiling,
-        gen_dir = gen_dir,
-        build_dir = build_dir,
-        toolchain = args.toolchain,
-        toolchain_install_dir = args.toolchain_install_dir,
-        gvsoc_install_dir = getattr(args, 'gvsoc_install_dir', None),
-        cmake_args = cmake_args_list,
-        gen_args = gen_args_list,
-        verbose = args.verbose,
-        debug = args.debug,
-    )
-
-    return config
+    return create_test_config(test_dir = args.dir,
+                              platform = platform,
+                              simulator = simulator,
+                              deeploy_test_dir = str(Path(__file__).resolve().parent.parent),
+                              toolchain = args.toolchain,
+                              toolchain_dir = args.toolchain_install_dir,
+                              cmake_args = [*(args.cmake or []), *(platform_specific_cmake_args or [])],
+                              tiling = tiling,
+                              cores = getattr(args, 'cores', getattr(args, 'num_cores', None)),
+                              profile_untiled = args.profile_untiled,
+                              profile_microbenchmark = args.profileMicrobenchmark,
+                              gen_args = gen_args,
+                              verbose = args.verbose,
+                              debug = args.debug,
+                              **tiling_args)
 
 
 def print_colored_result(result, test_name: str):
@@ -408,29 +358,10 @@ def main(default_platform: str | None = None,
         print("Error: Platform must be specified with -p or provided as default", file = sys.stderr)
         sys.exit(1)
 
-    if simulator is None:
-        simulator_map = {
-            "Generic": "host",
-            "QEMU-ARM": "qemu",
-            "MemPool": "banshee",
-            "Siracusa": "gvsoc",
-            "Siracusa_w_neureka": "gvsoc",
-            "Snitch": "gvsoc",
-            "Chimera": "gvsoc",
-            "SoftHier": "gvsoc",
-        }
-        simulator = simulator_map.get(platform, "host")
-        log.info(f"No simulator specified, using default for {platform}: {simulator}")
-
     # Extract platform-specific CMake args from parsed args if available
     if platform_specific_cmake_args is None:
         platform_specific_cmake_args = []
     # Check for platform-specific arguments in args object and build CMake args
-    if hasattr(args, 'cores'):
-        platform_specific_cmake_args.append(f"-DNUM_CORES={args.cores}")
-    elif hasattr(args, 'num_cores'):
-        platform_specific_cmake_args.append(f"-DNUM_CORES={args.num_cores}")
-
     if hasattr(args, 'num_threads'):
         platform_specific_cmake_args.append(f"-Dnum_threads={args.num_threads}")
 

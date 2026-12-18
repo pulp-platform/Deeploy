@@ -5,7 +5,6 @@
 import argparse
 import hashlib
 import os
-import sys
 from collections import OrderedDict
 
 import numpy as np
@@ -15,7 +14,7 @@ import pytest
 from test_utils.code_generate import generate_test_network
 from test_utils.graph_debug import generate_debug_config
 from test_utils.platform_mapping import map_deployer, map_platform, setup_memory_platform
-from test_utils.testRunner import TestGeneratorArgumentParser
+from test_utils.testRunner import TestGeneratorArgumentParser, install_logger
 from test_utils.tiling_utils import DBOnlyL3Tiler, DBTiler, SBTiler
 from test_utils.type_mapping import infer_type_and_offset
 
@@ -138,8 +137,7 @@ def setup_deployer(graph: gs.Graph, memory_hierarchy: MemoryHierarchy, default_t
     return deployer, sign_prop
 
 
-if __name__ == '__main__':
-
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = TestGeneratorArgumentParser(
         description = "Deeploy Code Generation Utility with Memory Level Annotation and Tiling Extension.")
 
@@ -214,8 +212,10 @@ if __name__ == '__main__':
     )
 
     parser.set_defaults(shouldFail = False)
-    args = parser.parse_args()
+    return parser.parse_args(argv)
 
+
+def main(args: argparse.Namespace) -> None:
     log.debug("Arguments: %s", args)
 
     verbosity_cfg = CodeGenVerbosity(None)
@@ -296,7 +296,7 @@ if __name__ == '__main__':
             _ = deployer.generate_function(verbosity_cfg)
 
         print("\033[92mCode Generation test ended, failed as expected!\033[0m")
-        sys.exit(0)
+        return
     else:
 
         _ = deployer.prepare(verbosity_cfg)
@@ -313,3 +313,9 @@ if __name__ == '__main__':
                     values -= buffer.n_levels // 2
 
         generate_test_network(deployer, test_inputs, test_outputs, args.dumpdir, verbosity_cfg)
+
+
+if __name__ == '__main__':
+    args = parse_args()
+    install_logger(args.verbose)
+    main(args)

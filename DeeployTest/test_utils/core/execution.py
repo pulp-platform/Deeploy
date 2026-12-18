@@ -2,6 +2,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
+import importlib
 import os
 import re
 import shutil
@@ -25,18 +26,14 @@ def generate_network(config: DeeployTestConfig, skip: bool = False) -> None:
         log.info(f"Skipping network generation for {config.test_name}")
         return
 
-    script_dir = Path(__file__).parent.parent.parent
-
     if config.platform == "XDNA2":
-        generation_script = script_dir / "generateNetwork_xdna2.py"
+        generator = importlib.import_module("generateNetwork_xdna2")
     elif config.tiling:
-        generation_script = script_dir / "testMVP.py"
+        generator = importlib.import_module("testMVP")
     else:
-        generation_script = script_dir / "generateNetwork.py"
+        generator = importlib.import_module("generateNetwork")
 
-    cmd = [
-        "python",
-        str(generation_script),
+    argv = [
         "-d",
         config.gen_dir,
         "-t",
@@ -47,22 +44,22 @@ def generate_network(config: DeeployTestConfig, skip: bool = False) -> None:
 
     # Add verbosity flags
     if config.verbose > 0:
-        cmd.append("-" + "v" * config.verbose)
+        argv.append("-" + "v" * config.verbose)
 
     # Add debug flag
     if config.debug:
-        cmd.append("--debug")
+        argv.append("--debug")
 
     # Add additional generation arguments
-    cmd.extend(config.gen_args)
+    argv.extend(config.gen_args)
 
-    log.debug(f"[Execution] Generation command: {' '.join(cmd)}")
+    log.debug(f"[Execution] Generation: {generator.__name__} {' '.join(argv)}")
 
-    result = subprocess.run(cmd, check = False)
-
-    if result.returncode != 0:
-        log.error(f"Network generation failed with return code {result.returncode}")
-        raise RuntimeError(f"Network generation failed for {config.test_name}")
+    try:
+        generator.main(generator.parse_args(argv))
+    except (Exception, SystemExit) as exc:
+        log.error(f"Network generation failed: {exc!r}")
+        raise RuntimeError(f"Network generation failed for {config.test_name}") from exc
 
 
 def configure_cmake(config: DeeployTestConfig) -> None:

@@ -3,6 +3,8 @@
 # SPDX-License-Identifier: Apache-2.0
 """Test configuration for Snitch platform (tiled)."""
 
+from test_utils.platform_suites import PlatformSuite
+
 # Snitch tiled platform supports gvsoc, banshee, vsim simulators
 # Default configuration: 9 cores, L2 default memory level
 
@@ -35,3 +37,25 @@ L2_SINGLEBUFFER_MODELS = {
 # Currently no double-buffer configurations in CI
 L2_DOUBLEBUFFER_KERNELS = {}
 L2_DOUBLEBUFFER_MODELS = {}
+
+_CMAKE_ARGS = (f"NUM_CORES={DEFAULT_NUM_CORES}",)
+
+SUITES = [
+    PlatformSuite("snitch_tiled",
+                  "kernels",
+                  "Snitch",
+                  "gvsoc",
+                  L2_SINGLEBUFFER_KERNELS,
+                  cores = DEFAULT_NUM_CORES,
+                  cmake_args = _CMAKE_ARGS,
+                  mem_level = "L2"),
+    PlatformSuite("snitch_tiled",
+                  "models",
+                  "Snitch",
+                  "gvsoc",
+                  L2_SINGLEBUFFER_MODELS,
+                  cores = DEFAULT_NUM_CORES,
+                  cmake_args = _CMAKE_ARGS,
+                  mem_level = "L2",
+                  l2 = 4000000),
+]
