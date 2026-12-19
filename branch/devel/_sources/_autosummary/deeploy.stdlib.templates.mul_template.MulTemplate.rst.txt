@@ -1,0 +1,33 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.templates.mul\_template.MulTemplate
+==================================================
+
+.. currentmodule:: deeploy.stdlib.templates.mul_template
+
+.. autoclass:: MulTemplate
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~MulTemplate.__init__
+      ~MulTemplate.align_to_context
+      ~MulTemplate.compute_transient_buffers_size
+      ~MulTemplate.generate
+      ~MulTemplate.hoist_transient_buffers
+      ~MulTemplate.internal_size
+   
+   
+
+   
+   
+   

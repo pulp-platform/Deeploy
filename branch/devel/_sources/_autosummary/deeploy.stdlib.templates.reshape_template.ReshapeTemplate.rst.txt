@@ -1,0 +1,33 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.templates.reshape\_template.ReshapeTemplate
+==========================================================
+
+.. currentmodule:: deeploy.stdlib.templates.reshape_template
+
+.. autoclass:: ReshapeTemplate
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~ReshapeTemplate.__init__
+      ~ReshapeTemplate.align_to_context
+      ~ReshapeTemplate.compute_transient_buffers_size
+      ~ReshapeTemplate.generate
+      ~ReshapeTemplate.hoist_transient_buffers
+      ~ReshapeTemplate.internal_size
+   
+   
+
+   
+   
+   

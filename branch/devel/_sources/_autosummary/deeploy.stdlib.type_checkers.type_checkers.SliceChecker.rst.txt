@@ -1,0 +1,41 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.type\_checkers.type\_checkers.SliceChecker
+=========================================================
+
+.. currentmodule:: deeploy.stdlib.type_checkers.type_checkers
+
+.. autoclass:: SliceChecker
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~SliceChecker.__init__
+      ~SliceChecker.annotate_dict
+      ~SliceChecker.check_output_type
+      ~SliceChecker.signature
+      ~SliceChecker.type_check
+      ~SliceChecker.type_check_node_inputs
+      ~SliceChecker.type_infer_global_ctxt
+      ~SliceChecker.type_infer_output
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~SliceChecker.type_dict
+   
+   

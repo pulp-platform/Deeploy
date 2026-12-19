@@ -1,0 +1,33 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.snitch.templates.i\_softmax\_template.iSoftmaxPreAllocatedBuffTemplate
+======================================================================================
+
+.. currentmodule:: deeploy.targets.snitch.templates.i_softmax_template
+
+.. autoclass:: iSoftmaxPreAllocatedBuffTemplate
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~iSoftmaxPreAllocatedBuffTemplate.__init__
+      ~iSoftmaxPreAllocatedBuffTemplate.align_to_context
+      ~iSoftmaxPreAllocatedBuffTemplate.compute_transient_buffers_size
+      ~iSoftmaxPreAllocatedBuffTemplate.generate
+      ~iSoftmaxPreAllocatedBuffTemplate.hoist_transient_buffers
+      ~iSoftmaxPreAllocatedBuffTemplate.internal_size
+   
+   
+
+   
+   
+   

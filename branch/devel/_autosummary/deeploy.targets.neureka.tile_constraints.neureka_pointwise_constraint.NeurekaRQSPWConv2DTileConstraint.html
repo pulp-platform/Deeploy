@@ -1,0 +1,285 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link href="../_static/DeeployIconGreen.svg" rel="icon" type="image/svg+xml">
+    <link href="../_static/DeeployIconGreen-32x32.png" sizes="32x32" rel="icon" type="image/png">
+    <link href="../_static/DeeployIconGreen-64x64.png" sizes="64x64" rel="icon" type="image/png">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>deeploy.targets.neureka.tile_constraints.neureka_pointwise_constraint.NeurekaRQSPWConv2DTileConstraint &mdash; Deeploy 2024 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=6fefd858"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="deeploy.targets.neureka.tile_constraints.requant_helpers" href="deeploy.targets.neureka.tile_constraints.requant_helpers.html" />
+    <link rel="prev" title="deeploy.targets.neureka.tile_constraints.neureka_pointwise_constraint.NeurekaPWConv2DTileConstraint" href="deeploy.targets.neureka.tile_constraints.neureka_pointwise_constraint.NeurekaPWConv2DTileConstraint.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search"  style="background: white" >
+
+          
+          
+          <a href="../index.html">
+            
+              <img src="../_static/DeeployBannerGreen-640x-320.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../install.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tutorials/overview.html">Tutorials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../structure.html">Library Structure</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../apidocs.html">API Reference</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="deeploy.html">deeploy</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="deeploy.codegen.html">deeploy.codegen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="deeploy.data_types.html">deeploy.data_types</a></li>
+<li class="toctree-l3"><a class="reference internal" href="deeploy.engines.html">deeploy.engines</a></li>
+<li class="toctree-l3"><a class="reference internal" href="deeploy.futures.html">deeploy.futures</a></li>
+<li class="toctree-l3"><a class="reference internal" href="deeploy.ir.html">deeploy.ir</a></li>
+<li class="toctree-l3"><a class="reference internal" href="deeploy.logging.html">deeploy.logging</a></li>
+<li class="toctree-l3"><a class="reference internal" href="deeploy.memory_hierarchy.html">deeploy.memory_hierarchy</a></li>
+<li class="toctree-l3"><a class="reference internal" href="deeploy.network_deployers.html">deeploy.network_deployers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="deeploy.passes.html">deeploy.passes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="deeploy.stdlib.html">deeploy.stdlib</a></li>
+<li class="toctree-l3 current"><a class="reference internal" href="deeploy.targets.html">deeploy.targets</a><ul class="current">
+<li class="toctree-l4"><a class="reference internal" href="deeploy.targets.chimera.html">deeploy.targets.chimera</a></li>
+<li class="toctree-l4"><a class="reference internal" href="deeploy.targets.cortexm.html">deeploy.targets.cortexm</a></li>
+<li class="toctree-l4"><a class="reference internal" href="deeploy.targets.gap9.html">deeploy.targets.gap9</a></li>
+<li class="toctree-l4"><a class="reference internal" href="deeploy.targets.generic.html">deeploy.targets.generic</a></li>
+<li class="toctree-l4"><a class="reference internal" href="deeploy.targets.mempool.html">deeploy.targets.mempool</a></li>
+<li class="toctree-l4 current"><a class="reference internal" href="deeploy.targets.neureka.html">deeploy.targets.neureka</a></li>
+<li class="toctree-l4"><a class="reference internal" href="deeploy.targets.pulpopen.html">deeploy.targets.pulpopen</a></li>
+<li class="toctree-l4"><a class="reference internal" href="deeploy.targets.snitch.html">deeploy.targets.snitch</a></li>
+<li class="toctree-l4"><a class="reference internal" href="deeploy.targets.softhier.html">deeploy.targets.softhier</a></li>
+<li class="toctree-l4"><a class="reference internal" href="deeploy.targets.xdna2.html">deeploy.targets.xdna2</a></li>
+<li class="toctree-l4"><a class="reference internal" href="deeploy.targets.xheep.html">deeploy.targets.xheep</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="deeploy.tiling.html">deeploy.tiling</a></li>
+<li class="toctree-l3"><a class="reference internal" href="deeploy.type_checkers.html">deeploy.type_checkers</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../releasing.html">Deeploy Release Guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu"  style="background: white" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Deeploy</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../apidocs.html">API Reference</a></li>
+          <li class="breadcrumb-item"><a href="deeploy.html">deeploy</a></li>
+          <li class="breadcrumb-item"><a href="deeploy.targets.html">deeploy.targets</a></li>
+          <li class="breadcrumb-item"><a href="deeploy.targets.neureka.html">deeploy.targets.neureka</a></li>
+          <li class="breadcrumb-item"><a href="deeploy.targets.neureka.tile_constraints.html">deeploy.targets.neureka.tile_constraints</a></li>
+          <li class="breadcrumb-item"><a href="deeploy.targets.neureka.tile_constraints.neureka_pointwise_constraint.html">deeploy.targets.neureka.tile_constraints.neureka_pointwise_constraint</a></li>
+      <li class="breadcrumb-item active">deeploy.targets.neureka.tile_constraints.neureka_pointwise_constraint.NeurekaRQSPWConv2DTileConstraint</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/_autosummary/deeploy.targets.neureka.tile_constraints.neureka_pointwise_constraint.NeurekaRQSPWConv2DTileConstraint.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="deeploy-targets-neureka-tile-constraints-neureka-pointwise-constraint-neurekarqspwconv2dtileconstraint">
+<h1>deeploy.targets.neureka.tile_constraints.neureka_pointwise_constraint.NeurekaRQSPWConv2DTileConstraint<a class="headerlink" href="#deeploy-targets-neureka-tile-constraints-neureka-pointwise-constraint-neurekarqspwconv2dtileconstraint" title="Link to this heading"></a></h1>
+<dl class="py class">
+<dt class="sig sig-object py" id="deeploy.targets.neureka.tile_constraints.neureka_pointwise_constraint.NeurekaRQSPWConv2DTileConstraint">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">deeploy.targets.neureka.tile_constraints.neureka_pointwise_constraint.</span></span><span class="sig-name descname"><span class="pre">NeurekaRQSPWConv2DTileConstraint</span></span><a class="headerlink" href="#deeploy.targets.neureka.tile_constraints.neureka_pointwise_constraint.NeurekaRQSPWConv2DTileConstraint" title="Link to this definition"></a></dt>
+<dd><p>Bases: <a class="reference internal" href="deeploy.targets.neureka.tile_constraints.neureka_conv_tile_constraint.NeurekaRQSConvTileConstraint.html#deeploy.targets.neureka.tile_constraints.neureka_conv_tile_constraint.NeurekaRQSConvTileConstraint" title="deeploy.targets.neureka.tile_constraints.neureka_conv_tile_constraint.NeurekaRQSConvTileConstraint"><code class="xref py py-class docutils literal notranslate"><span class="pre">NeurekaRQSConvTileConstraint</span></code></a>, <a class="reference internal" href="deeploy.targets.neureka.tile_constraints.neureka_pointwise_constraint.NeurekaPWConv2DTileConstraint.html#deeploy.targets.neureka.tile_constraints.neureka_pointwise_constraint.NeurekaPWConv2DTileConstraint" title="deeploy.targets.neureka.tile_constraints.neureka_pointwise_constraint.NeurekaPWConv2DTileConstraint"><code class="xref py py-class docutils literal notranslate"><span class="pre">NeurekaPWConv2DTileConstraint</span></code></a></p>
+<p class="rubric">Methods</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="deeploy.targets.neureka.tile_constraints.neureka_pointwise_constraint.NeurekaRQSPWConv2DTileConstraint.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#deeploy.targets.neureka.tile_constraints.neureka_pointwise_constraint.NeurekaRQSPWConv2DTileConstraint.__init__" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#deeploy.targets.neureka.tile_constraints.neureka_pointwise_constraint.NeurekaRQSPWConv2DTileConstraint.__init__" title="deeploy.targets.neureka.tile_constraints.neureka_pointwise_constraint.NeurekaRQSPWConv2DTileConstraint.__init__"><code class="xref py py-obj docutils literal notranslate"><span class="pre">__init__</span></code></a>()</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#deeploy.targets.neureka.tile_constraints.neureka_pointwise_constraint.NeurekaRQSPWConv2DTileConstraint.add_geometrical_constraint" title="deeploy.targets.neureka.tile_constraints.neureka_pointwise_constraint.NeurekaRQSPWConv2DTileConstraint.add_geometrical_constraint"><code class="xref py py-obj docutils literal notranslate"><span class="pre">add_geometrical_constraint</span></code></a>(tiler_model, ...)</p></td>
+<td><p>Override this function to add your geometric constraints.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#deeploy.targets.neureka.tile_constraints.neureka_pointwise_constraint.NeurekaRQSPWConv2DTileConstraint.add_policy_constraint" title="deeploy.targets.neureka.tile_constraints.neureka_pointwise_constraint.NeurekaRQSPWConv2DTileConstraint.add_policy_constraint"><code class="xref py py-obj docutils literal notranslate"><span class="pre">add_policy_constraint</span></code></a>(tiler_model, ...)</p></td>
+<td><p>Override this function to add your custom constraints to your node.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">construct_symbolic_node_rep</span></code>(tiler_model, ...)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">extract_base_addr</span></code>(tiling_solution, ...)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_base_addr</span></code>(tiling_solution, ...)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#deeploy.targets.neureka.tile_constraints.neureka_pointwise_constraint.NeurekaRQSPWConv2DTileConstraint.input_level_index" title="deeploy.targets.neureka.tile_constraints.neureka_pointwise_constraint.NeurekaRQSPWConv2DTileConstraint.input_level_index"><code class="xref py py-obj docutils literal notranslate"><span class="pre">input_level_index</span></code></a>(tiling_solution, ...)</p></td>
+<td><p>Position of <code class="docutils literal notranslate"><span class="pre">target_mem_level</span></code> in the memory path of <code class="docutils literal notranslate"><span class="pre">data_in</span></code> (-1 if absent).</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">sanitize_tiling_schedule</span></code>(tiling_schedule)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#deeploy.targets.neureka.tile_constraints.neureka_pointwise_constraint.NeurekaRQSPWConv2DTileConstraint.serialize_tiling_solution" title="deeploy.targets.neureka.tile_constraints.neureka_pointwise_constraint.NeurekaRQSPWConv2DTileConstraint.serialize_tiling_solution"><code class="xref py py-obj docutils literal notranslate"><span class="pre">serialize_tiling_solution</span></code></a>(tiling_solution, ...)</p></td>
+<td><p>Compute the required input tiles as a sequence of HyperRectangles</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">wrap_tiling_solution</span></code>(tiling_solution, ...)</p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+<dl class="py method">
+<dt class="sig sig-object py" id="deeploy.targets.neureka.tile_constraints.neureka_pointwise_constraint.NeurekaRQSPWConv2DTileConstraint.add_geometrical_constraint">
+<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">add_geometrical_constraint</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tiler_model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">parse_dict</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ctxt</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="deeploy.ir.context.NetworkContext.html#deeploy.ir.context.NetworkContext" title="deeploy.ir.context.NetworkContext"><span class="pre">NetworkContext</span></a></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deeploy.targets.neureka.tile_constraints.neureka_pointwise_constraint.NeurekaRQSPWConv2DTileConstraint.add_geometrical_constraint" title="Link to this definition"></a></dt>
+<dd><p>Override this function to add your geometric constraints.
+Each dimension of the output tensors should be determinable through a linear equation that utilizes the dimensions of the input tensors and the attributes of the nodes.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deeploy.targets.neureka.tile_constraints.neureka_pointwise_constraint.NeurekaRQSPWConv2DTileConstraint.add_policy_constraint">
+<span class="property"><span class="k"><span class="pre">static</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">add_policy_constraint</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tiler_model</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="deeploy.tiling.tiler_model.TilerModel.html#deeploy.tiling.tiler_model.TilerModel" title="deeploy.tiling.tiler_model.TilerModel"><span class="pre">TilerModel</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">parse_dict</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ctxt</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="deeploy.ir.context.NetworkContext.html#deeploy.ir.context.NetworkContext" title="deeploy.ir.context.NetworkContext"><span class="pre">NetworkContext</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="deeploy.tiling.tiler_model.TilerModel.html#deeploy.tiling.tiler_model.TilerModel" title="deeploy.tiling.tiler_model.TilerModel"><span class="pre">TilerModel</span></a></span></span><a class="headerlink" href="#deeploy.targets.neureka.tile_constraints.neureka_pointwise_constraint.NeurekaRQSPWConv2DTileConstraint.add_policy_constraint" title="Link to this definition"></a></dt>
+<dd><p>Override this function to add your custom constraints to your node.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deeploy.targets.neureka.tile_constraints.neureka_pointwise_constraint.NeurekaRQSPWConv2DTileConstraint.input_level_index">
+<span class="property"><span class="k"><span class="pre">static</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">input_level_index</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tiling_solution</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="deeploy.tiling.constraints.memory.NodeMemoryConstraint.html#deeploy.tiling.constraints.memory.NodeMemoryConstraint" title="deeploy.tiling.constraints.memory.NodeMemoryConstraint"><span class="pre">NodeMemoryConstraint</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">target_mem_level</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">op_repr</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">int</span></span></span><a class="headerlink" href="#deeploy.targets.neureka.tile_constraints.neureka_pointwise_constraint.NeurekaRQSPWConv2DTileConstraint.input_level_index" title="Link to this definition"></a></dt>
+<dd><p>Position of <code class="docutils literal notranslate"><span class="pre">target_mem_level</span></code> in the memory path of <code class="docutils literal notranslate"><span class="pre">data_in</span></code> (-1 if absent).</p>
+<p>A tensor’s <code class="docutils literal notranslate"><span class="pre">memory_constraints</span></code> are ordered from its home level, which holds the full tensor, towards
+the compute level, and <code class="docutils literal notranslate"><span class="pre">data_in</span></code> tiles at <code class="docutils literal notranslate"><span class="pre">target_mem_level</span></code> are cut from the level just before it.
+Index 1 therefore means the parent buffer is the full tensor (first tiling level), index &gt;= 2 means the
+parent is an input tile of the enclosing tiling level, and 0/-1 mean the input is not transferred into
+<code class="docutils literal notranslate"><span class="pre">target_mem_level</span></code> at all and is read in place.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deeploy.targets.neureka.tile_constraints.neureka_pointwise_constraint.NeurekaRQSPWConv2DTileConstraint.serialize_tiling_solution">
+<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">serialize_tiling_solution</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tiling_solution</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="deeploy.tiling.constraints.memory.NodeMemoryConstraint.html#deeploy.tiling.constraints.memory.NodeMemoryConstraint" title="deeploy.tiling.constraints.memory.NodeMemoryConstraint"><span class="pre">NodeMemoryConstraint</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">absolute_output_cubes</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="deeploy.tiling.schedule.AbsoluteHyperRectangle.html#deeploy.tiling.schedule.AbsoluteHyperRectangle" title="deeploy.tiling.schedule.AbsoluteHyperRectangle"><span class="pre">AbsoluteHyperRectangle</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">target_mem_level</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ctxt</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="deeploy.ir.context.NetworkContext.html#deeploy.ir.context.NetworkContext" title="deeploy.ir.context.NetworkContext"><span class="pre">NetworkContext</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">op_repr</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="deeploy.tiling.schedule.VariableReplacementScheme.html#deeploy.tiling.schedule.VariableReplacementScheme" title="deeploy.tiling.schedule.VariableReplacementScheme"><span class="pre">VariableReplacementScheme</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="deeploy.tiling.schedule.TilingSchedule.html#deeploy.tiling.schedule.TilingSchedule" title="deeploy.tiling.schedule.TilingSchedule"><span class="pre">TilingSchedule</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#deeploy.targets.neureka.tile_constraints.neureka_pointwise_constraint.NeurekaRQSPWConv2DTileConstraint.serialize_tiling_solution" title="Link to this definition"></a></dt>
+<dd><p>Compute the required input tiles as a sequence of HyperRectangles</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>tiling_solution</strong> (<a class="reference internal" href="deeploy.tiling.constraints.memory.NodeMemoryConstraint.html#deeploy.tiling.constraints.memory.NodeMemoryConstraint" title="deeploy.tiling.constraints.memory.NodeMemoryConstraint"><em>NodeMemoryConstraint</em></a>) – The final tiling solution computed in the midend</p></li>
+<li><p><strong>absolute_output_cubes</strong> (<em>List</em><em>[</em><a class="reference internal" href="deeploy.tiling.schedule.AbsoluteHyperRectangle.html#deeploy.tiling.schedule.AbsoluteHyperRectangle" title="deeploy.tiling.schedule.AbsoluteHyperRectangle"><em>AbsoluteHyperRectangle</em></a><em>]</em>) – A list of HyperRectangles that represent tiles of the
+operator’s outputs with absolute offsets</p></li>
+<li><p><strong>target_mem_level</strong> (<em>str</em>) – The name of the MemoryLevel registered within the
+Platform’s MemoryHierarchy where tiles should be
+transferred into (e.g.: L2, L1,… )</p></li>
+<li><p><strong>ctxt</strong> (<a class="reference internal" href="deeploy.ir.context.NetworkContext.html#deeploy.ir.context.NetworkContext" title="deeploy.ir.context.NetworkContext"><em>NetworkContext</em></a>) – The current NetworkContext</p></li>
+<li><p><strong>op_repr</strong> (<em>Dict</em>) – The operator’s node representation dictionary</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Return a VariableReplacementScheme to express which
+expressions within the target template might have to be
+replaced due to tiling. Also return a TilingSchedule to
+define one input HyperRectangle tuple for each output tile</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Tuple[<a class="reference internal" href="deeploy.tiling.schedule.VariableReplacementScheme.html#deeploy.tiling.schedule.VariableReplacementScheme" title="deeploy.tiling.schedule.VariableReplacementScheme">VariableReplacementScheme</a>, <a class="reference internal" href="deeploy.tiling.schedule.TilingSchedule.html#deeploy.tiling.schedule.TilingSchedule" title="deeploy.tiling.schedule.TilingSchedule">TilingSchedule</a>]</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>Exception</strong> – Raises an exception unless overridden in the calling class</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="deeploy.targets.neureka.tile_constraints.neureka_pointwise_constraint.NeurekaPWConv2DTileConstraint.html" class="btn btn-neutral float-left" title="deeploy.targets.neureka.tile_constraints.neureka_pointwise_constraint.NeurekaPWConv2DTileConstraint" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="deeploy.targets.neureka.tile_constraints.requant_helpers.html" class="btn btn-neutral float-right" title="deeploy.targets.neureka.tile_constraints.requant_helpers" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2024, Moritz Scherer, Philip Wiese, Luka Macan, Victor Jung.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <!--
+SPDX-FileCopyrightText: 2025 ETH Zurich and University of Bologna
+
+SPDX-License-Identifier: Apache-2.0
+-->
+
+<div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    Version: devel
+    <span class="fa fa-caret-down"></span>
+  </span>
+  <div class="rst-other-versions">
+    
+    
+    <dl>
+      <dt>Versions</dt>
+      
+      <dd><a href="https://pulp-platform.github.io/Deeploy/index.html">main</a></dd>
+      
+      <dd><a href="https://pulp-platform.github.io/Deeploy/branch/devel/index.html">devel</a></dd>
+      
+      <dd><a href="https://pulp-platform.github.io/Deeploy/tag/v0.2.0/index.html">v0.2.0</a></dd>
+      
+      <dd><a href="https://pulp-platform.github.io/Deeploy/tag/v0.2.1/index.html">v0.2.1</a></dd>
+      
+    </dl>
+    
+    <br>
+    </dl>
+  </div>
+</div><script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

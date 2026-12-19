@@ -1,0 +1,35 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.tile\_constraints.unary
+======================================
+
+.. automodule:: deeploy.stdlib.tile_constraints.unary
+
+   
+   
+   
+
+   
+   
+   
+
+   
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+      :toctree:
+      :template: custom-class-template.rst
+   
+      UnaryTileConstraint
+   
+   
+
+   
+   
+   
+
+
+

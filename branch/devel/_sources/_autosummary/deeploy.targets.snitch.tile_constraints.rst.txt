@@ -1,0 +1,39 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.snitch.tile\_constraints
+========================================
+
+.. automodule:: deeploy.targets.snitch.tile_constraints
+
+   
+   
+   
+
+   
+   
+   
+
+   
+   
+   
+
+   
+   
+   
+
+
+
+.. rubric:: Modules
+
+.. autosummary::
+   :toctree:
+   :template: custom-module-template.rst
+   :recursive:
+
+   gemm_tile_constraint
+   i_no_norm_tile_constraint
+   i_softmax_tile_constraint
+   rq_gemm_tile_constraint
+

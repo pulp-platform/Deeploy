@@ -1,0 +1,33 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.tiling.constraints.generic\_flow.GenericFlow
+====================================================
+
+.. currentmodule:: deeploy.tiling.constraints.generic_flow
+
+.. autoclass:: GenericFlow
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~GenericFlow.__init__
+      ~GenericFlow.compute_gen_set
+      ~GenericFlow.compute_kill_set
+      ~GenericFlow.flow
+      ~GenericFlow.flow_step
+      ~GenericFlow.pre_compute_step
+   
+   
+
+   
+   
+   

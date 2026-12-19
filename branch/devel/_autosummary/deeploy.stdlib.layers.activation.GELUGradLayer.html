@@ -1,0 +1,453 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link href="../_static/DeeployIconGreen.svg" rel="icon" type="image/svg+xml">
+    <link href="../_static/DeeployIconGreen-32x32.png" sizes="32x32" rel="icon" type="image/png">
+    <link href="../_static/DeeployIconGreen-64x64.png" sizes="64x64" rel="icon" type="image/png">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>deeploy.stdlib.layers.activation.GELUGradLayer &mdash; Deeploy 2024 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=6fefd858"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="deeploy.stdlib.layers.activation.GELULayer" href="deeploy.stdlib.layers.activation.GELULayer.html" />
+    <link rel="prev" title="deeploy.stdlib.layers.activation.EluLayer" href="deeploy.stdlib.layers.activation.EluLayer.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search"  style="background: white" >
+
+          
+          
+          <a href="../index.html">
+            
+              <img src="../_static/DeeployBannerGreen-640x-320.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../install.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tutorials/overview.html">Tutorials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../structure.html">Library Structure</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../apidocs.html">API Reference</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="deeploy.html">deeploy</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="deeploy.codegen.html">deeploy.codegen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="deeploy.data_types.html">deeploy.data_types</a></li>
+<li class="toctree-l3"><a class="reference internal" href="deeploy.engines.html">deeploy.engines</a></li>
+<li class="toctree-l3"><a class="reference internal" href="deeploy.futures.html">deeploy.futures</a></li>
+<li class="toctree-l3"><a class="reference internal" href="deeploy.ir.html">deeploy.ir</a></li>
+<li class="toctree-l3"><a class="reference internal" href="deeploy.logging.html">deeploy.logging</a></li>
+<li class="toctree-l3"><a class="reference internal" href="deeploy.memory_hierarchy.html">deeploy.memory_hierarchy</a></li>
+<li class="toctree-l3"><a class="reference internal" href="deeploy.network_deployers.html">deeploy.network_deployers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="deeploy.passes.html">deeploy.passes</a></li>
+<li class="toctree-l3 current"><a class="reference internal" href="deeploy.stdlib.html">deeploy.stdlib</a><ul class="current">
+<li class="toctree-l4"><a class="reference internal" href="deeploy.stdlib.bindings.html">deeploy.stdlib.bindings</a></li>
+<li class="toctree-l4"><a class="reference internal" href="deeploy.stdlib.buffers.html">deeploy.stdlib.buffers</a></li>
+<li class="toctree-l4 current"><a class="reference internal" href="deeploy.stdlib.layers.html">deeploy.stdlib.layers</a></li>
+<li class="toctree-l4"><a class="reference internal" href="deeploy.stdlib.parsers.html">deeploy.stdlib.parsers</a></li>
+<li class="toctree-l4"><a class="reference internal" href="deeploy.stdlib.passes.html">deeploy.stdlib.passes</a></li>
+<li class="toctree-l4"><a class="reference internal" href="deeploy.stdlib.templates.html">deeploy.stdlib.templates</a></li>
+<li class="toctree-l4"><a class="reference internal" href="deeploy.stdlib.tile_constraints.html">deeploy.stdlib.tile_constraints</a></li>
+<li class="toctree-l4"><a class="reference internal" href="deeploy.stdlib.type_checkers.html">deeploy.stdlib.type_checkers</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="deeploy.targets.html">deeploy.targets</a></li>
+<li class="toctree-l3"><a class="reference internal" href="deeploy.tiling.html">deeploy.tiling</a></li>
+<li class="toctree-l3"><a class="reference internal" href="deeploy.type_checkers.html">deeploy.type_checkers</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../releasing.html">Deeploy Release Guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu"  style="background: white" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Deeploy</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../apidocs.html">API Reference</a></li>
+          <li class="breadcrumb-item"><a href="deeploy.html">deeploy</a></li>
+          <li class="breadcrumb-item"><a href="deeploy.stdlib.html">deeploy.stdlib</a></li>
+          <li class="breadcrumb-item"><a href="deeploy.stdlib.layers.html">deeploy.stdlib.layers</a></li>
+          <li class="breadcrumb-item"><a href="deeploy.stdlib.layers.activation.html">deeploy.stdlib.layers.activation</a></li>
+      <li class="breadcrumb-item active">deeploy.stdlib.layers.activation.GELUGradLayer</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/_autosummary/deeploy.stdlib.layers.activation.GELUGradLayer.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="deeploy-stdlib-layers-activation-gelugradlayer">
+<h1>deeploy.stdlib.layers.activation.GELUGradLayer<a class="headerlink" href="#deeploy-stdlib-layers-activation-gelugradlayer" title="Link to this heading"></a></h1>
+<dl class="py class">
+<dt class="sig sig-object py" id="deeploy.stdlib.layers.activation.GELUGradLayer">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">deeploy.stdlib.layers.activation.</span></span><span class="sig-name descname"><span class="pre">GELUGradLayer</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">maps</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="deeploy.ir.nodes.NodeMapper.html#deeploy.ir.nodes.NodeMapper" title="deeploy.ir.nodes.NodeMapper"><span class="pre">NodeMapper</span></a><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deeploy.stdlib.layers.activation.GELUGradLayer" title="Link to this definition"></a></dt>
+<dd><p>Bases: <a class="reference internal" href="deeploy.ir.nodes.ONNXLayer.html#deeploy.ir.nodes.ONNXLayer" title="deeploy.ir.nodes.ONNXLayer"><code class="xref py py-class docutils literal notranslate"><span class="pre">ONNXLayer</span></code></a></p>
+<p class="rubric">Methods</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="deeploy.stdlib.layers.activation.GELUGradLayer.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">maps</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="deeploy.ir.nodes.NodeMapper.html#deeploy.ir.nodes.NodeMapper" title="deeploy.ir.nodes.NodeMapper"><span class="pre">NodeMapper</span></a><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deeploy.stdlib.layers.activation.GELUGradLayer.__init__" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#deeploy.stdlib.layers.activation.GELUGradLayer.__init__" title="deeploy.stdlib.layers.activation.GELUGradLayer.__init__"><code class="xref py py-obj docutils literal notranslate"><span class="pre">__init__</span></code></a>(maps)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#deeploy.stdlib.layers.activation.GELUGradLayer.bind" title="deeploy.stdlib.layers.activation.GELUGradLayer.bind"><code class="xref py py-obj docutils literal notranslate"><span class="pre">bind</span></code></a>(ctxt)</p></td>
+<td><p>Attempt to bind the mapper; discard mapper if binding does not work</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#deeploy.stdlib.layers.activation.GELUGradLayer.broadcast" title="deeploy.stdlib.layers.activation.GELUGradLayer.broadcast"><code class="xref py py-obj docutils literal notranslate"><span class="pre">broadcast</span></code></a>(ctxt[, default_channels_first])</p></td>
+<td><p>Broadcasts the operator's shapes and updates the NetworkContext</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#deeploy.stdlib.layers.activation.GELUGradLayer.code_transform" title="deeploy.stdlib.layers.activation.GELUGradLayer.code_transform"><code class="xref py py-obj docutils literal notranslate"><span class="pre">code_transform</span></code></a>(ctxt[, verbose])</p></td>
+<td><p>Apply CodeTransformations to associated mapper's binder</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#deeploy.stdlib.layers.activation.GELUGradLayer.compute_ops" title="deeploy.stdlib.layers.activation.GELUGradLayer.compute_ops"><code class="xref py py-obj docutils literal notranslate"><span class="pre">compute_ops</span></code></a>()</p></td>
+<td><p>Returns the number of operations (1 MAC = 2 Ops) of this operator</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#deeploy.stdlib.layers.activation.GELUGradLayer.compute_shapes" title="deeploy.stdlib.layers.activation.GELUGradLayer.compute_shapes"><code class="xref py py-obj docutils literal notranslate"><span class="pre">compute_shapes</span></code></a>(input_shapes, output_shapes, ...)</p></td>
+<td><p>Takes input and output shapes from the graph-representation and broadcasts them to a predefined layout</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#deeploy.stdlib.layers.activation.GELUGradLayer.discard_current_mapper" title="deeploy.stdlib.layers.activation.GELUGradLayer.discard_current_mapper"><code class="xref py py-obj docutils literal notranslate"><span class="pre">discard_current_mapper</span></code></a>()</p></td>
+<td><p>Discard the current Mapper</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#deeploy.stdlib.layers.activation.GELUGradLayer.generate" title="deeploy.stdlib.layers.activation.GELUGradLayer.generate"><code class="xref py py-obj docutils literal notranslate"><span class="pre">generate</span></code></a>(ctxt)</p></td>
+<td><p>Invoke mapper's generate method</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#deeploy.stdlib.layers.activation.GELUGradLayer.parse" title="deeploy.stdlib.layers.activation.GELUGradLayer.parse"><code class="xref py py-obj docutils literal notranslate"><span class="pre">parse</span></code></a>(ctxt, default_channels_first)</p></td>
+<td><p>Iterate through all possible mappers and elect the first one that work</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#deeploy.stdlib.layers.activation.GELUGradLayer.reset_discarded_mappers" title="deeploy.stdlib.layers.activation.GELUGradLayer.reset_discarded_mappers"><code class="xref py py-obj docutils literal notranslate"><span class="pre">reset_discarded_mappers</span></code></a>()</p></td>
+<td><p>Reset all discarded mappers</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#deeploy.stdlib.layers.activation.GELUGradLayer.type_check" title="deeploy.stdlib.layers.activation.GELUGradLayer.type_check"><code class="xref py py-obj docutils literal notranslate"><span class="pre">type_check</span></code></a>(ctxt)</p></td>
+<td><p>Invokes the mapper's type_check method</p></td>
+</tr>
+</tbody>
+</table>
+<p class="rubric">Attributes</p>
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#deeploy.stdlib.layers.activation.GELUGradLayer.maps" title="deeploy.stdlib.layers.activation.GELUGradLayer.maps"><code class="xref py py-obj docutils literal notranslate"><span class="pre">maps</span></code></a></p></td>
+<td><p>All potential mappings of an ONNX Layer</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#deeploy.stdlib.layers.activation.GELUGradLayer.mapper" title="deeploy.stdlib.layers.activation.GELUGradLayer.mapper"><code class="xref py py-obj docutils literal notranslate"><span class="pre">mapper</span></code></a></p></td>
+<td><p>The currently elected NodeMapper to represent this layer</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#deeploy.stdlib.layers.activation.GELUGradLayer.discarded_mappers" title="deeploy.stdlib.layers.activation.GELUGradLayer.discarded_mappers"><code class="xref py py-obj docutils literal notranslate"><span class="pre">discarded_mappers</span></code></a></p></td>
+<td><p>Set of all NodeMappers which cannot be used to represent this layer</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#deeploy.stdlib.layers.activation.GELUGradLayer.node" title="deeploy.stdlib.layers.activation.GELUGradLayer.node"><code class="xref py py-obj docutils literal notranslate"><span class="pre">node</span></code></a></p></td>
+<td><p>The represented operator</p></td>
+</tr>
+</tbody>
+</table>
+<dl class="py method">
+<dt class="sig sig-object py" id="deeploy.stdlib.layers.activation.GELUGradLayer.compute_ops">
+<span class="sig-name descname"><span class="pre">compute_ops</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#deeploy.stdlib.layers.activation.GELUGradLayer.compute_ops" title="Link to this definition"></a></dt>
+<dd><p>Returns the number of operations (1 MAC = 2 Ops) of this operator</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deeploy.stdlib.layers.activation.GELUGradLayer.bind">
+<span class="sig-name descname"><span class="pre">bind</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ctxt</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="deeploy.ir.context.NetworkContext.html#deeploy.ir.context.NetworkContext" title="deeploy.ir.context.NetworkContext"><span class="pre">NetworkContext</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="deeploy.ir.context.NetworkContext.html#deeploy.ir.context.NetworkContext" title="deeploy.ir.context.NetworkContext"><span class="pre">NetworkContext</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">bool</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#deeploy.stdlib.layers.activation.GELUGradLayer.bind" title="Link to this definition"></a></dt>
+<dd><p>Attempt to bind the mapper; discard mapper if binding does not work</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ctxt</strong> (<a class="reference internal" href="deeploy.ir.context.NetworkContext.html#deeploy.ir.context.NetworkContext" title="deeploy.ir.context.NetworkContext"><em>NetworkContext</em></a>) – Current NetworkContext</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Updated NetworkContext and boolean to indicate success or
+failure</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Tuple[<a class="reference internal" href="deeploy.ir.context.NetworkContext.html#deeploy.ir.context.NetworkContext" title="deeploy.ir.context.NetworkContext">NetworkContext</a>, bool]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deeploy.stdlib.layers.activation.GELUGradLayer.broadcast">
+<span class="sig-name descname"><span class="pre">broadcast</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ctxt</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="deeploy.ir.context.NetworkContext.html#deeploy.ir.context.NetworkContext" title="deeploy.ir.context.NetworkContext"><span class="pre">NetworkContext</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">default_channels_first</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="deeploy.ir.context.NetworkContext.html#deeploy.ir.context.NetworkContext" title="deeploy.ir.context.NetworkContext"><span class="pre">NetworkContext</span></a></span></span><a class="headerlink" href="#deeploy.stdlib.layers.activation.GELUGradLayer.broadcast" title="Link to this definition"></a></dt>
+<dd><p>Broadcasts the operator’s shapes and updates the NetworkContext</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ctxt</strong> (<a class="reference internal" href="deeploy.ir.context.NetworkContext.html#deeploy.ir.context.NetworkContext" title="deeploy.ir.context.NetworkContext"><em>NetworkContext</em></a>) – Current NetworkContext</p></li>
+<li><p><strong>default_channels_first</strong> (<em>bool</em>) – Whether the default layout if channels-first or not</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Updated NetworkContext</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>(<a class="reference internal" href="deeploy.ir.context.NetworkContext.html#deeploy.ir.context.NetworkContext" title="deeploy.ir.context.NetworkContext">NetworkContext</a>)</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>KeyError</strong> – Raises a KeyError if any tensor required is not found in
+    the NetworkContext</p></li>
+<li><p><strong>RuntimeError</strong> – Raises a RuntimeError if any tensor’s shape could not be
+    broadcast to the target shape</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deeploy.stdlib.layers.activation.GELUGradLayer.code_transform">
+<span class="sig-name descname"><span class="pre">code_transform</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ctxt</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="deeploy.ir.context.NetworkContext.html#deeploy.ir.context.NetworkContext" title="deeploy.ir.context.NetworkContext"><span class="pre">NetworkContext</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">verbose</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="deeploy.ir.context.CodeGenVerbosity.html#deeploy.ir.context.CodeGenVerbosity" title="deeploy.ir.context.CodeGenVerbosity"><span class="pre">CodeGenVerbosity</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">CodeGenVerbosity(tiling_profiling=None,</span> <span class="pre">untiled_profiling=None,</span> <span class="pre">microbenchmark_profiling=False)</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="deeploy.ir.context.NetworkContext.html#deeploy.ir.context.NetworkContext" title="deeploy.ir.context.NetworkContext"><span class="pre">NetworkContext</span></a></span></span><a class="headerlink" href="#deeploy.stdlib.layers.activation.GELUGradLayer.code_transform" title="Link to this definition"></a></dt>
+<dd><p>Apply CodeTransformations to associated mapper’s binder</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ctxt</strong> (<a class="reference internal" href="deeploy.ir.context.NetworkContext.html#deeploy.ir.context.NetworkContext" title="deeploy.ir.context.NetworkContext"><em>NetworkContext</em></a>) – Current NetworkContext</p></li>
+<li><p><strong>verbose</strong> (<a class="reference internal" href="deeploy.ir.context.CodeGenVerbosity.html#deeploy.ir.context.CodeGenVerbosity" title="deeploy.ir.context.CodeGenVerbosity"><em>CodeGenVerbosity</em></a>) – CodeGenVerbosity object to control verbosity of generated
+code</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Updated NetworkContext</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Tuple[<a class="reference internal" href="deeploy.ir.context.NetworkContext.html#deeploy.ir.context.NetworkContext" title="deeploy.ir.context.NetworkContext">NetworkContext</a>, bool]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deeploy.stdlib.layers.activation.GELUGradLayer.compute_shapes">
+<span class="sig-name descname"><span class="pre">compute_shapes</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">input_shapes</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Shape</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">output_shapes</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Shape</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">op_repr</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">channels_first</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">Shape</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Shape</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#deeploy.stdlib.layers.activation.GELUGradLayer.compute_shapes" title="Link to this definition"></a></dt>
+<dd><p>Takes input and output shapes from the graph-representation and broadcasts them to a predefined layout</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>input_shapes</strong> (<em>Shape</em>) – Graph-level input shape</p></li>
+<li><p><strong>output_shapes</strong> (<em>Shape</em>) – Graph-level output shapes</p></li>
+<li><p><strong>op_repr</strong> (<em>OperatorRepresentation</em>) – The node’s op_repr</p></li>
+<li><p><strong>channels_first</strong> (<em>bool</em>) – Whether this operator’s data layout is in CxHxW (true) or
+HxWxC (false) layout</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Returns broadcasted shapes</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Tuple[Shape, Shape]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deeploy.stdlib.layers.activation.GELUGradLayer.discard_current_mapper">
+<span class="sig-name descname"><span class="pre">discard_current_mapper</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#deeploy.stdlib.layers.activation.GELUGradLayer.discard_current_mapper" title="Link to this definition"></a></dt>
+<dd><p>Discard the current Mapper</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deeploy.stdlib.layers.activation.GELUGradLayer.generate">
+<span class="sig-name descname"><span class="pre">generate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ctxt</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="deeploy.ir.context.NetworkContext.html#deeploy.ir.context.NetworkContext" title="deeploy.ir.context.NetworkContext"><span class="pre">NetworkContext</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="deeploy.ir.context.NetworkContext.html#deeploy.ir.context.NetworkContext" title="deeploy.ir.context.NetworkContext"><span class="pre">NetworkContext</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#deeploy.stdlib.layers.activation.GELUGradLayer.generate" title="Link to this definition"></a></dt>
+<dd><p>Invoke mapper’s generate method</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ctxt</strong> (<a class="reference internal" href="deeploy.ir.context.NetworkContext.html#deeploy.ir.context.NetworkContext" title="deeploy.ir.context.NetworkContext"><em>NetworkContext</em></a>) – Current NetworkContext</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Updated NetworkContext and flag to indicate success</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Tuple[<a class="reference internal" href="deeploy.ir.context.NetworkContext.html#deeploy.ir.context.NetworkContext" title="deeploy.ir.context.NetworkContext">NetworkContext</a>, List[str]]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deeploy.stdlib.layers.activation.GELUGradLayer.parse">
+<span class="sig-name descname"><span class="pre">parse</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ctxt</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="deeploy.ir.context.NetworkContext.html#deeploy.ir.context.NetworkContext" title="deeploy.ir.context.NetworkContext"><span class="pre">NetworkContext</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">default_channels_first</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="deeploy.ir.context.NetworkContext.html#deeploy.ir.context.NetworkContext" title="deeploy.ir.context.NetworkContext"><span class="pre">NetworkContext</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">bool</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#deeploy.stdlib.layers.activation.GELUGradLayer.parse" title="Link to this definition"></a></dt>
+<dd><p>Iterate through all possible mappers and elect the first one that work</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ctxt</strong> (<a class="reference internal" href="deeploy.ir.context.NetworkContext.html#deeploy.ir.context.NetworkContext" title="deeploy.ir.context.NetworkContext"><em>NetworkContext</em></a>) – Current NetworkContext</p></li>
+<li><p><strong>default_channels_first</strong> (<em>bool</em>) – Whether the default layout if channels-first or not</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Updated NetworkContext and boolean to indicate success or
+failure</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Tuple[<a class="reference internal" href="deeploy.ir.context.NetworkContext.html#deeploy.ir.context.NetworkContext" title="deeploy.ir.context.NetworkContext">NetworkContext</a>, bool]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deeploy.stdlib.layers.activation.GELUGradLayer.reset_discarded_mappers">
+<span class="sig-name descname"><span class="pre">reset_discarded_mappers</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#deeploy.stdlib.layers.activation.GELUGradLayer.reset_discarded_mappers" title="Link to this definition"></a></dt>
+<dd><p>Reset all discarded mappers</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deeploy.stdlib.layers.activation.GELUGradLayer.type_check">
+<span class="sig-name descname"><span class="pre">type_check</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ctxt</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="deeploy.ir.context.NetworkContext.html#deeploy.ir.context.NetworkContext" title="deeploy.ir.context.NetworkContext"><span class="pre">NetworkContext</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="deeploy.ir.context.NetworkContext.html#deeploy.ir.context.NetworkContext" title="deeploy.ir.context.NetworkContext"><span class="pre">NetworkContext</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">bool</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#deeploy.stdlib.layers.activation.GELUGradLayer.type_check" title="Link to this definition"></a></dt>
+<dd><p>Invokes the mapper’s type_check method</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ctxt</strong> (<a class="reference internal" href="deeploy.ir.context.NetworkContext.html#deeploy.ir.context.NetworkContext" title="deeploy.ir.context.NetworkContext"><em>NetworkContext</em></a>) – Current NetworkContext</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Updated NetworkContext and boolean to indicate success or
+failure</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Tuple[<a class="reference internal" href="deeploy.ir.context.NetworkContext.html#deeploy.ir.context.NetworkContext" title="deeploy.ir.context.NetworkContext">NetworkContext</a>, bool]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="deeploy.stdlib.layers.activation.GELUGradLayer.mapper">
+<span class="sig-name descname"><span class="pre">mapper</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="deeploy.ir.nodes.NodeMapper.html#deeploy.ir.nodes.NodeMapper" title="deeploy.ir.nodes.NodeMapper"><span class="pre">NodeMapper</span></a></span><a class="headerlink" href="#deeploy.stdlib.layers.activation.GELUGradLayer.mapper" title="Link to this definition"></a></dt>
+<dd><p>The currently elected NodeMapper to represent this layer</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="deeploy.ir.nodes.NodeMapper.html#deeploy.ir.nodes.NodeMapper" title="deeploy.ir.nodes.NodeMapper">NodeMapper</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="deeploy.stdlib.layers.activation.GELUGradLayer.discarded_mappers">
+<span class="sig-name descname"><span class="pre">discarded_mappers</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">set</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="deeploy.ir.nodes.NodeMapper.html#deeploy.ir.nodes.NodeMapper" title="deeploy.ir.nodes.NodeMapper"><span class="pre">NodeMapper</span></a><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#deeploy.stdlib.layers.activation.GELUGradLayer.discarded_mappers" title="Link to this definition"></a></dt>
+<dd><p>Set of all NodeMappers which cannot be used to represent this layer</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Set[<a class="reference internal" href="deeploy.ir.nodes.NodeMapper.html#deeploy.ir.nodes.NodeMapper" title="deeploy.ir.nodes.NodeMapper">NodeMapper</a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="deeploy.stdlib.layers.activation.GELUGradLayer.node">
+<span class="sig-name descname"><span class="pre">node</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Node</span></span><a class="headerlink" href="#deeploy.stdlib.layers.activation.GELUGradLayer.node" title="Link to this definition"></a></dt>
+<dd><p>The represented operator</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>gs.Node</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="deeploy.stdlib.layers.activation.GELUGradLayer.maps">
+<span class="sig-name descname"><span class="pre">maps</span></span><a class="headerlink" href="#deeploy.stdlib.layers.activation.GELUGradLayer.maps" title="Link to this definition"></a></dt>
+<dd><p>All potential mappings of an ONNX Layer</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>List[<a class="reference internal" href="deeploy.ir.nodes.NodeMapper.html#deeploy.ir.nodes.NodeMapper" title="deeploy.ir.nodes.NodeMapper">NodeMapper</a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="deeploy.stdlib.layers.activation.EluLayer.html" class="btn btn-neutral float-left" title="deeploy.stdlib.layers.activation.EluLayer" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="deeploy.stdlib.layers.activation.GELULayer.html" class="btn btn-neutral float-right" title="deeploy.stdlib.layers.activation.GELULayer" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2024, Moritz Scherer, Philip Wiese, Luka Macan, Victor Jung.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <!--
+SPDX-FileCopyrightText: 2025 ETH Zurich and University of Bologna
+
+SPDX-License-Identifier: Apache-2.0
+-->
+
+<div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    Version: devel
+    <span class="fa fa-caret-down"></span>
+  </span>
+  <div class="rst-other-versions">
+    
+    
+    <dl>
+      <dt>Versions</dt>
+      
+      <dd><a href="https://pulp-platform.github.io/Deeploy/index.html">main</a></dd>
+      
+      <dd><a href="https://pulp-platform.github.io/Deeploy/branch/devel/index.html">devel</a></dd>
+      
+      <dd><a href="https://pulp-platform.github.io/Deeploy/tag/v0.2.0/index.html">v0.2.0</a></dd>
+      
+      <dd><a href="https://pulp-platform.github.io/Deeploy/tag/v0.2.1/index.html">v0.2.1</a></dd>
+      
+    </dl>
+    
+    <br>
+    </dl>
+  </div>
+</div><script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

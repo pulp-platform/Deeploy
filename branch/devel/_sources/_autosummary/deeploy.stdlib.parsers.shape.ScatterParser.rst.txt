@@ -1,0 +1,39 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.parsers.shape.ScatterParser
+==========================================
+
+.. currentmodule:: deeploy.stdlib.parsers.shape
+
+.. autoclass:: ScatterParser
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~ScatterParser.__init__
+      ~ScatterParser.parse
+      ~ScatterParser.parse_inputs
+      ~ScatterParser.parse_node
+      ~ScatterParser.parse_node_ctxt
+      ~ScatterParser.parse_outputs
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~ScatterParser.op_repr
+   
+   

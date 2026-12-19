@@ -1,0 +1,33 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.templates.col2im\_template.Col2ImTemplate
+========================================================
+
+.. currentmodule:: deeploy.stdlib.templates.col2im_template
+
+.. autoclass:: Col2ImTemplate
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~Col2ImTemplate.__init__
+      ~Col2ImTemplate.align_to_context
+      ~Col2ImTemplate.compute_transient_buffers_size
+      ~Col2ImTemplate.generate
+      ~Col2ImTemplate.hoist_transient_buffers
+      ~Col2ImTemplate.internal_size
+   
+   
+
+   
+   
+   

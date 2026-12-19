@@ -1,0 +1,6 @@
+deeploy.tiling.schedule.minimize\_rectangle
+===========================================
+
+.. currentmodule:: deeploy.tiling.schedule
+
+.. autofunction:: minimize_rectangle

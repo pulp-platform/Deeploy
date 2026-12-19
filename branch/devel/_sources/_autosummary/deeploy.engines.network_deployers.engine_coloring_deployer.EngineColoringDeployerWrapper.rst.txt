@@ -1,0 +1,61 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.engines.network\_deployers.engine\_coloring\_deployer.EngineColoringDeployerWrapper
+===========================================================================================
+
+.. currentmodule:: deeploy.engines.network_deployers.engine_coloring_deployer
+
+.. autoclass:: EngineColoringDeployerWrapper
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~EngineColoringDeployerWrapper.__init__
+      ~EngineColoringDeployerWrapper.back_end
+      ~EngineColoringDeployerWrapper.bind
+      ~EngineColoringDeployerWrapper.code_transform
+      ~EngineColoringDeployerWrapper.export_deeploy_state
+      ~EngineColoringDeployerWrapper.front_end
+      ~EngineColoringDeployerWrapper.generate_buffer_allocation_code
+      ~EngineColoringDeployerWrapper.generate_buffer_de_allocation_code
+      ~EngineColoringDeployerWrapper.generate_buffer_initialization_code
+      ~EngineColoringDeployerWrapper.generate_engine_initialization_code
+      ~EngineColoringDeployerWrapper.generate_function
+      ~EngineColoringDeployerWrapper.generate_global_definition_code
+      ~EngineColoringDeployerWrapper.generate_include_string
+      ~EngineColoringDeployerWrapper.generate_inference_code
+      ~EngineColoringDeployerWrapper.generate_inference_initialization_code
+      ~EngineColoringDeployerWrapper.generate_io_buffer_initialization_code
+      ~EngineColoringDeployerWrapper.import_deeploy_state
+      ~EngineColoringDeployerWrapper.inputs
+      ~EngineColoringDeployerWrapper.lower
+      ~EngineColoringDeployerWrapper.mid_end
+      ~EngineColoringDeployerWrapper.number_of_ops
+      ~EngineColoringDeployerWrapper.outputs
+      ~EngineColoringDeployerWrapper.parse
+      ~EngineColoringDeployerWrapper.prepare
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~EngineColoringDeployerWrapper.bound
+      ~EngineColoringDeployerWrapper.parsed
+      ~EngineColoringDeployerWrapper.prepared
+      ~EngineColoringDeployerWrapper.transformed
+      ~EngineColoringDeployerWrapper.worst_case_buffer_size
+   
+   

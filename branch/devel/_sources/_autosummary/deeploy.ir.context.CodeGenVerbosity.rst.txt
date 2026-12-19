@@ -1,0 +1,36 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.ir.context.CodeGenVerbosity
+===================================
+
+.. currentmodule:: deeploy.ir.context
+
+.. autoclass:: CodeGenVerbosity
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~CodeGenVerbosity.__init__
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~CodeGenVerbosity.microbenchmark_profiling
+      ~CodeGenVerbosity.tiling_profiling
+      ~CodeGenVerbosity.untiled_profiling
+   
+   

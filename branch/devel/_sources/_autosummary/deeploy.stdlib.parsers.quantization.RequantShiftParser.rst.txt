@@ -1,0 +1,39 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.parsers.quantization.RequantShiftParser
+======================================================
+
+.. currentmodule:: deeploy.stdlib.parsers.quantization
+
+.. autoclass:: RequantShiftParser
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~RequantShiftParser.__init__
+      ~RequantShiftParser.parse
+      ~RequantShiftParser.parse_inputs
+      ~RequantShiftParser.parse_node
+      ~RequantShiftParser.parse_node_ctxt
+      ~RequantShiftParser.parse_outputs
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~RequantShiftParser.op_repr
+   
+   

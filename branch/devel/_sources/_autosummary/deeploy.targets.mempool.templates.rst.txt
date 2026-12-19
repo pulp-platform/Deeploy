@@ -1,0 +1,48 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.mempool.templates
+=================================
+
+.. automodule:: deeploy.targets.mempool.templates
+
+   
+   
+   
+
+   
+   
+   
+
+   
+   
+   
+
+   
+   
+   
+
+
+
+.. rubric:: Modules
+
+.. autosummary::
+   :toctree:
+   :template: custom-module-template.rst
+   :recursive:
+
+   allocate_template
+   conv_template
+   dw_conv_template
+   free_template
+   gemm_template
+   ita_max_template
+   ita_template
+   mat_mul_template
+   max_pool_template
+   mhsa_template
+   requant_shift_template
+   rq_gemm_template
+   rq_mat_mul_template
+

@@ -1,0 +1,41 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.cortexm.type\_checkers.CMSISSaturatingAddChecker
+================================================================
+
+.. currentmodule:: deeploy.targets.cortexm.type_checkers
+
+.. autoclass:: CMSISSaturatingAddChecker
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~CMSISSaturatingAddChecker.__init__
+      ~CMSISSaturatingAddChecker.annotate_dict
+      ~CMSISSaturatingAddChecker.check_output_type
+      ~CMSISSaturatingAddChecker.signature
+      ~CMSISSaturatingAddChecker.type_check
+      ~CMSISSaturatingAddChecker.type_check_node_inputs
+      ~CMSISSaturatingAddChecker.type_infer_global_ctxt
+      ~CMSISSaturatingAddChecker.type_infer_output
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~CMSISSaturatingAddChecker.type_dict
+   
+   

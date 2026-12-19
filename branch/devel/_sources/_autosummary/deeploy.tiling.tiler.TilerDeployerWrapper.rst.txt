@@ -1,0 +1,62 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.tiling.tiler.TilerDeployerWrapper
+=========================================
+
+.. currentmodule:: deeploy.tiling.tiler
+
+.. autoclass:: TilerDeployerWrapper
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~TilerDeployerWrapper.__init__
+      ~TilerDeployerWrapper.back_end
+      ~TilerDeployerWrapper.bind
+      ~TilerDeployerWrapper.code_transform
+      ~TilerDeployerWrapper.export_deeploy_state
+      ~TilerDeployerWrapper.front_end
+      ~TilerDeployerWrapper.generate_buffer_allocation_code
+      ~TilerDeployerWrapper.generate_buffer_de_allocation_code
+      ~TilerDeployerWrapper.generate_buffer_initialization_code
+      ~TilerDeployerWrapper.generate_engine_initialization_code
+      ~TilerDeployerWrapper.generate_function
+      ~TilerDeployerWrapper.generate_global_definition_code
+      ~TilerDeployerWrapper.generate_include_string
+      ~TilerDeployerWrapper.generate_inference_code
+      ~TilerDeployerWrapper.generate_inference_initialization_code
+      ~TilerDeployerWrapper.generate_io_buffer_initialization_code
+      ~TilerDeployerWrapper.import_deeploy_state
+      ~TilerDeployerWrapper.inputs
+      ~TilerDeployerWrapper.lower
+      ~TilerDeployerWrapper.mid_end
+      ~TilerDeployerWrapper.number_of_ops
+      ~TilerDeployerWrapper.outputs
+      ~TilerDeployerWrapper.parse
+      ~TilerDeployerWrapper.prepare
+      ~TilerDeployerWrapper.tile
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~TilerDeployerWrapper.bound
+      ~TilerDeployerWrapper.parsed
+      ~TilerDeployerWrapper.prepared
+      ~TilerDeployerWrapper.transformed
+      ~TilerDeployerWrapper.worst_case_buffer_size
+   
+   

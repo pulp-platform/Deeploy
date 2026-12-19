@@ -1,0 +1,41 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.type\_checkers.type\_checkers.MaxPoolChecker
+===========================================================
+
+.. currentmodule:: deeploy.stdlib.type_checkers.type_checkers
+
+.. autoclass:: MaxPoolChecker
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~MaxPoolChecker.__init__
+      ~MaxPoolChecker.annotate_dict
+      ~MaxPoolChecker.check_output_type
+      ~MaxPoolChecker.signature
+      ~MaxPoolChecker.type_check
+      ~MaxPoolChecker.type_check_node_inputs
+      ~MaxPoolChecker.type_infer_global_ctxt
+      ~MaxPoolChecker.type_infer_output
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~MaxPoolChecker.type_dict
+   
+   

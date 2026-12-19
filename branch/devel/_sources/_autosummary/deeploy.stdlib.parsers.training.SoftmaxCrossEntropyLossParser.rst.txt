@@ -1,0 +1,39 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.parsers.training.SoftmaxCrossEntropyLossParser
+=============================================================
+
+.. currentmodule:: deeploy.stdlib.parsers.training
+
+.. autoclass:: SoftmaxCrossEntropyLossParser
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~SoftmaxCrossEntropyLossParser.__init__
+      ~SoftmaxCrossEntropyLossParser.parse
+      ~SoftmaxCrossEntropyLossParser.parse_inputs
+      ~SoftmaxCrossEntropyLossParser.parse_node
+      ~SoftmaxCrossEntropyLossParser.parse_node_ctxt
+      ~SoftmaxCrossEntropyLossParser.parse_outputs
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~SoftmaxCrossEntropyLossParser.op_repr
+   
+   

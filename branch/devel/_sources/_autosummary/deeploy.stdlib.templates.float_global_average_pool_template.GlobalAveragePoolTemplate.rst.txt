@@ -1,0 +1,33 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.templates.float\_global\_average\_pool\_template.GlobalAveragePoolTemplate
+=========================================================================================
+
+.. currentmodule:: deeploy.stdlib.templates.float_global_average_pool_template
+
+.. autoclass:: GlobalAveragePoolTemplate
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~GlobalAveragePoolTemplate.__init__
+      ~GlobalAveragePoolTemplate.align_to_context
+      ~GlobalAveragePoolTemplate.compute_transient_buffers_size
+      ~GlobalAveragePoolTemplate.generate
+      ~GlobalAveragePoolTemplate.hoist_transient_buffers
+      ~GlobalAveragePoolTemplate.internal_size
+   
+   
+
+   
+   
+   

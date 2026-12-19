@@ -1,0 +1,39 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.parsers.activation.EluParser
+===========================================
+
+.. currentmodule:: deeploy.stdlib.parsers.activation
+
+.. autoclass:: EluParser
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~EluParser.__init__
+      ~EluParser.parse
+      ~EluParser.parse_inputs
+      ~EluParser.parse_node
+      ~EluParser.parse_node_ctxt
+      ~EluParser.parse_outputs
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~EluParser.op_repr
+   
+   

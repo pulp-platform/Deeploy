@@ -1,0 +1,47 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.neureka.templates.conv\_template
+================================================
+
+.. automodule:: deeploy.targets.neureka.templates.conv_template
+
+   
+   
+   
+
+   
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+      :toctree:
+   
+      get_input_addr_offset
+      get_norm_quant_conf0
+      io_strides_from_dimensions
+   
+   
+
+   
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+      :toctree:
+      :template: custom-class-template.rst
+   
+      Neureka2DDWConvTemplate
+      Neureka2DDenseConvTemplate
+      Neureka2DPWConvTemplate
+      NeurekaConvTemplate
+   
+   
+
+   
+   
+   
+
+
+

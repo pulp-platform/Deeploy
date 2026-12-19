@@ -1,0 +1,34 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.tiling.codegen.double\_buffering.ProfilingDoubleBufferingTilingMixIn
+============================================================================
+
+.. currentmodule:: deeploy.tiling.codegen.double_buffering
+
+.. autoclass:: ProfilingDoubleBufferingTilingMixIn
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~ProfilingDoubleBufferingTilingMixIn.__init__
+      ~ProfilingDoubleBufferingTilingMixIn.generate_all_tiling_code
+      ~ProfilingDoubleBufferingTilingMixIn.generate_loop_code
+      ~ProfilingDoubleBufferingTilingMixIn.generate_setup_and_teardown_code
+      ~ProfilingDoubleBufferingTilingMixIn.inject_print_cycle_diff
+      ~ProfilingDoubleBufferingTilingMixIn.kernel_profiling_wrap
+      ~ProfilingDoubleBufferingTilingMixIn.measurement_array_declaration
+   
+   
+
+   
+   
+   

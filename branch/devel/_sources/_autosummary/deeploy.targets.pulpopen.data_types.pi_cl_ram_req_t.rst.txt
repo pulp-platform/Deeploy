@@ -1,0 +1,39 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.pulpopen.data\_types.pi\_cl\_ram\_req\_t
+========================================================
+
+.. currentmodule:: deeploy.targets.pulpopen.data_types
+
+.. autoclass:: pi_cl_ram_req_t
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~pi_cl_ram_req_t.__init__
+      ~pi_cl_ram_req_t.check_promotion
+      ~pi_cl_ram_req_t.check_value
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~pi_cl_ram_req_t.value
+      ~pi_cl_ram_req_t.struct_type_dict
+      ~pi_cl_ram_req_t.type_name
+      ~pi_cl_ram_req_t.type_width
+   
+   

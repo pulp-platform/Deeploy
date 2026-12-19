@@ -1,0 +1,33 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.templates.i\_hardswish\_template.iHardswishTemplate
+==================================================================
+
+.. currentmodule:: deeploy.stdlib.templates.i_hardswish_template
+
+.. autoclass:: iHardswishTemplate
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~iHardswishTemplate.__init__
+      ~iHardswishTemplate.align_to_context
+      ~iHardswishTemplate.compute_transient_buffers_size
+      ~iHardswishTemplate.generate
+      ~iHardswishTemplate.hoist_transient_buffers
+      ~iHardswishTemplate.internal_size
+   
+   
+
+   
+   
+   

@@ -1,0 +1,41 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.pulpopen.type\_checkers.PULPRequantShiftChecker
+===============================================================
+
+.. currentmodule:: deeploy.targets.pulpopen.type_checkers
+
+.. autoclass:: PULPRequantShiftChecker
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~PULPRequantShiftChecker.__init__
+      ~PULPRequantShiftChecker.annotate_dict
+      ~PULPRequantShiftChecker.check_output_type
+      ~PULPRequantShiftChecker.signature
+      ~PULPRequantShiftChecker.type_check
+      ~PULPRequantShiftChecker.type_check_node_inputs
+      ~PULPRequantShiftChecker.type_infer_global_ctxt
+      ~PULPRequantShiftChecker.type_infer_output
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~PULPRequantShiftChecker.type_dict
+   
+   

@@ -1,0 +1,35 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.pulpopen.tile\_constraints.mat\_mul\_tile\_constraint
+=====================================================================
+
+.. automodule:: deeploy.targets.pulpopen.tile_constraints.mat_mul_tile_constraint
+
+   
+   
+   
+
+   
+   
+   
+
+   
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+      :toctree:
+      :template: custom-class-template.rst
+   
+      MatMulTileConstraint
+   
+   
+
+   
+   
+   
+
+
+

@@ -1,0 +1,39 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.cortexm.data\_types.cmsis\_nn\_per\_channel\_quant\_params
+==========================================================================
+
+.. currentmodule:: deeploy.targets.cortexm.data_types
+
+.. autoclass:: cmsis_nn_per_channel_quant_params
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~cmsis_nn_per_channel_quant_params.__init__
+      ~cmsis_nn_per_channel_quant_params.check_promotion
+      ~cmsis_nn_per_channel_quant_params.check_value
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~cmsis_nn_per_channel_quant_params.value
+      ~cmsis_nn_per_channel_quant_params.struct_type_dict
+      ~cmsis_nn_per_channel_quant_params.type_name
+      ~cmsis_nn_per_channel_quant_params.type_width
+   
+   

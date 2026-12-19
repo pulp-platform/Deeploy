@@ -1,0 +1,27 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.templates.float\_reduce\_log\_sum\_exp\_template
+===============================================================
+
+.. automodule:: deeploy.stdlib.templates.float_reduce_log_sum_exp_template
+
+   
+   
+   
+
+   
+   
+   
+
+   
+   
+   
+
+   
+   
+   
+
+
+

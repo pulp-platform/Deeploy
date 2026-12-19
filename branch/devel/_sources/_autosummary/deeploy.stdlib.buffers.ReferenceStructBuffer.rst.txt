@@ -1,0 +1,44 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.buffers.ReferenceStructBuffer
+============================================
+
+.. currentmodule:: deeploy.stdlib.buffers
+
+.. autoclass:: ReferenceStructBuffer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~ReferenceStructBuffer.__init__
+      ~ReferenceStructBuffer.alloc
+      ~ReferenceStructBuffer.dealloc
+      ~ReferenceStructBuffer.from_node
+      ~ReferenceStructBuffer.has_live_aliases
+      ~ReferenceStructBuffer.init
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~ReferenceStructBuffer.alloc_template
+      ~ReferenceStructBuffer.dealloc_template
+      ~ReferenceStructBuffer.init_template
+      ~ReferenceStructBuffer.size_in_bytes
+      ~ReferenceStructBuffer.name
+      ~ReferenceStructBuffer.shape
+   
+   

@@ -1,0 +1,57 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.mempool.deployer.MemPoolDeployer
+================================================
+
+.. currentmodule:: deeploy.targets.mempool.deployer
+
+.. autoclass:: MemPoolDeployer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~MemPoolDeployer.__init__
+      ~MemPoolDeployer.back_end
+      ~MemPoolDeployer.bind
+      ~MemPoolDeployer.code_transform
+      ~MemPoolDeployer.export_deeploy_state
+      ~MemPoolDeployer.front_end
+      ~MemPoolDeployer.generate_buffer_allocation_code
+      ~MemPoolDeployer.generate_buffer_de_allocation_code
+      ~MemPoolDeployer.generate_buffer_initialization_code
+      ~MemPoolDeployer.generate_engine_initialization_code
+      ~MemPoolDeployer.generate_function
+      ~MemPoolDeployer.generate_global_definition_code
+      ~MemPoolDeployer.generate_include_string
+      ~MemPoolDeployer.generate_inference_code
+      ~MemPoolDeployer.generate_inference_initialization_code
+      ~MemPoolDeployer.generate_io_buffer_initialization_code
+      ~MemPoolDeployer.import_deeploy_state
+      ~MemPoolDeployer.inputs
+      ~MemPoolDeployer.lower
+      ~MemPoolDeployer.mid_end
+      ~MemPoolDeployer.number_of_ops
+      ~MemPoolDeployer.outputs
+      ~MemPoolDeployer.parse
+      ~MemPoolDeployer.prepare
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~MemPoolDeployer.worst_case_buffer_size
+   
+   

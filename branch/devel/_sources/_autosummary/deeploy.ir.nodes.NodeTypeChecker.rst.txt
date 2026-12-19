@@ -1,0 +1,41 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.ir.nodes.NodeTypeChecker
+================================
+
+.. currentmodule:: deeploy.ir.nodes
+
+.. autoclass:: NodeTypeChecker
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~NodeTypeChecker.__init__
+      ~NodeTypeChecker.annotate_dict
+      ~NodeTypeChecker.check_output_type
+      ~NodeTypeChecker.signature
+      ~NodeTypeChecker.type_check
+      ~NodeTypeChecker.type_check_node_inputs
+      ~NodeTypeChecker.type_infer_global_ctxt
+      ~NodeTypeChecker.type_infer_output
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~NodeTypeChecker.type_dict
+   
+   

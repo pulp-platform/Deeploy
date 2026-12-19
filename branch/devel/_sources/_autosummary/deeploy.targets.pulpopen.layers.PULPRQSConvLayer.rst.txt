@@ -1,0 +1,47 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.pulpopen.layers.PULPRQSConvLayer
+================================================
+
+.. currentmodule:: deeploy.targets.pulpopen.layers
+
+.. autoclass:: PULPRQSConvLayer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~PULPRQSConvLayer.__init__
+      ~PULPRQSConvLayer.bind
+      ~PULPRQSConvLayer.broadcast
+      ~PULPRQSConvLayer.code_transform
+      ~PULPRQSConvLayer.compute_ops
+      ~PULPRQSConvLayer.compute_shapes
+      ~PULPRQSConvLayer.discard_current_mapper
+      ~PULPRQSConvLayer.generate
+      ~PULPRQSConvLayer.parse
+      ~PULPRQSConvLayer.reset_discarded_mappers
+      ~PULPRQSConvLayer.type_check
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~PULPRQSConvLayer.maps
+      ~PULPRQSConvLayer.mapper
+      ~PULPRQSConvLayer.discarded_mappers
+      ~PULPRQSConvLayer.node
+   
+   

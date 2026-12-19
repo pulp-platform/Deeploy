@@ -1,0 +1,39 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.parsers.normalization.LayerNormGradParser
+========================================================
+
+.. currentmodule:: deeploy.stdlib.parsers.normalization
+
+.. autoclass:: LayerNormGradParser
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~LayerNormGradParser.__init__
+      ~LayerNormGradParser.parse
+      ~LayerNormGradParser.parse_inputs
+      ~LayerNormGradParser.parse_node
+      ~LayerNormGradParser.parse_node_ctxt
+      ~LayerNormGradParser.parse_outputs
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~LayerNormGradParser.op_repr
+   
+   

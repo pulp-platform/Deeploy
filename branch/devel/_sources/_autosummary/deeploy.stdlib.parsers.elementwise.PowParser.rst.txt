@@ -1,0 +1,39 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.parsers.elementwise.PowParser
+============================================
+
+.. currentmodule:: deeploy.stdlib.parsers.elementwise
+
+.. autoclass:: PowParser
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~PowParser.__init__
+      ~PowParser.parse
+      ~PowParser.parse_inputs
+      ~PowParser.parse_node
+      ~PowParser.parse_node_ctxt
+      ~PowParser.parse_outputs
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~PowParser.op_repr
+   
+   

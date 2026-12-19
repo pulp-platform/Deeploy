@@ -1,0 +1,57 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.network\_deployers.sign\_prop\_deployer.SignPropDeployer
+================================================================
+
+.. currentmodule:: deeploy.network_deployers.sign_prop_deployer
+
+.. autoclass:: SignPropDeployer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~SignPropDeployer.__init__
+      ~SignPropDeployer.back_end
+      ~SignPropDeployer.bind
+      ~SignPropDeployer.code_transform
+      ~SignPropDeployer.export_deeploy_state
+      ~SignPropDeployer.front_end
+      ~SignPropDeployer.generate_buffer_allocation_code
+      ~SignPropDeployer.generate_buffer_de_allocation_code
+      ~SignPropDeployer.generate_buffer_initialization_code
+      ~SignPropDeployer.generate_engine_initialization_code
+      ~SignPropDeployer.generate_function
+      ~SignPropDeployer.generate_global_definition_code
+      ~SignPropDeployer.generate_include_string
+      ~SignPropDeployer.generate_inference_code
+      ~SignPropDeployer.generate_inference_initialization_code
+      ~SignPropDeployer.generate_io_buffer_initialization_code
+      ~SignPropDeployer.import_deeploy_state
+      ~SignPropDeployer.inputs
+      ~SignPropDeployer.lower
+      ~SignPropDeployer.mid_end
+      ~SignPropDeployer.number_of_ops
+      ~SignPropDeployer.outputs
+      ~SignPropDeployer.parse
+      ~SignPropDeployer.prepare
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~SignPropDeployer.worst_case_buffer_size
+   
+   

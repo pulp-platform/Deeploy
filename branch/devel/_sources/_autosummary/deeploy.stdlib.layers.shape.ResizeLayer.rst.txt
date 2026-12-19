@@ -1,0 +1,47 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.layers.shape.ResizeLayer
+=======================================
+
+.. currentmodule:: deeploy.stdlib.layers.shape
+
+.. autoclass:: ResizeLayer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~ResizeLayer.__init__
+      ~ResizeLayer.bind
+      ~ResizeLayer.broadcast
+      ~ResizeLayer.code_transform
+      ~ResizeLayer.compute_ops
+      ~ResizeLayer.compute_shapes
+      ~ResizeLayer.discard_current_mapper
+      ~ResizeLayer.generate
+      ~ResizeLayer.parse
+      ~ResizeLayer.reset_discarded_mappers
+      ~ResizeLayer.type_check
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~ResizeLayer.maps
+      ~ResizeLayer.mapper
+      ~ResizeLayer.discarded_mappers
+      ~ResizeLayer.node
+   
+   

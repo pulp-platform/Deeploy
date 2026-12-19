@@ -1,0 +1,45 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.softhier.platform.SoftHierConstantBuffer
+========================================================
+
+.. currentmodule:: deeploy.targets.softhier.platform
+
+.. autoclass:: SoftHierConstantBuffer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~SoftHierConstantBuffer.__init__
+      ~SoftHierConstantBuffer.alloc
+      ~SoftHierConstantBuffer.dealloc
+      ~SoftHierConstantBuffer.from_node
+      ~SoftHierConstantBuffer.has_live_aliases
+      ~SoftHierConstantBuffer.init
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~SoftHierConstantBuffer.alloc_template
+      ~SoftHierConstantBuffer.dealloc_template
+      ~SoftHierConstantBuffer.init_template
+      ~SoftHierConstantBuffer.size_in_bytes
+      ~SoftHierConstantBuffer.values
+      ~SoftHierConstantBuffer.name
+      ~SoftHierConstantBuffer.shape
+   
+   

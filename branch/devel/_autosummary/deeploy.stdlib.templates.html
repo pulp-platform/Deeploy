@@ -1,0 +1,422 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link href="../_static/DeeployIconGreen.svg" rel="icon" type="image/svg+xml">
+    <link href="../_static/DeeployIconGreen-32x32.png" sizes="32x32" rel="icon" type="image/png">
+    <link href="../_static/DeeployIconGreen-64x64.png" sizes="64x64" rel="icon" type="image/png">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>deeploy.stdlib.templates &mdash; Deeploy 2024 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=6fefd858"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="deeploy.stdlib.templates.add_template" href="deeploy.stdlib.templates.add_template.html" />
+    <link rel="prev" title="deeploy.stdlib.passes.quantization.merge_gemm_rq_fun" href="deeploy.stdlib.passes.quantization.merge_gemm_rq_fun.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search"  style="background: white" >
+
+          
+          
+          <a href="../index.html">
+            
+              <img src="../_static/DeeployBannerGreen-640x-320.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../install.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tutorials/overview.html">Tutorials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../structure.html">Library Structure</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../apidocs.html">API Reference</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="deeploy.html">deeploy</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="deeploy.codegen.html">deeploy.codegen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="deeploy.data_types.html">deeploy.data_types</a></li>
+<li class="toctree-l3"><a class="reference internal" href="deeploy.engines.html">deeploy.engines</a></li>
+<li class="toctree-l3"><a class="reference internal" href="deeploy.futures.html">deeploy.futures</a></li>
+<li class="toctree-l3"><a class="reference internal" href="deeploy.ir.html">deeploy.ir</a></li>
+<li class="toctree-l3"><a class="reference internal" href="deeploy.logging.html">deeploy.logging</a></li>
+<li class="toctree-l3"><a class="reference internal" href="deeploy.memory_hierarchy.html">deeploy.memory_hierarchy</a></li>
+<li class="toctree-l3"><a class="reference internal" href="deeploy.network_deployers.html">deeploy.network_deployers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="deeploy.passes.html">deeploy.passes</a></li>
+<li class="toctree-l3 current"><a class="reference internal" href="deeploy.stdlib.html">deeploy.stdlib</a><ul class="current">
+<li class="toctree-l4"><a class="reference internal" href="deeploy.stdlib.bindings.html">deeploy.stdlib.bindings</a></li>
+<li class="toctree-l4"><a class="reference internal" href="deeploy.stdlib.buffers.html">deeploy.stdlib.buffers</a></li>
+<li class="toctree-l4"><a class="reference internal" href="deeploy.stdlib.layers.html">deeploy.stdlib.layers</a></li>
+<li class="toctree-l4"><a class="reference internal" href="deeploy.stdlib.parsers.html">deeploy.stdlib.parsers</a></li>
+<li class="toctree-l4"><a class="reference internal" href="deeploy.stdlib.passes.html">deeploy.stdlib.passes</a></li>
+<li class="toctree-l4 current"><a class="current reference internal" href="#">deeploy.stdlib.templates</a></li>
+<li class="toctree-l4"><a class="reference internal" href="deeploy.stdlib.tile_constraints.html">deeploy.stdlib.tile_constraints</a></li>
+<li class="toctree-l4"><a class="reference internal" href="deeploy.stdlib.type_checkers.html">deeploy.stdlib.type_checkers</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="deeploy.targets.html">deeploy.targets</a></li>
+<li class="toctree-l3"><a class="reference internal" href="deeploy.tiling.html">deeploy.tiling</a></li>
+<li class="toctree-l3"><a class="reference internal" href="deeploy.type_checkers.html">deeploy.type_checkers</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../releasing.html">Deeploy Release Guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu"  style="background: white" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Deeploy</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../apidocs.html">API Reference</a></li>
+          <li class="breadcrumb-item"><a href="deeploy.html">deeploy</a></li>
+          <li class="breadcrumb-item"><a href="deeploy.stdlib.html">deeploy.stdlib</a></li>
+      <li class="breadcrumb-item active">deeploy.stdlib.templates</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/_autosummary/deeploy.stdlib.templates.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="module-deeploy.stdlib.templates">
+<span id="deeploy-stdlib-templates"></span><h1>deeploy.stdlib.templates<a class="headerlink" href="#module-deeploy.stdlib.templates" title="Link to this heading"></a></h1>
+<p class="rubric">Modules</p>
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="deeploy.stdlib.templates.add_template.html#module-deeploy.stdlib.templates.add_template" title="deeploy.stdlib.templates.add_template"><code class="xref py py-obj docutils literal notranslate"><span class="pre">add_template</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="deeploy.stdlib.templates.allocate_template.html#module-deeploy.stdlib.templates.allocate_template" title="deeploy.stdlib.templates.allocate_template"><code class="xref py py-obj docutils literal notranslate"><span class="pre">allocate_template</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="deeploy.stdlib.templates.batch_normalization_template.html#module-deeploy.stdlib.templates.batch_normalization_template" title="deeploy.stdlib.templates.batch_normalization_template"><code class="xref py py-obj docutils literal notranslate"><span class="pre">batch_normalization_template</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="deeploy.stdlib.templates.closure_template.html#module-deeploy.stdlib.templates.closure_template" title="deeploy.stdlib.templates.closure_template"><code class="xref py py-obj docutils literal notranslate"><span class="pre">closure_template</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="deeploy.stdlib.templates.col2im_template.html#module-deeploy.stdlib.templates.col2im_template" title="deeploy.stdlib.templates.col2im_template"><code class="xref py py-obj docutils literal notranslate"><span class="pre">col2im_template</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="deeploy.stdlib.templates.concat_template.html#module-deeploy.stdlib.templates.concat_template" title="deeploy.stdlib.templates.concat_template"><code class="xref py py-obj docutils literal notranslate"><span class="pre">concat_template</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="deeploy.stdlib.templates.conv_template.html#module-deeploy.stdlib.templates.conv_template" title="deeploy.stdlib.templates.conv_template"><code class="xref py py-obj docutils literal notranslate"><span class="pre">conv_template</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="deeploy.stdlib.templates.conv_transpose_template.html#module-deeploy.stdlib.templates.conv_transpose_template" title="deeploy.stdlib.templates.conv_transpose_template"><code class="xref py py-obj docutils literal notranslate"><span class="pre">conv_transpose_template</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="deeploy.stdlib.templates.debug_print_template.html#module-deeploy.stdlib.templates.debug_print_template" title="deeploy.stdlib.templates.debug_print_template"><code class="xref py py-obj docutils literal notranslate"><span class="pre">debug_print_template</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="deeploy.stdlib.templates.dequant_template.html#module-deeploy.stdlib.templates.dequant_template" title="deeploy.stdlib.templates.dequant_template"><code class="xref py py-obj docutils literal notranslate"><span class="pre">dequant_template</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="deeploy.stdlib.templates.dummy_template.html#module-deeploy.stdlib.templates.dummy_template" title="deeploy.stdlib.templates.dummy_template"><code class="xref py py-obj docutils literal notranslate"><span class="pre">dummy_template</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="deeploy.stdlib.templates.dw_conv_template.html#module-deeploy.stdlib.templates.dw_conv_template" title="deeploy.stdlib.templates.dw_conv_template"><code class="xref py py-obj docutils literal notranslate"><span class="pre">dw_conv_template</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="deeploy.stdlib.templates.float_add_template.html#module-deeploy.stdlib.templates.float_add_template" title="deeploy.stdlib.templates.float_add_template"><code class="xref py py-obj docutils literal notranslate"><span class="pre">float_add_template</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="deeploy.stdlib.templates.float_average_pool_template.html#module-deeploy.stdlib.templates.float_average_pool_template" title="deeploy.stdlib.templates.float_average_pool_template"><code class="xref py py-obj docutils literal notranslate"><span class="pre">float_average_pool_template</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="deeploy.stdlib.templates.float_ceil_template.html#module-deeploy.stdlib.templates.float_ceil_template" title="deeploy.stdlib.templates.float_ceil_template"><code class="xref py py-obj docutils literal notranslate"><span class="pre">float_ceil_template</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="deeploy.stdlib.templates.float_clip_template.html#module-deeploy.stdlib.templates.float_clip_template" title="deeploy.stdlib.templates.float_clip_template"><code class="xref py py-obj docutils literal notranslate"><span class="pre">float_clip_template</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="deeploy.stdlib.templates.float_conv_template.html#module-deeploy.stdlib.templates.float_conv_template" title="deeploy.stdlib.templates.float_conv_template"><code class="xref py py-obj docutils literal notranslate"><span class="pre">float_conv_template</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="deeploy.stdlib.templates.float_div_template.html#module-deeploy.stdlib.templates.float_div_template" title="deeploy.stdlib.templates.float_div_template"><code class="xref py py-obj docutils literal notranslate"><span class="pre">float_div_template</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="deeploy.stdlib.templates.float_dw_conv_template.html#module-deeploy.stdlib.templates.float_dw_conv_template" title="deeploy.stdlib.templates.float_dw_conv_template"><code class="xref py py-obj docutils literal notranslate"><span class="pre">float_dw_conv_template</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="deeploy.stdlib.templates.float_elu_template.html#module-deeploy.stdlib.templates.float_elu_template" title="deeploy.stdlib.templates.float_elu_template"><code class="xref py py-obj docutils literal notranslate"><span class="pre">float_elu_template</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="deeploy.stdlib.templates.float_exp_template.html#module-deeploy.stdlib.templates.float_exp_template" title="deeploy.stdlib.templates.float_exp_template"><code class="xref py py-obj docutils literal notranslate"><span class="pre">float_exp_template</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="deeploy.stdlib.templates.float_floor_template.html#module-deeploy.stdlib.templates.float_floor_template" title="deeploy.stdlib.templates.float_floor_template"><code class="xref py py-obj docutils literal notranslate"><span class="pre">float_floor_template</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="deeploy.stdlib.templates.float_gelu_template.html#module-deeploy.stdlib.templates.float_gelu_template" title="deeploy.stdlib.templates.float_gelu_template"><code class="xref py py-obj docutils literal notranslate"><span class="pre">float_gelu_template</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="deeploy.stdlib.templates.float_gemm_template.html#module-deeploy.stdlib.templates.float_gemm_template" title="deeploy.stdlib.templates.float_gemm_template"><code class="xref py py-obj docutils literal notranslate"><span class="pre">float_gemm_template</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="deeploy.stdlib.templates.float_global_average_pool_template.html#module-deeploy.stdlib.templates.float_global_average_pool_template" title="deeploy.stdlib.templates.float_global_average_pool_template"><code class="xref py py-obj docutils literal notranslate"><span class="pre">float_global_average_pool_template</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="deeploy.stdlib.templates.float_global_max_pool_template.html#module-deeploy.stdlib.templates.float_global_max_pool_template" title="deeploy.stdlib.templates.float_global_max_pool_template"><code class="xref py py-obj docutils literal notranslate"><span class="pre">float_global_max_pool_template</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="deeploy.stdlib.templates.float_group_norm_template.html#module-deeploy.stdlib.templates.float_group_norm_template" title="deeploy.stdlib.templates.float_group_norm_template"><code class="xref py py-obj docutils literal notranslate"><span class="pre">float_group_norm_template</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="deeploy.stdlib.templates.float_hard_sigmoid_template.html#module-deeploy.stdlib.templates.float_hard_sigmoid_template" title="deeploy.stdlib.templates.float_hard_sigmoid_template"><code class="xref py py-obj docutils literal notranslate"><span class="pre">float_hard_sigmoid_template</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="deeploy.stdlib.templates.float_hard_swish_template.html#module-deeploy.stdlib.templates.float_hard_swish_template" title="deeploy.stdlib.templates.float_hard_swish_template"><code class="xref py py-obj docutils literal notranslate"><span class="pre">float_hard_swish_template</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="deeploy.stdlib.templates.float_instance_norm_template.html#module-deeploy.stdlib.templates.float_instance_norm_template" title="deeploy.stdlib.templates.float_instance_norm_template"><code class="xref py py-obj docutils literal notranslate"><span class="pre">float_instance_norm_template</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="deeploy.stdlib.templates.float_layernorm_template.html#module-deeploy.stdlib.templates.float_layernorm_template" title="deeploy.stdlib.templates.float_layernorm_template"><code class="xref py py-obj docutils literal notranslate"><span class="pre">float_layernorm_template</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="deeploy.stdlib.templates.float_leaky_relu_template.html#module-deeploy.stdlib.templates.float_leaky_relu_template" title="deeploy.stdlib.templates.float_leaky_relu_template"><code class="xref py py-obj docutils literal notranslate"><span class="pre">float_leaky_relu_template</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="deeploy.stdlib.templates.float_mat_mul_template.html#module-deeploy.stdlib.templates.float_mat_mul_template" title="deeploy.stdlib.templates.float_mat_mul_template"><code class="xref py py-obj docutils literal notranslate"><span class="pre">float_mat_mul_template</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="deeploy.stdlib.templates.float_max_pool_template.html#module-deeploy.stdlib.templates.float_max_pool_template" title="deeploy.stdlib.templates.float_max_pool_template"><code class="xref py py-obj docutils literal notranslate"><span class="pre">float_max_pool_template</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="deeploy.stdlib.templates.float_mul_template.html#module-deeploy.stdlib.templates.float_mul_template" title="deeploy.stdlib.templates.float_mul_template"><code class="xref py py-obj docutils literal notranslate"><span class="pre">float_mul_template</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="deeploy.stdlib.templates.float_pad_template.html#module-deeploy.stdlib.templates.float_pad_template" title="deeploy.stdlib.templates.float_pad_template"><code class="xref py py-obj docutils literal notranslate"><span class="pre">float_pad_template</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="deeploy.stdlib.templates.float_pow_template.html#module-deeploy.stdlib.templates.float_pow_template" title="deeploy.stdlib.templates.float_pow_template"><code class="xref py py-obj docutils literal notranslate"><span class="pre">float_pow_template</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="deeploy.stdlib.templates.float_reduce_log_sum_exp_template.html#module-deeploy.stdlib.templates.float_reduce_log_sum_exp_template" title="deeploy.stdlib.templates.float_reduce_log_sum_exp_template"><code class="xref py py-obj docutils literal notranslate"><span class="pre">float_reduce_log_sum_exp_template</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="deeploy.stdlib.templates.float_reduce_mean_template.html#module-deeploy.stdlib.templates.float_reduce_mean_template" title="deeploy.stdlib.templates.float_reduce_mean_template"><code class="xref py py-obj docutils literal notranslate"><span class="pre">float_reduce_mean_template</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="deeploy.stdlib.templates.float_reduce_sum_template.html#module-deeploy.stdlib.templates.float_reduce_sum_template" title="deeploy.stdlib.templates.float_reduce_sum_template"><code class="xref py py-obj docutils literal notranslate"><span class="pre">float_reduce_sum_template</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="deeploy.stdlib.templates.float_relu_template.html#module-deeploy.stdlib.templates.float_relu_template" title="deeploy.stdlib.templates.float_relu_template"><code class="xref py py-obj docutils literal notranslate"><span class="pre">float_relu_template</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="deeploy.stdlib.templates.float_selu_template.html#module-deeploy.stdlib.templates.float_selu_template" title="deeploy.stdlib.templates.float_selu_template"><code class="xref py py-obj docutils literal notranslate"><span class="pre">float_selu_template</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="deeploy.stdlib.templates.float_sigmoid_template.html#module-deeploy.stdlib.templates.float_sigmoid_template" title="deeploy.stdlib.templates.float_sigmoid_template"><code class="xref py py-obj docutils literal notranslate"><span class="pre">float_sigmoid_template</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="deeploy.stdlib.templates.float_softmax_template.html#module-deeploy.stdlib.templates.float_softmax_template" title="deeploy.stdlib.templates.float_softmax_template"><code class="xref py py-obj docutils literal notranslate"><span class="pre">float_softmax_template</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="deeploy.stdlib.templates.float_sqrt_template.html#module-deeploy.stdlib.templates.float_sqrt_template" title="deeploy.stdlib.templates.float_sqrt_template"><code class="xref py py-obj docutils literal notranslate"><span class="pre">float_sqrt_template</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="deeploy.stdlib.templates.float_sub_template.html#module-deeploy.stdlib.templates.float_sub_template" title="deeploy.stdlib.templates.float_sub_template"><code class="xref py py-obj docutils literal notranslate"><span class="pre">float_sub_template</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="deeploy.stdlib.templates.float_swish_template.html#module-deeploy.stdlib.templates.float_swish_template" title="deeploy.stdlib.templates.float_swish_template"><code class="xref py py-obj docutils literal notranslate"><span class="pre">float_swish_template</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="deeploy.stdlib.templates.float_tanh_template.html#module-deeploy.stdlib.templates.float_tanh_template" title="deeploy.stdlib.templates.float_tanh_template"><code class="xref py py-obj docutils literal notranslate"><span class="pre">float_tanh_template</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="deeploy.stdlib.templates.float_unary_template.html#module-deeploy.stdlib.templates.float_unary_template" title="deeploy.stdlib.templates.float_unary_template"><code class="xref py py-obj docutils literal notranslate"><span class="pre">float_unary_template</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="deeploy.stdlib.templates.free_template.html#module-deeploy.stdlib.templates.free_template" title="deeploy.stdlib.templates.free_template"><code class="xref py py-obj docutils literal notranslate"><span class="pre">free_template</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="deeploy.stdlib.templates.gather_template.html#module-deeploy.stdlib.templates.gather_template" title="deeploy.stdlib.templates.gather_template"><code class="xref py py-obj docutils literal notranslate"><span class="pre">gather_template</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="deeploy.stdlib.templates.gemm_template.html#module-deeploy.stdlib.templates.gemm_template" title="deeploy.stdlib.templates.gemm_template"><code class="xref py py-obj docutils literal notranslate"><span class="pre">gemm_template</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="deeploy.stdlib.templates.i_gelu_template.html#module-deeploy.stdlib.templates.i_gelu_template" title="deeploy.stdlib.templates.i_gelu_template"><code class="xref py py-obj docutils literal notranslate"><span class="pre">i_gelu_template</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="deeploy.stdlib.templates.i_hardswish_template.html#module-deeploy.stdlib.templates.i_hardswish_template" title="deeploy.stdlib.templates.i_hardswish_template"><code class="xref py py-obj docutils literal notranslate"><span class="pre">i_hardswish_template</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="deeploy.stdlib.templates.i_layernorm_template.html#module-deeploy.stdlib.templates.i_layernorm_template" title="deeploy.stdlib.templates.i_layernorm_template"><code class="xref py py-obj docutils literal notranslate"><span class="pre">i_layernorm_template</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="deeploy.stdlib.templates.i_no_norm_template.html#module-deeploy.stdlib.templates.i_no_norm_template" title="deeploy.stdlib.templates.i_no_norm_template"><code class="xref py py-obj docutils literal notranslate"><span class="pre">i_no_norm_template</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="deeploy.stdlib.templates.i_rms_norm_template.html#module-deeploy.stdlib.templates.i_rms_norm_template" title="deeploy.stdlib.templates.i_rms_norm_template"><code class="xref py py-obj docutils literal notranslate"><span class="pre">i_rms_norm_template</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="deeploy.stdlib.templates.i_softmax_template.html#module-deeploy.stdlib.templates.i_softmax_template" title="deeploy.stdlib.templates.i_softmax_template"><code class="xref py py-obj docutils literal notranslate"><span class="pre">i_softmax_template</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="deeploy.stdlib.templates.integer_div_template.html#module-deeploy.stdlib.templates.integer_div_template" title="deeploy.stdlib.templates.integer_div_template"><code class="xref py py-obj docutils literal notranslate"><span class="pre">integer_div_template</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="deeploy.stdlib.templates.ita_max_template.html#module-deeploy.stdlib.templates.ita_max_template" title="deeploy.stdlib.templates.ita_max_template"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ita_max_template</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="deeploy.stdlib.templates.ita_partial_max_template.html#module-deeploy.stdlib.templates.ita_partial_max_template" title="deeploy.stdlib.templates.ita_partial_max_template"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ita_partial_max_template</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="deeploy.stdlib.templates.mat_mul_template.html#module-deeploy.stdlib.templates.mat_mul_template" title="deeploy.stdlib.templates.mat_mul_template"><code class="xref py py-obj docutils literal notranslate"><span class="pre">mat_mul_template</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="deeploy.stdlib.templates.max_pool_template.html#module-deeploy.stdlib.templates.max_pool_template" title="deeploy.stdlib.templates.max_pool_template"><code class="xref py py-obj docutils literal notranslate"><span class="pre">max_pool_template</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="deeploy.stdlib.templates.mul_template.html#module-deeploy.stdlib.templates.mul_template" title="deeploy.stdlib.templates.mul_template"><code class="xref py py-obj docutils literal notranslate"><span class="pre">mul_template</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="deeploy.stdlib.templates.pad_template.html#module-deeploy.stdlib.templates.pad_template" title="deeploy.stdlib.templates.pad_template"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pad_template</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="deeploy.stdlib.templates.quant_template.html#module-deeploy.stdlib.templates.quant_template" title="deeploy.stdlib.templates.quant_template"><code class="xref py py-obj docutils literal notranslate"><span class="pre">quant_template</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="deeploy.stdlib.templates.reduce_mean_template.html#module-deeploy.stdlib.templates.reduce_mean_template" title="deeploy.stdlib.templates.reduce_mean_template"><code class="xref py py-obj docutils literal notranslate"><span class="pre">reduce_mean_template</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="deeploy.stdlib.templates.reduce_sum_template.html#module-deeploy.stdlib.templates.reduce_sum_template" title="deeploy.stdlib.templates.reduce_sum_template"><code class="xref py py-obj docutils literal notranslate"><span class="pre">reduce_sum_template</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="deeploy.stdlib.templates.requant_shift_template.html#module-deeploy.stdlib.templates.requant_shift_template" title="deeploy.stdlib.templates.requant_shift_template"><code class="xref py py-obj docutils literal notranslate"><span class="pre">requant_shift_template</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="deeploy.stdlib.templates.reshape_template.html#module-deeploy.stdlib.templates.reshape_template" title="deeploy.stdlib.templates.reshape_template"><code class="xref py py-obj docutils literal notranslate"><span class="pre">reshape_template</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="deeploy.stdlib.templates.resize_template.html#module-deeploy.stdlib.templates.resize_template" title="deeploy.stdlib.templates.resize_template"><code class="xref py py-obj docutils literal notranslate"><span class="pre">resize_template</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="deeploy.stdlib.templates.rq_integer_div_template.html#module-deeploy.stdlib.templates.rq_integer_div_template" title="deeploy.stdlib.templates.rq_integer_div_template"><code class="xref py py-obj docutils literal notranslate"><span class="pre">rq_integer_div_template</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="deeploy.stdlib.templates.rqs_i_gelu_template.html#module-deeploy.stdlib.templates.rqs_i_gelu_template" title="deeploy.stdlib.templates.rqs_i_gelu_template"><code class="xref py py-obj docutils literal notranslate"><span class="pre">rqs_i_gelu_template</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="deeploy.stdlib.templates.rqs_i_hardswish_template.html#module-deeploy.stdlib.templates.rqs_i_hardswish_template" title="deeploy.stdlib.templates.rqs_i_hardswish_template"><code class="xref py py-obj docutils literal notranslate"><span class="pre">rqs_i_hardswish_template</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="deeploy.stdlib.templates.scatter_template.html#module-deeploy.stdlib.templates.scatter_template" title="deeploy.stdlib.templates.scatter_template"><code class="xref py py-obj docutils literal notranslate"><span class="pre">scatter_template</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="deeploy.stdlib.templates.skip_template.html#module-deeploy.stdlib.templates.skip_template" title="deeploy.stdlib.templates.skip_template"><code class="xref py py-obj docutils literal notranslate"><span class="pre">skip_template</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="deeploy.stdlib.templates.slice_template.html#module-deeploy.stdlib.templates.slice_template" title="deeploy.stdlib.templates.slice_template"><code class="xref py py-obj docutils literal notranslate"><span class="pre">slice_template</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="deeploy.stdlib.templates.split_template.html#module-deeploy.stdlib.templates.split_template" title="deeploy.stdlib.templates.split_template"><code class="xref py py-obj docutils literal notranslate"><span class="pre">split_template</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="deeploy.stdlib.templates.sub_template.html#module-deeploy.stdlib.templates.sub_template" title="deeploy.stdlib.templates.sub_template"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sub_template</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="deeploy.stdlib.templates.transpose_template.html#module-deeploy.stdlib.templates.transpose_template" title="deeploy.stdlib.templates.transpose_template"><code class="xref py py-obj docutils literal notranslate"><span class="pre">transpose_template</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="deeploy.stdlib.passes.quantization.merge_gemm_rq_fun.html" class="btn btn-neutral float-left" title="deeploy.stdlib.passes.quantization.merge_gemm_rq_fun" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="deeploy.stdlib.templates.add_template.html" class="btn btn-neutral float-right" title="deeploy.stdlib.templates.add_template" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2024, Moritz Scherer, Philip Wiese, Luka Macan, Victor Jung.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <!--
+SPDX-FileCopyrightText: 2025 ETH Zurich and University of Bologna
+
+SPDX-License-Identifier: Apache-2.0
+-->
+
+<div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    Version: devel
+    <span class="fa fa-caret-down"></span>
+  </span>
+  <div class="rst-other-versions">
+    
+    
+    <dl>
+      <dt>Versions</dt>
+      
+      <dd><a href="https://pulp-platform.github.io/Deeploy/index.html">main</a></dd>
+      
+      <dd><a href="https://pulp-platform.github.io/Deeploy/branch/devel/index.html">devel</a></dd>
+      
+      <dd><a href="https://pulp-platform.github.io/Deeploy/tag/v0.2.0/index.html">v0.2.0</a></dd>
+      
+      <dd><a href="https://pulp-platform.github.io/Deeploy/tag/v0.2.1/index.html">v0.2.1</a></dd>
+      
+    </dl>
+    
+    <br>
+    </dl>
+  </div>
+</div><script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,38 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.memory\_hierarchy.code\_transformation\_passes.print\_inputs.MemoryAwarePrintConstantGeneration
+=======================================================================================================
+
+.. currentmodule:: deeploy.memory_hierarchy.code_transformation_passes.print_inputs
+
+.. autoclass:: MemoryAwarePrintConstantGeneration
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~MemoryAwarePrintConstantGeneration.__init__
+      ~MemoryAwarePrintConstantGeneration.apply
+      ~MemoryAwarePrintConstantGeneration.dereference_vars
+      ~MemoryAwarePrintConstantGeneration.extract_dynamic_references
+      ~MemoryAwarePrintConstantGeneration.index_vars
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~MemoryAwarePrintConstantGeneration.parse_tree_dict
+   
+   

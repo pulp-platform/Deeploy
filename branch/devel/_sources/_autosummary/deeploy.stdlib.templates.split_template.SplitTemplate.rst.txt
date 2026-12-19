@@ -1,0 +1,33 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.templates.split\_template.SplitTemplate
+======================================================
+
+.. currentmodule:: deeploy.stdlib.templates.split_template
+
+.. autoclass:: SplitTemplate
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~SplitTemplate.__init__
+      ~SplitTemplate.align_to_context
+      ~SplitTemplate.compute_transient_buffers_size
+      ~SplitTemplate.generate
+      ~SplitTemplate.hoist_transient_buffers
+      ~SplitTemplate.internal_size
+   
+   
+
+   
+   
+   

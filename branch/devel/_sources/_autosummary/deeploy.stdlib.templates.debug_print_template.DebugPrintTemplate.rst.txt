@@ -1,0 +1,33 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.templates.debug\_print\_template.DebugPrintTemplate
+==================================================================
+
+.. currentmodule:: deeploy.stdlib.templates.debug_print_template
+
+.. autoclass:: DebugPrintTemplate
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~DebugPrintTemplate.__init__
+      ~DebugPrintTemplate.align_to_context
+      ~DebugPrintTemplate.compute_transient_buffers_size
+      ~DebugPrintTemplate.generate
+      ~DebugPrintTemplate.hoist_transient_buffers
+      ~DebugPrintTemplate.internal_size
+   
+   
+
+   
+   
+   

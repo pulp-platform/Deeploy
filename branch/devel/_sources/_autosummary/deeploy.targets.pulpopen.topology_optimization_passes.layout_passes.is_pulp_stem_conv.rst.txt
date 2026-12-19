@@ -1,0 +1,6 @@
+deeploy.targets.pulpopen.topology\_optimization\_passes.layout\_passes.is\_pulp\_stem\_conv
+===========================================================================================
+
+.. currentmodule:: deeploy.targets.pulpopen.topology_optimization_passes.layout_passes
+
+.. autofunction:: is_pulp_stem_conv

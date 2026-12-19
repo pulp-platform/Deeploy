@@ -1,0 +1,29 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.xdna2.mlir.MLIRCodeTransformationPass
+=====================================================
+
+.. currentmodule:: deeploy.targets.xdna2.mlir
+
+.. autoclass:: MLIRCodeTransformationPass
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~MLIRCodeTransformationPass.__init__
+      ~MLIRCodeTransformationPass.apply
+   
+   
+
+   
+   
+   

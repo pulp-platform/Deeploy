@@ -1,0 +1,40 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.parsers.unary
+============================
+
+.. automodule:: deeploy.stdlib.parsers.unary
+
+   
+   
+   
+
+   
+   
+   
+
+   
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+      :toctree:
+      :template: custom-class-template.rst
+   
+      CeilParser
+      ClipParser
+      ExpParser
+      FloorParser
+      SqrtParser
+      UnaryElementWiseParser
+   
+   
+
+   
+   
+   
+
+
+

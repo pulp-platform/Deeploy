@@ -1,0 +1,40 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.data\_types.abstract.float32\_tPtr
+==========================================
+
+.. currentmodule:: deeploy.data_types.abstract
+
+.. autoclass:: float32_tPtr
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~float32_tPtr.__init__
+      ~float32_tPtr.check_promotion
+      ~float32_tPtr.check_value
+      ~float32_tPtr.fits_num_levels
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~float32_tPtr.reference_name
+      ~float32_tPtr.type_name
+      ~float32_tPtr.type_width
+      ~float32_tPtr.value
+   
+   

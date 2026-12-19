@@ -1,0 +1,6 @@
+deeploy.tiling.schedule.pad\_shape
+==================================
+
+.. currentmodule:: deeploy.tiling.schedule
+
+.. autofunction:: pad_shape

@@ -1,0 +1,6 @@
+deeploy.data\_types.abstract.struct\_class
+==========================================
+
+.. currentmodule:: deeploy.data_types.abstract
+
+.. autofunction:: struct_class

@@ -1,0 +1,51 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.snitch.templates
+================================
+
+.. automodule:: deeploy.targets.snitch.templates
+
+   
+   
+   
+
+   
+   
+   
+
+   
+   
+   
+
+   
+   
+   
+
+
+
+.. rubric:: Modules
+
+.. autosummary::
+   :toctree:
+   :template: custom-module-template.rst
+   :recursive:
+
+   add_template
+   allocate_template
+   float_add_template
+   float_div_template
+   float_gemm_template
+   float_hard_swish_template
+   float_mat_mul_template
+   float_mul_template
+   float_rms_norm_template
+   float_softmax_template
+   free_template
+   gemm_template
+   i_softmax_template
+   rq_add_template
+   rq_gemm_template
+   transpose_template
+

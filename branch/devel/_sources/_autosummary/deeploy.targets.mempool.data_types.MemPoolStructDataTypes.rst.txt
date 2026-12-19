@@ -1,0 +1,28 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.mempool.data\_types.MemPoolStructDataTypes
+==========================================================
+
+.. currentmodule:: deeploy.targets.mempool.data_types
+
+.. autoclass:: MemPoolStructDataTypes
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~MemPoolStructDataTypes.__init__
+   
+   
+
+   
+   
+   

@@ -1,0 +1,44 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.mempool.platform.MemPoolTransientBuffer
+=======================================================
+
+.. currentmodule:: deeploy.targets.mempool.platform
+
+.. autoclass:: MemPoolTransientBuffer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~MemPoolTransientBuffer.__init__
+      ~MemPoolTransientBuffer.alloc
+      ~MemPoolTransientBuffer.dealloc
+      ~MemPoolTransientBuffer.from_node
+      ~MemPoolTransientBuffer.has_live_aliases
+      ~MemPoolTransientBuffer.init
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~MemPoolTransientBuffer.alloc_template
+      ~MemPoolTransientBuffer.dealloc_template
+      ~MemPoolTransientBuffer.init_template
+      ~MemPoolTransientBuffer.size_in_bytes
+      ~MemPoolTransientBuffer.name
+      ~MemPoolTransientBuffer.shape
+   
+   

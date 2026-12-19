@@ -1,0 +1,27 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.mempool.templates.ita\_max\_template
+====================================================
+
+.. automodule:: deeploy.targets.mempool.templates.ita_max_template
+
+   
+   
+   
+
+   
+   
+   
+
+   
+   
+   
+
+   
+   
+   
+
+
+

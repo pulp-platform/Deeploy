@@ -1,0 +1,39 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.parsers.shape.SplitParser
+========================================
+
+.. currentmodule:: deeploy.stdlib.parsers.shape
+
+.. autoclass:: SplitParser
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~SplitParser.__init__
+      ~SplitParser.parse
+      ~SplitParser.parse_inputs
+      ~SplitParser.parse_node
+      ~SplitParser.parse_node_ctxt
+      ~SplitParser.parse_outputs
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~SplitParser.op_repr
+   
+   

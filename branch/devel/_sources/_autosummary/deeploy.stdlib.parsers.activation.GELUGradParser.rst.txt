@@ -1,0 +1,39 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.parsers.activation.GELUGradParser
+================================================
+
+.. currentmodule:: deeploy.stdlib.parsers.activation
+
+.. autoclass:: GELUGradParser
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~GELUGradParser.__init__
+      ~GELUGradParser.parse
+      ~GELUGradParser.parse_inputs
+      ~GELUGradParser.parse_node
+      ~GELUGradParser.parse_node_ctxt
+      ~GELUGradParser.parse_outputs
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~GELUGradParser.op_repr
+   
+   

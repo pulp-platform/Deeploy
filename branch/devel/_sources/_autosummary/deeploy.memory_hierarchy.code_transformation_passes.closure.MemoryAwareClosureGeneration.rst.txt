@@ -1,0 +1,40 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.memory\_hierarchy.code\_transformation\_passes.closure.MemoryAwareClosureGeneration
+===========================================================================================
+
+.. currentmodule:: deeploy.memory_hierarchy.code_transformation_passes.closure
+
+.. autoclass:: MemoryAwareClosureGeneration
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~MemoryAwareClosureGeneration.__init__
+      ~MemoryAwareClosureGeneration.apply
+      ~MemoryAwareClosureGeneration.dereference_vars
+      ~MemoryAwareClosureGeneration.extract_dynamic_references
+      ~MemoryAwareClosureGeneration.index_vars
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~MemoryAwareClosureGeneration.parse_tree_dict
+      ~MemoryAwareClosureGeneration.closure_struct_arg_type
+      ~MemoryAwareClosureGeneration.closure_struct_args
+   
+   

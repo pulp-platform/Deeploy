@@ -1,0 +1,32 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.gap9.dma.mchan\_dma.MchanTransferFuture
+=======================================================
+
+.. currentmodule:: deeploy.targets.gap9.dma.mchan_dma
+
+.. autoclass:: MchanTransferFuture
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~MchanTransferFuture.__init__
+      ~MchanTransferFuture.alloc
+      ~MchanTransferFuture.deinit
+      ~MchanTransferFuture.init
+      ~MchanTransferFuture.wait
+   
+   
+
+   
+   
+   

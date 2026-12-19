@@ -1,0 +1,47 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.layers.matmul.MatMulLayer
+========================================
+
+.. currentmodule:: deeploy.stdlib.layers.matmul
+
+.. autoclass:: MatMulLayer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~MatMulLayer.__init__
+      ~MatMulLayer.bind
+      ~MatMulLayer.broadcast
+      ~MatMulLayer.code_transform
+      ~MatMulLayer.compute_ops
+      ~MatMulLayer.compute_shapes
+      ~MatMulLayer.discard_current_mapper
+      ~MatMulLayer.generate
+      ~MatMulLayer.parse
+      ~MatMulLayer.reset_discarded_mappers
+      ~MatMulLayer.type_check
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~MatMulLayer.maps
+      ~MatMulLayer.mapper
+      ~MatMulLayer.discarded_mappers
+      ~MatMulLayer.node
+   
+   

@@ -1,0 +1,39 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.parsers.shape.ConcatParser
+=========================================
+
+.. currentmodule:: deeploy.stdlib.parsers.shape
+
+.. autoclass:: ConcatParser
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~ConcatParser.__init__
+      ~ConcatParser.parse
+      ~ConcatParser.parse_inputs
+      ~ConcatParser.parse_node
+      ~ConcatParser.parse_node_ctxt
+      ~ConcatParser.parse_outputs
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~ConcatParser.op_repr
+   
+   

@@ -1,0 +1,50 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.parsers
+======================
+
+.. automodule:: deeploy.stdlib.parsers
+
+   
+   
+   
+
+   
+   
+   
+
+   
+   
+   
+
+   
+   
+   
+
+
+
+.. rubric:: Modules
+
+.. autosummary::
+   :toctree:
+   :template: custom-module-template.rst
+   :recursive:
+
+   activation
+   attention
+   conv
+   conv_transpose
+   debug
+   elementwise
+   matmul
+   normalization
+   pool
+   quantization
+   reduce
+   shape
+   softmax
+   training
+   unary
+

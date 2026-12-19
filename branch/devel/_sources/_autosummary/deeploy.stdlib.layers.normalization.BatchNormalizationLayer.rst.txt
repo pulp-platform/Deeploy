@@ -1,0 +1,47 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.layers.normalization.BatchNormalizationLayer
+===========================================================
+
+.. currentmodule:: deeploy.stdlib.layers.normalization
+
+.. autoclass:: BatchNormalizationLayer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~BatchNormalizationLayer.__init__
+      ~BatchNormalizationLayer.bind
+      ~BatchNormalizationLayer.broadcast
+      ~BatchNormalizationLayer.code_transform
+      ~BatchNormalizationLayer.compute_ops
+      ~BatchNormalizationLayer.compute_shapes
+      ~BatchNormalizationLayer.discard_current_mapper
+      ~BatchNormalizationLayer.generate
+      ~BatchNormalizationLayer.parse
+      ~BatchNormalizationLayer.reset_discarded_mappers
+      ~BatchNormalizationLayer.type_check
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~BatchNormalizationLayer.maps
+      ~BatchNormalizationLayer.mapper
+      ~BatchNormalizationLayer.discarded_mappers
+      ~BatchNormalizationLayer.node
+   
+   

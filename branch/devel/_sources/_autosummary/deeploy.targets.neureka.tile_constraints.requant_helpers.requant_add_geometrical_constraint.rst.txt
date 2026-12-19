@@ -1,0 +1,6 @@
+deeploy.targets.neureka.tile\_constraints.requant\_helpers.requant\_add\_geometrical\_constraint
+================================================================================================
+
+.. currentmodule:: deeploy.targets.neureka.tile_constraints.requant_helpers
+
+.. autofunction:: requant_add_geometrical_constraint

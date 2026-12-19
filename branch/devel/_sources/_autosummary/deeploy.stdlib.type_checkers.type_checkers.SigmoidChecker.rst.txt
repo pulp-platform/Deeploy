@@ -1,0 +1,41 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.type\_checkers.type\_checkers.SigmoidChecker
+===========================================================
+
+.. currentmodule:: deeploy.stdlib.type_checkers.type_checkers
+
+.. autoclass:: SigmoidChecker
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~SigmoidChecker.__init__
+      ~SigmoidChecker.annotate_dict
+      ~SigmoidChecker.check_output_type
+      ~SigmoidChecker.signature
+      ~SigmoidChecker.type_check
+      ~SigmoidChecker.type_check_node_inputs
+      ~SigmoidChecker.type_infer_global_ctxt
+      ~SigmoidChecker.type_infer_output
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~SigmoidChecker.type_dict
+   
+   

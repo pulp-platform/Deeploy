@@ -1,0 +1,39 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.parsers.quantization.UniformRequantShiftParser
+=============================================================
+
+.. currentmodule:: deeploy.stdlib.parsers.quantization
+
+.. autoclass:: UniformRequantShiftParser
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~UniformRequantShiftParser.__init__
+      ~UniformRequantShiftParser.parse
+      ~UniformRequantShiftParser.parse_inputs
+      ~UniformRequantShiftParser.parse_node
+      ~UniformRequantShiftParser.parse_node_ctxt
+      ~UniformRequantShiftParser.parse_outputs
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~UniformRequantShiftParser.op_repr
+   
+   

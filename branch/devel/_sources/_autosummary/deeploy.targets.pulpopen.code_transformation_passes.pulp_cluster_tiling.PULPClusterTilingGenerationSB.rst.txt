@@ -1,0 +1,45 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.pulpopen.code\_transformation\_passes.pulp\_cluster\_tiling.PULPClusterTilingGenerationSB
+=========================================================================================================
+
+.. currentmodule:: deeploy.targets.pulpopen.code_transformation_passes.pulp_cluster_tiling
+
+.. autoclass:: PULPClusterTilingGenerationSB
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~PULPClusterTilingGenerationSB.__init__
+      ~PULPClusterTilingGenerationSB.apply
+      ~PULPClusterTilingGenerationSB.dereference_vars
+      ~PULPClusterTilingGenerationSB.extract_dynamic_references
+      ~PULPClusterTilingGenerationSB.generate_all_tiling_code
+      ~PULPClusterTilingGenerationSB.generate_loop_code
+      ~PULPClusterTilingGenerationSB.generate_setup_and_teardown_code
+      ~PULPClusterTilingGenerationSB.generate_tiling_loop
+      ~PULPClusterTilingGenerationSB.index_vars
+      ~PULPClusterTilingGenerationSB.is_final_memory_level
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~PULPClusterTilingGenerationSB.parse_tree_dict
+      ~PULPClusterTilingGenerationSB.prefix
+      ~PULPClusterTilingGenerationSB.tile_control_table_memory_level
+   
+   

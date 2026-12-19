@@ -1,0 +1,32 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.pulpopen.dma.mchan\_dma.MchanChannelFuture
+==========================================================
+
+.. currentmodule:: deeploy.targets.pulpopen.dma.mchan_dma
+
+.. autoclass:: MchanChannelFuture
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~MchanChannelFuture.__init__
+      ~MchanChannelFuture.alloc
+      ~MchanChannelFuture.deinit
+      ~MchanChannelFuture.init
+      ~MchanChannelFuture.wait
+   
+   
+
+   
+   
+   

@@ -1,0 +1,6 @@
+deeploy.stdlib.passes.quantization.merge\_gemm\_rq\_fun
+=======================================================
+
+.. currentmodule:: deeploy.stdlib.passes.quantization
+
+.. autofunction:: merge_gemm_rq_fun

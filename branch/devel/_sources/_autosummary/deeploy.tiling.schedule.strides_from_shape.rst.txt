@@ -1,0 +1,6 @@
+deeploy.tiling.schedule.strides\_from\_shape
+============================================
+
+.. currentmodule:: deeploy.tiling.schedule
+
+.. autofunction:: strides_from_shape

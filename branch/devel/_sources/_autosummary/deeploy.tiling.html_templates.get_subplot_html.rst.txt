@@ -1,0 +1,6 @@
+deeploy.tiling.html\_templates.get\_subplot\_html
+=================================================
+
+.. currentmodule:: deeploy.tiling.html_templates
+
+.. autofunction:: get_subplot_html

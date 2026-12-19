@@ -1,0 +1,32 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.snitch.dma.snitch\_dma.SnitchFuture
+===================================================
+
+.. currentmodule:: deeploy.targets.snitch.dma.snitch_dma
+
+.. autoclass:: SnitchFuture
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~SnitchFuture.__init__
+      ~SnitchFuture.alloc
+      ~SnitchFuture.deinit
+      ~SnitchFuture.init
+      ~SnitchFuture.wait
+   
+   
+
+   
+   
+   

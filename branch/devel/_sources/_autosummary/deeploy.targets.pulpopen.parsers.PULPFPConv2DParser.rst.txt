@@ -1,0 +1,39 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.pulpopen.parsers.PULPFPConv2DParser
+===================================================
+
+.. currentmodule:: deeploy.targets.pulpopen.parsers
+
+.. autoclass:: PULPFPConv2DParser
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~PULPFPConv2DParser.__init__
+      ~PULPFPConv2DParser.parse
+      ~PULPFPConv2DParser.parse_inputs
+      ~PULPFPConv2DParser.parse_node
+      ~PULPFPConv2DParser.parse_node_ctxt
+      ~PULPFPConv2DParser.parse_outputs
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~PULPFPConv2DParser.op_repr
+   
+   

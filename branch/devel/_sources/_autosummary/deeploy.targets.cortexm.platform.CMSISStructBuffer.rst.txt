@@ -1,0 +1,44 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.cortexm.platform.CMSISStructBuffer
+==================================================
+
+.. currentmodule:: deeploy.targets.cortexm.platform
+
+.. autoclass:: CMSISStructBuffer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~CMSISStructBuffer.__init__
+      ~CMSISStructBuffer.alloc
+      ~CMSISStructBuffer.dealloc
+      ~CMSISStructBuffer.from_node
+      ~CMSISStructBuffer.has_live_aliases
+      ~CMSISStructBuffer.init
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~CMSISStructBuffer.alloc_template
+      ~CMSISStructBuffer.dealloc_template
+      ~CMSISStructBuffer.init_template
+      ~CMSISStructBuffer.size_in_bytes
+      ~CMSISStructBuffer.name
+      ~CMSISStructBuffer.shape
+   
+   

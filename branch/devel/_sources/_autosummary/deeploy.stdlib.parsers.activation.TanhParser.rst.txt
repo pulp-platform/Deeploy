@@ -1,0 +1,39 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.parsers.activation.TanhParser
+============================================
+
+.. currentmodule:: deeploy.stdlib.parsers.activation
+
+.. autoclass:: TanhParser
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~TanhParser.__init__
+      ~TanhParser.parse
+      ~TanhParser.parse_inputs
+      ~TanhParser.parse_node
+      ~TanhParser.parse_node_ctxt
+      ~TanhParser.parse_outputs
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~TanhParser.op_repr
+   
+   

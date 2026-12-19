@@ -1,0 +1,39 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.cortexm.parsers.CMSISLinearParser
+=================================================
+
+.. currentmodule:: deeploy.targets.cortexm.parsers
+
+.. autoclass:: CMSISLinearParser
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~CMSISLinearParser.__init__
+      ~CMSISLinearParser.parse
+      ~CMSISLinearParser.parse_inputs
+      ~CMSISLinearParser.parse_node
+      ~CMSISLinearParser.parse_node_ctxt
+      ~CMSISLinearParser.parse_outputs
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~CMSISLinearParser.op_repr
+   
+   

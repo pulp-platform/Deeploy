@@ -1,0 +1,47 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.layers.activation.TanhLayer
+==========================================
+
+.. currentmodule:: deeploy.stdlib.layers.activation
+
+.. autoclass:: TanhLayer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~TanhLayer.__init__
+      ~TanhLayer.bind
+      ~TanhLayer.broadcast
+      ~TanhLayer.code_transform
+      ~TanhLayer.compute_ops
+      ~TanhLayer.compute_shapes
+      ~TanhLayer.discard_current_mapper
+      ~TanhLayer.generate
+      ~TanhLayer.parse
+      ~TanhLayer.reset_discarded_mappers
+      ~TanhLayer.type_check
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~TanhLayer.maps
+      ~TanhLayer.mapper
+      ~TanhLayer.discarded_mappers
+      ~TanhLayer.node
+   
+   

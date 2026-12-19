@@ -1,0 +1,6 @@
+deeploy.tiling.schedule.calculate\_flat\_offset\_in\_bytes
+==========================================================
+
+.. currentmodule:: deeploy.tiling.schedule
+
+.. autofunction:: calculate_flat_offset_in_bytes

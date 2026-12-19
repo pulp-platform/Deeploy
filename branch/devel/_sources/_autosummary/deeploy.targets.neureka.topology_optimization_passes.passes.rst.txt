@@ -1,0 +1,35 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.neureka.topology\_optimization\_passes.passes
+=============================================================
+
+.. automodule:: deeploy.targets.neureka.topology_optimization_passes.passes
+
+   
+   
+   
+
+   
+   
+   
+
+   
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+      :toctree:
+      :template: custom-class-template.rst
+   
+      ConvEngineDiscolorationPass
+   
+   
+
+   
+   
+   
+
+
+

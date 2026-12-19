@@ -1,0 +1,48 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.parsers.activation
+=================================
+
+.. automodule:: deeploy.stdlib.parsers.activation
+
+   
+   
+   
+
+   
+   
+   
+
+   
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+      :toctree:
+      :template: custom-class-template.rst
+   
+      EluParser
+      GELUGradParser
+      GELUParser
+      HardSigmoidParser
+      HardSwishParser
+      LeakyReluParser
+      RQSiGELUParser
+      RQSiHardswishParser
+      ReluParser
+      SeluParser
+      SigmoidParser
+      SwishParser
+      TanhParser
+      iHardswishParser
+   
+   
+
+   
+   
+   
+
+
+

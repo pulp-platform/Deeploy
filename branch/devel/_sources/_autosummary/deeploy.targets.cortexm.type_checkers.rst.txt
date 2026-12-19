@@ -1,0 +1,38 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.cortexm.type\_checkers
+======================================
+
+.. automodule:: deeploy.targets.cortexm.type_checkers
+
+   
+   
+   
+
+   
+   
+   
+
+   
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+      :toctree:
+      :template: custom-class-template.rst
+   
+      CMSISConvChecker
+      CMSISLinearChecker
+      CMSISMaxPoolChecker
+      CMSISSaturatingAddChecker
+   
+   
+
+   
+   
+   
+
+
+

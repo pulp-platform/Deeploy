@@ -1,0 +1,39 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.parsers.pool.GenericMaxPool2DParser
+==================================================
+
+.. currentmodule:: deeploy.stdlib.parsers.pool
+
+.. autoclass:: GenericMaxPool2DParser
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~GenericMaxPool2DParser.__init__
+      ~GenericMaxPool2DParser.parse
+      ~GenericMaxPool2DParser.parse_inputs
+      ~GenericMaxPool2DParser.parse_node
+      ~GenericMaxPool2DParser.parse_node_ctxt
+      ~GenericMaxPool2DParser.parse_outputs
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~GenericMaxPool2DParser.op_repr
+   
+   

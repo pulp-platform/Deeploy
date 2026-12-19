@@ -1,0 +1,48 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.layers.elementwise.MulLayer
+==========================================
+
+.. currentmodule:: deeploy.stdlib.layers.elementwise
+
+.. autoclass:: MulLayer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~MulLayer.__init__
+      ~MulLayer.bind
+      ~MulLayer.broadcast
+      ~MulLayer.broadcast_shape
+      ~MulLayer.code_transform
+      ~MulLayer.compute_ops
+      ~MulLayer.compute_shapes
+      ~MulLayer.discard_current_mapper
+      ~MulLayer.generate
+      ~MulLayer.parse
+      ~MulLayer.reset_discarded_mappers
+      ~MulLayer.type_check
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~MulLayer.maps
+      ~MulLayer.mapper
+      ~MulLayer.discarded_mappers
+      ~MulLayer.node
+   
+   

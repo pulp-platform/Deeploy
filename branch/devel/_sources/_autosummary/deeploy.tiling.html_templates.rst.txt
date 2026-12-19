@@ -1,0 +1,35 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.tiling.html\_templates
+==============================
+
+.. automodule:: deeploy.tiling.html_templates
+
+   
+   
+   
+
+   
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+      :toctree:
+   
+      get_html_memory_allocation_visualisation
+      get_subplot_html
+   
+   
+
+   
+   
+   
+
+   
+   
+   
+
+
+

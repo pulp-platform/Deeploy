@@ -1,0 +1,44 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.ir.context.VariableBuffer
+=================================
+
+.. currentmodule:: deeploy.ir.context
+
+.. autoclass:: VariableBuffer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~VariableBuffer.__init__
+      ~VariableBuffer.alloc
+      ~VariableBuffer.dealloc
+      ~VariableBuffer.from_node
+      ~VariableBuffer.has_live_aliases
+      ~VariableBuffer.init
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~VariableBuffer.size_in_bytes
+      ~VariableBuffer.init_template
+      ~VariableBuffer.alloc_template
+      ~VariableBuffer.dealloc_template
+      ~VariableBuffer.name
+      ~VariableBuffer.shape
+   
+   

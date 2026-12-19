@@ -1,0 +1,33 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.templates.ita\_partial\_max\_template.ITAPartialMaxTemplate
+==========================================================================
+
+.. currentmodule:: deeploy.stdlib.templates.ita_partial_max_template
+
+.. autoclass:: ITAPartialMaxTemplate
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~ITAPartialMaxTemplate.__init__
+      ~ITAPartialMaxTemplate.align_to_context
+      ~ITAPartialMaxTemplate.compute_transient_buffers_size
+      ~ITAPartialMaxTemplate.generate
+      ~ITAPartialMaxTemplate.hoist_transient_buffers
+      ~ITAPartialMaxTemplate.internal_size
+   
+   
+
+   
+   
+   

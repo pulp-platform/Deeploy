@@ -1,0 +1,6 @@
+deeploy.stdlib.passes.layout.create\_reshape
+============================================
+
+.. currentmodule:: deeploy.stdlib.passes.layout
+
+.. autofunction:: create_reshape

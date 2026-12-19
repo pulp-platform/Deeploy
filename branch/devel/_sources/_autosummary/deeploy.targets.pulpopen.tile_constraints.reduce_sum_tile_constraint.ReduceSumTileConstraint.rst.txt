@@ -1,0 +1,37 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.pulpopen.tile\_constraints.reduce\_sum\_tile\_constraint.ReduceSumTileConstraint
+================================================================================================
+
+.. currentmodule:: deeploy.targets.pulpopen.tile_constraints.reduce_sum_tile_constraint
+
+.. autoclass:: ReduceSumTileConstraint
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~ReduceSumTileConstraint.__init__
+      ~ReduceSumTileConstraint.add_geometrical_constraint
+      ~ReduceSumTileConstraint.add_policy_constraint
+      ~ReduceSumTileConstraint.construct_symbolic_node_rep
+      ~ReduceSumTileConstraint.extract_base_addr
+      ~ReduceSumTileConstraint.get_base_addr
+      ~ReduceSumTileConstraint.input_level_index
+      ~ReduceSumTileConstraint.sanitize_tiling_schedule
+      ~ReduceSumTileConstraint.serialize_tiling_solution
+      ~ReduceSumTileConstraint.wrap_tiling_solution
+   
+   
+
+   
+   
+   

@@ -1,0 +1,40 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.codegen.closure.ClosureGeneration
+=========================================
+
+.. currentmodule:: deeploy.codegen.closure
+
+.. autoclass:: ClosureGeneration
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~ClosureGeneration.__init__
+      ~ClosureGeneration.apply
+      ~ClosureGeneration.dereference_vars
+      ~ClosureGeneration.extract_dynamic_references
+      ~ClosureGeneration.index_vars
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~ClosureGeneration.parse_tree_dict
+      ~ClosureGeneration.closure_struct_arg_type
+      ~ClosureGeneration.closure_struct_args
+   
+   

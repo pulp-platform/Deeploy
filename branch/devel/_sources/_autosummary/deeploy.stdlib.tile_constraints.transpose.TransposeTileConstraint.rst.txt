@@ -1,0 +1,37 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.tile\_constraints.transpose.TransposeTileConstraint
+==================================================================
+
+.. currentmodule:: deeploy.stdlib.tile_constraints.transpose
+
+.. autoclass:: TransposeTileConstraint
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~TransposeTileConstraint.__init__
+      ~TransposeTileConstraint.add_geometrical_constraint
+      ~TransposeTileConstraint.add_policy_constraint
+      ~TransposeTileConstraint.construct_symbolic_node_rep
+      ~TransposeTileConstraint.extract_base_addr
+      ~TransposeTileConstraint.get_base_addr
+      ~TransposeTileConstraint.input_level_index
+      ~TransposeTileConstraint.sanitize_tiling_schedule
+      ~TransposeTileConstraint.serialize_tiling_solution
+      ~TransposeTileConstraint.wrap_tiling_solution
+   
+   
+
+   
+   
+   

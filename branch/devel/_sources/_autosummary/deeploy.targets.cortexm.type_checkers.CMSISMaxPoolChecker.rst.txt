@@ -1,0 +1,41 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.cortexm.type\_checkers.CMSISMaxPoolChecker
+==========================================================
+
+.. currentmodule:: deeploy.targets.cortexm.type_checkers
+
+.. autoclass:: CMSISMaxPoolChecker
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~CMSISMaxPoolChecker.__init__
+      ~CMSISMaxPoolChecker.annotate_dict
+      ~CMSISMaxPoolChecker.check_output_type
+      ~CMSISMaxPoolChecker.signature
+      ~CMSISMaxPoolChecker.type_check
+      ~CMSISMaxPoolChecker.type_check_node_inputs
+      ~CMSISMaxPoolChecker.type_infer_global_ctxt
+      ~CMSISMaxPoolChecker.type_infer_output
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~CMSISMaxPoolChecker.type_dict
+   
+   

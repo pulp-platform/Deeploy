@@ -1,0 +1,41 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.type\_checkers.type\_checkers.RMSNormChecker
+===========================================================
+
+.. currentmodule:: deeploy.stdlib.type_checkers.type_checkers
+
+.. autoclass:: RMSNormChecker
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~RMSNormChecker.__init__
+      ~RMSNormChecker.annotate_dict
+      ~RMSNormChecker.check_output_type
+      ~RMSNormChecker.signature
+      ~RMSNormChecker.type_check
+      ~RMSNormChecker.type_check_node_inputs
+      ~RMSNormChecker.type_infer_global_ctxt
+      ~RMSNormChecker.type_infer_output
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~RMSNormChecker.type_dict
+   
+   

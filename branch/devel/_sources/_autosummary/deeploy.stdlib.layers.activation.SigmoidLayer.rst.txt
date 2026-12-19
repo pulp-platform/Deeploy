@@ -1,0 +1,47 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.layers.activation.SigmoidLayer
+=============================================
+
+.. currentmodule:: deeploy.stdlib.layers.activation
+
+.. autoclass:: SigmoidLayer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~SigmoidLayer.__init__
+      ~SigmoidLayer.bind
+      ~SigmoidLayer.broadcast
+      ~SigmoidLayer.code_transform
+      ~SigmoidLayer.compute_ops
+      ~SigmoidLayer.compute_shapes
+      ~SigmoidLayer.discard_current_mapper
+      ~SigmoidLayer.generate
+      ~SigmoidLayer.parse
+      ~SigmoidLayer.reset_discarded_mappers
+      ~SigmoidLayer.type_check
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~SigmoidLayer.maps
+      ~SigmoidLayer.mapper
+      ~SigmoidLayer.discarded_mappers
+      ~SigmoidLayer.node
+   
+   

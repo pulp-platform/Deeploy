@@ -1,0 +1,41 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.type\_checkers.type\_checkers.MatMulChecker
+==========================================================
+
+.. currentmodule:: deeploy.stdlib.type_checkers.type_checkers
+
+.. autoclass:: MatMulChecker
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~MatMulChecker.__init__
+      ~MatMulChecker.annotate_dict
+      ~MatMulChecker.check_output_type
+      ~MatMulChecker.signature
+      ~MatMulChecker.type_check
+      ~MatMulChecker.type_check_node_inputs
+      ~MatMulChecker.type_infer_global_ctxt
+      ~MatMulChecker.type_infer_output
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~MatMulChecker.type_dict
+   
+   

@@ -1,0 +1,33 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.pulpopen.templates.rq\_add\_template.RQAddTemplate
+==================================================================
+
+.. currentmodule:: deeploy.targets.pulpopen.templates.rq_add_template
+
+.. autoclass:: RQAddTemplate
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~RQAddTemplate.__init__
+      ~RQAddTemplate.align_to_context
+      ~RQAddTemplate.compute_transient_buffers_size
+      ~RQAddTemplate.generate
+      ~RQAddTemplate.hoist_transient_buffers
+      ~RQAddTemplate.internal_size
+   
+   
+
+   
+   
+   

@@ -1,0 +1,35 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.pulpopen.topology\_optimization\_passes.layout\_passes
+======================================================================
+
+.. automodule:: deeploy.targets.pulpopen.topology_optimization_passes.layout_passes
+
+   
+   
+   
+
+   
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+      :toctree:
+   
+      is_pulp_pointwise
+      is_pulp_stem_conv
+   
+   
+
+   
+   
+   
+
+   
+   
+   
+
+
+

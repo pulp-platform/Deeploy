@@ -1,0 +1,41 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.xdna2.type\_checkers.XDNA2AddChecker
+====================================================
+
+.. currentmodule:: deeploy.targets.xdna2.type_checkers
+
+.. autoclass:: XDNA2AddChecker
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~XDNA2AddChecker.__init__
+      ~XDNA2AddChecker.annotate_dict
+      ~XDNA2AddChecker.check_output_type
+      ~XDNA2AddChecker.signature
+      ~XDNA2AddChecker.type_check
+      ~XDNA2AddChecker.type_check_node_inputs
+      ~XDNA2AddChecker.type_infer_global_ctxt
+      ~XDNA2AddChecker.type_infer_output
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~XDNA2AddChecker.type_dict
+   
+   

@@ -1,0 +1,6 @@
+deeploy.stdlib.passes.layout.invert\_permutation
+================================================
+
+.. currentmodule:: deeploy.stdlib.passes.layout
+
+.. autofunction:: invert_permutation

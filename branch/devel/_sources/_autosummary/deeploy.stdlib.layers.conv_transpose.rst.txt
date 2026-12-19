@@ -1,0 +1,36 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.layers.conv\_transpose
+=====================================
+
+.. automodule:: deeploy.stdlib.layers.conv_transpose
+
+   
+   
+   
+
+   
+   
+   
+
+   
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+      :toctree:
+      :template: custom-class-template.rst
+   
+      Col2ImLayer
+      ConvTransposeLayer
+   
+   
+
+   
+   
+   
+
+
+

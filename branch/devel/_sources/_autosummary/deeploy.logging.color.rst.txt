@@ -1,0 +1,6 @@
+deeploy.logging.color
+=====================
+
+.. currentmodule:: deeploy.logging
+
+.. autofunction:: color

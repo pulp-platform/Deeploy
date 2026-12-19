@@ -1,0 +1,45 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.tiling.codegen.double\_buffering.DoubleBufferingTilingCodeGeneration
+============================================================================
+
+.. currentmodule:: deeploy.tiling.codegen.double_buffering
+
+.. autoclass:: DoubleBufferingTilingCodeGeneration
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~DoubleBufferingTilingCodeGeneration.__init__
+      ~DoubleBufferingTilingCodeGeneration.apply
+      ~DoubleBufferingTilingCodeGeneration.dereference_vars
+      ~DoubleBufferingTilingCodeGeneration.extract_dynamic_references
+      ~DoubleBufferingTilingCodeGeneration.generate_all_tiling_code
+      ~DoubleBufferingTilingCodeGeneration.generate_loop_code
+      ~DoubleBufferingTilingCodeGeneration.generate_setup_and_teardown_code
+      ~DoubleBufferingTilingCodeGeneration.generate_tiling_loop
+      ~DoubleBufferingTilingCodeGeneration.index_vars
+      ~DoubleBufferingTilingCodeGeneration.is_final_memory_level
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~DoubleBufferingTilingCodeGeneration.parse_tree_dict
+      ~DoubleBufferingTilingCodeGeneration.prefix
+      ~DoubleBufferingTilingCodeGeneration.tile_control_table_memory_level
+   
+   

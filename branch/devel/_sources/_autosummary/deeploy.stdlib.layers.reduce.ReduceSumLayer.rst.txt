@@ -1,0 +1,47 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.layers.reduce.ReduceSumLayer
+===========================================
+
+.. currentmodule:: deeploy.stdlib.layers.reduce
+
+.. autoclass:: ReduceSumLayer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~ReduceSumLayer.__init__
+      ~ReduceSumLayer.bind
+      ~ReduceSumLayer.broadcast
+      ~ReduceSumLayer.code_transform
+      ~ReduceSumLayer.compute_ops
+      ~ReduceSumLayer.compute_shapes
+      ~ReduceSumLayer.discard_current_mapper
+      ~ReduceSumLayer.generate
+      ~ReduceSumLayer.parse
+      ~ReduceSumLayer.reset_discarded_mappers
+      ~ReduceSumLayer.type_check
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~ReduceSumLayer.maps
+      ~ReduceSumLayer.mapper
+      ~ReduceSumLayer.discarded_mappers
+      ~ReduceSumLayer.node
+   
+   

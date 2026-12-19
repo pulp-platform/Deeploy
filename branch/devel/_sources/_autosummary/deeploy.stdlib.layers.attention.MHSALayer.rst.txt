@@ -1,0 +1,47 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.layers.attention.MHSALayer
+=========================================
+
+.. currentmodule:: deeploy.stdlib.layers.attention
+
+.. autoclass:: MHSALayer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~MHSALayer.__init__
+      ~MHSALayer.bind
+      ~MHSALayer.broadcast
+      ~MHSALayer.code_transform
+      ~MHSALayer.compute_ops
+      ~MHSALayer.compute_shapes
+      ~MHSALayer.discard_current_mapper
+      ~MHSALayer.generate
+      ~MHSALayer.parse
+      ~MHSALayer.reset_discarded_mappers
+      ~MHSALayer.type_check
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~MHSALayer.maps
+      ~MHSALayer.mapper
+      ~MHSALayer.discarded_mappers
+      ~MHSALayer.node
+   
+   

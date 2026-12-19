@@ -1,0 +1,6 @@
+deeploy.data\_types.abstract.pointer\_class
+===========================================
+
+.. currentmodule:: deeploy.data_types.abstract
+
+.. autofunction:: pointer_class

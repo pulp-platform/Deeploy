@@ -1,0 +1,44 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.snitch.platform.SnitchVariableBuffer
+====================================================
+
+.. currentmodule:: deeploy.targets.snitch.platform
+
+.. autoclass:: SnitchVariableBuffer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~SnitchVariableBuffer.__init__
+      ~SnitchVariableBuffer.alloc
+      ~SnitchVariableBuffer.dealloc
+      ~SnitchVariableBuffer.from_node
+      ~SnitchVariableBuffer.has_live_aliases
+      ~SnitchVariableBuffer.init
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~SnitchVariableBuffer.alloc_template
+      ~SnitchVariableBuffer.dealloc_template
+      ~SnitchVariableBuffer.init_template
+      ~SnitchVariableBuffer.size_in_bytes
+      ~SnitchVariableBuffer.name
+      ~SnitchVariableBuffer.shape
+   
+   

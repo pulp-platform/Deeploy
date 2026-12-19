@@ -1,0 +1,41 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.cortexm.type\_checkers.CMSISLinearChecker
+=========================================================
+
+.. currentmodule:: deeploy.targets.cortexm.type_checkers
+
+.. autoclass:: CMSISLinearChecker
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~CMSISLinearChecker.__init__
+      ~CMSISLinearChecker.annotate_dict
+      ~CMSISLinearChecker.check_output_type
+      ~CMSISLinearChecker.signature
+      ~CMSISLinearChecker.type_check
+      ~CMSISLinearChecker.type_check_node_inputs
+      ~CMSISLinearChecker.type_infer_global_ctxt
+      ~CMSISLinearChecker.type_infer_output
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~CMSISLinearChecker.type_dict
+   
+   

@@ -1,0 +1,50 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.parsers.normalization
+====================================
+
+.. automodule:: deeploy.stdlib.parsers.normalization
+
+   
+   
+   
+
+   
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+      :toctree:
+   
+      resolve_channels_first
+   
+   
+
+   
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+      :toctree:
+      :template: custom-class-template.rst
+   
+      BatchNormParser
+      GroupNormParser
+      InstanceNormParser
+      LayerNormGradParser
+      LayerNormParser
+      NormalizationParser
+      iLayerNormParser
+      iNoNormParser
+      iRMSNormParser
+   
+   
+
+   
+   
+   
+
+
+

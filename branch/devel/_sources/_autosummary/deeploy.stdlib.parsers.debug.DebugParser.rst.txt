@@ -1,0 +1,39 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.parsers.debug.DebugParser
+========================================
+
+.. currentmodule:: deeploy.stdlib.parsers.debug
+
+.. autoclass:: DebugParser
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~DebugParser.__init__
+      ~DebugParser.parse
+      ~DebugParser.parse_inputs
+      ~DebugParser.parse_node
+      ~DebugParser.parse_node_ctxt
+      ~DebugParser.parse_outputs
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~DebugParser.op_repr
+   
+   

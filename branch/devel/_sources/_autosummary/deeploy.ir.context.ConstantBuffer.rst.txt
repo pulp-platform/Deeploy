@@ -1,0 +1,45 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.ir.context.ConstantBuffer
+=================================
+
+.. currentmodule:: deeploy.ir.context
+
+.. autoclass:: ConstantBuffer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~ConstantBuffer.__init__
+      ~ConstantBuffer.alloc
+      ~ConstantBuffer.dealloc
+      ~ConstantBuffer.from_node
+      ~ConstantBuffer.has_live_aliases
+      ~ConstantBuffer.init
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~ConstantBuffer.size_in_bytes
+      ~ConstantBuffer.values
+      ~ConstantBuffer.init_template
+      ~ConstantBuffer.alloc_template
+      ~ConstantBuffer.dealloc_template
+      ~ConstantBuffer.name
+      ~ConstantBuffer.shape
+   
+   

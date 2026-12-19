@@ -1,0 +1,41 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.type\_checkers.type\_checkers.ConvChecker
+========================================================
+
+.. currentmodule:: deeploy.stdlib.type_checkers.type_checkers
+
+.. autoclass:: ConvChecker
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~ConvChecker.__init__
+      ~ConvChecker.annotate_dict
+      ~ConvChecker.check_output_type
+      ~ConvChecker.signature
+      ~ConvChecker.type_check
+      ~ConvChecker.type_check_node_inputs
+      ~ConvChecker.type_infer_global_ctxt
+      ~ConvChecker.type_infer_output
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~ConvChecker.type_dict
+   
+   

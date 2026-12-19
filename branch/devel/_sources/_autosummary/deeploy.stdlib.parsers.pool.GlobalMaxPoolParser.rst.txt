@@ -1,0 +1,39 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.parsers.pool.GlobalMaxPoolParser
+===============================================
+
+.. currentmodule:: deeploy.stdlib.parsers.pool
+
+.. autoclass:: GlobalMaxPoolParser
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~GlobalMaxPoolParser.__init__
+      ~GlobalMaxPoolParser.parse
+      ~GlobalMaxPoolParser.parse_inputs
+      ~GlobalMaxPoolParser.parse_node
+      ~GlobalMaxPoolParser.parse_node_ctxt
+      ~GlobalMaxPoolParser.parse_outputs
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~GlobalMaxPoolParser.op_repr
+   
+   

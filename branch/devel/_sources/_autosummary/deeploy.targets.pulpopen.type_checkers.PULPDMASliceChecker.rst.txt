@@ -1,0 +1,41 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.pulpopen.type\_checkers.PULPDMASliceChecker
+===========================================================
+
+.. currentmodule:: deeploy.targets.pulpopen.type_checkers
+
+.. autoclass:: PULPDMASliceChecker
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~PULPDMASliceChecker.__init__
+      ~PULPDMASliceChecker.annotate_dict
+      ~PULPDMASliceChecker.check_output_type
+      ~PULPDMASliceChecker.signature
+      ~PULPDMASliceChecker.type_check
+      ~PULPDMASliceChecker.type_check_node_inputs
+      ~PULPDMASliceChecker.type_infer_global_ctxt
+      ~PULPDMASliceChecker.type_infer_output
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~PULPDMASliceChecker.type_dict
+   
+   

@@ -1,0 +1,47 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.cortexm.layers.CMSISRQSGEMMLayer
+================================================
+
+.. currentmodule:: deeploy.targets.cortexm.layers
+
+.. autoclass:: CMSISRQSGEMMLayer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~CMSISRQSGEMMLayer.__init__
+      ~CMSISRQSGEMMLayer.bind
+      ~CMSISRQSGEMMLayer.broadcast
+      ~CMSISRQSGEMMLayer.code_transform
+      ~CMSISRQSGEMMLayer.compute_ops
+      ~CMSISRQSGEMMLayer.compute_shapes
+      ~CMSISRQSGEMMLayer.discard_current_mapper
+      ~CMSISRQSGEMMLayer.generate
+      ~CMSISRQSGEMMLayer.parse
+      ~CMSISRQSGEMMLayer.reset_discarded_mappers
+      ~CMSISRQSGEMMLayer.type_check
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~CMSISRQSGEMMLayer.maps
+      ~CMSISRQSGEMMLayer.mapper
+      ~CMSISRQSGEMMLayer.discarded_mappers
+      ~CMSISRQSGEMMLayer.node
+   
+   

@@ -1,0 +1,44 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.ir.nodes.NodeMapper
+===========================
+
+.. currentmodule:: deeploy.ir.nodes
+
+.. autoclass:: NodeMapper
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~NodeMapper.__init__
+      ~NodeMapper.bind
+      ~NodeMapper.bindings_exhausted
+      ~NodeMapper.discard_current_binder
+      ~NodeMapper.generate
+      ~NodeMapper.reset_discarded_bindings
+      ~NodeMapper.type_check
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~NodeMapper.parser
+      ~NodeMapper.bindings
+      ~NodeMapper.binder
+      ~NodeMapper.bound
+      ~NodeMapper.discarded_bindings
+   
+   

@@ -1,0 +1,47 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.ir.context.NetworkContext
+=================================
+
+.. currentmodule:: deeploy.ir.context
+
+.. autoclass:: NetworkContext
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~NetworkContext.__init__
+      ~NetworkContext.add
+      ~NetworkContext.add_user
+      ~NetworkContext.annotate_type
+      ~NetworkContext.copy
+      ~NetworkContext.dealias_buffer
+      ~NetworkContext.export_network_context
+      ~NetworkContext.hoist_constant
+      ~NetworkContext.hoist_constant_and_reference
+      ~NetworkContext.hoist_global_definition
+      ~NetworkContext.hoist_reference
+      ~NetworkContext.hoist_struct
+      ~NetworkContext.hoist_transient_buffer
+      ~NetworkContext.import_network_context
+      ~NetworkContext.is_buffer
+      ~NetworkContext.is_global
+      ~NetworkContext.is_local
+      ~NetworkContext.is_object
+      ~NetworkContext.lookup
+      ~NetworkContext.unravel_reference
+   
+   
+
+   
+   
+   

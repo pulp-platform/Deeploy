@@ -1,0 +1,41 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.type\_checkers.type\_checkers.LinearAttentionChecker
+===================================================================
+
+.. currentmodule:: deeploy.stdlib.type_checkers.type_checkers
+
+.. autoclass:: LinearAttentionChecker
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~LinearAttentionChecker.__init__
+      ~LinearAttentionChecker.annotate_dict
+      ~LinearAttentionChecker.check_output_type
+      ~LinearAttentionChecker.signature
+      ~LinearAttentionChecker.type_check
+      ~LinearAttentionChecker.type_check_node_inputs
+      ~LinearAttentionChecker.type_infer_global_ctxt
+      ~LinearAttentionChecker.type_infer_output
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~LinearAttentionChecker.type_dict
+   
+   

@@ -1,0 +1,33 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.templates.reduce\_mean\_template.ReduceMeanTemplate
+==================================================================
+
+.. currentmodule:: deeploy.stdlib.templates.reduce_mean_template
+
+.. autoclass:: ReduceMeanTemplate
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~ReduceMeanTemplate.__init__
+      ~ReduceMeanTemplate.align_to_context
+      ~ReduceMeanTemplate.compute_transient_buffers_size
+      ~ReduceMeanTemplate.generate
+      ~ReduceMeanTemplate.hoist_transient_buffers
+      ~ReduceMeanTemplate.internal_size
+   
+   
+
+   
+   
+   
