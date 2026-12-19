@@ -9,7 +9,7 @@ file(GLOB_RECURSE SOURCES
     "src/**"
 )
 
-add_deeploy_library(deeploystdlib STATIC ${SOURCES})
+add_library(deeploystdlib STATIC ${SOURCES})
 
 target_include_directories(deeploystdlib
     PUBLIC

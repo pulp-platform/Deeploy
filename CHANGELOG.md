@@ -39,6 +39,7 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - REFACTOR: public API v1 [#232](https://github.com/pulp-platform/Deeploy/pull/232)
 - REFACTOR: reference C kernels and common headers in stdlib_kernels [#235](https://github.com/pulp-platform/Deeploy/pull/235)
 - Small fixes (again) [#236](https://github.com/pulp-platform/Deeploy/pull/236)
+- REFACTOR: the wheel ships the stdlib kernels [#237](https://github.com/pulp-platform/Deeploy/pull/237)
 
 ### Added
 - tests for Regular and DW Conv2D with 3x3 kernel
@@ -82,6 +83,7 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - PEP 8 naming check in pre-commit (ruff `N` rules); the `i` prefix of integer variants and names that mirror C types are exempt
 - Public API v1. Tier 1, the core packages (`deeploy`, `codegen`, `data_types`, `engines`, `futures`, `logging`, `memory_hierarchy`, `passes`, `tiling`), each exporting its public names from `__init__` (e.g. `from deeploy import NetworkDeployer`). Tier 2, `deeploy.stdlib`, is the reference backend, imported by area (`parsers`, `layers`, `type_checkers`, `templates`, `bindings`, `passes`, `tile_constraints`, `buffers`).
 - import-linter checks in pre-commit: tier 1 never imports `deeploy.stdlib`; `deeploy.stdlib`, the targets and the test harness import core only through the public packages; no other platform imports `deeploy.targets.generic`.
+- The `deeploy-core` wheel ships `stdlib_kernels/` as `deeploy.stdlib.kernels`, and its `CMakeLists.txt` builds without the repository's `cmake/` helpers.
 
 ### Changed
 - Refactor the topology optimization pass `NeurekaReshapePointwiseConvolutionPass` and Neureka's Tile constraints
@@ -183,6 +185,7 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - The PULPOpen FP32 DW Conv template no longer retypes its im2col buffer through the pointer class that all transient buffers share. With a DW Conv in the network, every transient buffer became a `float32_t` buffer allocated with `sizeof(float32_t)` times its size in bytes, 4 times what it needs.
 - `struct_class` and `pointer_class` reuse a cached class only if it has the same fields or referenced type. They looked classes up by name alone, so a second deployment in the same Python process got the first one's classes: a closure argument struct with the same name kept the first network's fields, and code generation failed. The DMA tests' `clear_deeploy_state` fixture, which worked around this by deleting the generated classes before and after each test, is removed.
 - pre-commit no longer skips files with "runtime" in their name, only `runtime` folders.
+- Moved setuptools minimum from 42 to 77, which is the first version that accepts `pyproject.toml`'s `license = "Apache-2.0"`.
 
 ### Removed
 - removed experimental `enable3x3` flag, from Neureka Engine. Now, 3x3 mode is enabled by default.

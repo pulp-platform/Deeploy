@@ -40,7 +40,7 @@ Issues = "https://github.com/pulp-platform/Deeploy/issues"
 
 [build-system]
 requires = [
-"setuptools>=42",
+"setuptools>=77",
 "wheel",
 ]
 build-backend = "setuptools.build_meta"
@@ -63,10 +63,6 @@ extend-ignore-names = [
 [tool.ruff.lint.per-file-ignores]
 "scripts/pep8_rename/*" = ["N802", "N815"]  # LibCST visitor names (visit_FunctionDef)
 "DeeployTest/test_utils/testRunner.py" = ["N999"]  # kept until it is removed
-
-[tool.setuptools.packages.find]
-include = ["deeploy*"]
-exclude = ["DeeployTest*"]
 
 [tool.importlinter]
 root_packages = ["deeploy", "test_utils"]  # scripts in DeeployTest/ are not checked
