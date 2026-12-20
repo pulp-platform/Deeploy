@@ -32,9 +32,6 @@ class PowTemplate(NodeTemplate):
         # Check if exponent is scalar (broadcasting)
         if exponent_size == 1:
             op_repr['is_scalar'] = True
-            # Get the full variable name with prefix
-            exponent_name = op_repr['exponent']
-            op_repr['exponent_scalar'] = f"DeeployNetwork_{exponent_name}[0]"
         else:
             # Since currently the kernel only supports equally sized base-exponent data,
             # for non-scalar, let's add a size check here (length of data_in should be equal to exponent length).
@@ -43,7 +40,6 @@ class PowTemplate(NodeTemplate):
                                  f"must equal exponent size ({exponent_size}) for non-scalar exponents.")
 
             op_repr['is_scalar'] = False
-            op_repr['exponent_scalar'] = "NULL"
 
         return ctxt, op_repr, []
 
@@ -51,7 +47,7 @@ class PowTemplate(NodeTemplate):
 reference_template = PowTemplate("""
 // Pow (Name: ${nodeName}, Op: ${nodeOp})
 % if is_scalar:
-Pow_fp${type_width}_scalar_fp${type_width}(${data_in}, ${exponent_scalar}, ${data_out}, ${size});
+Pow_fp${type_width}_scalar_fp${type_width}(${data_in}, ${exponent}[0], ${data_out}, ${size});
 % else:
 Pow_fp${type_width}_fp${type_width}_fp${type_width}(${data_in}, ${exponent}, ${data_out}, ${size});
 % endif
