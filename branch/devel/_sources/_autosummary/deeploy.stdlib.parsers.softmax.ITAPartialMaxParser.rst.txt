@@ -1,0 +1,39 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.parsers.softmax.ITAPartialMaxParser
+==================================================
+
+.. currentmodule:: deeploy.stdlib.parsers.softmax
+
+.. autoclass:: ITAPartialMaxParser
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~ITAPartialMaxParser.__init__
+      ~ITAPartialMaxParser.parse
+      ~ITAPartialMaxParser.parse_inputs
+      ~ITAPartialMaxParser.parse_node
+      ~ITAPartialMaxParser.parse_node_ctxt
+      ~ITAPartialMaxParser.parse_outputs
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~ITAPartialMaxParser.op_repr
+   
+   

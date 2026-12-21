@@ -1,0 +1,6 @@
+deeploy.tiling.schedule.minimize\_variable\_replacement
+=======================================================
+
+.. currentmodule:: deeploy.tiling.schedule
+
+.. autofunction:: minimize_variable_replacement

@@ -1,0 +1,46 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.futures.future.Future
+=============================
+
+.. currentmodule:: deeploy.futures.future
+
+.. autoclass:: Future
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~Future.__init__
+      ~Future.assign_state_reference
+      ~Future.check_promotion
+      ~Future.check_value
+      ~Future.fits_num_levels
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~Future.state_reference
+      ~Future.reference_name
+      ~Future.value
+      ~Future.state_reference_type
+      ~Future.resolve_check_template
+      ~Future.dispatch_check_template
+      ~Future.referenced_type
+      ~Future.type_name
+      ~Future.type_width
+   
+   

@@ -1,0 +1,33 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.pulpopen.templates.float\_conv\_template.PULP2DFloatDWConvIm2ColTemplate
+========================================================================================
+
+.. currentmodule:: deeploy.targets.pulpopen.templates.float_conv_template
+
+.. autoclass:: PULP2DFloatDWConvIm2ColTemplate
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~PULP2DFloatDWConvIm2ColTemplate.__init__
+      ~PULP2DFloatDWConvIm2ColTemplate.align_to_context
+      ~PULP2DFloatDWConvIm2ColTemplate.compute_transient_buffers_size
+      ~PULP2DFloatDWConvIm2ColTemplate.generate
+      ~PULP2DFloatDWConvIm2ColTemplate.hoist_transient_buffers
+      ~PULP2DFloatDWConvIm2ColTemplate.internal_size
+   
+   
+
+   
+   
+   

@@ -1,0 +1,37 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.tile\_constraints.unary.UnaryTileConstraint
+==========================================================
+
+.. currentmodule:: deeploy.stdlib.tile_constraints.unary
+
+.. autoclass:: UnaryTileConstraint
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~UnaryTileConstraint.__init__
+      ~UnaryTileConstraint.add_geometrical_constraint
+      ~UnaryTileConstraint.add_policy_constraint
+      ~UnaryTileConstraint.construct_symbolic_node_rep
+      ~UnaryTileConstraint.extract_base_addr
+      ~UnaryTileConstraint.get_base_addr
+      ~UnaryTileConstraint.input_level_index
+      ~UnaryTileConstraint.sanitize_tiling_schedule
+      ~UnaryTileConstraint.serialize_tiling_solution
+      ~UnaryTileConstraint.wrap_tiling_solution
+   
+   
+
+   
+   
+   

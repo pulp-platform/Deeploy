@@ -1,0 +1,47 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.layers.shape.SliceLayer
+======================================
+
+.. currentmodule:: deeploy.stdlib.layers.shape
+
+.. autoclass:: SliceLayer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~SliceLayer.__init__
+      ~SliceLayer.bind
+      ~SliceLayer.broadcast
+      ~SliceLayer.code_transform
+      ~SliceLayer.compute_ops
+      ~SliceLayer.compute_shapes
+      ~SliceLayer.discard_current_mapper
+      ~SliceLayer.generate
+      ~SliceLayer.parse
+      ~SliceLayer.reset_discarded_mappers
+      ~SliceLayer.type_check
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~SliceLayer.maps
+      ~SliceLayer.mapper
+      ~SliceLayer.discarded_mappers
+      ~SliceLayer.node
+   
+   

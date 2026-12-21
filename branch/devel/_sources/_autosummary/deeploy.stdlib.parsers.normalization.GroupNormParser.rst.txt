@@ -1,0 +1,39 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.parsers.normalization.GroupNormParser
+====================================================
+
+.. currentmodule:: deeploy.stdlib.parsers.normalization
+
+.. autoclass:: GroupNormParser
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~GroupNormParser.__init__
+      ~GroupNormParser.parse
+      ~GroupNormParser.parse_inputs
+      ~GroupNormParser.parse_node
+      ~GroupNormParser.parse_node_ctxt
+      ~GroupNormParser.parse_outputs
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~GroupNormParser.op_repr
+   
+   

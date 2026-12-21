@@ -1,0 +1,39 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.mempool.parsers.MemPoolITAM4HSAParser
+=====================================================
+
+.. currentmodule:: deeploy.targets.mempool.parsers
+
+.. autoclass:: MemPoolITAM4HSAParser
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~MemPoolITAM4HSAParser.__init__
+      ~MemPoolITAM4HSAParser.parse
+      ~MemPoolITAM4HSAParser.parse_inputs
+      ~MemPoolITAM4HSAParser.parse_node
+      ~MemPoolITAM4HSAParser.parse_node_ctxt
+      ~MemPoolITAM4HSAParser.parse_outputs
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~MemPoolITAM4HSAParser.op_repr
+   
+   

@@ -1,0 +1,45 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.tiling.memory\_scheduler.MemoryScheduler
+================================================
+
+.. currentmodule:: deeploy.tiling.memory_scheduler
+
+.. autoclass:: MemoryScheduler
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~MemoryScheduler.__init__
+      ~MemoryScheduler.annotate_solution
+      ~MemoryScheduler.constraint_tile_buffers_with_overlapping_lifetime
+      ~MemoryScheduler.get_block_vector
+      ~MemoryScheduler.get_constant_tensor_offset
+      ~MemoryScheduler.get_cost
+      ~MemoryScheduler.get_h_vector
+      ~MemoryScheduler.get_p_matrix
+      ~MemoryScheduler.get_symbolic_cost_name
+      ~MemoryScheduler.heuristic_permutation
+      ~MemoryScheduler.overlap
+      ~MemoryScheduler.schedule_memory_constraints
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~MemoryScheduler.byte_alignment
+   
+   

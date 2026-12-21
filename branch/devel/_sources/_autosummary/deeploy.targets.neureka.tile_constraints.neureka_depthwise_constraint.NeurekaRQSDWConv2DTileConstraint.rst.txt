@@ -1,0 +1,37 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.neureka.tile\_constraints.neureka\_depthwise\_constraint.NeurekaRQSDWConv2DTileConstraint
+=========================================================================================================
+
+.. currentmodule:: deeploy.targets.neureka.tile_constraints.neureka_depthwise_constraint
+
+.. autoclass:: NeurekaRQSDWConv2DTileConstraint
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~NeurekaRQSDWConv2DTileConstraint.__init__
+      ~NeurekaRQSDWConv2DTileConstraint.add_geometrical_constraint
+      ~NeurekaRQSDWConv2DTileConstraint.add_policy_constraint
+      ~NeurekaRQSDWConv2DTileConstraint.construct_symbolic_node_rep
+      ~NeurekaRQSDWConv2DTileConstraint.extract_base_addr
+      ~NeurekaRQSDWConv2DTileConstraint.get_base_addr
+      ~NeurekaRQSDWConv2DTileConstraint.input_level_index
+      ~NeurekaRQSDWConv2DTileConstraint.sanitize_tiling_schedule
+      ~NeurekaRQSDWConv2DTileConstraint.serialize_tiling_solution
+      ~NeurekaRQSDWConv2DTileConstraint.wrap_tiling_solution
+   
+   
+
+   
+   
+   

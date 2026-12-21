@@ -1,0 +1,47 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.layers.unary.CeilLayer
+=====================================
+
+.. currentmodule:: deeploy.stdlib.layers.unary
+
+.. autoclass:: CeilLayer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~CeilLayer.__init__
+      ~CeilLayer.bind
+      ~CeilLayer.broadcast
+      ~CeilLayer.code_transform
+      ~CeilLayer.compute_ops
+      ~CeilLayer.compute_shapes
+      ~CeilLayer.discard_current_mapper
+      ~CeilLayer.generate
+      ~CeilLayer.parse
+      ~CeilLayer.reset_discarded_mappers
+      ~CeilLayer.type_check
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~CeilLayer.maps
+      ~CeilLayer.mapper
+      ~CeilLayer.discarded_mappers
+      ~CeilLayer.node
+   
+   

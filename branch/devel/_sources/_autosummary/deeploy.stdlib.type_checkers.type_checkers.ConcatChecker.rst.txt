@@ -1,0 +1,41 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.type\_checkers.type\_checkers.ConcatChecker
+==========================================================
+
+.. currentmodule:: deeploy.stdlib.type_checkers.type_checkers
+
+.. autoclass:: ConcatChecker
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~ConcatChecker.__init__
+      ~ConcatChecker.annotate_dict
+      ~ConcatChecker.check_output_type
+      ~ConcatChecker.signature
+      ~ConcatChecker.type_check
+      ~ConcatChecker.type_check_node_inputs
+      ~ConcatChecker.type_infer_global_ctxt
+      ~ConcatChecker.type_infer_output
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~ConcatChecker.type_dict
+   
+   

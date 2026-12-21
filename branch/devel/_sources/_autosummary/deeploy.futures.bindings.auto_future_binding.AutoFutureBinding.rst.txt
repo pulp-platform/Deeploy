@@ -1,0 +1,43 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.futures.bindings.auto\_future\_binding.AutoFutureBinding
+================================================================
+
+.. currentmodule:: deeploy.futures.bindings.auto_future_binding
+
+.. autoclass:: AutoFutureBinding
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~AutoFutureBinding.__init__
+      ~AutoFutureBinding.assign_state_reference_element
+      ~AutoFutureBinding.bind
+      ~AutoFutureBinding.code_transform
+      ~AutoFutureBinding.early_binding
+      ~AutoFutureBinding.generate
+      ~AutoFutureBinding.type_check
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~AutoFutureBinding.execution_block
+      ~AutoFutureBinding.node_name
+      ~AutoFutureBinding.type_checker
+      ~AutoFutureBinding.template
+   
+   

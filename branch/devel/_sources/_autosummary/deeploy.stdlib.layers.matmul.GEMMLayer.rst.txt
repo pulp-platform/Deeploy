@@ -1,0 +1,47 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.layers.matmul.GEMMLayer
+======================================
+
+.. currentmodule:: deeploy.stdlib.layers.matmul
+
+.. autoclass:: GEMMLayer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~GEMMLayer.__init__
+      ~GEMMLayer.bind
+      ~GEMMLayer.broadcast
+      ~GEMMLayer.code_transform
+      ~GEMMLayer.compute_ops
+      ~GEMMLayer.compute_shapes
+      ~GEMMLayer.discard_current_mapper
+      ~GEMMLayer.generate
+      ~GEMMLayer.parse
+      ~GEMMLayer.reset_discarded_mappers
+      ~GEMMLayer.type_check
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~GEMMLayer.maps
+      ~GEMMLayer.mapper
+      ~GEMMLayer.discarded_mappers
+      ~GEMMLayer.node
+   
+   

@@ -1,0 +1,39 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.cortexm.data\_types.cmsis\_nn\_dims
+===================================================
+
+.. currentmodule:: deeploy.targets.cortexm.data_types
+
+.. autoclass:: cmsis_nn_dims
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~cmsis_nn_dims.__init__
+      ~cmsis_nn_dims.check_promotion
+      ~cmsis_nn_dims.check_value
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~cmsis_nn_dims.value
+      ~cmsis_nn_dims.struct_type_dict
+      ~cmsis_nn_dims.type_name
+      ~cmsis_nn_dims.type_width
+   
+   

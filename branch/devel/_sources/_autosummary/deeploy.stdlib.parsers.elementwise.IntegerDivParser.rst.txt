@@ -1,0 +1,39 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.parsers.elementwise.IntegerDivParser
+===================================================
+
+.. currentmodule:: deeploy.stdlib.parsers.elementwise
+
+.. autoclass:: IntegerDivParser
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~IntegerDivParser.__init__
+      ~IntegerDivParser.parse
+      ~IntegerDivParser.parse_inputs
+      ~IntegerDivParser.parse_node
+      ~IntegerDivParser.parse_node_ctxt
+      ~IntegerDivParser.parse_outputs
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~IntegerDivParser.op_repr
+   
+   

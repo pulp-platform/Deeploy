@@ -1,0 +1,37 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.chimera.platform.ChimeraHostEngine
+==================================================
+
+.. currentmodule:: deeploy.targets.chimera.platform
+
+.. autoclass:: ChimeraHostEngine
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~ChimeraHostEngine.__init__
+      ~ChimeraHostEngine.can_execute
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~ChimeraHostEngine.name
+      ~ChimeraHostEngine.mapping
+      ~ChimeraHostEngine.include_list
+   
+   

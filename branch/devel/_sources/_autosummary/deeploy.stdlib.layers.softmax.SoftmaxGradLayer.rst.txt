@@ -1,0 +1,47 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.layers.softmax.SoftmaxGradLayer
+==============================================
+
+.. currentmodule:: deeploy.stdlib.layers.softmax
+
+.. autoclass:: SoftmaxGradLayer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~SoftmaxGradLayer.__init__
+      ~SoftmaxGradLayer.bind
+      ~SoftmaxGradLayer.broadcast
+      ~SoftmaxGradLayer.code_transform
+      ~SoftmaxGradLayer.compute_ops
+      ~SoftmaxGradLayer.compute_shapes
+      ~SoftmaxGradLayer.discard_current_mapper
+      ~SoftmaxGradLayer.generate
+      ~SoftmaxGradLayer.parse
+      ~SoftmaxGradLayer.reset_discarded_mappers
+      ~SoftmaxGradLayer.type_check
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~SoftmaxGradLayer.maps
+      ~SoftmaxGradLayer.mapper
+      ~SoftmaxGradLayer.discarded_mappers
+      ~SoftmaxGradLayer.node
+   
+   

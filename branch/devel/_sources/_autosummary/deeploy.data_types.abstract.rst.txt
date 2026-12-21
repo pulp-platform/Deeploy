@@ -1,0 +1,61 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.data\_types.abstract
+============================
+
+.. automodule:: deeploy.data_types.abstract
+
+   
+   
+   
+
+   
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+      :toctree:
+   
+      pointer_class
+      struct_class
+   
+   
+
+   
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+      :toctree:
+      :template: custom-class-template.rst
+   
+      BaseType
+      FloatImmediate
+      Immediate
+      IntegerImmediate
+      Pointer
+      Struct
+      VoidType
+      bfloat16_tPtr
+      float16_tPtr
+      float32_tPtr
+      float64_tPtr
+      int16_tPtr
+      int32_tPtr
+      int64_tPtr
+      int8_tPtr
+      uint16_tPtr
+      uint32_tPtr
+      uint64_tPtr
+      uint8_tPtr
+   
+   
+
+   
+   
+   
+
+
+

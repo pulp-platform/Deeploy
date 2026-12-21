@@ -1,0 +1,47 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.tiling.tiler.Tiler
+==========================
+
+.. currentmodule:: deeploy.tiling.tiler
+
+.. autoclass:: Tiler
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~Tiler.__init__
+      ~Tiler.annotate_memory_level
+      ~Tiler.assert_layer_wise_tiling
+      ~Tiler.assert_uniform_memory_level_allocation
+      ~Tiler.compute_memory_map
+      ~Tiler.compute_tiling_schedule
+      ~Tiler.minimalloc
+      ~Tiler.multi_buffer_strategy
+      ~Tiler.plot_memory_alloc
+      ~Tiler.propagate_io_buffer_strategy
+      ~Tiler.setup_model
+      ~Tiler.test_memory_map_correctness
+      ~Tiler.test_tiling_solution_correctness
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~Tiler.arena_name
+      ~Tiler.worst_case_buffer_size
+   
+   

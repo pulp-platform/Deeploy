@@ -1,0 +1,37 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.tiling.constraints.untiled.UntiledTileConstraint
+========================================================
+
+.. currentmodule:: deeploy.tiling.constraints.untiled
+
+.. autoclass:: UntiledTileConstraint
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~UntiledTileConstraint.__init__
+      ~UntiledTileConstraint.add_geometrical_constraint
+      ~UntiledTileConstraint.add_policy_constraint
+      ~UntiledTileConstraint.construct_symbolic_node_rep
+      ~UntiledTileConstraint.extract_base_addr
+      ~UntiledTileConstraint.get_base_addr
+      ~UntiledTileConstraint.input_level_index
+      ~UntiledTileConstraint.sanitize_tiling_schedule
+      ~UntiledTileConstraint.serialize_tiling_solution
+      ~UntiledTileConstraint.wrap_tiling_solution
+   
+   
+
+   
+   
+   

@@ -1,0 +1,39 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.parsers.matmul.RQMatMulParser
+============================================
+
+.. currentmodule:: deeploy.stdlib.parsers.matmul
+
+.. autoclass:: RQMatMulParser
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~RQMatMulParser.__init__
+      ~RQMatMulParser.parse
+      ~RQMatMulParser.parse_inputs
+      ~RQMatMulParser.parse_node
+      ~RQMatMulParser.parse_node_ctxt
+      ~RQMatMulParser.parse_outputs
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~RQMatMulParser.op_repr
+   
+   

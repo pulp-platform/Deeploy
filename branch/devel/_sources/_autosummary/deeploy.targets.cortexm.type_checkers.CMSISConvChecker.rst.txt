@@ -1,0 +1,41 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.cortexm.type\_checkers.CMSISConvChecker
+=======================================================
+
+.. currentmodule:: deeploy.targets.cortexm.type_checkers
+
+.. autoclass:: CMSISConvChecker
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~CMSISConvChecker.__init__
+      ~CMSISConvChecker.annotate_dict
+      ~CMSISConvChecker.check_output_type
+      ~CMSISConvChecker.signature
+      ~CMSISConvChecker.type_check
+      ~CMSISConvChecker.type_check_node_inputs
+      ~CMSISConvChecker.type_infer_global_ctxt
+      ~CMSISConvChecker.type_infer_output
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~CMSISConvChecker.type_dict
+   
+   

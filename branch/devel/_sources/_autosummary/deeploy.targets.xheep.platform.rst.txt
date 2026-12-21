@@ -1,0 +1,40 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.xheep.platform
+==============================
+
+.. automodule:: deeploy.targets.xheep.platform
+
+   
+   
+   
+
+   
+   
+   
+
+   
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+      :toctree:
+      :template: custom-class-template.rst
+   
+      XHeepConstantBuffer
+      XHeepEngine
+      XHeepPlatform
+      XHeepStructBuffer
+      XHeepTransientBuffer
+      XHeepVariableBuffer
+   
+   
+
+   
+   
+   
+
+
+

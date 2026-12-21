@@ -1,0 +1,39 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.parsers.attention.MHSAParser
+===========================================
+
+.. currentmodule:: deeploy.stdlib.parsers.attention
+
+.. autoclass:: MHSAParser
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~MHSAParser.__init__
+      ~MHSAParser.parse
+      ~MHSAParser.parse_inputs
+      ~MHSAParser.parse_node
+      ~MHSAParser.parse_node_ctxt
+      ~MHSAParser.parse_outputs
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~MHSAParser.op_repr
+   
+   

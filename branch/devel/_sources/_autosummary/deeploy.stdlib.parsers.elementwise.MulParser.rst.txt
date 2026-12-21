@@ -1,0 +1,39 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.parsers.elementwise.MulParser
+============================================
+
+.. currentmodule:: deeploy.stdlib.parsers.elementwise
+
+.. autoclass:: MulParser
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~MulParser.__init__
+      ~MulParser.parse
+      ~MulParser.parse_inputs
+      ~MulParser.parse_node
+      ~MulParser.parse_node_ctxt
+      ~MulParser.parse_outputs
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~MulParser.op_repr
+   
+   

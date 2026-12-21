@@ -1,0 +1,58 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.memory\_hierarchy.network\_deployers.memory\_level\_deployer.MemoryLevelAwareSignPropDeployer
+=====================================================================================================
+
+.. currentmodule:: deeploy.memory_hierarchy.network_deployers.memory_level_deployer
+
+.. autoclass:: MemoryLevelAwareSignPropDeployer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~MemoryLevelAwareSignPropDeployer.__init__
+      ~MemoryLevelAwareSignPropDeployer.back_end
+      ~MemoryLevelAwareSignPropDeployer.bind
+      ~MemoryLevelAwareSignPropDeployer.code_transform
+      ~MemoryLevelAwareSignPropDeployer.export_deeploy_state
+      ~MemoryLevelAwareSignPropDeployer.front_end
+      ~MemoryLevelAwareSignPropDeployer.generate_buffer_allocation_code
+      ~MemoryLevelAwareSignPropDeployer.generate_buffer_de_allocation_code
+      ~MemoryLevelAwareSignPropDeployer.generate_buffer_initialization_code
+      ~MemoryLevelAwareSignPropDeployer.generate_engine_initialization_code
+      ~MemoryLevelAwareSignPropDeployer.generate_function
+      ~MemoryLevelAwareSignPropDeployer.generate_global_definition_code
+      ~MemoryLevelAwareSignPropDeployer.generate_include_string
+      ~MemoryLevelAwareSignPropDeployer.generate_inference_code
+      ~MemoryLevelAwareSignPropDeployer.generate_inference_initialization_code
+      ~MemoryLevelAwareSignPropDeployer.generate_io_buffer_initialization_code
+      ~MemoryLevelAwareSignPropDeployer.get_target_memory_level_mapping
+      ~MemoryLevelAwareSignPropDeployer.import_deeploy_state
+      ~MemoryLevelAwareSignPropDeployer.inputs
+      ~MemoryLevelAwareSignPropDeployer.lower
+      ~MemoryLevelAwareSignPropDeployer.mid_end
+      ~MemoryLevelAwareSignPropDeployer.number_of_ops
+      ~MemoryLevelAwareSignPropDeployer.outputs
+      ~MemoryLevelAwareSignPropDeployer.parse
+      ~MemoryLevelAwareSignPropDeployer.prepare
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~MemoryLevelAwareSignPropDeployer.worst_case_buffer_size
+   
+   

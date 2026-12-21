@@ -1,0 +1,33 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.templates.float\_instance\_norm\_template.InstanceNormTemplate
+=============================================================================
+
+.. currentmodule:: deeploy.stdlib.templates.float_instance_norm_template
+
+.. autoclass:: InstanceNormTemplate
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~InstanceNormTemplate.__init__
+      ~InstanceNormTemplate.align_to_context
+      ~InstanceNormTemplate.compute_transient_buffers_size
+      ~InstanceNormTemplate.generate
+      ~InstanceNormTemplate.hoist_transient_buffers
+      ~InstanceNormTemplate.internal_size
+   
+   
+
+   
+   
+   

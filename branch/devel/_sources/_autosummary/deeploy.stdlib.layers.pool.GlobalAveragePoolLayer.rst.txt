@@ -1,0 +1,47 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.layers.pool.GlobalAveragePoolLayer
+=================================================
+
+.. currentmodule:: deeploy.stdlib.layers.pool
+
+.. autoclass:: GlobalAveragePoolLayer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~GlobalAveragePoolLayer.__init__
+      ~GlobalAveragePoolLayer.bind
+      ~GlobalAveragePoolLayer.broadcast
+      ~GlobalAveragePoolLayer.code_transform
+      ~GlobalAveragePoolLayer.compute_ops
+      ~GlobalAveragePoolLayer.compute_shapes
+      ~GlobalAveragePoolLayer.discard_current_mapper
+      ~GlobalAveragePoolLayer.generate
+      ~GlobalAveragePoolLayer.parse
+      ~GlobalAveragePoolLayer.reset_discarded_mappers
+      ~GlobalAveragePoolLayer.type_check
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~GlobalAveragePoolLayer.maps
+      ~GlobalAveragePoolLayer.mapper
+      ~GlobalAveragePoolLayer.discarded_mappers
+      ~GlobalAveragePoolLayer.node
+   
+   

@@ -1,0 +1,6 @@
+deeploy.stdlib.passes.layout.nchw\_to\_nhwc\_fun
+================================================
+
+.. currentmodule:: deeploy.stdlib.passes.layout
+
+.. autofunction:: nchw_to_nhwc_fun

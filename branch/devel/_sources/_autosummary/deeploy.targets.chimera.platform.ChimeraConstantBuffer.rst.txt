@@ -1,0 +1,45 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.chimera.platform.ChimeraConstantBuffer
+======================================================
+
+.. currentmodule:: deeploy.targets.chimera.platform
+
+.. autoclass:: ChimeraConstantBuffer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~ChimeraConstantBuffer.__init__
+      ~ChimeraConstantBuffer.alloc
+      ~ChimeraConstantBuffer.dealloc
+      ~ChimeraConstantBuffer.from_node
+      ~ChimeraConstantBuffer.has_live_aliases
+      ~ChimeraConstantBuffer.init
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~ChimeraConstantBuffer.alloc_template
+      ~ChimeraConstantBuffer.dealloc_template
+      ~ChimeraConstantBuffer.init_template
+      ~ChimeraConstantBuffer.size_in_bytes
+      ~ChimeraConstantBuffer.values
+      ~ChimeraConstantBuffer.name
+      ~ChimeraConstantBuffer.shape
+   
+   

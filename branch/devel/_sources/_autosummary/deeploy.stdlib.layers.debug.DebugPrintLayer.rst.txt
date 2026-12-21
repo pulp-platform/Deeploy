@@ -1,0 +1,47 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.layers.debug.DebugPrintLayer
+===========================================
+
+.. currentmodule:: deeploy.stdlib.layers.debug
+
+.. autoclass:: DebugPrintLayer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~DebugPrintLayer.__init__
+      ~DebugPrintLayer.bind
+      ~DebugPrintLayer.broadcast
+      ~DebugPrintLayer.code_transform
+      ~DebugPrintLayer.compute_ops
+      ~DebugPrintLayer.compute_shapes
+      ~DebugPrintLayer.discard_current_mapper
+      ~DebugPrintLayer.generate
+      ~DebugPrintLayer.parse
+      ~DebugPrintLayer.reset_discarded_mappers
+      ~DebugPrintLayer.type_check
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~DebugPrintLayer.maps
+      ~DebugPrintLayer.mapper
+      ~DebugPrintLayer.discarded_mappers
+      ~DebugPrintLayer.node
+   
+   

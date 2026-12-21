@@ -1,0 +1,47 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.layers.conv.RQSConvLayer
+=======================================
+
+.. currentmodule:: deeploy.stdlib.layers.conv
+
+.. autoclass:: RQSConvLayer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~RQSConvLayer.__init__
+      ~RQSConvLayer.bind
+      ~RQSConvLayer.broadcast
+      ~RQSConvLayer.code_transform
+      ~RQSConvLayer.compute_ops
+      ~RQSConvLayer.compute_shapes
+      ~RQSConvLayer.discard_current_mapper
+      ~RQSConvLayer.generate
+      ~RQSConvLayer.parse
+      ~RQSConvLayer.reset_discarded_mappers
+      ~RQSConvLayer.type_check
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~RQSConvLayer.maps
+      ~RQSConvLayer.mapper
+      ~RQSConvLayer.discarded_mappers
+      ~RQSConvLayer.node
+   
+   

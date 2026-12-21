@@ -1,0 +1,33 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.templates.float\_pow\_template.PowTemplate
+=========================================================
+
+.. currentmodule:: deeploy.stdlib.templates.float_pow_template
+
+.. autoclass:: PowTemplate
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~PowTemplate.__init__
+      ~PowTemplate.align_to_context
+      ~PowTemplate.compute_transient_buffers_size
+      ~PowTemplate.generate
+      ~PowTemplate.hoist_transient_buffers
+      ~PowTemplate.internal_size
+   
+   
+
+   
+   
+   

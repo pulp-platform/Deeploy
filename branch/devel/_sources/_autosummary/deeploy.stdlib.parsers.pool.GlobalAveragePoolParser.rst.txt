@@ -1,0 +1,39 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.parsers.pool.GlobalAveragePoolParser
+===================================================
+
+.. currentmodule:: deeploy.stdlib.parsers.pool
+
+.. autoclass:: GlobalAveragePoolParser
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~GlobalAveragePoolParser.__init__
+      ~GlobalAveragePoolParser.parse
+      ~GlobalAveragePoolParser.parse_inputs
+      ~GlobalAveragePoolParser.parse_node
+      ~GlobalAveragePoolParser.parse_node_ctxt
+      ~GlobalAveragePoolParser.parse_outputs
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~GlobalAveragePoolParser.op_repr
+   
+   

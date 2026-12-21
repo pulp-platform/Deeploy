@@ -1,0 +1,41 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.type\_checkers.type\_checkers.ReduceMeanChecker
+==============================================================
+
+.. currentmodule:: deeploy.stdlib.type_checkers.type_checkers
+
+.. autoclass:: ReduceMeanChecker
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~ReduceMeanChecker.__init__
+      ~ReduceMeanChecker.annotate_dict
+      ~ReduceMeanChecker.check_output_type
+      ~ReduceMeanChecker.signature
+      ~ReduceMeanChecker.type_check
+      ~ReduceMeanChecker.type_check_node_inputs
+      ~ReduceMeanChecker.type_infer_global_ctxt
+      ~ReduceMeanChecker.type_infer_output
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~ReduceMeanChecker.type_dict
+   
+   

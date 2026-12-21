@@ -1,0 +1,38 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.codegen.print\_inputs.PrintInputGeneration
+==================================================
+
+.. currentmodule:: deeploy.codegen.print_inputs
+
+.. autoclass:: PrintInputGeneration
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~PrintInputGeneration.__init__
+      ~PrintInputGeneration.apply
+      ~PrintInputGeneration.dereference_vars
+      ~PrintInputGeneration.extract_dynamic_references
+      ~PrintInputGeneration.index_vars
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~PrintInputGeneration.parse_tree_dict
+   
+   

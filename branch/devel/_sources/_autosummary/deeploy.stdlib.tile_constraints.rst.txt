@@ -1,0 +1,46 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.tile\_constraints
+================================
+
+.. automodule:: deeploy.stdlib.tile_constraints
+
+   
+   
+   
+
+   
+   
+   
+
+   
+   
+   
+
+   
+   
+   
+
+
+
+.. rubric:: Modules
+
+.. autosummary::
+   :toctree:
+   :template: custom-module-template.rst
+   :recursive:
+
+   add
+   bop
+   concat
+   i_hardswish
+   i_rms_norm
+   mul
+   nop
+   rqs_i_gelu
+   rqs_i_hardswish
+   transpose
+   unary
+

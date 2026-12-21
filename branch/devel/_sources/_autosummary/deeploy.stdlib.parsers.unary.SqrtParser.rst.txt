@@ -1,0 +1,39 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.parsers.unary.SqrtParser
+=======================================
+
+.. currentmodule:: deeploy.stdlib.parsers.unary
+
+.. autoclass:: SqrtParser
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~SqrtParser.__init__
+      ~SqrtParser.parse
+      ~SqrtParser.parse_inputs
+      ~SqrtParser.parse_node
+      ~SqrtParser.parse_node_ctxt
+      ~SqrtParser.parse_outputs
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~SqrtParser.op_repr
+   
+   

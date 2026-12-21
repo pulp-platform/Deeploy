@@ -1,0 +1,6 @@
+deeploy.targets.cortexm.templates.cmsis\_utils.bind\_fc\_params
+===============================================================
+
+.. currentmodule:: deeploy.targets.cortexm.templates.cmsis_utils
+
+.. autofunction:: bind_fc_params

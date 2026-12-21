@@ -1,0 +1,39 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.parsers.shape.UnsqueezeParser
+============================================
+
+.. currentmodule:: deeploy.stdlib.parsers.shape
+
+.. autoclass:: UnsqueezeParser
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~UnsqueezeParser.__init__
+      ~UnsqueezeParser.parse
+      ~UnsqueezeParser.parse_inputs
+      ~UnsqueezeParser.parse_node
+      ~UnsqueezeParser.parse_node_ctxt
+      ~UnsqueezeParser.parse_outputs
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~UnsqueezeParser.op_repr
+   
+   

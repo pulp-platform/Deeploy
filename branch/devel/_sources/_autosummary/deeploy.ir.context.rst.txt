@@ -1,0 +1,47 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.ir.context
+==================
+
+.. automodule:: deeploy.ir.context
+
+   
+   
+   
+
+   
+   
+   
+
+   
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+      :toctree:
+      :template: custom-class-template.rst
+   
+      CodeGenVerbosity
+      CodeSnippet
+      CodeTransformation
+      CodeTransformationPass
+      ConstantBuffer
+      CopyableTemplate
+      ExecutionBlock
+      GlobalDefinition
+      NetworkContext
+      NodeTemplate
+      StructBuffer
+      TransientBuffer
+      VariableBuffer
+   
+   
+
+   
+   
+   
+
+
+

@@ -1,0 +1,44 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.pulpopen.platform.PULPStructBuffer
+==================================================
+
+.. currentmodule:: deeploy.targets.pulpopen.platform
+
+.. autoclass:: PULPStructBuffer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~PULPStructBuffer.__init__
+      ~PULPStructBuffer.alloc
+      ~PULPStructBuffer.dealloc
+      ~PULPStructBuffer.from_node
+      ~PULPStructBuffer.has_live_aliases
+      ~PULPStructBuffer.init
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~PULPStructBuffer.alloc_template
+      ~PULPStructBuffer.dealloc_template
+      ~PULPStructBuffer.init_template
+      ~PULPStructBuffer.size_in_bytes
+      ~PULPStructBuffer.name
+      ~PULPStructBuffer.shape
+   
+   

@@ -1,0 +1,39 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.ir.nodes
+================
+
+.. automodule:: deeploy.ir.nodes
+
+   
+   
+   
+
+   
+   
+   
+
+   
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+      :toctree:
+      :template: custom-class-template.rst
+   
+      NodeBinding
+      NodeMapper
+      NodeParser
+      NodeTypeChecker
+      ONNXLayer
+   
+   
+
+   
+   
+   
+
+
+

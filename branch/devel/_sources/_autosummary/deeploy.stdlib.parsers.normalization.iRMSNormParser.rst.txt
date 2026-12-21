@@ -1,0 +1,39 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.parsers.normalization.iRMSNormParser
+===================================================
+
+.. currentmodule:: deeploy.stdlib.parsers.normalization
+
+.. autoclass:: iRMSNormParser
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~iRMSNormParser.__init__
+      ~iRMSNormParser.parse
+      ~iRMSNormParser.parse_inputs
+      ~iRMSNormParser.parse_node
+      ~iRMSNormParser.parse_node_ctxt
+      ~iRMSNormParser.parse_outputs
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~iRMSNormParser.op_repr
+   
+   

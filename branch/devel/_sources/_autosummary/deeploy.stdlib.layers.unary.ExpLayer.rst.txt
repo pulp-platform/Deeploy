@@ -1,0 +1,47 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.layers.unary.ExpLayer
+====================================
+
+.. currentmodule:: deeploy.stdlib.layers.unary
+
+.. autoclass:: ExpLayer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~ExpLayer.__init__
+      ~ExpLayer.bind
+      ~ExpLayer.broadcast
+      ~ExpLayer.code_transform
+      ~ExpLayer.compute_ops
+      ~ExpLayer.compute_shapes
+      ~ExpLayer.discard_current_mapper
+      ~ExpLayer.generate
+      ~ExpLayer.parse
+      ~ExpLayer.reset_discarded_mappers
+      ~ExpLayer.type_check
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~ExpLayer.maps
+      ~ExpLayer.mapper
+      ~ExpLayer.discarded_mappers
+      ~ExpLayer.node
+   
+   

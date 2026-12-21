@@ -1,0 +1,47 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.layers.unary.SqrtLayer
+=====================================
+
+.. currentmodule:: deeploy.stdlib.layers.unary
+
+.. autoclass:: SqrtLayer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~SqrtLayer.__init__
+      ~SqrtLayer.bind
+      ~SqrtLayer.broadcast
+      ~SqrtLayer.code_transform
+      ~SqrtLayer.compute_ops
+      ~SqrtLayer.compute_shapes
+      ~SqrtLayer.discard_current_mapper
+      ~SqrtLayer.generate
+      ~SqrtLayer.parse
+      ~SqrtLayer.reset_discarded_mappers
+      ~SqrtLayer.type_check
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~SqrtLayer.maps
+      ~SqrtLayer.mapper
+      ~SqrtLayer.discarded_mappers
+      ~SqrtLayer.node
+   
+   

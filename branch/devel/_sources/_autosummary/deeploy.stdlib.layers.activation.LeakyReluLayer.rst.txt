@@ -1,0 +1,47 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.layers.activation.LeakyReluLayer
+===============================================
+
+.. currentmodule:: deeploy.stdlib.layers.activation
+
+.. autoclass:: LeakyReluLayer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~LeakyReluLayer.__init__
+      ~LeakyReluLayer.bind
+      ~LeakyReluLayer.broadcast
+      ~LeakyReluLayer.code_transform
+      ~LeakyReluLayer.compute_ops
+      ~LeakyReluLayer.compute_shapes
+      ~LeakyReluLayer.discard_current_mapper
+      ~LeakyReluLayer.generate
+      ~LeakyReluLayer.parse
+      ~LeakyReluLayer.reset_discarded_mappers
+      ~LeakyReluLayer.type_check
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~LeakyReluLayer.maps
+      ~LeakyReluLayer.mapper
+      ~LeakyReluLayer.discarded_mappers
+      ~LeakyReluLayer.node
+   
+   

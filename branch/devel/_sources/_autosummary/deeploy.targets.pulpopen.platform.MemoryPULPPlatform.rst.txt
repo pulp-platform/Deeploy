@@ -1,0 +1,36 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.pulpopen.platform.MemoryPULPPlatform
+====================================================
+
+.. currentmodule:: deeploy.targets.pulpopen.platform
+
+.. autoclass:: MemoryPULPPlatform
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~MemoryPULPPlatform.__init__
+      ~MemoryPULPPlatform.get_target_memory_level
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~MemoryPULPPlatform.untiled_ops
+      ~MemoryPULPPlatform.engines
+   
+   

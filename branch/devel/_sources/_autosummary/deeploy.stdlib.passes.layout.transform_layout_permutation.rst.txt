@@ -1,0 +1,6 @@
+deeploy.stdlib.passes.layout.transform\_layout\_permutation
+===========================================================
+
+.. currentmodule:: deeploy.stdlib.passes.layout
+
+.. autofunction:: transform_layout_permutation

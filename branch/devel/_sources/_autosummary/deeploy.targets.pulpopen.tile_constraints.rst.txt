@@ -1,0 +1,54 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.pulpopen.tile\_constraints
+==========================================
+
+.. automodule:: deeploy.targets.pulpopen.tile_constraints
+
+   
+   
+   
+
+   
+   
+   
+
+   
+   
+   
+
+   
+   
+   
+
+
+
+.. rubric:: Modules
+
+.. autosummary::
+   :toctree:
+   :template: custom-module-template.rst
+   :recursive:
+
+   conv_tile_constraint
+   conv_transpose_tile_constraint
+   dw_conv_tile_constraint
+   gather_tile_constraint
+   gelu_tile_constraint
+   gemm_tile_constraint
+   i_softmax_tile_constraint
+   layernorm_tile_constraint
+   mat_mul_tile_constraint
+   max_pool_tile_constraint
+   pad_tile_constraint
+   pw_conv_tile_constraint
+   reduce_mean_constraint
+   reduce_sum_tile_constraint
+   requant_shift_tile_constraint
+   sgd_tile_constraint
+   slice_constraint
+   softmax_cross_entropy_tile_constraint
+   stem_conv_tile_constraint
+

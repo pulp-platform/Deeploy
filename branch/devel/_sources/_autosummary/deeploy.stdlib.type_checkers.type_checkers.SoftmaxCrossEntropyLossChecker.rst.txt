@@ -1,0 +1,41 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.type\_checkers.type\_checkers.SoftmaxCrossEntropyLossChecker
+===========================================================================
+
+.. currentmodule:: deeploy.stdlib.type_checkers.type_checkers
+
+.. autoclass:: SoftmaxCrossEntropyLossChecker
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~SoftmaxCrossEntropyLossChecker.__init__
+      ~SoftmaxCrossEntropyLossChecker.annotate_dict
+      ~SoftmaxCrossEntropyLossChecker.check_output_type
+      ~SoftmaxCrossEntropyLossChecker.signature
+      ~SoftmaxCrossEntropyLossChecker.type_check
+      ~SoftmaxCrossEntropyLossChecker.type_check_node_inputs
+      ~SoftmaxCrossEntropyLossChecker.type_infer_global_ctxt
+      ~SoftmaxCrossEntropyLossChecker.type_infer_output
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~SoftmaxCrossEntropyLossChecker.type_dict
+   
+   

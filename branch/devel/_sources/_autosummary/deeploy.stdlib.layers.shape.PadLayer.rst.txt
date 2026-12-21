@@ -1,0 +1,47 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.layers.shape.PadLayer
+====================================
+
+.. currentmodule:: deeploy.stdlib.layers.shape
+
+.. autoclass:: PadLayer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~PadLayer.__init__
+      ~PadLayer.bind
+      ~PadLayer.broadcast
+      ~PadLayer.code_transform
+      ~PadLayer.compute_ops
+      ~PadLayer.compute_shapes
+      ~PadLayer.discard_current_mapper
+      ~PadLayer.generate
+      ~PadLayer.parse
+      ~PadLayer.reset_discarded_mappers
+      ~PadLayer.type_check
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~PadLayer.maps
+      ~PadLayer.mapper
+      ~PadLayer.discarded_mappers
+      ~PadLayer.node
+   
+   

@@ -1,0 +1,37 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.pulpopen.tile\_constraints.mat\_mul\_tile\_constraint.MatMulTileConstraint
+==========================================================================================
+
+.. currentmodule:: deeploy.targets.pulpopen.tile_constraints.mat_mul_tile_constraint
+
+.. autoclass:: MatMulTileConstraint
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~MatMulTileConstraint.__init__
+      ~MatMulTileConstraint.add_geometrical_constraint
+      ~MatMulTileConstraint.add_policy_constraint
+      ~MatMulTileConstraint.construct_symbolic_node_rep
+      ~MatMulTileConstraint.extract_base_addr
+      ~MatMulTileConstraint.get_base_addr
+      ~MatMulTileConstraint.input_level_index
+      ~MatMulTileConstraint.sanitize_tiling_schedule
+      ~MatMulTileConstraint.serialize_tiling_solution
+      ~MatMulTileConstraint.wrap_tiling_solution
+   
+   
+
+   
+   
+   

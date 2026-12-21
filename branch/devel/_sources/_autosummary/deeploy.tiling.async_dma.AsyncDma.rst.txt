@@ -1,0 +1,33 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.tiling.async\_dma.AsyncDma
+==================================
+
+.. currentmodule:: deeploy.tiling.async_dma
+
+.. autoclass:: AsyncDma
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~AsyncDma.__init__
+      ~AsyncDma.check_transfer
+      ~AsyncDma.get_future
+      ~AsyncDma.supported_transfer_ranks
+      ~AsyncDma.transfer
+      ~AsyncDma.transfer_op_repr
+   
+   
+
+   
+   
+   

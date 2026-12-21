@@ -1,0 +1,39 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.mempool.data\_types.ita\_quant\_t
+=================================================
+
+.. currentmodule:: deeploy.targets.mempool.data_types
+
+.. autoclass:: ita_quant_t
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~ita_quant_t.__init__
+      ~ita_quant_t.check_promotion
+      ~ita_quant_t.check_value
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~ita_quant_t.value
+      ~ita_quant_t.struct_type_dict
+      ~ita_quant_t.type_name
+      ~ita_quant_t.type_width
+   
+   

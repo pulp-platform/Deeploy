@@ -1,0 +1,34 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.passes.quantization
+==================================
+
+.. automodule:: deeploy.stdlib.passes.quantization
+
+   
+   
+   
+
+   
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+      :toctree:
+   
+      merge_gemm_rq_fun
+   
+   
+
+   
+   
+   
+
+   
+   
+   
+
+
+

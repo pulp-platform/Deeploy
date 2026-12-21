@@ -1,0 +1,41 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.type\_checkers.type\_checkers.DivChecker
+=======================================================
+
+.. currentmodule:: deeploy.stdlib.type_checkers.type_checkers
+
+.. autoclass:: DivChecker
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~DivChecker.__init__
+      ~DivChecker.annotate_dict
+      ~DivChecker.check_output_type
+      ~DivChecker.signature
+      ~DivChecker.type_check
+      ~DivChecker.type_check_node_inputs
+      ~DivChecker.type_infer_global_ctxt
+      ~DivChecker.type_infer_output
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~DivChecker.type_dict
+   
+   

@@ -1,0 +1,41 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.pulpopen.type\_checkers.PULPLinearChecker
+=========================================================
+
+.. currentmodule:: deeploy.targets.pulpopen.type_checkers
+
+.. autoclass:: PULPLinearChecker
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~PULPLinearChecker.__init__
+      ~PULPLinearChecker.annotate_dict
+      ~PULPLinearChecker.check_output_type
+      ~PULPLinearChecker.signature
+      ~PULPLinearChecker.type_check
+      ~PULPLinearChecker.type_check_node_inputs
+      ~PULPLinearChecker.type_infer_global_ctxt
+      ~PULPLinearChecker.type_infer_output
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~PULPLinearChecker.type_dict
+   
+   

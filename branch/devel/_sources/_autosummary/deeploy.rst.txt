@@ -1,0 +1,48 @@
+﻿.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy
+=======
+
+.. automodule:: deeploy
+
+   
+   
+   
+
+   
+   
+   
+
+   
+   
+   
+
+   
+   
+   
+
+
+
+.. rubric:: Modules
+
+.. autosummary::
+   :toctree:
+   :template: custom-module-template.rst
+   :recursive:
+
+   codegen
+   data_types
+   engines
+   futures
+   ir
+   logging
+   memory_hierarchy
+   network_deployers
+   passes
+   stdlib
+   targets
+   tiling
+   type_checkers
+

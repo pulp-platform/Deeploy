@@ -1,0 +1,47 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.layers.attention.LinearAttentionLayer
+====================================================
+
+.. currentmodule:: deeploy.stdlib.layers.attention
+
+.. autoclass:: LinearAttentionLayer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~LinearAttentionLayer.__init__
+      ~LinearAttentionLayer.bind
+      ~LinearAttentionLayer.broadcast
+      ~LinearAttentionLayer.code_transform
+      ~LinearAttentionLayer.compute_ops
+      ~LinearAttentionLayer.compute_shapes
+      ~LinearAttentionLayer.discard_current_mapper
+      ~LinearAttentionLayer.generate
+      ~LinearAttentionLayer.parse
+      ~LinearAttentionLayer.reset_discarded_mappers
+      ~LinearAttentionLayer.type_check
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~LinearAttentionLayer.maps
+      ~LinearAttentionLayer.mapper
+      ~LinearAttentionLayer.discarded_mappers
+      ~LinearAttentionLayer.node
+   
+   

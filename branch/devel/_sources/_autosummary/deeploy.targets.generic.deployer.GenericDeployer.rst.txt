@@ -1,0 +1,57 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.generic.deployer.GenericDeployer
+================================================
+
+.. currentmodule:: deeploy.targets.generic.deployer
+
+.. autoclass:: GenericDeployer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~GenericDeployer.__init__
+      ~GenericDeployer.back_end
+      ~GenericDeployer.bind
+      ~GenericDeployer.code_transform
+      ~GenericDeployer.export_deeploy_state
+      ~GenericDeployer.front_end
+      ~GenericDeployer.generate_buffer_allocation_code
+      ~GenericDeployer.generate_buffer_de_allocation_code
+      ~GenericDeployer.generate_buffer_initialization_code
+      ~GenericDeployer.generate_engine_initialization_code
+      ~GenericDeployer.generate_function
+      ~GenericDeployer.generate_global_definition_code
+      ~GenericDeployer.generate_include_string
+      ~GenericDeployer.generate_inference_code
+      ~GenericDeployer.generate_inference_initialization_code
+      ~GenericDeployer.generate_io_buffer_initialization_code
+      ~GenericDeployer.import_deeploy_state
+      ~GenericDeployer.inputs
+      ~GenericDeployer.lower
+      ~GenericDeployer.mid_end
+      ~GenericDeployer.number_of_ops
+      ~GenericDeployer.outputs
+      ~GenericDeployer.parse
+      ~GenericDeployer.prepare
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~GenericDeployer.worst_case_buffer_size
+   
+   

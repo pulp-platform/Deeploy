@@ -1,0 +1,33 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.templates.concat\_template.ConcatTemplate
+========================================================
+
+.. currentmodule:: deeploy.stdlib.templates.concat_template
+
+.. autoclass:: ConcatTemplate
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~ConcatTemplate.__init__
+      ~ConcatTemplate.align_to_context
+      ~ConcatTemplate.compute_transient_buffers_size
+      ~ConcatTemplate.generate
+      ~ConcatTemplate.hoist_transient_buffers
+      ~ConcatTemplate.internal_size
+   
+   
+
+   
+   
+   

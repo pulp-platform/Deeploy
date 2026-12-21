@@ -1,0 +1,42 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.ir.nodes.NodeBinding
+============================
+
+.. currentmodule:: deeploy.ir.nodes
+
+.. autoclass:: NodeBinding
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~NodeBinding.__init__
+      ~NodeBinding.bind
+      ~NodeBinding.code_transform
+      ~NodeBinding.early_binding
+      ~NodeBinding.generate
+      ~NodeBinding.type_check
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~NodeBinding.execution_block
+      ~NodeBinding.node_name
+      ~NodeBinding.type_checker
+      ~NodeBinding.template
+   
+   

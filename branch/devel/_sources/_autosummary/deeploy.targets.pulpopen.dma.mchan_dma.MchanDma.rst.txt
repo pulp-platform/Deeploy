@@ -1,0 +1,33 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.pulpopen.dma.mchan\_dma.MchanDma
+================================================
+
+.. currentmodule:: deeploy.targets.pulpopen.dma.mchan_dma
+
+.. autoclass:: MchanDma
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~MchanDma.__init__
+      ~MchanDma.check_transfer
+      ~MchanDma.get_future
+      ~MchanDma.supported_transfer_ranks
+      ~MchanDma.transfer
+      ~MchanDma.transfer_op_repr
+   
+   
+
+   
+   
+   

@@ -1,0 +1,38 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.buffers
+======================
+
+.. automodule:: deeploy.stdlib.buffers
+
+   
+   
+   
+
+   
+   
+   
+
+   
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+      :toctree:
+      :template: custom-class-template.rst
+   
+      ReferenceConstantBuffer
+      ReferenceStructBuffer
+      ReferenceTransientBuffer
+      ReferenceVariableBuffer
+   
+   
+
+   
+   
+   
+
+
+

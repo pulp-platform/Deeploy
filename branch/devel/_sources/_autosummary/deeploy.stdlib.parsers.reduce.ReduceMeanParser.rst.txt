@@ -1,0 +1,39 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.parsers.reduce.ReduceMeanParser
+==============================================
+
+.. currentmodule:: deeploy.stdlib.parsers.reduce
+
+.. autoclass:: ReduceMeanParser
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~ReduceMeanParser.__init__
+      ~ReduceMeanParser.parse
+      ~ReduceMeanParser.parse_inputs
+      ~ReduceMeanParser.parse_node
+      ~ReduceMeanParser.parse_node_ctxt
+      ~ReduceMeanParser.parse_outputs
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~ReduceMeanParser.op_repr
+   
+   

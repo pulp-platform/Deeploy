@@ -1,0 +1,6 @@
+deeploy.stdlib.passes.layout.append\_transpose
+==============================================
+
+.. currentmodule:: deeploy.stdlib.passes.layout
+
+.. autofunction:: append_transpose

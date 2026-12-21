@@ -1,0 +1,32 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.logging.AnsiColorCode
+=============================
+
+.. currentmodule:: deeploy.logging
+
+.. autoclass:: AnsiColorCode
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~AnsiColorCode.ligth_blue
+      ~AnsiColorCode.green
+      ~AnsiColorCode.yellow
+      ~AnsiColorCode.red
+      ~AnsiColorCode.magenta
+      ~AnsiColorCode.reset
+   
+   

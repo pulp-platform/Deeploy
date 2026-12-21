@@ -1,0 +1,58 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.pulpopen.deployer.PULPDeployer
+==============================================
+
+.. currentmodule:: deeploy.targets.pulpopen.deployer
+
+.. autoclass:: PULPDeployer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~PULPDeployer.__init__
+      ~PULPDeployer.annotate_n_cores
+      ~PULPDeployer.back_end
+      ~PULPDeployer.bind
+      ~PULPDeployer.code_transform
+      ~PULPDeployer.export_deeploy_state
+      ~PULPDeployer.front_end
+      ~PULPDeployer.generate_buffer_allocation_code
+      ~PULPDeployer.generate_buffer_de_allocation_code
+      ~PULPDeployer.generate_buffer_initialization_code
+      ~PULPDeployer.generate_engine_initialization_code
+      ~PULPDeployer.generate_function
+      ~PULPDeployer.generate_global_definition_code
+      ~PULPDeployer.generate_include_string
+      ~PULPDeployer.generate_inference_code
+      ~PULPDeployer.generate_inference_initialization_code
+      ~PULPDeployer.generate_io_buffer_initialization_code
+      ~PULPDeployer.import_deeploy_state
+      ~PULPDeployer.inputs
+      ~PULPDeployer.lower
+      ~PULPDeployer.mid_end
+      ~PULPDeployer.number_of_ops
+      ~PULPDeployer.outputs
+      ~PULPDeployer.parse
+      ~PULPDeployer.prepare
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~PULPDeployer.worst_case_buffer_size
+   
+   

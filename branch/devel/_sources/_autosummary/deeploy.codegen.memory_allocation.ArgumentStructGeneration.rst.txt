@@ -1,0 +1,38 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.codegen.memory\_allocation.ArgumentStructGeneration
+===========================================================
+
+.. currentmodule:: deeploy.codegen.memory_allocation
+
+.. autoclass:: ArgumentStructGeneration
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~ArgumentStructGeneration.__init__
+      ~ArgumentStructGeneration.apply
+      ~ArgumentStructGeneration.dereference_vars
+      ~ArgumentStructGeneration.extract_dynamic_references
+      ~ArgumentStructGeneration.index_vars
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~ArgumentStructGeneration.parse_tree_dict
+   
+   

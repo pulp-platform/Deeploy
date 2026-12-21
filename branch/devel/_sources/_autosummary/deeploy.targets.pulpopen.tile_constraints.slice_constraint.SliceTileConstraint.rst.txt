@@ -1,0 +1,40 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.pulpopen.tile\_constraints.slice\_constraint.SliceTileConstraint
+================================================================================
+
+.. currentmodule:: deeploy.targets.pulpopen.tile_constraints.slice_constraint
+
+.. autoclass:: SliceTileConstraint
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~SliceTileConstraint.__init__
+      ~SliceTileConstraint.add_geometrical_constraint
+      ~SliceTileConstraint.add_policy_constraint
+      ~SliceTileConstraint.compute_input_cube_from_output_cube
+      ~SliceTileConstraint.compute_local_input_cube_from_output_cube
+      ~SliceTileConstraint.construct_symbolic_node_rep
+      ~SliceTileConstraint.extract_base_addr
+      ~SliceTileConstraint.get_base_addr
+      ~SliceTileConstraint.input_level_index
+      ~SliceTileConstraint.normalized_parameters
+      ~SliceTileConstraint.sanitize_tiling_schedule
+      ~SliceTileConstraint.serialize_tiling_solution
+      ~SliceTileConstraint.wrap_tiling_solution
+   
+   
+
+   
+   
+   

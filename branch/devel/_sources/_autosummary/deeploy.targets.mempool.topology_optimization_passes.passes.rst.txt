@@ -1,0 +1,35 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.mempool.topology\_optimization\_passes.passes
+=============================================================
+
+.. automodule:: deeploy.targets.mempool.topology_optimization_passes.passes
+
+   
+   
+   
+
+   
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+      :toctree:
+   
+      merge_gemm_rq_fun
+      merge_matmul_rq_fun
+   
+   
+
+   
+   
+   
+
+   
+   
+   
+
+
+

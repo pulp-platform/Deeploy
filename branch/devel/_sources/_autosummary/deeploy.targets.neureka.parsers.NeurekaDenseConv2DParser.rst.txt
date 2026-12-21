@@ -1,0 +1,39 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.neureka.parsers.NeurekaDenseConv2DParser
+========================================================
+
+.. currentmodule:: deeploy.targets.neureka.parsers
+
+.. autoclass:: NeurekaDenseConv2DParser
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~NeurekaDenseConv2DParser.__init__
+      ~NeurekaDenseConv2DParser.parse
+      ~NeurekaDenseConv2DParser.parse_inputs
+      ~NeurekaDenseConv2DParser.parse_node
+      ~NeurekaDenseConv2DParser.parse_node_ctxt
+      ~NeurekaDenseConv2DParser.parse_outputs
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~NeurekaDenseConv2DParser.op_repr
+   
+   

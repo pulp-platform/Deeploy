@@ -1,0 +1,39 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.parsers.unary.UnaryElementWiseParser
+===================================================
+
+.. currentmodule:: deeploy.stdlib.parsers.unary
+
+.. autoclass:: UnaryElementWiseParser
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~UnaryElementWiseParser.__init__
+      ~UnaryElementWiseParser.parse
+      ~UnaryElementWiseParser.parse_inputs
+      ~UnaryElementWiseParser.parse_node
+      ~UnaryElementWiseParser.parse_node_ctxt
+      ~UnaryElementWiseParser.parse_outputs
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~UnaryElementWiseParser.op_repr
+   
+   

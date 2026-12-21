@@ -1,0 +1,33 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.templates.rqs\_i\_gelu\_template.RQSiGELUTemplate
+================================================================
+
+.. currentmodule:: deeploy.stdlib.templates.rqs_i_gelu_template
+
+.. autoclass:: RQSiGELUTemplate
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~RQSiGELUTemplate.__init__
+      ~RQSiGELUTemplate.align_to_context
+      ~RQSiGELUTemplate.compute_transient_buffers_size
+      ~RQSiGELUTemplate.generate
+      ~RQSiGELUTemplate.hoist_transient_buffers
+      ~RQSiGELUTemplate.internal_size
+   
+   
+
+   
+   
+   

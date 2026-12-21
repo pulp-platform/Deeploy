@@ -1,0 +1,41 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.data\_types.abstract.Pointer
+====================================
+
+.. currentmodule:: deeploy.data_types.abstract
+
+.. autoclass:: Pointer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~Pointer.__init__
+      ~Pointer.check_promotion
+      ~Pointer.check_value
+      ~Pointer.fits_num_levels
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~Pointer.reference_name
+      ~Pointer.type_name
+      ~Pointer.value
+      ~Pointer.referenced_type
+      ~Pointer.type_width
+   
+   

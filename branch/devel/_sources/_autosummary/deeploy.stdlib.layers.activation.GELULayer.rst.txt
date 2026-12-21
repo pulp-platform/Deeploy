@@ -1,0 +1,47 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.layers.activation.GELULayer
+==========================================
+
+.. currentmodule:: deeploy.stdlib.layers.activation
+
+.. autoclass:: GELULayer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~GELULayer.__init__
+      ~GELULayer.bind
+      ~GELULayer.broadcast
+      ~GELULayer.code_transform
+      ~GELULayer.compute_ops
+      ~GELULayer.compute_shapes
+      ~GELULayer.discard_current_mapper
+      ~GELULayer.generate
+      ~GELULayer.parse
+      ~GELULayer.reset_discarded_mappers
+      ~GELULayer.type_check
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~GELULayer.maps
+      ~GELULayer.mapper
+      ~GELULayer.discarded_mappers
+      ~GELULayer.node
+   
+   

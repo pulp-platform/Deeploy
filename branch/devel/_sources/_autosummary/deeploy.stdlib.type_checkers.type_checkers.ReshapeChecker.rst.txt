@@ -1,0 +1,41 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.type\_checkers.type\_checkers.ReshapeChecker
+===========================================================
+
+.. currentmodule:: deeploy.stdlib.type_checkers.type_checkers
+
+.. autoclass:: ReshapeChecker
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~ReshapeChecker.__init__
+      ~ReshapeChecker.annotate_dict
+      ~ReshapeChecker.check_output_type
+      ~ReshapeChecker.signature
+      ~ReshapeChecker.type_check
+      ~ReshapeChecker.type_check_node_inputs
+      ~ReshapeChecker.type_infer_global_ctxt
+      ~ReshapeChecker.type_infer_output
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~ReshapeChecker.type_dict
+   
+   

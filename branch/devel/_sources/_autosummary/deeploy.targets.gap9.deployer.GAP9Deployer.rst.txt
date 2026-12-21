@@ -1,0 +1,58 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.gap9.deployer.GAP9Deployer
+==========================================
+
+.. currentmodule:: deeploy.targets.gap9.deployer
+
+.. autoclass:: GAP9Deployer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~GAP9Deployer.__init__
+      ~GAP9Deployer.annotate_n_cores
+      ~GAP9Deployer.back_end
+      ~GAP9Deployer.bind
+      ~GAP9Deployer.code_transform
+      ~GAP9Deployer.export_deeploy_state
+      ~GAP9Deployer.front_end
+      ~GAP9Deployer.generate_buffer_allocation_code
+      ~GAP9Deployer.generate_buffer_de_allocation_code
+      ~GAP9Deployer.generate_buffer_initialization_code
+      ~GAP9Deployer.generate_engine_initialization_code
+      ~GAP9Deployer.generate_function
+      ~GAP9Deployer.generate_global_definition_code
+      ~GAP9Deployer.generate_include_string
+      ~GAP9Deployer.generate_inference_code
+      ~GAP9Deployer.generate_inference_initialization_code
+      ~GAP9Deployer.generate_io_buffer_initialization_code
+      ~GAP9Deployer.import_deeploy_state
+      ~GAP9Deployer.inputs
+      ~GAP9Deployer.lower
+      ~GAP9Deployer.mid_end
+      ~GAP9Deployer.number_of_ops
+      ~GAP9Deployer.outputs
+      ~GAP9Deployer.parse
+      ~GAP9Deployer.prepare
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~GAP9Deployer.worst_case_buffer_size
+   
+   

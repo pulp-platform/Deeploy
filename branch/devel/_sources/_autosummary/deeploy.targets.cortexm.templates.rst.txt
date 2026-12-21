@@ -1,0 +1,44 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.cortexm.templates
+=================================
+
+.. automodule:: deeploy.targets.cortexm.templates
+
+   
+   
+   
+
+   
+   
+   
+
+   
+   
+   
+
+   
+   
+   
+
+
+
+.. rubric:: Modules
+
+.. autosummary::
+   :toctree:
+   :template: custom-module-template.rst
+   :recursive:
+
+   add_template
+   clca_template
+   cmsis_utils
+   conv_template
+   dw_conv_template
+   gemm_template
+   linear_attention_template
+   max_pool2d_template
+   mhsa_template
+

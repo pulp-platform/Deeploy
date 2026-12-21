@@ -1,0 +1,6 @@
+deeploy.stdlib.passes.layout.swap\_last\_two\_dims\_permutation
+===============================================================
+
+.. currentmodule:: deeploy.stdlib.passes.layout
+
+.. autofunction:: swap_last_two_dims_permutation

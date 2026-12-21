@@ -1,0 +1,35 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.pulpopen.code\_transformation\_passes.pulp\_microbenchmark
+==========================================================================
+
+.. automodule:: deeploy.targets.pulpopen.code_transformation_passes.pulp_microbenchmark
+
+   
+   
+   
+
+   
+   
+   
+
+   
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+      :toctree:
+      :template: custom-class-template.rst
+   
+      PULPMicrobenchmark
+   
+   
+
+   
+   
+   
+
+
+

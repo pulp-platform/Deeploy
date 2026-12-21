@@ -1,0 +1,6 @@
+deeploy.tiling.schedule.compute\_tile\_hyper\_rectangles
+========================================================
+
+.. currentmodule:: deeploy.tiling.schedule
+
+.. autofunction:: compute_tile_hyper_rectangles

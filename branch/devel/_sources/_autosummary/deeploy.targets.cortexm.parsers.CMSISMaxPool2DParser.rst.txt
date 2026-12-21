@@ -1,0 +1,39 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.cortexm.parsers.CMSISMaxPool2DParser
+====================================================
+
+.. currentmodule:: deeploy.targets.cortexm.parsers
+
+.. autoclass:: CMSISMaxPool2DParser
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~CMSISMaxPool2DParser.__init__
+      ~CMSISMaxPool2DParser.parse
+      ~CMSISMaxPool2DParser.parse_inputs
+      ~CMSISMaxPool2DParser.parse_node
+      ~CMSISMaxPool2DParser.parse_node_ctxt
+      ~CMSISMaxPool2DParser.parse_outputs
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~CMSISMaxPool2DParser.op_repr
+   
+   

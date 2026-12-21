@@ -1,0 +1,38 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.tiling.constraints.memory.MemoryConstraint
+==================================================
+
+.. currentmodule:: deeploy.tiling.constraints.memory
+
+.. autoclass:: MemoryConstraint
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~MemoryConstraint.__init__
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~MemoryConstraint.memory_level
+      ~MemoryConstraint.size
+      ~MemoryConstraint.multi_buffer_coefficient
+      ~MemoryConstraint.shape
+      ~MemoryConstraint.addr_space
+   
+   

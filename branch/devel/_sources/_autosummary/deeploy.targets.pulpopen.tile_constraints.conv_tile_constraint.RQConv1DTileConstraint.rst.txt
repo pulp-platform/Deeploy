@@ -1,0 +1,37 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.pulpopen.tile\_constraints.conv\_tile\_constraint.RQConv1DTileConstraint
+========================================================================================
+
+.. currentmodule:: deeploy.targets.pulpopen.tile_constraints.conv_tile_constraint
+
+.. autoclass:: RQConv1DTileConstraint
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~RQConv1DTileConstraint.__init__
+      ~RQConv1DTileConstraint.add_geometrical_constraint
+      ~RQConv1DTileConstraint.add_policy_constraint
+      ~RQConv1DTileConstraint.construct_symbolic_node_rep
+      ~RQConv1DTileConstraint.extract_base_addr
+      ~RQConv1DTileConstraint.get_base_addr
+      ~RQConv1DTileConstraint.input_level_index
+      ~RQConv1DTileConstraint.sanitize_tiling_schedule
+      ~RQConv1DTileConstraint.serialize_tiling_solution
+      ~RQConv1DTileConstraint.wrap_tiling_solution
+   
+   
+
+   
+   
+   

@@ -1,0 +1,39 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.ir.context.ExecutionBlock
+=================================
+
+.. currentmodule:: deeploy.ir.context
+
+.. autoclass:: ExecutionBlock
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~ExecutionBlock.__init__
+      ~ExecutionBlock.add_left
+      ~ExecutionBlock.add_right
+      ~ExecutionBlock.generate
+      ~ExecutionBlock.hoisting
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~ExecutionBlock.code_snippets
+      ~ExecutionBlock.pattern_memory_constraint
+   
+   

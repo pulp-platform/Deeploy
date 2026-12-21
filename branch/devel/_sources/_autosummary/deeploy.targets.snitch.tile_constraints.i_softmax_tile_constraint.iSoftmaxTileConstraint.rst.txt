@@ -1,0 +1,37 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.targets.snitch.tile\_constraints.i\_softmax\_tile\_constraint.iSoftmaxTileConstraint
+============================================================================================
+
+.. currentmodule:: deeploy.targets.snitch.tile_constraints.i_softmax_tile_constraint
+
+.. autoclass:: iSoftmaxTileConstraint
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~iSoftmaxTileConstraint.__init__
+      ~iSoftmaxTileConstraint.add_geometrical_constraint
+      ~iSoftmaxTileConstraint.add_policy_constraint
+      ~iSoftmaxTileConstraint.construct_symbolic_node_rep
+      ~iSoftmaxTileConstraint.extract_base_addr
+      ~iSoftmaxTileConstraint.get_base_addr
+      ~iSoftmaxTileConstraint.input_level_index
+      ~iSoftmaxTileConstraint.sanitize_tiling_schedule
+      ~iSoftmaxTileConstraint.serialize_tiling_solution
+      ~iSoftmaxTileConstraint.wrap_tiling_solution
+   
+   
+
+   
+   
+   

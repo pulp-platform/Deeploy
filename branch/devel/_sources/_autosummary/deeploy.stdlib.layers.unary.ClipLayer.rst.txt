@@ -1,0 +1,47 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.layers.unary.ClipLayer
+=====================================
+
+.. currentmodule:: deeploy.stdlib.layers.unary
+
+.. autoclass:: ClipLayer
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~ClipLayer.__init__
+      ~ClipLayer.bind
+      ~ClipLayer.broadcast
+      ~ClipLayer.code_transform
+      ~ClipLayer.compute_ops
+      ~ClipLayer.compute_shapes
+      ~ClipLayer.discard_current_mapper
+      ~ClipLayer.generate
+      ~ClipLayer.parse
+      ~ClipLayer.reset_discarded_mappers
+      ~ClipLayer.type_check
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~ClipLayer.maps
+      ~ClipLayer.mapper
+      ~ClipLayer.discarded_mappers
+      ~ClipLayer.node
+   
+   

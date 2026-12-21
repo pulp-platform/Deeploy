@@ -1,0 +1,32 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.tiling.async\_dma.EmptyFuture
+=====================================
+
+.. currentmodule:: deeploy.tiling.async_dma
+
+.. autoclass:: EmptyFuture
+   :members:
+   :show-inheritance:
+   :inherited-members:
+
+   
+   
+   .. rubric:: Methods
+   .. automethod:: __init__
+
+   .. autosummary::
+   
+      ~EmptyFuture.__init__
+      ~EmptyFuture.alloc
+      ~EmptyFuture.deinit
+      ~EmptyFuture.init
+      ~EmptyFuture.wait
+   
+   
+
+   
+   
+   

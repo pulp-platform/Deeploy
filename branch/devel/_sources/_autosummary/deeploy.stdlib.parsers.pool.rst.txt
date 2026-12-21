@@ -1,0 +1,44 @@
+.. SPDX-FileCopyrightText: 2024 ETH Zurich and University of Bologna
+..
+.. SPDX-License-Identifier: Apache-2.0
+
+deeploy.stdlib.parsers.pool
+===========================
+
+.. automodule:: deeploy.stdlib.parsers.pool
+
+   
+   
+   
+
+   
+   
+   
+
+   
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+      :toctree:
+      :template: custom-class-template.rst
+   
+      AveragePool1DParser
+      AveragePool2DParser
+      AveragePoolParser
+      GenericMaxPool2DParser
+      GlobalAveragePoolParser
+      GlobalMaxPoolParser
+      GlobalPoolParser
+      MaxPool1DParser
+      MaxPool2DParser
+      MaxPoolParser
+   
+   
+
+   
+   
+   
+
+
+
