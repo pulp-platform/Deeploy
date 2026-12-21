@@ -11,7 +11,7 @@ import pytest
 pytestmark = pytest.mark.deeploy_internal
 
 
-@pytest.mark.parametrize("platform", ["QEMU-ARM", "Siracusa", "MemPool", "Generic"])
+@pytest.mark.parametrize("platform", ["Siracusa", "MemPool", "Generic"])
 def test_deeploy_state_serialization(platform):
     """Test that Deeploy state can be serialized and deserialized correctly."""
     script_dir = Path(__file__).parent
@@ -30,7 +30,7 @@ def test_deeploy_state_serialization(platform):
                                     f"stderr: {result.stderr}")
 
 
-@pytest.mark.parametrize("platform", ["QEMU-ARM", "Siracusa", "MemPool", "Generic"])
+@pytest.mark.parametrize("platform", ["Siracusa", "MemPool", "Generic"])
 def test_memory_level_extension(platform):
     """Test memory level extension functionality."""
     script_dir = Path(__file__).parent

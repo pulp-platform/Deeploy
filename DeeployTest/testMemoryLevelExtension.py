@@ -16,7 +16,6 @@ from deeploy import StructBuffer, VariableBuffer
 from deeploy.memory_hierarchy import MemoryDeployerWrapper, MemoryHierarchy, MemoryLevel, \
     MemoryLevelAwareSignPropDeployer
 from deeploy.stdlib.passes import NCHWtoNHWCPass, TransposeConstOptPass, TransposeMatmulInputsPass, TransposeMergePass
-from deeploy.targets.cortexm.platform import CMSISEngine, CMSISPlatform, cmsis_mapping, cmsis_optimizer
 from deeploy.targets.generic.platform import GenericEngine, GenericPlatform, generic_mapping, generic_optimizer
 from deeploy.targets.mempool.platform import MemPoolEngine, MemPoolPlatform, mempool_mapping, mempool_optimizer
 from deeploy.targets.pulpopen.platform import PULPClusterEngine, PULPPlatform, pulp_mapping, pulp_optimizer
@@ -74,30 +73,7 @@ if __name__ == '__main__':
                             deeploy_state_dir = _deeploy_state_dir,
                             input_offsets = input_offsets)
 
-    if args.platform == "QEMU-ARM":
-
-        mock_engine = CMSISEngine("MockCmsis", mapping = copy.copy(cmsis_mapping))
-        mock_platform = CMSISPlatform(engines = [mock_engine])
-        mock_platform = setup_memory_platform(mock_platform, memory_hierarchy, default_target_memory_level)
-
-        mock_deployer = MemoryLevelAwareSignPropDeployer(mock_graph,
-                                                         mock_platform,
-                                                         input_types,
-                                                         cmsis_optimizer,
-                                                         default_scheduler,
-                                                         name = "DeeployNetwork",
-                                                         deeploy_state_dir = _deeploy_state_dir,
-                                                         default_channels_first = False)
-
-        # # Manually add the necessary optimization passes to parse WaveFormer
-        mock_deployer.lowering_optimizer.passes += [
-            TransposeMatmulInputsPass(),
-            NCHWtoNHWCPass(deployer.default_channels_first),
-            TransposeMergePass(),
-            TransposeConstOptPass()
-        ]
-
-    elif args.platform == "MemPool":
+    if args.platform == "MemPool":
 
         mock_engine = MemPoolEngine("MockMemPool", mapping = copy.copy(mempool_mapping))
         mock_platform = MemPoolPlatform(engines = [mock_engine])

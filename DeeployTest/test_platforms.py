@@ -6,8 +6,6 @@ import pytest
 # Import platform-specific test configurations
 from test_chimera_config import KERNEL_TESTS as CHIMERA_KERNEL_TESTS
 from test_chimera_config import MODEL_TESTS as CHIMERA_MODEL_TESTS
-from test_cortexm_config import KERNEL_TESTS as CORTEXM_KERNEL_TESTS
-from test_cortexm_config import MODEL_TESTS as CORTEXM_MODEL_TESTS
 from test_gap9_config import DEFAULT_NUM_CORES as GAP9_DEFAULT_NUM_CORES
 from test_gap9_config import KERNEL_TESTS as GAP9_KERNEL_TESTS
 from test_gap9_config import MODEL_TESTS as GAP9_MODEL_TESTS
@@ -79,12 +77,6 @@ PLATFORM_CONFIGS = {
         "kernel_tests": GENERIC_KERNEL_TESTS,
         "model_tests": GENERIC_MODEL_TESTS,
     },
-    "cortexm": {
-        "platform": "QEMU-ARM",
-        "simulator": "qemu",
-        "kernel_tests": CORTEXM_KERNEL_TESTS,
-        "model_tests": CORTEXM_MODEL_TESTS,
-    },
     "mempool": {
         "platform": "MemPool",
         "simulator": "banshee",
@@ -133,7 +125,6 @@ PLATFORM_CONFIGS = {
 ### Markers summary ###
 # Platform markers:
 #   generic: tests from the generic platform
-#   cortexm: tests from the cortex-m (QEMU-ARM) platform
 #   mempool: tests from the MemPool platform
 #   chimera: tests from the Chimera platform
 #   softhier: tests from the SoftHier platform
@@ -178,42 +169,6 @@ def test_generic_kernels(test_name, deeploy_test_dir, toolchain, toolchain_dir, 
 @pytest.mark.parametrize("test_name", GENERIC_MODEL_TESTS, ids = GENERIC_MODEL_TESTS)
 def test_generic_models(test_name, deeploy_test_dir, toolchain, toolchain_dir, cmake_args, skipgen, skipsim) -> None:
     platform_config = PLATFORM_CONFIGS["generic"]
-    config = create_test_config(
-        test_name = test_name,
-        platform = platform_config["platform"],
-        simulator = platform_config["simulator"],
-        deeploy_test_dir = deeploy_test_dir,
-        toolchain = toolchain,
-        toolchain_dir = toolchain_dir,
-        cmake_args = cmake_args,
-        tiling = False,
-    )
-    run_and_assert_test(test_name, config, skipgen, skipsim)
-
-
-@pytest.mark.cortexm
-@pytest.mark.kernels
-@pytest.mark.parametrize("test_name", CORTEXM_KERNEL_TESTS, ids = CORTEXM_KERNEL_TESTS)
-def test_cortexm_kernels(test_name, deeploy_test_dir, toolchain, toolchain_dir, cmake_args, skipgen, skipsim) -> None:
-    platform_config = PLATFORM_CONFIGS["cortexm"]
-    config = create_test_config(
-        test_name = test_name,
-        platform = platform_config["platform"],
-        simulator = platform_config["simulator"],
-        deeploy_test_dir = deeploy_test_dir,
-        toolchain = toolchain,
-        toolchain_dir = toolchain_dir,
-        cmake_args = cmake_args,
-        tiling = False,
-    )
-    run_and_assert_test(test_name, config, skipgen, skipsim)
-
-
-@pytest.mark.cortexm
-@pytest.mark.models
-@pytest.mark.parametrize("test_name", CORTEXM_MODEL_TESTS, ids = CORTEXM_MODEL_TESTS)
-def test_cortexm_models(test_name, deeploy_test_dir, toolchain, toolchain_dir, cmake_args, skipgen, skipsim) -> None:
-    platform_config = PLATFORM_CONFIGS["cortexm"]
     config = create_test_config(
         test_name = test_name,
         platform = platform_config["platform"],

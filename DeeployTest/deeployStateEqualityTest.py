@@ -35,7 +35,7 @@ if __name__ == '__main__':
                         metavar = 'platform',
                         dest = 'platform',
                         type = str,
-                        default = "QEMU-ARM",
+                        default = "Generic",
                         help = 'Choose the target Platform\n')
     args = parser.parse_args()
 
