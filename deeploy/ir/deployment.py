@@ -187,7 +187,8 @@ class NetworkContainer():
         self.ctxt = NetworkContext(variable_buffer = self.platform.variable_buffer_cls,
                                    constant_buffer = self.platform.constant_buffer_cls,
                                    struct_buffer = self.platform.struct_buffer_cls,
-                                   transient_buffer = self.platform.transient_buffer_cls)
+                                   transient_buffer = self.platform.transient_buffer_cls,
+                                   name = self.name)
 
         self.deeploy_state_dir = deeploy_state_dir
 
@@ -368,7 +369,8 @@ class NetworkContainer():
         self.ctxt = NetworkContext(variable_buffer = self.platform.variable_buffer_cls,
                                    constant_buffer = self.platform.constant_buffer_cls,
                                    struct_buffer = self.platform.struct_buffer_cls,
-                                   transient_buffer = self.platform.transient_buffer_cls)
+                                   transient_buffer = self.platform.transient_buffer_cls,
+                                   name = self.name)
 
         log.debug(" - Create IO Bindings")
         self.ctxt = self._create_io_bindings(self.ctxt, self.graph)

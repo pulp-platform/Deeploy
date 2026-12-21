@@ -40,6 +40,7 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - REFACTOR: reference C kernels and common headers in stdlib_kernels [#235](https://github.com/pulp-platform/Deeploy/pull/235)
 - Small fixes (again) [#236](https://github.com/pulp-platform/Deeploy/pull/236)
 - REFACTOR: the wheel ships the stdlib kernels [#237](https://github.com/pulp-platform/Deeploy/pull/237)
+- Fix the deployer's ignored name [#240](https://github.com/pulp-platform/Deeploy/pull/240)
 
 ### Added
 - tests for Regular and DW Conv2D with 3x3 kernel
@@ -186,6 +187,7 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - `struct_class` and `pointer_class` reuse a cached class only if it has the same fields or referenced type. They looked classes up by name alone, so a second deployment in the same Python process got the first one's classes: a closure argument struct with the same name kept the first network's fields, and code generation failed. The DMA tests' `clear_deeploy_state` fixture, which worked around this by deleting the generated classes before and after each test, is removed.
 - pre-commit no longer skips files with "runtime" in their name, only `runtime` folders.
 - Moved setuptools minimum from 42 to 77, which is the first version that accepts `pyproject.toml`'s `license = "Apache-2.0"`.
+- A deployer's `name` now prefixes the generated global names (buffers and the I/O arrays). The deployers created their `NetworkContext` without it, so every network was named `DeeployNetwork`, and the Pow template wrote the `DeeployNetwork_` prefix itself. `NetworkContext` rejects a name that is not a C identifier.
 
 ### Removed
 - removed experimental `enable3x3` flag, from Neureka Engine. Now, 3x3 mode is enabled by default.

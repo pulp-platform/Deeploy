@@ -547,6 +547,8 @@ class NetworkContext():
         self.constant_buffer_cls = constant_buffer
         self.struct_buffer_cls = struct_buffer
         self.transient_buffer_cls = transient_buffer
+        if not re.fullmatch(r'[A-Za-z_][A-Za-z0-9_]*', name):
+            raise ValueError(f"Network name {name!r} is not a C identifier")
         self.name = name
 
         self._max_dynamic_size = {}  #: int: Maximum dynamic memory size occupied by live buffers at any point in time
@@ -709,7 +711,7 @@ class NetworkContext():
         rep_str = re.sub(r'\.', '_', rep_str)
         rep_str = re.sub(':', '_', rep_str)
         if repr:
-            rep_str = re.sub(r'\.', '_', self.name) + '_' + rep_str
+            rep_str = self.name + '_' + rep_str
         return rep_str
 
     def add(self, obj: VariableBuffer, ctxt: Literal['local', 'global'] = 'local', _id: str = ""):
