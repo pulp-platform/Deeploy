@@ -82,7 +82,6 @@ RUN --mount=type=cache,target=/ccache \
 # Compile toolchains
 RUN --mount=type=cache,target=/ccache \
     ccache -z && make llvm && make llvm-compiler-rt-riscv && \
-    make llvm-compiler-rt-arm && make picolibc-arm && \
     make picolibc-riscv && ccache -s
 
 # Remove unecessary files
