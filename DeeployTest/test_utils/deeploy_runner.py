@@ -58,13 +58,13 @@ class DeeployRunnerArgumentParser(argparse.ArgumentParser):
                           type = str,
                           required = platform_required,
                           default = None,
-                          help = 'Target platform (e.g., Generic, QEMU-ARM, Siracusa, Snitch)\n')
+                          help = 'Target platform (e.g., Generic, Siracusa, Snitch)\n')
         self.add_argument('-s',
                           metavar = '<simulator>',
                           dest = 'simulator',
                           type = str,
                           default = None,
-                          help = 'Simulator to use: gvsoc, banshee, qemu, vsim, host, none — '
+                          help = 'Simulator to use: gvsoc, banshee, vsim, host, none — '
                           'or "board" to flash and run on the physical target (GAP9 only)\n')
         self.add_argument('-v', action = 'count', dest = 'verbose', default = 0, help = 'Increase verbosity level\n')
         self.add_argument('-D',
@@ -369,7 +369,6 @@ def main(default_platform: str | None = None,
 
     platform_map = {
         "generic": "Generic",
-        "qemu-arm": "QEMU-ARM",
         "mempool": "MemPool",
         "siracusa": "Siracusa",
         "siracusa_w_neureka": "Siracusa_w_neureka",
@@ -411,7 +410,6 @@ def main(default_platform: str | None = None,
     if simulator is None:
         simulator_map = {
             "Generic": "host",
-            "QEMU-ARM": "qemu",
             "MemPool": "banshee",
             "Siracusa": "gvsoc",
             "Siracusa_w_neureka": "gvsoc",

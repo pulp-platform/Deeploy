@@ -20,13 +20,11 @@ if(TOOLCHAIN STREQUAL GCC)
   set(CMAKE_INTERPROCEDURAL_OPTIMIZATION TRUE)
 endif()
 
-set(platform MemPool CACHE STRING "Platform (MemPool, SoftHier, QEMU, Siracusa, Siracusa_w_neureka, PULP-Open, GAP9, Generic, Snitch, Xheep)")
-set_property(CACHE platform PROPERTY STRINGS MemPool SoftHier QEMU Siracusa Siracusa_w_neureka PULP-Open GAP9 Generic Snitc Xheep)
+set(platform MemPool CACHE STRING "Platform (MemPool, SoftHier, Siracusa, Siracusa_w_neureka, PULP-Open, GAP9, Generic, Snitch, Xheep)")
+set_property(CACHE platform PROPERTY STRINGS MemPool SoftHier Siracusa Siracusa_w_neureka PULP-Open GAP9 Generic Snitc Xheep)
 
 if(platform STREQUAL MemPool)
   message(STATUS "Building for platform 'MemPool'")
-elseif(platform STREQUAL QEMU-ARM)
-  message(STATUS "Building for platform 'QEMU-ARM'")
 elseif(platform STREQUAL Siracusa)
   message(STATUS "Building for platform 'Siracusa'")
 elseif(platform STREQUAL Siracusa_w_neureka)
@@ -169,35 +167,6 @@ if(platform STREQUAL Generic)
   add_subdirectory(DeeployTest)
 
   target_link_libraries(deeploylib INTERFACE deeploystdlib deeploygeneric)
-
-endif()
-
-if(platform STREQUAL QEMU-ARM)
-
-  if(TOOLCHAIN STREQUAL LLVM)
-    set(CMAKE_TOOLCHAIN_FILE ${CMAKE_CURRENT_LIST_DIR}/cmake/cmsis/toolchain_llvm.cmake)
-  else()
-    set(CMAKE_TOOLCHAIN_FILE ${CMAKE_CURRENT_LIST_DIR}/cmake/cmsis/toolchain_gcc.cmake)
-  endif()
-
-  include(${CMAKE_CURRENT_LIST_DIR}/cmake/cmsis/cmsis.cmake)
-  include(${CMAKE_CURRENT_LIST_DIR}/cmake/cmsis/qemu.cmake)
-
-  project(deeploy LANGUAGES C ASM)
-
-  message(STATUS "============================= QEMU Configuration ============================")
-  message(STATUS "[cMake  ]   CPU                    = " ${CPU})
-  message(STATUS "[cMake  ]   FABI                   = " ${FABI})
-  message(STATUS "[cMake  ]   FPU                    = " ${FPU})
-  message(STATUS "================================================================================")
-  message(STATUS "")
-
-  add_subdirectory(stdlib_kernels)
-  add_subdirectory(TargetLibraries/CMSIS)
-  add_subdirectory(DeeployTest)
-
-  target_include_directories(deeploycmsis PUBLIC stdlib_kernels/inc)
-  target_link_libraries(deeploylib INTERFACE deeploystdlib deeploycmsis)
 
 endif()
 

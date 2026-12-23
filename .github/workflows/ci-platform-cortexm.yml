@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2025 ETH Zurich and University of Bologna
+# SPDX-FileCopyrightText: 2026 ETH Zurich and University of Bologna
 #
 # SPDX-License-Identifier: Apache-2.0
 
@@ -14,10 +14,10 @@ name: CI • Cortex-M
   pull_request:
   workflow_dispatch:
     inputs:
-      docker_image_deeploy:
-        description: "Deeploy Image to use"
+      docker_image_cortexm:
+        description: "deeploy-cortexm image to use"
         required: false
-        default: "ghcr.io/pulp-platform/deeploy:devel"
+        default: "ghcr.io/pulp-platform/deeploy-cortexm:devel"
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -27,20 +27,49 @@ jobs:
   select-env:
     uses: ./.github/workflows/_select-env.yml
     with:
-      docker_image_deeploy: ${{ inputs.docker_image_deeploy }}
+      docker_image_deeploy: ${{ inputs.docker_image_cortexm || 'ghcr.io/pulp-platform/deeploy-cortexm:devel' }}
 
-  cortexm-kernels:
+  cortexm:
     needs: select-env
-    uses: ./.github/workflows/_runner-cortexm.yml
-    with:
-      runner: ${{ needs.select-env.outputs.runner }}
-      docker-image: ${{ needs.select-env.outputs.image }}
-      pytest-marker: "kernels"
+    runs-on: ${{ needs.select-env.outputs.runner }}
+    container:
+      image: ${{ needs.select-env.outputs.image }}
+    steps:
+      - name: Mark workspace as safe
+        run: git config --global --add safe.directory '*'
 
-  cortexm-models:
-    needs: select-env
-    uses: ./.github/workflows/_runner-cortexm.yml
-    with:
-      runner: ${{ needs.select-env.outputs.runner }}
-      docker-image: ${{ needs.select-env.outputs.image }}
-      pytest-marker: "models"
+      - name: Checkout Deeploy
+        uses: actions/checkout@v4
+        with:
+          path: deeploy
+
+      - name: Choose the deeploy-cortexm branch
+        id: cortexm-ref
+        shell: bash
+        env:
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+        run: |
+          if git ls-remote --exit-code https://github.com/pulp-platform/deeploy-cortexm.git "refs/heads/$BRANCH" > /dev/null; then
+            echo "ref=$BRANCH" >> "$GITHUB_OUTPUT"
+          else
+            echo "ref=devel" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout deeploy-cortexm
+        uses: actions/checkout@v4
+        with:
+          repository: pulp-platform/deeploy-cortexm
+          ref: ${{ steps.cortexm-ref.outputs.ref }}
+          path: deeploy-cortexm
+          submodules: recursive
+
+      - name: Install Deeploy and deeploy-cortexm
+        shell: bash
+        run: |
+          pip install ./deeploy
+          pip install --no-deps ./deeploy-cortexm
+
+      - name: Run the tests
+        shell: bash
+        working-directory: deeploy-cortexm
+        run: pytest -v -n 4

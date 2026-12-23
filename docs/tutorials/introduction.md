@@ -40,7 +40,6 @@ From the `DeeployTest` folder, you can use the `deeployRunner` to compile ONNXs 
 To validate your installation, you can run a simple Add node on each platform:
 ```
 python deeployRunner_generic.py -t Tests/Kernels/Integer/Add/Regular
-python deeployRunner_cortexm.py -t Tests/Kernels/Integer/Add/Regular
 python deeployRunner_mempool.py -t Tests/Kernels/Integer/Add/Regular
 python deeployRunner_snitch.py -t Tests/Kernels/Integer/Add/Regular
 python deeployRunner_siracusa.py -t Tests/Kernels/Integer/Add/Regular --cores=8

@@ -66,7 +66,6 @@ deeploy
 ├── deeploy
 	├── targets
 		├── chimera
-		├── cortexm
 		├── gap9
 		├── generic
 		├── mempool

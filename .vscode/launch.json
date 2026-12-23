@@ -33,11 +33,8 @@
       "type": "pickString",
       "description": "Problem",
       "options": [
-        "QEMU-ARM",
         "Generic",
         "MemPool",
-        "Apollo3",
-        "Apollo4",
         "Snitch",
         "Siracusa"
       ],

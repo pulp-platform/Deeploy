@@ -18,7 +18,6 @@ from deeploy import NO_VERBOSITY
 from deeploy.data_types import integer_data_types, pointer_class
 from deeploy.logging import DEFAULT_LOGGER as log
 from deeploy.stdlib.passes import EmulateCMSISRequantPass
-from deeploy.targets.cortexm.platform import CMSISPlatform
 from deeploy.targets.pulpopen.platform import PULPClusterEngine, PULPPlatform
 
 
@@ -140,9 +139,7 @@ def generate_network(args):
 
     log.debug(f"Deployer: {deployer}")
 
-    if not isinstance(
-            platform, CMSISPlatform
-    ) and not "CNN_Linear1" in args.dir and not "GEMM/Regular_RQPerRow" in args.dir and not "MatMul/Regular_RQ" in args.dir:
+    if not "CNN_Linear1" in args.dir and not "GEMM/Regular_RQPerRow" in args.dir and not "MatMul/Regular_RQ" in args.dir:
         deployer.lowering_optimizer.passes.insert(0, EmulateCMSISRequantPass())
 
     verbosity_cfg = NO_VERBOSITY
