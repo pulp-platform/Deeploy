@@ -41,6 +41,7 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - Small fixes (again) [#236](https://github.com/pulp-platform/Deeploy/pull/236)
 - REFACTOR: the wheel ships the stdlib kernels [#237](https://github.com/pulp-platform/Deeploy/pull/237)
 - Fix the deployer's ignored name [#240](https://github.com/pulp-platform/Deeploy/pull/240)
+- Write a network's C files from core [#243](https://github.com/pulp-platform/Deeploy/pull/243)
 
 ### Added
 - tests for Regular and DW Conv2D with 3x3 kernel
@@ -85,6 +86,8 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - Public API v1. Tier 1, the core packages (`deeploy`, `codegen`, `data_types`, `engines`, `futures`, `logging`, `memory_hierarchy`, `passes`, `tiling`), each exporting its public names from `__init__` (e.g. `from deeploy import NetworkDeployer`). Tier 2, `deeploy.stdlib`, is the reference backend, imported by area (`parsers`, `layers`, `type_checkers`, `templates`, `bindings`, `passes`, `tile_constraints`, `buffers`).
 - import-linter checks in pre-commit: tier 1 never imports `deeploy.stdlib`; `deeploy.stdlib`, the targets and the test harness import core only through the public packages; no other platform imports `deeploy.targets.generic`.
 - The `deeploy-core` wheel ships `stdlib_kernels/` as `deeploy.stdlib.kernels`, and its `CMakeLists.txt` builds without the repository's `cmake/` helpers.
+- `deeploy.codegen.write_network` writes a deployed network's `<name>.c` and `<name>.h`, with the entry points `<name>_init` and `<name>_run`; `deeploy.codegen.write_test_vectors` writes its test inputs and expected outputs as const arrays in `<name>_test_vectors.c` and `.h`. Data in L3 goes to `hex/<extName>.hex`.
+- `NetworkDeployer.entry_point_parameters`, the C parameter list of `<name>_init` and `<name>_run` (`void` by default; `core_id` and `numThreads` on MemPool and SoftHier), and `NetworkDeployer.file_scope_buffers`, which declares the local buffers of `<name>_run` at file scope (MemPool and Snitch). They replace the test harness's checks of the platform's class.
 
 ### Changed
 - Refactor the topology optimization pass `NeurekaReshapePointwiseConvolutionPass` and Neureka's Tile constraints
@@ -135,6 +138,8 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - `deeploy.tiling` internals reorganized into `constraints/`, `codegen/`, `schedule.py` (from `tiling_codegen.py`) and `tiler.py` (from `tiler_extension.py`)
 - **Breaking:** `TargetLibraries/Generic` is split. Everything moves to `stdlib_kernels/`: the common headers of the reference templates and kernels (types, macros, `SINGLE_CORE` defaults, hook declarations) are the header-only `deeployruntime`, included as `deeploy/runtime.h`; the kernels and the `PrintMatrix_*`/`PrintArray_*` helpers are `deeploystdlib` (formerly `deeploybasic`). Each platform defines `deeploy_malloc`, `deeploy_free` and `deeploy_log` in its own `utils.c`, and `DEEPLOY_GENERIC_PLATFORM` is gone
 - Chimera and SoftHier link only `deeployruntime`; SoftHier's generated code includes `DeeploySoftHierMath.h` instead of `DeeployBasicMath.h`
+- Generic writes its network with `write_network` and `write_test_vectors` (`DeeployNetwork.c` and `.h`, `DeeployNetwork_test_vectors.c` and `.h`). Its test app calls `DeeployNetwork_init()` and `DeeployNetwork_run()`, and compares float outputs within 1e-4.
+- PULPOpen and GAP9 assign `extName` to their L3 buffers at the end of `code_transform` instead of in `generate_buffer_allocation_code`. `VariableBuffer` declares `extName`, `None` by default, so readers test `extName is not None` instead of `hasattr`.
 
 ### Fixed
 - Reject non-finite outputs in the PULPOpen/Siracusa floating-point test comparison.
@@ -188,6 +193,7 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - pre-commit no longer skips files with "runtime" in their name, only `runtime` folders.
 - Moved setuptools minimum from 42 to 77, which is the first version that accepts `pyproject.toml`'s `license = "Apache-2.0"`.
 - A deployer's `name` now prefixes the generated global names (buffers and the I/O arrays). The deployers created their `NetworkContext` without it, so every network was named `DeeployNetwork`, and the Pow template wrote the `DeeployNetwork_` prefix itself. `NetworkContext` rejects a name that is not a C identifier.
+- Generic compares each output with its own type. `testoutputs.h` defined `OUTPUTTYPE` and `ISOUTPUTFLOAT` once per output, and the last definition won, so a network with an integer and a float output compared both as the last one's type.
 
 ### Removed
 - removed experimental `enable3x3` flag, from Neureka Engine. Now, 3x3 mode is enabled by default.

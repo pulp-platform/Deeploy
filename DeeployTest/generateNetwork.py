@@ -15,6 +15,7 @@ from test_utils.testRunner import TestGeneratorArgumentParser
 from test_utils.type_mapping import infer_type_and_offset, parse_data_type
 
 from deeploy import NO_VERBOSITY
+from deeploy.codegen import write_network, write_test_vectors
 from deeploy.data_types import integer_data_types, pointer_class
 from deeploy.logging import DEFAULT_LOGGER as log
 from deeploy.stdlib.passes import EmulateCMSISRequantPass
@@ -164,7 +165,11 @@ def generate_network(args):
             if not buffer._signed:
                 values -= buffer.n_levels // 2
 
-    generate_test_network(deployer, test_inputs, test_outputs, args.dumpdir, verbosity_cfg)
+    if args.platform == "Generic":
+        write_network(deployer, args.dumpdir, verbosity_cfg)
+        write_test_vectors(deployer, test_inputs, test_outputs, args.dumpdir)
+    else:
+        generate_test_network(deployer, test_inputs, test_outputs, args.dumpdir, verbosity_cfg)
 
 
 if __name__ == '__main__':

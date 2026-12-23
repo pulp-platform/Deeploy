@@ -6,7 +6,11 @@ include_directories(${GENERATED_SOURCE})
 
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-add_library(network OBJECT ${GENERATED_SOURCE}/Network.c)
+if(platform STREQUAL Generic)
+  add_library(network OBJECT ${GENERATED_SOURCE}/DeeployNetwork.c ${GENERATED_SOURCE}/DeeployNetwork_test_vectors.c)
+else()
+  add_library(network OBJECT ${GENERATED_SOURCE}/Network.c)
+endif()
 target_link_libraries(network PUBLIC deeploylib)
 
 if(platform STREQUAL MemPool)

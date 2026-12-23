@@ -143,6 +143,30 @@ class DeploymentPlatformWrapper(DeploymentPlatform):
 class NetworkContainer():
     """Deeploy abstraction for containing the information needed to describe a complete neural network to be deployed
 
+    Attributes
+    ----------
+    graph : gs.Graph
+        The network's graph.
+    scheduler : Callable[[gs.Graph], Schedule]
+        Returns the graph's operators in execution order.
+    layer_binding : OrderedDict[str, ONNXLayer]
+        The layer of each scheduled node, by node name.
+    platform : DeploymentPlatform
+        The target platform.
+    input_types : dict[str, type[Pointer]]
+        Data type of each global network input.
+    name : str
+        Prefix of the generated C names.
+    ctxt : NetworkContext
+        The network's buffers and global definitions.
+    deeploy_state_dir : str
+        Folder for the intermediate states.
+    parsed : bool
+        Whether ``parse`` has succeeded.
+    bound : bool
+        Whether ``bind`` has succeeded.
+    transformed : bool
+        Whether ``code_transform`` has run.
     """
 
     def __init__(self,
@@ -926,6 +950,21 @@ class NetworkContainer():
 
 class NetworkDeployer(NetworkContainer):
     """Deeploy abstraction to contain an entire network and all necessary information to deploy it
+
+    Attributes
+    ----------
+    lowering_optimizer : TopologyOptimizer
+        Lowers the graph to operators the platform can map.
+    default_channels_first : bool
+        Whether the data layout is CxHxW (channels first) rather than
+        HxWxC.
+    entry_point_parameters : str
+        C parameter list of ``<name>_init`` and ``<name>_run``.
+    file_scope_buffers : bool
+        Whether ``<name>_run``'s local buffers are declared at file
+        scope, so that all cores share them.
+    prepared : bool
+        Whether ``prepare`` has completed.
     """
 
     def __init__(self,
@@ -975,6 +1014,8 @@ class NetworkDeployer(NetworkContainer):
         self.lowering_optimizer = copy.copy(lowering_optimizer)
         self.lowering_optimizer.passes = list(lowering_optimizer.passes)
         self.default_channels_first = default_channels_first
+        self.entry_point_parameters = "void"
+        self.file_scope_buffers = False
 
         self.prepared = False
 
