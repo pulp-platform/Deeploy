@@ -136,6 +136,7 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - `deeploy.tiling` internals reorganized into `constraints/`, `codegen/`, `schedule.py` (from `tiling_codegen.py`) and `tiler.py` (from `tiler_extension.py`)
 - **Breaking:** `TargetLibraries/Generic` is split. Everything moves to `stdlib_kernels/`: the common headers of the reference templates and kernels (types, macros, `SINGLE_CORE` defaults, hook declarations) are the header-only `deeployruntime`, included as `deeploy/runtime.h`; the kernels and the `PrintMatrix_*`/`PrintArray_*` helpers are `deeploystdlib` (formerly `deeploybasic`). Each platform defines `deeploy_malloc`, `deeploy_free` and `deeploy_log` in its own `utils.c`, and `DEEPLOY_GENERIC_PLATFORM` is gone
 - Chimera and SoftHier link only `deeployruntime`; SoftHier's generated code includes `DeeploySoftHierMath.h` instead of `DeeployBasicMath.h`
+- CI • Cortex-M runs [deeploy-cortexm](https://github.com/pulp-platform/deeploy-cortexm)'s tests on this Deeploy, from the deeploy-cortexm branch of the same name or else `devel`.
 
 ### Fixed
 - Reject non-finite outputs in the PULPOpen/Siracusa floating-point test comparison.
@@ -200,7 +201,7 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - SoftHier's unused `types.h` and `util.h`
 - `--enable-3x3` of `deeployRunner_tiled_siracusa_w_neureka.py`, which was never passed on (3x3 mode is the default)
 - `--num-clusters` and `--cores` of `deeployRunner_softhier.py` and the `num_clusters` CMake argument of the SoftHier tests, which no CMake file reads; SoftHier takes its core and cluster counts from the SDK's `flex_cluster_arch.h`
-- The Cortex-M platform: `deeploy.targets.cortexm`, `TargetLibraries/CMSIS` with the CMSIS-NN submodule, `cmake/cmsis`, the QEMU-ARM test app, its tests, runner and CI. It lives on in [deeploy-cortexm](https://github.com/pulp-platform/deeploy-cortexm). The internal tests run on Generic, MemPool and Siracusa, and `deeployStateEqualityTest.py` defaults to Generic.
+- The Cortex-M platform: `deeploy.targets.cortexm`, `TargetLibraries/CMSIS` with the CMSIS-NN submodule, `cmake/cmsis`, the QEMU-ARM test app, its tests and runner. It lives on in [deeploy-cortexm](https://github.com/pulp-platform/deeploy-cortexm). The internal tests run on Generic, MemPool and Siracusa, and `deeployStateEqualityTest.py` defaults to Generic.
 
 ## Release v0.2.1 (2026-02-05) [#158](https://github.com/pulp-platform/Deeploy/pull/158)
 
