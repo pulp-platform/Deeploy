@@ -18,11 +18,6 @@ elseif(platform STREQUAL SoftHier)
 elseif(platform STREQUAL Generic)
   add_subdirectory(Platforms/Generic)
 
-elseif(DEEPLOY_ARCH STREQUAL CMSIS)
-  if(platform STREQUAL QEMU-ARM)
-    add_subdirectory(Platforms/QEMU_ARM)
-  endif()
-
 elseif(DEEPLOY_ARCH STREQUAL PULP)
   file(GLOB_RECURSE HEXLIST
     "${GENERATED_SOURCE}/hex/**"

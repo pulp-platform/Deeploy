@@ -7,7 +7,6 @@
 The test suite is located in the `DeeployTest` folder, all commands below are assumed to be executed from the `DeeployTest` folder. The test suite is grouped with different markers, you can list the markers with `pytest --markers`. This will return something like:
 ```
 @pytest.mark.generic: mark test as a Generic platform test
-@pytest.mark.cortexm: mark test as a Cortex-M (QEMU-ARM) platform test
 @pytest.mark.mempool: mark test as a MemPool platform test
 ```
 

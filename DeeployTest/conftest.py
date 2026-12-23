@@ -56,7 +56,6 @@ def pytest_configure(config: pytest.Config) -> None:
     """Native PyTest hook: configure pytest for Deeploy tests."""
     # Register custom markers
     config.addinivalue_line("markers", "generic: mark test as a Generic platform test")
-    config.addinivalue_line("markers", "cortexm: mark test as a Cortex-M (QEMU-ARM) platform test")
     config.addinivalue_line("markers", "mempool: mark test as a MemPool platform test")
     config.addinivalue_line("markers", "chimera: mark test as a Chimera platform test")
     config.addinivalue_line("markers", "softhier: mark test as a SoftHier platform test")

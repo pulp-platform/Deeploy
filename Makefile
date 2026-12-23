@@ -12,13 +12,11 @@ TOOLCHAIN_DIR         := ${ROOT_DIR}/toolchain
 
 LLVM_INSTALL_DIR      ?= ${DEEPLOY_INSTALL_DIR}/llvm
 LLVM_CLANG_RT_DIR ?= ${LLVM_INSTALL_DIR}/lib/clang/20
-LLVM_CLANG_RT_ARM             ?= ${LLVM_CLANG_RT_DIR}/lib/baremetal/libclang_rt.builtins-armv7m.a
 LLVM_CLANG_RT_RISCV_RV32IMAFD ?= ${LLVM_CLANG_RT_DIR}/lib/baremetal/rv32imafd/libclang_rt.builtins-riscv32.a
 LLVM_CLANG_RT_RISCV_RV32IMC   ?= ${LLVM_CLANG_RT_DIR}/lib/baremetal/rv32imc/libclang_rt.builtins-riscv32.a
 LLVM_CLANG_RT_RISCV_RV32IMA   ?= ${LLVM_CLANG_RT_DIR}/lib/baremetal/rv32ima/libclang_rt.builtins-riscv32.a
 LLVM_CLANG_RT_RISCV_RV32IM    ?= ${LLVM_CLANG_RT_DIR}/lib/baremetal/rv32im/libclang_rt.builtins-riscv32.a
 LLVM_CLANG_RT_RISCV_RV32IMF   ?= ${LLVM_CLANG_RT_DIR}/lib/baremetal/rv32imf/libclang_rt.builtins-riscv32.a
-PICOLIBC_ARM_INSTALL_DIR      ?= ${LLVM_INSTALL_DIR}/picolibc/arm
 PICOLIBC_RV32IM_INSTALL_DIR      ?= ${LLVM_INSTALL_DIR}/picolibc/riscv/rv32im
 PICOLIBC_RV32IMC_INSTALL_DIR      ?= ${LLVM_INSTALL_DIR}/picolibc/riscv/rv32imc
 PICOLIBC_RV32IMA_INSTALL_DIR      ?= ${LLVM_INSTALL_DIR}/picolibc/riscv/rv32ima
@@ -110,7 +108,7 @@ echo-bash:
 	@echo "source ${PULP_SDK_INSTALL_DIR}/configs/siracusa.sh"
 
 
-toolchain: llvm llvm-compiler-rt-riscv llvm-compiler-rt-arm picolibc-arm picolibc-riscv
+toolchain: llvm llvm-compiler-rt-riscv picolibc-riscv
 
 emulators: snitch_runtime pulp-sdk banshee mempool
 
@@ -129,7 +127,7 @@ ${LLVM_INSTALL_DIR}: ${TOOLCHAIN_DIR}/llvm-project
 	${CMAKE} -G Ninja \
 	-DCMAKE_INSTALL_PREFIX=${LLVM_INSTALL_DIR} \
 	-DLLVM_ENABLE_PROJECTS="clang;lld" \
-	-DLLVM_TARGETS_TO_BUILD="ARM;RISCV;host" \
+	-DLLVM_TARGETS_TO_BUILD="RISCV;host" \
 	-DLLVM_BUILD_DOCS="0" \
 	-DLLVM_ENABLE_BINDINGS="0" \
 	-DLLVM_ENABLE_TERMINFO="0" \
@@ -310,58 +308,11 @@ ${LLVM_CLANG_RT_RISCV_RV32IMF}: ${TOOLCHAIN_DIR}/llvm-project
 
 llvm-compiler-rt-riscv: ${LLVM_CLANG_RT_RISCV_RV32IM} ${LLVM_CLANG_RT_RISCV_RV32IMA} ${LLVM_CLANG_RT_RISCV_RV32IMC} ${LLVM_CLANG_RT_RISCV_RV32IMAFD} ${LLVM_CLANG_RT_RISCV_RV32IMF}
 
-${LLVM_CLANG_RT_ARM}: ${TOOLCHAIN_DIR}/llvm-project
-	cd ${TOOLCHAIN_DIR}/llvm-project && mkdir -p build-compiler-rt-arm \
-	&& cd build-compiler-rt-arm; \
-	${CMAKE} ../compiler-rt \
-	-DCMAKE_C_COMPILER_WORKS=1 \
-	-DCMAKE_CXX_COMPILER_WORKS=1 \
-	-DCMAKE_AR=${LLVM_INSTALL_DIR}/bin/llvm-ar \
-	-DCMAKE_INSTALL_PREFIX=${LLVM_CLANG_RT_DIR} \
-	-DCMAKE_ASM_COMPILER_TARGET="armv7m-none-eabi" \
-	-DCMAKE_C_COMPILER=${LLVM_INSTALL_DIR}/bin/clang \
-	-DCMAKE_ASM_COMPILER=${LLVM_INSTALL_DIR}/bin/clang \
-	-DCMAKE_C_FLAGS="-mcpu=cortex-m4 "\
-	-DCMAKE_SYSTEM_NAME=baremetal \
-	-DCMAKE_HOST_SYSTEM_NAME=baremetal \
-	-DCMAKE_C_COMPILER_TARGET="armv7m-none-eabi" \
-	-DCMAKE_CXX_COMPILER_TARGET="armv7m-none-eabi" \
-	-DCMAKE_SIZEOF_VOID_P=4 \
-	-DCMAKE_NM=${LLVM_INSTALL_DIR}/bin/llvm-nm \
-	-DCMAKE_RANLIB=${LLVM_INSTALL_DIR}/bin/llvm-ranlib \
-	-DCOMPILER_RT_BUILD_BUILTINS=ON \
-	-DCOMPILER_RT_BUILD_LIBFUZZER=OFF \
-	-DCOMPILER_RT_BUILD_MEMPROF=OFF \
-	-DCOMPILER_RT_BUILD_PROFILE=OFF \
-	-DCOMPILER_RT_BUILD_SANITIZERS=OFF \
-	-DCOMPILER_RT_BUILD_XRAY=OFF \
-	-DCOMPILER_RT_DEFAULT_TARGET_ONLY=ON \
-	-DCOMPILER_RT_BAREMETAL_BUILD=ON \
-	-DCOMPILER_RT_OS_DIR="baremetal" \
-	-DLLVM_CONFIG_PATH=${LLVM_INSTALL_DIR}/bin/llvm-config && \
-	${CMAKE} --build . -j && \
-	${CMAKE} --install .
-
-llvm-compiler-rt-arm: ${LLVM_CLANG_RT_ARM}
-
 ${TOOLCHAIN_DIR}/picolibc:
 	cd ${TOOLCHAIN_DIR} && \
 	git clone https://github.com/picolibc/picolibc.git && \
 	cd ${TOOLCHAIN_DIR}/picolibc && git checkout ${PICOLIBC_COMMIT_HASH} && \
 	git submodule update --init --recursive
-
-${PICOLIBC_ARM_INSTALL_DIR}: ${TOOLCHAIN_DIR}/picolibc
-	cd ${TOOLCHAIN_DIR}/picolibc && mkdir -p build-arm && cd build-arm && \
-	cp ${TOOLCHAIN_DIR}/meson-build-script-arm.txt ../scripts && \
-	PATH=${LLVM_INSTALL_DIR}/bin:${PATH} meson setup --reconfigure -Dincludedir=include \
-	-Dlibdir=lib \
-	-Dspecsdir=none \
-	-Dmultilib=false \
-	--prefix ${PICOLIBC_ARM_INSTALL_DIR} \
-	--cross-file ../scripts/meson-build-script-arm.txt && \
-	PATH=${LLVM_INSTALL_DIR}/bin:${PATH} meson install
-
-picolibc-arm: ${PICOLIBC_ARM_INSTALL_DIR}
 
 ${PICOLIBC_RV32IM_INSTALL_DIR}: ${TOOLCHAIN_DIR}/picolibc
 	cd ${TOOLCHAIN_DIR}/picolibc && mkdir -p build-rv32im && cd build-rv32im && \
