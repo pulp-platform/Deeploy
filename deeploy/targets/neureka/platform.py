@@ -26,7 +26,7 @@ class NeurekaConstantBuffer(ConstantBuffer):
 
     def _buffer_representation(self):
         op_repr = super()._buffer_representation()
-        op_repr["_memoryLevel"] = getattr(self, "_memoryLevel", None)
+        op_repr["_memory_level"] = getattr(self, "_memory_level", None)
         return op_repr
 
 
@@ -62,7 +62,7 @@ class MemoryNeurekaPlatform(MemoryPULPPlatform):
 
     def get_target_memory_level(self, node: gs.Node, tensor_name: str, ctxt: NetworkContext) -> str:
         if self.weight_memory_level is not None and ctxt.lookup(
-                tensor_name)._memoryLevel == self.weight_memory_level.name:
+                tensor_name)._memory_level == self.weight_memory_level.name:
             return self.weight_memory_level.name
         return super().get_target_memory_level(node, tensor_name, ctxt)
 
@@ -81,6 +81,6 @@ class MemoryNeurekaPlatformWrapper(MemoryPULPPlatformWrapper):
 
     def get_target_memory_level(self, node: gs.Node, tensor_name: str, ctxt: NetworkContext) -> str:
         if self.weight_memory_level is not None and ctxt.lookup(
-                tensor_name)._memoryLevel == self.weight_memory_level.name:
+                tensor_name)._memory_level == self.weight_memory_level.name:
             return self.weight_memory_level.name
         return super().get_target_memory_level(node, tensor_name, ctxt)

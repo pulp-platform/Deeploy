@@ -32,35 +32,35 @@ gap9_l2_struct_allocate_template = NodeTemplate(""" % for key, value in structDi
 % endfor """)
 
 gap9_generic_struct_init_template = NodeTemplate("""
-% if _memoryLevel == "L1":
+% if _memory_level == "L1":
 static PI_L1 ${type.type_name} ${name};\n
-% elif _memoryLevel == "L2" or _memoryLevel is None:
+% elif _memory_level == "L2" or _memory_level is None:
 static PI_L2 ${type.type_name} ${name};\n
-% elif _memoryLevel == "L3":
+% elif _memory_level == "L3":
 // ${name} is allocated in L3 \n
 % endif
 """)
 
 gap9_generic_global_init_template = NodeTemplate("""
-% if _memoryLevel == "L1":
+% if _memory_level == "L1":
 static PI_L1 ${type.referenced_type.type_name} ${name}[${size}] = {${values}};\n
-% elif _memoryLevel == "L2" or _memoryLevel is None:
+% elif _memory_level == "L2" or _memory_level is None:
 static PI_L2 ${type.referenced_type.type_name} ${name}[${size}] = {${values}};\n
-% elif _memoryLevel == "L3":
+% elif _memory_level == "L3":
 // ${name} is allocated in L3 \n
 static PI_L2 ${type.referenced_type.type_name}* ${name};
 % endif
 """)
 
 gap9_generic_allocate = NodeTemplate("""
-% if _memoryLevel == "L1":
+% if _memory_level == "L1":
 ${name} = (${type.type_name}) pi_l1_malloc((void *) 0, sizeof(${type.referenced_type.type_name}) * ${size});\n
-% elif _memoryLevel == "L2" or _memoryLevel is None:
+% elif _memory_level == "L2" or _memory_level is None:
 ${name} = (${type.type_name}) pi_l2_malloc(sizeof(${type.referenced_type.type_name}) * ${size});\n
-% elif _memoryLevel == "L3":
+% elif _memory_level == "L3":
 ${name} = (${type.type_name}) cl_ram_malloc(sizeof(${type.referenced_type.type_name}) * ${size});\n
 % else:
-//COMPILER BLOCK - MEMORYLEVEL ${_memoryLevel} NOT FOUND \n
+//COMPILER BLOCK - MEMORYLEVEL ${_memory_level} NOT FOUND \n
 ${name} = (${type.type_name}) pi_l2_malloc(sizeof(${type.referenced_type.type_name}) * ${size});\n
 // ${name} with size ${size} allocated in L2!
 % endif

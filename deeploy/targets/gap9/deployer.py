@@ -25,7 +25,7 @@ ${locPtr} = cl_ram_malloc(${size});
 """)
 
 _gap9_l3_init_template = NodeTemplate("""
-load_file_to_ram(${locPtr}, "${extName}.hex");
+load_file_to_ram(${locPtr}, "${ext_name}.hex");
 """)
 
 
@@ -73,21 +73,21 @@ class GAP9Deployer(PULPDeployer):
         l3_file_str = ""
         l3_const_buffer = [
             buf for buf in self.ctxt.global_objects.values()
-            if isinstance(buf, VariableBuffer) and buf.extName is not None
+            if isinstance(buf, VariableBuffer) and buf.ext_name is not None
         ]
 
         # Generate allocation and loading code for each L3 buffer
         for buf in l3_const_buffer:
             loc_ptr = str(buf._instance)
-            ext_name = buf.extName
+            ext_name = buf.ext_name
             size = np.prod(buf.shape) * (buf._type.referenced_type.type_width // 8)
 
             # Allocate L3 RAM space (for constant buffers only)
             if isinstance(buf, ConstantBuffer):
-                l3_file_str += _gap9_l3_alloc_template.generate({"locPtr": loc_ptr, "extName": ext_name, "size": size})
+                l3_file_str += _gap9_l3_alloc_template.generate({"locPtr": loc_ptr, "ext_name": ext_name, "size": size})
 
             # Load data from ReadFS
-            l3_file_str += _gap9_l3_init_template.generate({"locPtr": loc_ptr, "extName": ext_name, "size": size})
+            l3_file_str += _gap9_l3_init_template.generate({"locPtr": loc_ptr, "ext_name": ext_name, "size": size})
 
         ret_str = ret_str + l3_file_str
 

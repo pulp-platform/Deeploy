@@ -10,13 +10,13 @@ gap9_l1_free_template = NodeTemplate("pi_l1_free(${name}, sizeof(${type.referenc
 gap9_l1_global_free_template = NodeTemplate("")
 
 gap9_generic_free = NodeTemplate("""
-% if _memoryLevel == "L1":
+% if _memory_level == "L1":
 pi_l1_free(${name}, sizeof(${type.referenced_type.type_name}) * ${size});
-% elif _memoryLevel == "L2" or _memoryLevel is None:
+% elif _memory_level == "L2" or _memory_level is None:
 pi_l2_free(${name}, sizeof(${type.referenced_type.type_name}) * ${size});
-% elif _memoryLevel == "L3":
+% elif _memory_level == "L3":
 cl_ram_free(${name}, sizeof(${type.referenced_type.type_name}) * ${size});
 % else:
-//COMPILER BLOCK - MEMORYLEVEL ${_memoryLevel} NOT FOUND \n
+//COMPILER BLOCK - MEMORYLEVEL ${_memory_level} NOT FOUND \n
 % endif
 """)

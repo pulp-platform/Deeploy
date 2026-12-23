@@ -29,8 +29,8 @@ class SoftHierVariableBuffer(VariableBuffer):
 
     def _buffer_representation(self):
 
-        if hasattr(self, "_memoryLevel"):
-            memory_level = self._memoryLevel
+        if hasattr(self, "_memory_level"):
+            memory_level = self._memory_level
         else:
             memory_level = None
 
@@ -38,7 +38,7 @@ class SoftHierVariableBuffer(VariableBuffer):
             "type": self._instance,
             "name": self.name,
             "size": int(np.prod(self.shape)),
-            "_memoryLevel": memory_level
+            "_memory_level": memory_level
         }
 
 
@@ -50,8 +50,8 @@ class SoftHierTransientBuffer(TransientBuffer):
 
     def _buffer_representation(self):
 
-        if hasattr(self, "_memoryLevel"):
-            memory_level = self._memoryLevel
+        if hasattr(self, "_memory_level"):
+            memory_level = self._memory_level
         else:
             memory_level = None
 
@@ -59,7 +59,7 @@ class SoftHierTransientBuffer(TransientBuffer):
             "type": self._instance,
             "name": self.name,
             "size": int(np.prod(self.shape)),
-            "_memoryLevel": memory_level
+            "_memory_level": memory_level
         }
 
 
@@ -71,8 +71,8 @@ class SoftHierConstantBuffer(ConstantBuffer):
 
     def _buffer_representation(self):
 
-        if hasattr(self, "_memoryLevel"):
-            memory_level = self._memoryLevel
+        if hasattr(self, "_memory_level"):
+            memory_level = self._memory_level
         else:
             memory_level = None
 
@@ -80,7 +80,7 @@ class SoftHierConstantBuffer(ConstantBuffer):
             "type": self._instance,
             "name": self.name,
             "size": int(np.prod(self.shape)),
-            "_memoryLevel": memory_level
+            "_memory_level": memory_level
         }
 
 

@@ -260,7 +260,7 @@ Old minOuterShape produced by outerDims: {outer_shape} and rects:
         node_memory_constraint = pattern_memory_constraint.node_constraints[0]
 
         possible_template_nodes = [
-            node for node in base_execution_block.code_snippets if hasattr(node.template, 'tileConstraint')
+            node for node in base_execution_block.code_snippets if hasattr(node.template, 'tile_constraint')
         ]
 
         assert len(possible_template_nodes) == 1, "More than one template node with TCF found"
@@ -279,7 +279,7 @@ Old minOuterShape produced by outerDims: {outer_shape} and rects:
                 assert isinstance(buffer, VariableBuffer)
                 unraveled_op_repr[key] = ctxt.unravel_reference(buffer).name
 
-        variable_replacement, tiling_schedules = template.tileConstraint.wrap_tiling_solution(
+        variable_replacement, tiling_schedules = template.tile_constraint.wrap_tiling_solution(
             node_memory_constraint, self.local_memory, ctxt, unraveled_op_repr)
 
         minimal_variable_replacement, new_op_repr = minimize_variable_replacement(variable_replacement, op_repr)

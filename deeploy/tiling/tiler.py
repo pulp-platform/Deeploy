@@ -85,10 +85,10 @@ class Tiler():
     >>> L2 = MemoryLevel(name = "L2", neighbour_names = ["L3", "L1"], size = 512000)
     >>> L1 = MemoryLevel(name = "L1", neighbour_names = ["L2"], size = 128000)
     >>> memory_hierarchy = MemoryHierarchy([L3, L2, L1])
-    >>> memory_hierarchy.setDefaultMemoryLevel("L3")
-    >>> tiler = Tiler(hierarchy)
-    >>> tiler.memoryAllocStrategy = "MiniMalloc"
-    >>> solution = tiler.computeTilingSchedule(context)
+    >>> memory_hierarchy.set_default_memory_level("L3")
+    >>> tiler = Tiler(memory_hierarchy)
+    >>> tiler.memory_alloc_strategy = "MiniMalloc"
+    >>> solution = tiler.compute_tiling_schedule(context)
     """
 
     arena_name = "MEMORYARENA"
@@ -193,7 +193,7 @@ class Tiler():
 
             constant_buffers_offset = 0
             for io_buffer in infinite_lifetime_buffers:
-                if not io_buffer._memoryLevel == memory_level.name:
+                if not io_buffer._memory_level == memory_level.name:
                     continue
                 _io_size = np.prod(io_buffer.shape) * io_buffer._type.referenced_type.type_width // 8
                 _max_lifetime = len(memory_map[memory_level.name])
@@ -316,7 +316,7 @@ class Tiler():
             scratch_buffer._type = pointer_class(basic_data_types.int8_t)
             ctxt.add(scratch_buffer, "global")
             scratch_buffer._instance = scratch_buffer._type(arena_name, ctxt)
-            scratch_buffer._memoryLevel = level
+            scratch_buffer._memory_level = level
 
             # JUNGVI: Memory Arena buffers should be allocated first since other variable global buffers may belong to a memory arena
             ctxt.global_objects.move_to_end(scratch_buffer.name, last = False)
@@ -332,7 +332,7 @@ class Tiler():
                     tensor_name = node.name
                     _buffer = ctxt.lookup(tensor_name)
 
-                    if _buffer._memoryLevel != memory_level:
+                    if _buffer._memory_level != memory_level:
                         continue
 
                     if _buffer.alias_of and ctxt.is_global(ctxt.dealias_buffer(tensor_name)):
@@ -580,7 +580,7 @@ class Tiler():
 
                         # SCHEREMO: Don't try to annotate home base of tensor
                         if ctxt.lookup(tensor_constraint.tensor_name
-                                      )._memoryLevel == memory_constraint.memory_level and not isinstance(
+                                      )._memory_level == memory_constraint.memory_level and not isinstance(
                                           ctxt.lookup(tensor_constraint.tensor_name), TransientBuffer):
                             continue
 
@@ -948,13 +948,13 @@ class Tiler():
                 parse_dict = layer_binding[node.name].mapper.parser.op_repr
                 template = layer_binding[node.name].mapper.binder.template
 
-                tiler_model = template.tileConstraint.add_geometrical_constraint(tiler_model,
-                                                                                 parse_dict = parse_dict,
-                                                                                 ctxt = ctxt)
+                tiler_model = template.tile_constraint.add_geometrical_constraint(tiler_model,
+                                                                                  parse_dict = parse_dict,
+                                                                                  ctxt = ctxt)
 
-                tiler_model = template.tileConstraint.add_policy_constraint(tiler_model,
-                                                                            parse_dict = parse_dict,
-                                                                            ctxt = ctxt)
+                tiler_model = template.tile_constraint.add_policy_constraint(tiler_model,
+                                                                             parse_dict = parse_dict,
+                                                                             ctxt = ctxt)
 
         return tiler_model
 
@@ -1442,7 +1442,7 @@ class Tiler():
             memory_size = int(np.prod(ctxt.lookup(tensor_name).shape))
 
             element_memory_size = memory_size
-            memory_constraint = MemoryConstraint(constant_buffer._memoryLevel, element_memory_size)
+            memory_constraint = MemoryConstraint(constant_buffer._memory_level, element_memory_size)
             tensor_constraint = TensorMemoryConstraint(constant_buffer.name,
                                                        {memory_constraint.memory_level: memory_constraint}, ctxt)
             constant_global_constraint.add_tensor_constraint(tensor_constraint, "input")
@@ -1510,7 +1510,7 @@ class Tiler():
         input_buffer_names = initial_live_buffers - produced_buffers
         input_buffers = [ctxt.lookup(name) for name in input_buffer_names]
 
-        initial_live_tensors = {TensorMemLevelTuple(buf.name, buf._memoryLevel) for buf in input_buffers}
+        initial_live_tensors = {TensorMemLevelTuple(buf.name, buf._memory_level) for buf in input_buffers}
 
         constraint_flow = GraphMemoryConstraintFlow(ctxt, target_memory_level_mapping)
         graph_flow_states = constraint_flow.flow(schedule, initial_live_tensors)
@@ -1591,7 +1591,7 @@ class Tiler():
 
         template = layer_binding[step.name].mapper.binder.template
 
-        symbolic_node_rep = template.tileConstraint.construct_symbolic_node_rep(
+        symbolic_node_rep = template.tile_constraint.construct_symbolic_node_rep(
             tiler_model, parse_dict = layer_binding[step.name].mapper.parser.op_repr, ctxt = ctxt)
 
         transient_buffer_list: list[tuple[str, int | IntVar]] = template.compute_transient_buffers_size(
@@ -1601,7 +1601,7 @@ class Tiler():
 
             # SCHEREMO: Assume transientbuffers end up in the same level as their user's main input
             memory_level_name = target_memory_level_mapping.lookup(step.name, step.inputs[0].name)
-            ctxt.lookup(tensor_name)._memoryLevel = memory_level_name
+            ctxt.lookup(tensor_name)._memory_level = memory_level_name
 
             transient_size = tiler_model.add_transient_buffer_size_to_model(tensor_name, memory_size)
 
@@ -1665,7 +1665,7 @@ class Tiler():
         memory allocation strategy.
         """
         for buffer in ctxt.local_objects.values():
-            if buffer._memoryLevel != default_memory_level:
+            if buffer._memory_level != default_memory_level:
                 return False
         return True
 
@@ -1978,6 +1978,6 @@ def tiling_ready_node_bindings(node_bindings: list[NodeBinding], tile_constraint
     """
     node_bindings_copy = copy.deepcopy(node_bindings)  #.copy()
     for binding in node_bindings_copy:
-        binding.template.tileConstraint = tile_constraint
+        binding.template.tile_constraint = tile_constraint
 
     return node_bindings_copy

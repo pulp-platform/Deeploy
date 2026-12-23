@@ -21,7 +21,7 @@ ${locPtr} = cl_ram_malloc(${size});
 """)
 
 _l3_init_template = NodeTemplate("""
-load_file_to_ram(${locPtr}, "${extName}.hex");
+load_file_to_ram(${locPtr}, "${ext_name}.hex");
 """)
 
 
@@ -82,7 +82,7 @@ class PULPDeployer(SignPropDeployer):
     def _l3_const_buffer(self) -> list[VariableBuffer]:
         return [
             buf for buf in self.ctxt.global_objects.values() if isinstance(buf, VariableBuffer) and buf._deploy
-            and len(buf._users) > 0 and getattr(buf, "_memoryLevel", None) == "L3"
+            and len(buf._users) > 0 and getattr(buf, "_memory_level", None) == "L3"
         ]
 
     def code_transform(self, verbose: CodeGenVerbosity = NO_VERBOSITY):
@@ -91,7 +91,7 @@ class PULPDeployer(SignPropDeployer):
         output_names = [buf.name for buf in self.graph.outputs]
         l3_buffers = [buf for buf in self._l3_const_buffer() if buf.name not in output_names]
         for idx, buf in enumerate(l3_buffers):
-            buf.extName = str(idx)
+            buf.ext_name = str(idx)
 
     def generate_buffer_allocation_code(self) -> str:
         ret_str = super().generate_buffer_allocation_code()
@@ -99,19 +99,19 @@ class PULPDeployer(SignPropDeployer):
         l3_file_str = ""
         l3_const_buffer = [
             buf for buf in self.ctxt.global_objects.values()
-            if isinstance(buf, VariableBuffer) and buf.extName is not None
+            if isinstance(buf, VariableBuffer) and buf.ext_name is not None
         ]
 
         for buf in l3_const_buffer:
 
             loc_ptr = str(buf._instance)
-            ext_name = buf.extName
+            ext_name = buf.ext_name
             size = np.prod(buf.shape) * (buf._type.referenced_type.type_width // 8)
 
             if isinstance(buf, ConstantBuffer):
-                l3_file_str += _l3_alloc_template.generate({"locPtr": loc_ptr, "extName": ext_name, "size": size})
+                l3_file_str += _l3_alloc_template.generate({"locPtr": loc_ptr, "ext_name": ext_name, "size": size})
 
-            l3_file_str += _l3_init_template.generate({"locPtr": loc_ptr, "extName": ext_name, "size": size})
+            l3_file_str += _l3_init_template.generate({"locPtr": loc_ptr, "ext_name": ext_name, "size": size})
 
         ret_str = ret_str + l3_file_str
 

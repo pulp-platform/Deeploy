@@ -243,7 +243,7 @@ class VariableBuffer():
         self._instance: Pointer  #: Pointer: DO NOT OVERRIDE - this variable stores an instantiated POinter assigned by the type checking pass
         self._live: bool = False  #: bool: DO NOT OVERRIDE - this variable is true if a previous Memory allocation pass has allocated the buffer, and false if this buffer has been deallocated or has not been allocated yet.
         self._deploy: bool = True  #: bool: MAY OVERRIDE - this variable is a global switch to deactivate the buffer for all purposes without deleting it outright.
-        self.extName: str | None = None  #: str | None: For a buffer loaded at runtime from ``<extName>.hex``, the file's name; None otherwise
+        self.ext_name: str | None = None  #: str | None: For a buffer loaded at runtime from ``<ext_name>.hex``, the file's name; None otherwise
 
         self._signed = None
         self.n_levels = None

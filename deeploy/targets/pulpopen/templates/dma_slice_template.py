@@ -16,10 +16,10 @@ class _SliceTemplate(NodeTemplate):
     def align_to_context(self, ctxt: NetworkContext,
                          op_repr: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
 
-        assert ctxt.lookup(op_repr['data_in'])._memoryLevel in ["L2", "L1"], "input data needs to be on-chip!"
-        assert ctxt.lookup(op_repr['data_out'])._memoryLevel in ["L2", "L1"], "output data needs to be on-chip!"
-        assert ctxt.lookup(op_repr['data_in'])._memoryLevel != ctxt.lookup(
-            op_repr['data_out'])._memoryLevel, "Can't move on same memory level with Cluster DMA!"
+        assert ctxt.lookup(op_repr['data_in'])._memory_level in ["L2", "L1"], "input data needs to be on-chip!"
+        assert ctxt.lookup(op_repr['data_out'])._memory_level in ["L2", "L1"], "output data needs to be on-chip!"
+        assert ctxt.lookup(op_repr['data_in'])._memory_level != ctxt.lookup(
+            op_repr['data_out'])._memory_level, "Can't move on same memory level with Cluster DMA!"
 
         buffer_list = []
 
@@ -87,7 +87,7 @@ class _SliceTemplate(NodeTemplate):
         consecutive_copies = output_offset
         transfer_size1d = consecutive_copies * op_repr['data_in_type'].referenced_type.type_width // 8
 
-        if ctxt.lookup(op_repr['data_in'])._memoryLevel == "L2":
+        if ctxt.lookup(op_repr['data_in'])._memory_level == "L2":
             # Target address:
             ext = op_repr['data_in']
             # Source address:

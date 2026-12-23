@@ -41,7 +41,7 @@ class TilingVariableReplacement(CodeTransformationPass, IntrospectiveCodeTransfo
 
             buffer = ctxt.lookup(value)
 
-            if not (isinstance(buffer, TransientBuffer) and buffer._memoryLevel == self.target_mem_level):
+            if not (isinstance(buffer, TransientBuffer) and buffer._memory_level == self.target_mem_level):
                 continue
 
             memory_constraints = node_memory_constraint.tensor_memory_constraints[buffer.name].memory_constraints
@@ -116,7 +116,7 @@ class TilingVariableReplacement(CodeTransformationPass, IntrospectiveCodeTransfo
         node_memory_constraint = pattern_memory_constraint.node_constraints[0]
 
         possible_snippets = [
-            node for node in base_execution_block.code_snippets if hasattr(node.template, 'tileConstraint')
+            node for node in base_execution_block.code_snippets if hasattr(node.template, 'tile_constraint')
         ]
 
         assert len(possible_snippets) == 1, "More than one template node with TCF found"
@@ -130,7 +130,7 @@ class TilingVariableReplacement(CodeTransformationPass, IntrospectiveCodeTransfo
             for key, value in op_repr.items()
         }
 
-        variable_replacement, tiling_schedules = template.tileConstraint.wrap_tiling_solution(
+        variable_replacement, tiling_schedules = template.tile_constraint.wrap_tiling_solution(
             node_memory_constraint, self.target_mem_level, ctxt, unraveled_op_repr)
 
         minimal_variable_replacement, new_op_repr = minimize_variable_replacement(variable_replacement, op_repr)
@@ -217,7 +217,7 @@ class TilingVariableReplacementUpdate(CodeTransformationPass, IntrospectiveCodeT
         node_memory_constraint = pattern_memory_constraint.node_constraints[0]
 
         possible_snippets = [
-            node for node in base_execution_block.code_snippets if hasattr(node.template, 'tileConstraint')
+            node for node in base_execution_block.code_snippets if hasattr(node.template, 'tile_constraint')
         ]
 
         assert len(possible_snippets) == 1, "More than one template node with TCF found"
@@ -231,9 +231,9 @@ class TilingVariableReplacementUpdate(CodeTransformationPass, IntrospectiveCodeT
             for key, value in op_repr.items()
         }
 
-        variable_replacement, _ = template.tileConstraint.wrap_tiling_solution(node_memory_constraint,
-                                                                               self.target_mem_level, ctxt,
-                                                                               unraveled_op_repr)
+        variable_replacement, _ = template.tile_constraint.wrap_tiling_solution(node_memory_constraint,
+                                                                                self.target_mem_level, ctxt,
+                                                                                unraveled_op_repr)
 
         minimal_variable_replacement, new_op_repr = minimize_variable_replacement(variable_replacement, op_repr)
         op_repr.update(new_op_repr)

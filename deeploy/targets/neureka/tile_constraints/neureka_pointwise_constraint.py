@@ -46,7 +46,7 @@ class NeurekaPWConv2DTileConstraint(NeurekaConvTileConstraint):
         tiler_model.add_constraint(output_width_var == input_width_var)
 
         weight_buffer = ctxt.lookup(weight_buffer_name)
-        if hasattr(weight_buffer, "_memoryLevel") and weight_buffer._memoryLevel == "WeightMemory_SRAM":
+        if hasattr(weight_buffer, "_memory_level") and weight_buffer._memory_level == "WeightMemory_SRAM":
             tiler_model.add_constraint(weight_out_channel_var == weight_out_channel_var.Max())
         else:
             tiler_model.add_constraint(weight_out_channel_var == output_channel_var)
@@ -133,7 +133,7 @@ class NeurekaPWConv2DTileConstraint(NeurekaConvTileConstraint):
         assert isinstance(weight_buffer, VariableBuffer)
         weight_shape = weight_buffer.shape
 
-        if hasattr(weight_buffer, "_memoryLevel") and weight_buffer._memoryLevel == "WeightMemory_SRAM":
+        if hasattr(weight_buffer, "_memory_level") and weight_buffer._memory_level == "WeightMemory_SRAM":
             for absolute_cube in absolute_output_cubes:
                 c_offset, c_size = absolute_cube.absolute_offset[-1], absolute_cube.rectangle.dims[-1]
                 weight_cube = HyperRectangle((c_offset, 0, 0), (c_size, weight_shape[-2], weight_shape[-1]))

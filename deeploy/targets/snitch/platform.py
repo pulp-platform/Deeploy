@@ -85,8 +85,8 @@ class SnitchVariableBuffer(VariableBuffer):
 
     def _buffer_representation(self):
 
-        if hasattr(self, "_memoryLevel"):
-            memory_level = self._memoryLevel
+        if hasattr(self, "_memory_level"):
+            memory_level = self._memory_level
         else:
             memory_level = None
 
@@ -94,7 +94,7 @@ class SnitchVariableBuffer(VariableBuffer):
             "type": self._instance,
             "name": self.name,
             "size": int(np.prod(self.shape)),
-            "_memoryLevel": memory_level
+            "_memory_level": memory_level
         }
 
 
@@ -109,12 +109,12 @@ class SnitchTransientBuffer(TransientBuffer):
 
     def _buffer_representation(self):
 
-        if hasattr(self, "_memoryLevel"):
-            memory_level = self._memoryLevel
+        if hasattr(self, "_memory_level"):
+            memory_level = self._memory_level
         else:
             memory_level = None
 
-        return {"type": self._type, "name": self.name, "size": self.size, "_memoryLevel": memory_level}
+        return {"type": self._type, "name": self.name, "size": self.size, "_memory_level": memory_level}
 
 
 class SnitchConstantBuffer(ConstantBuffer):
@@ -132,12 +132,12 @@ class SnitchConstantBuffer(ConstantBuffer):
     def _buffer_representation(self):
         op_repr = super()._buffer_representation()
 
-        if hasattr(self, "_memoryLevel"):
-            memory_level = self._memoryLevel
+        if hasattr(self, "_memory_level"):
+            memory_level = self._memory_level
         else:
             memory_level = None
 
-        op_repr["_memoryLevel"] = memory_level
+        op_repr["_memory_level"] = memory_level
 
         return op_repr
 

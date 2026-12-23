@@ -158,7 +158,7 @@ def generate_test_vectors_source(deployer: NetworkDeployer, test_inputs: list[np
             continue
 
         buffer = deployer.ctxt.lookup(buffer_name)
-        if buffer.extName is not None:
+        if buffer.ext_name is not None:
             inputs.append("NULL")
             continue
 
@@ -199,8 +199,8 @@ def write_network(deployer: NetworkDeployer, out_dir: str, verbosity_cfg: CodeGe
     I/O buffers, ``<name>_init``, which allocates them, and
     ``<name>_run``, which runs the network once.
 
-    A constant with an ``extName`` is not in the C files: its values
-    go to ``hex/<extName>.hex``, padded to 32-bit words, and
+    A constant with an ``ext_name`` is not in the C files: its values
+    go to ``hex/<ext_name>.hex``, padded to 32-bit words, and
     ``<name>_init`` loads them.
 
     Parameters
@@ -219,8 +219,8 @@ def write_network(deployer: NetworkDeployer, out_dir: str, verbosity_cfg: CodeGe
     _write(out_dir, f"{deployer.name}.c", generate_network_source(deployer, verbosity_cfg))
 
     for buffer in deployer.ctxt.global_objects.values():
-        if isinstance(buffer, ConstantBuffer) and buffer.extName is not None:
-            _write_hex(out_dir, buffer.extName, buffer._type.referenced_type, buffer.values)
+        if isinstance(buffer, ConstantBuffer) and buffer.ext_name is not None:
+            _write_hex(out_dir, buffer.ext_name, buffer._type.referenced_type, buffer.values)
 
 
 def write_test_vectors(deployer: NetworkDeployer, test_inputs: list[np.ndarray], test_outputs: list[np.ndarray],
@@ -234,8 +234,8 @@ def write_test_vectors(deployer: NetworkDeployer, test_inputs: list[np.ndarray],
     for each float output. The arrays are const, so a microcontroller
     keeps them in flash.
 
-    An input with an ``extName`` has ``NULL`` in ``<name>_test_inputs``:
-    its values go to ``hex/<extName>.hex``, padded to 32-bit words, and
+    An input with an ``ext_name`` has ``NULL`` in ``<name>_test_inputs``:
+    its values go to ``hex/<ext_name>.hex``, padded to 32-bit words, and
     ``<name>_init`` loads them.
 
     Parameters
@@ -262,6 +262,6 @@ def write_test_vectors(deployer: NetworkDeployer, test_inputs: list[np.ndarray],
             continue
 
         buffer = deployer.ctxt.lookup(buffer_name)
-        if buffer.extName is not None:
+        if buffer.ext_name is not None:
             values = _shape_broadcast(deployer.ctxt, values, buffer_name)
-            _write_hex(out_dir, buffer.extName, buffer._type.referenced_type, values)
+            _write_hex(out_dir, buffer.ext_name, buffer._type.referenced_type, values)
