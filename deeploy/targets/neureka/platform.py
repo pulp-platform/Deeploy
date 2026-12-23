@@ -26,7 +26,7 @@ class NeurekaConstantBuffer(ConstantBuffer):
 
     def _buffer_representation(self):
         op_repr = super()._buffer_representation()
-        op_repr["_memory_level"] = getattr(self, "_memory_level", None)
+        op_repr["_memory_level"] = self._memory_level
         return op_repr
 
 

@@ -118,9 +118,9 @@ class MemoryManagementGeneration(CodeTransformationPass, IntrospectiveCodeTransf
             True if the buffer is a memory level buffer, False otherwise.
         """
         if self.regex is None:
-            return not hasattr(buffer, "_memory_level")
+            return buffer._memory_level is None
         else:
-            return hasattr(buffer, "_memory_level") and self.regex.fullmatch(buffer._memory_level) is not None
+            return buffer._memory_level is not None and self.regex.fullmatch(buffer._memory_level) is not None
 
     @staticmethod
     def is_final_input(buffer: VariableBuffer, node_name: str) -> bool:
@@ -258,7 +258,7 @@ class MemoryManagementGeneration(CodeTransformationPass, IntrospectiveCodeTransf
             assert buffer._live == False, f"Tried to allocate already live buffer {buffer.name}"
             buffer._live = True
 
-            memory_level = "None" if not hasattr(buffer, "_memory_level") else buffer._memory_level
+            memory_level = "None" if buffer._memory_level is None else buffer._memory_level
             if memory_level not in ctxt._dynamic_size:
                 ctxt._dynamic_size[memory_level] = int(buffer.size_in_bytes)
             else:
@@ -277,7 +277,7 @@ class MemoryManagementGeneration(CodeTransformationPass, IntrospectiveCodeTransf
             buffer._live = False
             # Don't deallocate if it's an alias of a live buffer
             if not buffer.has_live_aliases(ctxt):
-                memory_level = "None" if not hasattr(buffer, "_memory_level") else buffer._memory_level
+                memory_level = "None" if buffer._memory_level is None else buffer._memory_level
                 if memory_level not in ctxt._dynamic_size:
                     ctxt._dynamic_size[memory_level] = 0
                 else:
@@ -345,7 +345,7 @@ class MemoryPassthroughGeneration(MemoryManagementGeneration):
         for buffer in outputs + transients:
             assert buffer._live == False, f"Tried to allocate already live buffer {buffer.name}"
 
-            memory_level = "None" if not hasattr(buffer, "_memory_level") else buffer._memory_level
+            memory_level = "None" if buffer._memory_level is None else buffer._memory_level
             if memory_level not in ctxt._dynamic_size:
                 ctxt._dynamic_size[memory_level] = int(buffer.size_in_bytes)
             else:
@@ -362,7 +362,7 @@ class MemoryPassthroughGeneration(MemoryManagementGeneration):
         for buffer in inputs + transients:
             assert buffer._live == True, f"Tried to deallocate already dead buffer {buffer.name}"
 
-            memory_level = "None" if not hasattr(buffer, "_memory_level") else buffer._memory_level
+            memory_level = "None" if buffer._memory_level is None else buffer._memory_level
             if memory_level not in ctxt._dynamic_size:
                 ctxt._dynamic_size[memory_level] = 0
             else:

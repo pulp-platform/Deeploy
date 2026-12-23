@@ -90,9 +90,9 @@ class _MemoryAwareGeneration():
         _buffer = ctxt.lookup(key)
 
         if self.regex is None:
-            return not hasattr(_buffer, "_memory_level")
+            return _buffer._memory_level is None
 
-        if not hasattr(_buffer, "_memory_level"):
+        if _buffer._memory_level is None:
             return False
 
         ret = self.regex.findall(ctxt.lookup(key)._memory_level)

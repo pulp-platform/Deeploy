@@ -260,7 +260,7 @@ Old minOuterShape produced by outerDims: {outer_shape} and rects:
         node_memory_constraint = pattern_memory_constraint.node_constraints[0]
 
         possible_template_nodes = [
-            node for node in base_execution_block.code_snippets if hasattr(node.template, 'tile_constraint')
+            node for node in base_execution_block.code_snippets if node.template.tile_constraint is not None
         ]
 
         assert len(possible_template_nodes) == 1, "More than one template node with TCF found"

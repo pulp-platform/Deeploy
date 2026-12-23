@@ -127,7 +127,7 @@ class NeurekaDWConv2DTileConstraint(NeurekaConvTileConstraint):
                                          (weight_shape[0], 1, weight_shape[-2], weight_shape[-1]))
             rep.append('weight_addr_offset', uint32_t, calculate_flat_offset_in_bytes(weight_cube, weight_buffer))
 
-        if not (hasattr(weight_buffer, "_memory_level") and weight_buffer._memory_level == "WeightMemory_SRAM"):
+        if weight_buffer._memory_level != "WeightMemory_SRAM":
             input_weight_base_offsets, output_weight_base_offsets = cls.extract_base_addr(
                 tiling_solution, target_mem_level, op_repr, ['weight'])
             input_base_offsets.update(input_weight_base_offsets)

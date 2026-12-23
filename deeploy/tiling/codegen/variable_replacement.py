@@ -116,7 +116,7 @@ class TilingVariableReplacement(CodeTransformationPass, IntrospectiveCodeTransfo
         node_memory_constraint = pattern_memory_constraint.node_constraints[0]
 
         possible_snippets = [
-            node for node in base_execution_block.code_snippets if hasattr(node.template, 'tile_constraint')
+            node for node in base_execution_block.code_snippets if node.template.tile_constraint is not None
         ]
 
         assert len(possible_snippets) == 1, "More than one template node with TCF found"
@@ -217,7 +217,7 @@ class TilingVariableReplacementUpdate(CodeTransformationPass, IntrospectiveCodeT
         node_memory_constraint = pattern_memory_constraint.node_constraints[0]
 
         possible_snippets = [
-            node for node in base_execution_block.code_snippets if hasattr(node.template, 'tile_constraint')
+            node for node in base_execution_block.code_snippets if node.template.tile_constraint is not None
         ]
 
         assert len(possible_snippets) == 1, "More than one template node with TCF found"

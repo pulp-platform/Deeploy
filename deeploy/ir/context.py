@@ -12,7 +12,7 @@ import re
 from collections import OrderedDict, deque
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from typing import Any, Literal, Optional, TypeVar, Union
+from typing import TYPE_CHECKING, Any, Literal, Optional, TypeVar, Union
 
 import mako
 import numpy as np
@@ -22,6 +22,11 @@ from ortools.constraint_solver.pywrapcp import IntVar
 
 from deeploy.data_types.abstract import BaseType, Pointer, Struct, VoidType, pointer_class
 from deeploy.logging import DEFAULT_LOGGER as log
+
+# For annotations only: deeploy.tiling.constraints.base imports this
+# module, so a runtime import would be circular.
+if TYPE_CHECKING:
+    from deeploy.tiling.constraints.base import TileConstraint
 
 Shape = TypeVar("Shape", bound = Any)
 SubGraph = list[gs.Node]
@@ -99,6 +104,7 @@ class NodeTemplate():
                                                                    tuple[NetworkContext,
                                                                          OperatorRepresentation]]]] = {}
         self.sub_template_generators = {}
+        self.tile_constraint: TileConstraint | None = None  #: TileConstraint | None: Set on the templates of tiling-ready bindings; None otherwise
 
     def internal_size(self) -> int:
         """Return the byte size of internal memory buffers used by this template
@@ -243,6 +249,7 @@ class VariableBuffer():
         self._instance: Pointer  #: Pointer: DO NOT OVERRIDE - this variable stores an instantiated POinter assigned by the type checking pass
         self._live: bool = False  #: bool: DO NOT OVERRIDE - this variable is true if a previous Memory allocation pass has allocated the buffer, and false if this buffer has been deallocated or has not been allocated yet.
         self._deploy: bool = True  #: bool: MAY OVERRIDE - this variable is a global switch to deactivate the buffer for all purposes without deleting it outright.
+        self._memory_level: str | None = None  #: str | None: Name of the memory level the buffer is in, set by the memory-level annotation passes; None if not annotated
         self.ext_name: str | None = None  #: str | None: For a buffer loaded at runtime from ``<ext_name>.hex``, the file's name; None otherwise
 
         self._signed = None
@@ -475,6 +482,7 @@ class GlobalDefinition():
     def __init__(self, name: str, definition: str):
         self.name = name
         self.definition = definition
+        self._memory_level: str | None = None
 
     def alloc(self) -> str:
         """Return this GlobalDefintion's C code

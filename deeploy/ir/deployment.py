@@ -1341,7 +1341,7 @@ class NetworkDeployer(NetworkContainer):
                     # SCHEREMO: We only
                     if not hasattr(_buffer, '_type'):
                         continue
-                    if (hasattr(_buffer, "_memory_level") and _buffer._memory_level == level) or level == "None":
+                    if _buffer._memory_level == level or level == "None":
                         static_size += int((np.prod(_buffer.shape) * _buffer._type.referenced_type.type_width // 8))
                     else:
                         log.warning(f"Buffer {_buffer.name} does not have a valid memory level")

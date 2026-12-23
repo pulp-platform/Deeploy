@@ -32,9 +32,8 @@ for(uint32_t i_${i} = 0; i_${i} < dimLen_${i}; i_${i}++) {
 class SnitchTransposeTemplate(NodeTemplate):
 
     def __init__(self, template_str: str):
+        super().__init__(template_str)
         self._indirect_template = CopyableTemplate(template_str)
-        self.sub_templates = {}
-        self.sub_template_generators = {}
 
     def align_to_context(self, ctxt: NetworkContext,
                          op_repr: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:

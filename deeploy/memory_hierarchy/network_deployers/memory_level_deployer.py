@@ -73,8 +73,7 @@ class MemorySummaryMixin:
             for _buffer in self.ctxt.global_objects.values():
                 # We do not count structs for now, since they are not properly modeled
                 if isinstance(_buffer, ConstantBuffer) and getattr(_buffer, "_deploy", False):
-                    if (hasattr(_buffer, "_memory_level")
-                            and _buffer._memory_level == level) or level in ("None", None):
+                    if _buffer._memory_level == level or level in ("None", None):
                         static_size += _buffer.size_in_bytes
 
             total = static_size + dynamic_size

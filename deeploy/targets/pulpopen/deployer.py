@@ -81,8 +81,8 @@ class PULPDeployer(SignPropDeployer):
 
     def _l3_const_buffer(self) -> list[VariableBuffer]:
         return [
-            buf for buf in self.ctxt.global_objects.values() if isinstance(buf, VariableBuffer) and buf._deploy
-            and len(buf._users) > 0 and getattr(buf, "_memory_level", None) == "L3"
+            buf for buf in self.ctxt.global_objects.values()
+            if isinstance(buf, VariableBuffer) and buf._deploy and len(buf._users) > 0 and buf._memory_level == "L3"
         ]
 
     def code_transform(self, verbose: CodeGenVerbosity = NO_VERBOSITY):

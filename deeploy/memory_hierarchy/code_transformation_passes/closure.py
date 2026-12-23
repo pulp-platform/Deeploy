@@ -94,7 +94,7 @@ class MemoryAwareClosureGeneration(ClosureGeneration):
 
         for ref in mako_dynamic_references:
             buf = ctxt.lookup(ref)
-            if not hasattr(buf, "_memory_level") or buf._memory_level is None:
+            if buf._memory_level is None:
                 filtered_mako_dynamic_references.append(ref)
                 continue
 

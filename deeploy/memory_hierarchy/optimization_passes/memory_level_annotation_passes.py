@@ -17,7 +17,7 @@ class AnnotateDefaultMemoryLevel(SequentialPass):
 
     def apply(self, ctxt: NetworkContext, graph: gs.Graph) -> tuple[NetworkContext, gs.Graph]:
         for _buffer in {**ctxt.local_objects, **ctxt.global_objects}.values():
-            if not hasattr(_buffer, "_memory_level"):
+            if _buffer._memory_level is None:
                 _buffer._memory_level = self.memory_hierarchy.get_default_memory_level().name
         return ctxt, graph
 

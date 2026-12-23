@@ -26,7 +26,7 @@ class AnnotateNeurekaWeightMemoryLevel(SequentialPass):
 
         # Current weight memory occupation
         for buffer in {**ctxt.global_objects, **ctxt.local_objects}.values():
-            if hasattr(buffer, "_memory_level") and buffer._memory_level == self._weight_memory_level.name:
+            if buffer._memory_level == self._weight_memory_level.name:
                 weight_memory_occupation += _neureka_weight_buffer_size(buffer)
 
         neureka_nodes = [node for node in graph.nodes if node.attrs["engine"] == self.neureka_engine_name]

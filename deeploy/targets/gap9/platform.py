@@ -193,17 +193,11 @@ class GAP9VariableBuffer(VariableBuffer):
     dealloc_template = free_template.gap9_generic_free
 
     def _buffer_representation(self):
-
-        if hasattr(self, "_memory_level"):
-            memory_level = self._memory_level
-        else:
-            memory_level = None
-
         return {
             "type": self._instance,
             "name": self.name,
             "size": int(np.prod(self.shape)),
-            "_memory_level": memory_level
+            "_memory_level": self._memory_level
         }
 
 
@@ -217,13 +211,7 @@ class GAP9TransientBuffer(TransientBuffer):
     # deallocTemplate = FreeTemplate.gap9L2GlobalTemplate
 
     def _buffer_representation(self):
-
-        if hasattr(self, "_memory_level"):
-            memory_level = self._memory_level
-        else:
-            memory_level = None
-
-        return {"type": self._type, "name": self.name, "size": self.size, "_memory_level": memory_level}
+        return {"type": self._type, "name": self.name, "size": self.size, "_memory_level": self._memory_level}
 
 
 class GAP9ConstantBuffer(ConstantBuffer):
@@ -234,13 +222,7 @@ class GAP9ConstantBuffer(ConstantBuffer):
 
     def _buffer_representation(self):
         op_repr = super()._buffer_representation()
-
-        if hasattr(self, "_memory_level"):
-            memory_level = self._memory_level
-        else:
-            memory_level = None
-
-        op_repr["_memory_level"] = memory_level
+        op_repr["_memory_level"] = self._memory_level
 
         return op_repr
 

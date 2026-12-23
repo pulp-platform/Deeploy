@@ -55,7 +55,7 @@ def generate_test_inputs_header(deployer: NetworkDeployer, test_inputs: list) ->
         # the data here would just duplicate the whole input tensor inside the
         # binary, so keep a NULL placeholder to preserve testInputVector[]
         # indexing without storing the data twice.
-        if getattr(buffer, "_memory_level", None) == "L3":
+        if buffer._memory_level == "L3":
             vectors.append("NULL")
             continue
         type_name = buffer._type.referenced_type.type_name
