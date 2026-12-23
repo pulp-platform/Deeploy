@@ -60,13 +60,14 @@ def generate_network_header(deployer: NetworkDeployer) -> str:
     ``<name>`` is the deployer's name.
     """
     name = deployer.name
+    params = deployer.entry_point_parameters
     return f"""
     #ifndef {name.upper()}_H
     #define {name.upper()}_H
     #include <stdint.h>
     {deployer.generate_include_string()}
-    void {name}_run(void);
-    void {name}_init(void);
+    void {name}_run({params});
+    void {name}_init({params});
 
     {deployer.generate_io_buffer_initialization_code()}
     #endif
@@ -79,18 +80,24 @@ def generate_network_source(deployer: NetworkDeployer, verbosity_cfg: CodeGenVer
     ``<name>`` is the deployer's name.
     """
     name = deployer.name
+    params = deployer.entry_point_parameters
+    file_scope = deployer.generate_buffer_initialization_code() + deployer.generate_global_definition_code()
+    run_scope = deployer.generate_inference_initialization_code()
+    if deployer.file_scope_buffers:
+        file_scope, run_scope = file_scope + run_scope, ""
+
     return f"""#include <stdio.h>
     #include <stdlib.h>
     #include <math.h>
 
     #include "{name}.h"
 
-    {deployer.generate_buffer_initialization_code()}{deployer.generate_global_definition_code()}
-    void {name}_run(void){{
-    {deployer.generate_inference_initialization_code()}{deployer.generate_function(verbosity_cfg)}
+    {file_scope}
+    void {name}_run({params}){{
+    {run_scope}{deployer.generate_function(verbosity_cfg)}
     }}
 
-    void {name}_init(void){{
+    void {name}_init({params}){{
     {deployer.generate_engine_initialization_code()}{deployer.generate_buffer_allocation_code()}
     }}
     """

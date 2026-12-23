@@ -34,6 +34,8 @@ class SnitchDeployer(SignPropDeployer):
                          deeploy_state_dir = deeploy_state_dir,
                          input_offsets = input_offsets)
 
+        self.file_scope_buffers = True
+
         self.lowering_optimizer.passes += [
             TransposeMatmulInputsPass(),
             NCHWtoNHWCPass(self.default_channels_first),

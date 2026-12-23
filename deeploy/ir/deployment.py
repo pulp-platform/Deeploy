@@ -975,6 +975,8 @@ class NetworkDeployer(NetworkContainer):
         self.lowering_optimizer = copy.copy(lowering_optimizer)
         self.lowering_optimizer.passes = list(lowering_optimizer.passes)
         self.default_channels_first = default_channels_first
+        self.entry_point_parameters = "void"
+        self.file_scope_buffers = False
 
         self.prepared = False
 

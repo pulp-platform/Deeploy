@@ -28,6 +28,9 @@ class MemPoolDeployer(SignPropDeployer):
                          default_channels_first, deeploy_state_dir)
 
         self.input_offsets = input_offsets
+        self.entry_point_parameters = ("__attribute__((unused)) uint32_t core_id, "
+                                       "__attribute__((unused)) uint32_t numThreads")
+        self.file_scope_buffers = True
 
         self.lowering_optimizer.passes += [
             TransposeMatmulInputsPass(),
