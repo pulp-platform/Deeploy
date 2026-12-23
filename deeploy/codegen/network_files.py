@@ -9,7 +9,7 @@ import subprocess
 import numpy as np
 
 from deeploy.data_types.abstract import BaseType
-from deeploy.ir.context import NO_VERBOSITY, CodeGenVerbosity, NetworkContext
+from deeploy.ir.context import NO_VERBOSITY, CodeGenVerbosity, ConstantBuffer, NetworkContext
 from deeploy.ir.deployment import NetworkDeployer
 from deeploy.logging import DEFAULT_LOGGER as log
 
@@ -42,6 +42,20 @@ def _c_array(data_type: type[BaseType], name: str, values: np.ndarray) -> str:
         elements += ["0"] * ((pad_bytes * 8 + data_type.type_width - 1) // data_type.type_width)
 
     return f"const {data_type.type_name} {name}[] = {{{', '.join(elements)}}};\n"
+
+
+def _write_hex(out_dir: str, ext_name: str, data_type: type[BaseType], values: np.ndarray) -> None:
+    if data_type.type_name == "float32_t":
+        np_type = "float32"
+    else:
+        np_type = f"{'int' if data_type.type_min < 0 else 'uint'}{data_type.type_width}"
+
+    per_word = max(1, 32 // data_type.type_width)
+    values = np.pad(values.flatten(), (0, (-values.size) % per_word))
+
+    hex_dir = os.path.join(out_dir, "hex")
+    os.makedirs(hex_dir, exist_ok = True)
+    values.astype(np_type).tofile(os.path.join(hex_dir, f"{ext_name}.hex"))
 
 
 def _write(out_dir: str, file_name: str, source: str) -> None:
@@ -143,11 +157,16 @@ def generate_test_vectors_source(deployer: NetworkDeployer, test_inputs: list[np
         if not deployer.ctxt.is_buffer(buffer_name):
             continue
 
+        buffer = deployer.ctxt.lookup(buffer_name)
+        if buffer.extName is not None:
+            inputs.append("NULL")
+            continue
+
         values = _shape_broadcast(deployer.ctxt, values, buffer_name)
 
         vector_name = f"{name}_test_input_{index}"
         inputs.append(vector_name)
-        arrays += _c_array(deployer.ctxt.lookup(buffer_name)._type.referenced_type, vector_name, values)
+        arrays += _c_array(buffer._type.referenced_type, vector_name, values)
 
     outputs = []
     is_float = []
@@ -160,6 +179,8 @@ def generate_test_vectors_source(deployer: NetworkDeployer, test_inputs: list[np
         arrays += _c_array(data_type, vector_name, values)
 
     return f"""
+    #include <stddef.h>
+
     #include "{name}.h"
     #include "{name}_test_vectors.h"
 
@@ -178,6 +199,10 @@ def write_network(deployer: NetworkDeployer, out_dir: str, verbosity_cfg: CodeGe
     I/O buffers, ``<name>_init``, which allocates them, and
     ``<name>_run``, which runs the network once.
 
+    A constant with an ``extName`` is not in the C files: its values
+    go to ``hex/<extName>.hex``, padded to 32-bit words, and
+    ``<name>_init`` loads them.
+
     Parameters
     ----------
     deployer : NetworkDeployer
@@ -193,6 +218,10 @@ def write_network(deployer: NetworkDeployer, out_dir: str, verbosity_cfg: CodeGe
     _write(out_dir, f"{deployer.name}.h", generate_network_header(deployer))
     _write(out_dir, f"{deployer.name}.c", generate_network_source(deployer, verbosity_cfg))
 
+    for buffer in deployer.ctxt.global_objects.values():
+        if isinstance(buffer, ConstantBuffer) and buffer.extName is not None:
+            _write_hex(out_dir, buffer.extName, buffer._type.referenced_type, buffer.values)
+
 
 def write_test_vectors(deployer: NetworkDeployer, test_inputs: list[np.ndarray], test_outputs: list[np.ndarray],
                        out_dir: str) -> None:
@@ -204,6 +233,10 @@ def write_test_vectors(deployer: NetworkDeployer, test_inputs: list[np.ndarray],
     network input and output, and ``<name>_test_outputs_is_float``, 1
     for each float output. The arrays are const, so a microcontroller
     keeps them in flash.
+
+    An input with an ``extName`` has ``NULL`` in ``<name>_test_inputs``:
+    its values go to ``hex/<extName>.hex``, padded to 32-bit words, and
+    ``<name>_init`` loads them.
 
     Parameters
     ----------
@@ -222,3 +255,13 @@ def write_test_vectors(deployer: NetworkDeployer, test_inputs: list[np.ndarray],
     _write(out_dir, f"{deployer.name}_test_vectors.h", generate_test_vectors_header(deployer))
     source = generate_test_vectors_source(deployer, test_inputs, test_outputs)
     _write(out_dir, f"{deployer.name}_test_vectors.c", source)
+
+    for index, values in enumerate(test_inputs):
+        buffer_name = f"input_{index}"
+        if not deployer.ctxt.is_buffer(buffer_name):
+            continue
+
+        buffer = deployer.ctxt.lookup(buffer_name)
+        if buffer.extName is not None:
+            values = _shape_broadcast(deployer.ctxt, values, buffer_name)
+            _write_hex(out_dir, buffer.extName, buffer._type.referenced_type, values)

@@ -259,10 +259,10 @@ def generate_l3_hex_dump(deployer: NetworkDeployer, path: str, test_inputs: list
 
         padded_array.astype(type_str).tofile(path)
 
-    # LMACAN: Dump all global buffers with the "extName" attribute
+    # LMACAN: Dump all global buffers with an "extName"
     os.makedirs(path, exist_ok = True)
     for buf in deployer.ctxt.global_objects.values():
-        if hasattr(buf, "extName"):
+        if isinstance(buf, VariableBuffer) and buf.extName is not None:
             path_name = os.path.join(path, f"{buf.extName}.hex")
             dump_buffer(buf, path_name)
 

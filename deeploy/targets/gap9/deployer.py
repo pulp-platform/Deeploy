@@ -71,23 +71,15 @@ class GAP9Deployer(PULPDeployer):
         ret_str = SignPropDeployer.generate_buffer_allocation_code(self)
 
         l3_file_str = ""
-        global_const_buffers = [
-            buf for key, buf in self.ctxt.global_objects.items() if isinstance(buf, VariableBuffer) and buf._deploy
+        l3_const_buffer = [
+            buf for buf in self.ctxt.global_objects.values()
+            if isinstance(buf, VariableBuffer) and buf.extName is not None
         ]
-        non_arena_buffers = [buf for buf in global_const_buffers if buf._users != []]
-        output_buff_names = [output_buffer.name for output_buffer in self.graph.outputs]
-
-        # Find all L3 constant buffers
-        l3_const_buffer = []
-        for buf in non_arena_buffers:
-            if hasattr(buf, "_memoryLevel") and buf._memoryLevel == "L3" and buf.name not in output_buff_names:
-                l3_const_buffer.append(buf)
 
         # Generate allocation and loading code for each L3 buffer
-        for idx, buf in enumerate(l3_const_buffer):
+        for buf in l3_const_buffer:
             loc_ptr = str(buf._instance)
-            ext_name = str(idx)
-            buf.extName = ext_name  # This enables hex dump generation
+            ext_name = buf.extName
             size = np.prod(buf.shape) * (buf._type.referenced_type.type_width // 8)
 
             # Allocate L3 RAM space (for constant buffers only)
