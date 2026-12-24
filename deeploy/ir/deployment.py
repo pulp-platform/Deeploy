@@ -705,7 +705,7 @@ class NetworkContainer():
         call_stack = ''
         for node in ctxt.global_objects.values():
             if isinstance(node, VariableBuffer) and not isinstance(node, StructBuffer):
-                if not hasattr(node, '_type'):
+                if node._type is None:
                     continue
                 assert issubclass(node._type, Pointer), f"Global VariableBuffer {node.name} is not a Pointer!"
                 if node._deploy:
@@ -752,7 +752,7 @@ class NetworkContainer():
 
         for node in ctxt.global_objects.values():
             if isinstance(node, VariableBuffer) and not isinstance(node, StructBuffer):
-                if not hasattr(node, '_type'):
+                if node._type is None:
                     continue
                 assert issubclass(node._type, Pointer), f"Global VariableBuffer {node.name} is not a Pointer!"
                 if node._deploy:
@@ -889,7 +889,7 @@ class NetworkContainer():
                 tensor.doc_string += f"Biased: {l_object._signed}, "
                 tensor.doc_string += f"nLevels: {l_object.n_levels}, "
                 tensor.doc_string += f"Deeploy: {l_object._deploy}, "
-                if not isinstance(l_object, ConstantBuffer) and hasattr(l_object, "_type"):
+                if not isinstance(l_object, ConstantBuffer) and l_object._type is not None:
                     tensor.doc_string += f"Type: {l_object._type.type_name}, "
                     if hasattr(l_object._type, "referenced_type"):
                         tensor.doc_string += f"Reference Type: {l_object._type.referenced_type.type_name}"
@@ -898,7 +898,7 @@ class NetworkContainer():
                 tensor.doc_string += f"Biased: {g_object._signed}, "
                 tensor.doc_string += f"nLevels: {g_object.n_levels}, "
                 tensor.doc_string += f"Deeploy: {g_object._deploy}, "
-                if not isinstance(g_object, ConstantBuffer) and hasattr(g_object, "_type"):
+                if not isinstance(g_object, ConstantBuffer) and g_object._type is not None:
                     tensor.doc_string += f"Type: {g_object._type.type_name}, "
                     if hasattr(g_object._type, "referenced_type"):
                         tensor.doc_string += f"Reference Type: {g_object._type.referenced_type.type_name}"
@@ -1339,7 +1339,7 @@ class NetworkDeployer(NetworkContainer):
                 # We do not count structs for now, since they are not properly modeled
                 if isinstance(_buffer, ConstantBuffer) or (isinstance(_buffer, VariableBuffer) and _buffer._deploy):
                     # SCHEREMO: We only
-                    if not hasattr(_buffer, '_type'):
+                    if _buffer._type is None:
                         continue
                     if _buffer._memory_level == level or level == "None":
                         static_size += int((np.prod(_buffer.shape) * _buffer._type.referenced_type.type_width // 8))

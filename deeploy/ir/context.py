@@ -245,15 +245,15 @@ class VariableBuffer():
         self._users: list[gs.Node] = [
         ]  #: List[gs.Node]: DO NOT OVERRIDE - this variable stores all downstream users of this buffer
         self._type: type[
-            Pointer]  #: Type[Pointer]: DO NOT OVERRIDE - this variable stores the type assigned by the type checking pass
-        self._instance: Pointer  #: Pointer: DO NOT OVERRIDE - this variable stores an instantiated POinter assigned by the type checking pass
+            Pointer] | None = None  #: type[Pointer] | None: DO NOT OVERRIDE - this variable stores the type assigned by the type checking pass; None until then
+        self._instance: Pointer | None = None  #: Pointer | None: DO NOT OVERRIDE - this variable stores an instantiated Pointer assigned by the type checking pass; None until then
         self._live: bool = False  #: bool: DO NOT OVERRIDE - this variable is true if a previous Memory allocation pass has allocated the buffer, and false if this buffer has been deallocated or has not been allocated yet.
         self._deploy: bool = True  #: bool: MAY OVERRIDE - this variable is a global switch to deactivate the buffer for all purposes without deleting it outright.
         self._memory_level: str | None = None  #: str | None: Name of the memory level the buffer is in, set by the memory-level annotation passes; None if not annotated
         self.ext_name: str | None = None  #: str | None: For a buffer loaded at runtime from ``<ext_name>.hex``, the file's name; None otherwise
 
-        self._signed = None
-        self.n_levels = None
+        self._signed: bool | None = None  #: bool | None: Whether the buffer holds signed values, set by sign propagation; None until then
+        self.n_levels: int | None = None  #: int | None: Number of quantization levels of the buffer's values, set by sign propagation; None until then
 
         self.is_input: bool = False
         self.is_output: bool = False
@@ -302,7 +302,7 @@ class VariableBuffer():
         return self.dealloc_template.generate(self._buffer_representation())
 
     def __str__(self) -> str:
-        if hasattr(self, "_type"):
+        if self._type is not None:
             return f'VariableBuffer: name: {self.name}, type: {self._type}'
 
         return f'VariableBuffer: name: {self.name}'
@@ -527,7 +527,7 @@ class _ReferenceBuffer(VariableBuffer):
         return repr
 
     def __str__(self) -> str:
-        if hasattr(self, "_type"):
+        if self._type is not None:
             return f'VariableBuffer: name: {self.name}, type: {self._type}, reference: {self._reference_name}+{self._offset}'
 
         return f'VariableBuffer: name: {self.name}, reference: {self._reference_name}+{self._offset}'

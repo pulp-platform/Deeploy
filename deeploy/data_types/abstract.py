@@ -325,7 +325,7 @@ class Pointer(BaseType[Optional[str], _PointerType]):
 
         reference = ctxt.lookup(value)
 
-        if hasattr(reference, "_type") and reference._type is not None:
+        if reference._type is not None:
             # Void pointer & DeeployType check
             _type = reference._type
             if not issubclass(cls.referenced_type, VoidType) and _type.referenced_type != cls.referenced_type:
