@@ -42,6 +42,7 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - REFACTOR: the wheel ships the stdlib kernels [#237](https://github.com/pulp-platform/Deeploy/pull/237)
 - Fix the deployer's ignored name [#240](https://github.com/pulp-platform/Deeploy/pull/240)
 - Write a network's C files from core [#243](https://github.com/pulp-platform/Deeploy/pull/243)
+- Declare in-flight attributes [#244](https://github.com/pulp-platform/Deeploy/pull/244)
 
 ### Added
 - tests for Regular and DW Conv2D with 3x3 kernel
@@ -140,6 +141,8 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - Chimera and SoftHier link only `deeployruntime`; SoftHier's generated code includes `DeeploySoftHierMath.h` instead of `DeeployBasicMath.h`
 - Generic writes its network with `write_network` and `write_test_vectors` (`DeeployNetwork.c` and `.h`, `DeeployNetwork_test_vectors.c` and `.h`). Its test app calls `DeeployNetwork_init()` and `DeeployNetwork_run()`, and compares float outputs within 1e-4.
 - PULPOpen and GAP9 assign `extName` to their L3 buffers at the end of `code_transform` instead of in `generate_buffer_allocation_code`. `VariableBuffer` declares `extName`, `None` by default, so readers test `extName is not None` instead of `hasattr`.
+- **Breaking:** the attributes the PEP 8 rename missed are `snake_case`: `VariableBuffer.extName` -> `ext_name`, `_memoryLevel` -> `_memory_level` and `NodeTemplate.tileConstraint` -> `tile_constraint`, with the template keys `${_memory_level}` and `${ext_name}`. `VariableBuffer` and `GlobalDefinition` declare `_memory_level`, and `NodeTemplate` declares `tile_constraint`, both `None` by default, so readers test `is None` instead of `hasattr`. The PULPOpen and Snitch transpose templates call `NodeTemplate.__init__`.
+- `VariableBuffer` declares `_type` and `_instance`, `None` until type checking. Core, stdlib and the platforms no longer check for attributes their class always declares (`_signed`, `n_levels`, `_deploy`, `_addr_space`, `pattern_memory_constraint`)
 
 ### Fixed
 - Reject non-finite outputs in the PULPOpen/Siracusa floating-point test comparison.
