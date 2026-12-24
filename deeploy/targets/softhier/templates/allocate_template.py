@@ -7,7 +7,7 @@ from deeploy import NodeTemplate
 softhier_init_template = NodeTemplate("${type.type_name} ${name} __attribute__((section(\".l1\")));\n")
 softhier_allocate_template = NodeTemplate("""
 if (core_id ==0) {
-    % if _memoryLevel == "L1":
+    % if _memory_level == "L1":
     ${name} = (${type.type_name}) flex_l1_malloc(sizeof(${type.referenced_type.type_name}) * ${size});\n
     % else:
     ${name} = (${type.type_name}) flex_hbm_malloc(sizeof(${type.referenced_type.type_name}) * ${size});\n

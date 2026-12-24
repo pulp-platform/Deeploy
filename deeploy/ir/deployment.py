@@ -143,6 +143,30 @@ class DeploymentPlatformWrapper(DeploymentPlatform):
 class NetworkContainer():
     """Deeploy abstraction for containing the information needed to describe a complete neural network to be deployed
 
+    Attributes
+    ----------
+    graph : gs.Graph
+        The network's graph.
+    scheduler : Callable[[gs.Graph], Schedule]
+        Returns the graph's operators in execution order.
+    layer_binding : OrderedDict[str, ONNXLayer]
+        The layer of each scheduled node, by node name.
+    platform : DeploymentPlatform
+        The target platform.
+    input_types : dict[str, type[Pointer]]
+        Data type of each global network input.
+    name : str
+        Prefix of the generated C names.
+    ctxt : NetworkContext
+        The network's buffers and global definitions.
+    deeploy_state_dir : str
+        Folder for the intermediate states.
+    parsed : bool
+        Whether ``parse`` has succeeded.
+    bound : bool
+        Whether ``bind`` has succeeded.
+    transformed : bool
+        Whether ``code_transform`` has run.
     """
 
     def __init__(self,
@@ -681,7 +705,7 @@ class NetworkContainer():
         call_stack = ''
         for node in ctxt.global_objects.values():
             if isinstance(node, VariableBuffer) and not isinstance(node, StructBuffer):
-                if not hasattr(node, '_type'):
+                if node._type is None:
                     continue
                 assert issubclass(node._type, Pointer), f"Global VariableBuffer {node.name} is not a Pointer!"
                 if node._deploy:
@@ -728,7 +752,7 @@ class NetworkContainer():
 
         for node in ctxt.global_objects.values():
             if isinstance(node, VariableBuffer) and not isinstance(node, StructBuffer):
-                if not hasattr(node, '_type'):
+                if node._type is None:
                     continue
                 assert issubclass(node._type, Pointer), f"Global VariableBuffer {node.name} is not a Pointer!"
                 if node._deploy:
@@ -865,7 +889,7 @@ class NetworkContainer():
                 tensor.doc_string += f"Biased: {l_object._signed}, "
                 tensor.doc_string += f"nLevels: {l_object.n_levels}, "
                 tensor.doc_string += f"Deeploy: {l_object._deploy}, "
-                if not isinstance(l_object, ConstantBuffer) and hasattr(l_object, "_type"):
+                if not isinstance(l_object, ConstantBuffer) and l_object._type is not None:
                     tensor.doc_string += f"Type: {l_object._type.type_name}, "
                     if hasattr(l_object._type, "referenced_type"):
                         tensor.doc_string += f"Reference Type: {l_object._type.referenced_type.type_name}"
@@ -874,7 +898,7 @@ class NetworkContainer():
                 tensor.doc_string += f"Biased: {g_object._signed}, "
                 tensor.doc_string += f"nLevels: {g_object.n_levels}, "
                 tensor.doc_string += f"Deeploy: {g_object._deploy}, "
-                if not isinstance(g_object, ConstantBuffer) and hasattr(g_object, "_type"):
+                if not isinstance(g_object, ConstantBuffer) and g_object._type is not None:
                     tensor.doc_string += f"Type: {g_object._type.type_name}, "
                     if hasattr(g_object._type, "referenced_type"):
                         tensor.doc_string += f"Reference Type: {g_object._type.referenced_type.type_name}"
@@ -926,6 +950,21 @@ class NetworkContainer():
 
 class NetworkDeployer(NetworkContainer):
     """Deeploy abstraction to contain an entire network and all necessary information to deploy it
+
+    Attributes
+    ----------
+    lowering_optimizer : TopologyOptimizer
+        Lowers the graph to operators the platform can map.
+    default_channels_first : bool
+        Whether the data layout is CxHxW (channels first) rather than
+        HxWxC.
+    entry_point_parameters : str
+        C parameter list of ``<name>_init`` and ``<name>_run``.
+    file_scope_buffers : bool
+        Whether ``<name>_run``'s local buffers are declared at file
+        scope, so that all cores share them.
+    prepared : bool
+        Whether ``prepare`` has completed.
     """
 
     def __init__(self,
@@ -975,6 +1014,8 @@ class NetworkDeployer(NetworkContainer):
         self.lowering_optimizer = copy.copy(lowering_optimizer)
         self.lowering_optimizer.passes = list(lowering_optimizer.passes)
         self.default_channels_first = default_channels_first
+        self.entry_point_parameters = "void"
+        self.file_scope_buffers = False
 
         self.prepared = False
 
@@ -1298,9 +1339,9 @@ class NetworkDeployer(NetworkContainer):
                 # We do not count structs for now, since they are not properly modeled
                 if isinstance(_buffer, ConstantBuffer) or (isinstance(_buffer, VariableBuffer) and _buffer._deploy):
                     # SCHEREMO: We only
-                    if not hasattr(_buffer, '_type'):
+                    if _buffer._type is None:
                         continue
-                    if (hasattr(_buffer, "_memoryLevel") and _buffer._memoryLevel == level) or level == "None":
+                    if _buffer._memory_level == level or level == "None":
                         static_size += int((np.prod(_buffer.shape) * _buffer._type.referenced_type.type_width // 8))
                     else:
                         log.warning(f"Buffer {_buffer.name} does not have a valid memory level")

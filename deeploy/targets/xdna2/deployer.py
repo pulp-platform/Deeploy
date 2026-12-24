@@ -106,7 +106,7 @@ class XDNA2Deployer(SignPropDeployer):
 
             # Tiling constraint from the midend solver (may be None)
             execution_block = binder.execution_block
-            tiling_constraint = getattr(execution_block, 'pattern_memory_constraint', None)
+            tiling_constraint = execution_block.pattern_memory_constraint
 
             if not isinstance(template, MLIRNodeTemplate):
                 raise RuntimeError(f"Node '{node_name}' has no MLIRNodeTemplate — "

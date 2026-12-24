@@ -16,9 +16,9 @@ class _MatMulTemplate(NodeTemplate):
         a = ctxt.lookup(op_repr['A'])
         b = ctxt.lookup(op_repr['B'])
         data_out = ctxt.lookup(op_repr['data_out'])
-        op_repr['A_offset'] = (a._signed == 0) * int(a.n_levels / 2)
-        op_repr['B_offset'] = (b._signed == 0) * int(b.n_levels / 2)
-        op_repr['offset_output'] = -(data_out._signed == 0) * int(data_out.n_levels / 2)
+        op_repr['A_offset'] = (not a._signed) * int(a.n_levels / 2)
+        op_repr['B_offset'] = (not b._signed) * int(b.n_levels / 2)
+        op_repr['offset_output'] = -(not data_out._signed) * int(data_out.n_levels / 2)
 
         # import ipdb; ipdb.set_trace()
         return ctxt, op_repr, []

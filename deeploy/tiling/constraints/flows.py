@@ -167,7 +167,7 @@ class GraphMemoryConstraintFlow(GenericFlow[TensorMemLevelTuple, list[gs.Node]])
         for constraint in output_constraints:
             gen_set.add(
                 TensorMemLevelTuple(constraint.tensor_name,
-                                    self.ctxt.lookup(constraint.tensor_name)._memoryLevel))
+                                    self.ctxt.lookup(constraint.tensor_name)._memory_level))
 
         return gen_set
 
@@ -196,7 +196,7 @@ class GraphMemoryConstraintFlow(GenericFlow[TensorMemLevelTuple, list[gs.Node]])
             if user_list[-1] in pattern_node_names and not isinstance(ref_buffer, ConstantBuffer):
 
                 kill_constraint = TensorMemLevelTuple(constraint.tensor_name,
-                                                      self.ctxt.lookup(constraint.tensor_name)._memoryLevel)
+                                                      self.ctxt.lookup(constraint.tensor_name)._memory_level)
                 kill_set.add(kill_constraint)
 
         return kill_set

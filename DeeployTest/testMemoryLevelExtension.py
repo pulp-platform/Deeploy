@@ -166,19 +166,19 @@ if __name__ == '__main__':
 
     for buffer_name, buffer in deployer.ctxt.global_objects.items():
         if isinstance(buffer, VariableBuffer) and not isinstance(buffer, StructBuffer):
-            assert buffer._memoryLevel == default_memory_level.name, f"Tensor {buffer_name} in global scope of the deployer is not annotated with the default memory level"
+            assert buffer._memory_level == default_memory_level.name, f"Tensor {buffer_name} in global scope of the deployer is not annotated with the default memory level"
 
     for buffer_name, buffer in deployer.ctxt.local_objects.items():
         if isinstance(buffer, VariableBuffer) and not isinstance(buffer, StructBuffer):
-            assert buffer._memoryLevel == default_memory_level.name, f"Tensor {buffer_name} in local scope of the deployer is not annotated with the default memory level"
+            assert buffer._memory_level == default_memory_level.name, f"Tensor {buffer_name} in local scope of the deployer is not annotated with the default memory level"
 
     for buffer_name, buffer in mock_deployer.ctxt.global_objects.items():
         if isinstance(buffer, VariableBuffer) and not isinstance(buffer, StructBuffer):
-            assert buffer._memoryLevel == default_memory_level.name, f"Tensor {buffer_name} in global scope of the mock deployer is not annotated with the default memory level"
+            assert buffer._memory_level == default_memory_level.name, f"Tensor {buffer_name} in global scope of the mock deployer is not annotated with the default memory level"
 
     for buffer_name, buffer in mock_deployer.ctxt.local_objects.items():
         if isinstance(buffer, VariableBuffer) and not isinstance(buffer, StructBuffer):
-            assert buffer._memoryLevel == default_memory_level.name, f"Tensor {buffer_name} in local scope of the mock deployer is not annotated with the default memory level"
+            assert buffer._memory_level == default_memory_level.name, f"Tensor {buffer_name} in local scope of the mock deployer is not annotated with the default memory level"
 
     # Test if the memoryHierarchy attribute of the deployer and mockDeployer are equal
     assert mock_deployer.platform.memory_hierarchy == deployer.platform.memory_hierarchy, "Memory hierarchy of the deployer and mock deployer are not equal"

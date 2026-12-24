@@ -14,15 +14,9 @@ class AddTemplate(NodeTemplate):
         data_in_2 = ctxt.lookup(op_repr['data_in_2'])
         data_out = ctxt.lookup(op_repr['data_out'])
 
-        input_1_offset = 0
-        if hasattr(data_in_1, "_signed") and hasattr(data_in_1, "n_levels"):
-            input_1_offset = (data_in_1._signed == 0) * int(data_in_1.n_levels / 2)
-        input_2_offset = 0
-        if hasattr(data_in_2, "_signed") and hasattr(data_in_2, "n_levels"):
-            input_2_offset = (data_in_2._signed == 0) * int(data_in_2.n_levels / 2)
-        output_offset = 0
-        if hasattr(data_out, "_signed") and hasattr(data_out, "n_levels"):
-            output_offset = -(data_out._signed == 0) * int(data_out.n_levels // 2)
+        input_1_offset = (not data_in_1._signed) * int(data_in_1.n_levels / 2)
+        input_2_offset = (not data_in_2._signed) * int(data_in_2.n_levels / 2)
+        output_offset = -(not data_out._signed) * int(data_out.n_levels / 2)
 
         op_repr['offset'] = input_1_offset + input_2_offset + output_offset
 

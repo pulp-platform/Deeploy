@@ -17,8 +17,8 @@ class AnnotateDefaultMemoryLevel(SequentialPass):
 
     def apply(self, ctxt: NetworkContext, graph: gs.Graph) -> tuple[NetworkContext, gs.Graph]:
         for _buffer in {**ctxt.local_objects, **ctxt.global_objects}.values():
-            if not hasattr(_buffer, "_memoryLevel"):
-                _buffer._memoryLevel = self.memory_hierarchy.get_default_memory_level().name
+            if _buffer._memory_level is None:
+                _buffer._memory_level = self.memory_hierarchy.get_default_memory_level().name
         return ctxt, graph
 
 
@@ -42,6 +42,6 @@ class AnnotateIOMemoryLevel(SequentialPass):
         buffers += filter(lambda _buffer: isinstance(_buffer, ctxt.variable_buffer_cls), output_buffers)
 
         for _buffer in buffers:
-            _buffer._memoryLevel = self.io_level
+            _buffer._memory_level = self.io_level
 
         return ctxt, graph

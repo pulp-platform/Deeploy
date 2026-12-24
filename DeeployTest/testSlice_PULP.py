@@ -78,7 +78,7 @@ if __name__ == "__main__":
     deployer.front_end()
     deployer.parse(deployer.default_channels_first)
 
-    deployer.ctxt.lookup('onnxSlice_5_tensor')._memoryLevel = "L1"
+    deployer.ctxt.lookup('onnxSlice_5_tensor')._memory_level = "L1"
     deployer.ctxt.lookup('onnxSlice_5_tensor').alloc_template = pulp_l1_allocate_template
     deployer.ctxt.lookup('onnxSlice_5_tensor').dealloc_template = pulp_l1_free_template
 

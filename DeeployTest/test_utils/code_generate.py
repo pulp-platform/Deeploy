@@ -55,7 +55,7 @@ def generate_test_inputs_header(deployer: NetworkDeployer, test_inputs: list) ->
         # the data here would just duplicate the whole input tensor inside the
         # binary, so keep a NULL placeholder to preserve testInputVector[]
         # indexing without storing the data twice.
-        if getattr(buffer, "_memoryLevel", None) == "L3":
+        if buffer._memory_level == "L3":
             vectors.append("NULL")
             continue
         type_name = buffer._type.referenced_type.type_name
@@ -259,11 +259,11 @@ def generate_l3_hex_dump(deployer: NetworkDeployer, path: str, test_inputs: list
 
         padded_array.astype(type_str).tofile(path)
 
-    # LMACAN: Dump all global buffers with the "extName" attribute
+    # LMACAN: Dump all global buffers with an "ext_name"
     os.makedirs(path, exist_ok = True)
     for buf in deployer.ctxt.global_objects.values():
-        if hasattr(buf, "extName"):
-            path_name = os.path.join(path, f"{buf.extName}.hex")
+        if isinstance(buf, VariableBuffer) and buf.ext_name is not None:
+            path_name = os.path.join(path, f"{buf.ext_name}.hex")
             dump_buffer(buf, path_name)
 
 

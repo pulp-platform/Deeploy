@@ -249,7 +249,7 @@ class AnydimAsyncDmaTransferAdapter:
                             loc_offset_calculation_op_repr))
 
             local_buffer_offseted = _ReferenceBuffer("local_buffer_offsetted", local_buffer)
-            local_buffer_offseted._memoryLevel = local_buffer._memoryLevel
+            local_buffer_offseted._memory_level = local_buffer._memory_level
             call_stack.append(
                 CodeSnippet(self.offset_ptr_template, {
                     "resultPtr": "local_buffer_offsetted",
@@ -258,7 +258,7 @@ class AnydimAsyncDmaTransferAdapter:
                 }))
 
             external_buffer_offseted = _ReferenceBuffer("external_buffer_offsetted", external_buffer)
-            external_buffer_offseted._memoryLevel = external_buffer._memoryLevel
+            external_buffer_offseted._memory_level = external_buffer._memory_level
             call_stack.append(
                 CodeSnippet(self.offset_ptr_template, {
                     "resultPtr": external_buffer_offseted.name,

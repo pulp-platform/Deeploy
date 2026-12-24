@@ -28,17 +28,11 @@ class SoftHierVariableBuffer(VariableBuffer):
     dealloc_template = free_template.softhier_local_template
 
     def _buffer_representation(self):
-
-        if hasattr(self, "_memoryLevel"):
-            memory_level = self._memoryLevel
-        else:
-            memory_level = None
-
         return {
             "type": self._instance,
             "name": self.name,
             "size": int(np.prod(self.shape)),
-            "_memoryLevel": memory_level
+            "_memory_level": self._memory_level
         }
 
 
@@ -49,17 +43,11 @@ class SoftHierTransientBuffer(TransientBuffer):
     dealloc_template = free_template.softhier_local_template
 
     def _buffer_representation(self):
-
-        if hasattr(self, "_memoryLevel"):
-            memory_level = self._memoryLevel
-        else:
-            memory_level = None
-
         return {
             "type": self._instance,
             "name": self.name,
             "size": int(np.prod(self.shape)),
-            "_memoryLevel": memory_level
+            "_memory_level": self._memory_level
         }
 
 
@@ -70,17 +58,11 @@ class SoftHierConstantBuffer(ConstantBuffer):
     dealloc_template = free_template.softhier_global_template
 
     def _buffer_representation(self):
-
-        if hasattr(self, "_memoryLevel"):
-            memory_level = self._memoryLevel
-        else:
-            memory_level = None
-
         return {
             "type": self._instance,
             "name": self.name,
             "size": int(np.prod(self.shape)),
-            "_memoryLevel": memory_level
+            "_memory_level": self._memory_level
         }
 
 

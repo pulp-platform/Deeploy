@@ -116,7 +116,7 @@ class DoubleBufferingTilingCodeGeneration(TilingCodeGeneration):
         transferred_inputs: dict[str, tuple[list[HyperRectangle], list[_ReferenceBuffer]]] = {}
         for tensor_name, rectangles in dict_of_arrays(tiling_schedule.input_load_schedule).items():
             local_buffer = ctxt.lookup(op_repr[tensor_name])
-            assert local_buffer._memoryLevel == self.local_memory
+            assert local_buffer._memory_level == self.local_memory
             assert isinstance(local_buffer, _ReferenceBuffer)
             external_buffer = ctxt.lookup(local_buffer._reference_name)
             assert isinstance(external_buffer, VariableBuffer)
@@ -227,7 +227,7 @@ class DoubleBufferingTilingCodeGeneration(TilingCodeGeneration):
         # -----------------------------------
         for tensor_name, rectangles in dict_of_arrays(tiling_schedule.output_load_schedule).items():
             local_buffer = ctxt.lookup(op_repr[tensor_name])
-            assert local_buffer._memoryLevel == self.local_memory
+            assert local_buffer._memory_level == self.local_memory
             assert isinstance(local_buffer, _ReferenceBuffer)
             external_buffer = ctxt.lookup(local_buffer._reference_name)
             assert isinstance(external_buffer, VariableBuffer)

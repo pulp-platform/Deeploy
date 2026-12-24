@@ -181,17 +181,11 @@ class PULPVariableBuffer(VariableBuffer):
     dealloc_template = free_template.pulp_generic_free
 
     def _buffer_representation(self):
-
-        if hasattr(self, "_memoryLevel"):
-            memory_level = self._memoryLevel
-        else:
-            memory_level = None
-
         return {
             "type": self._instance,
             "name": self.name,
             "size": int(np.prod(self.shape)),
-            "_memoryLevel": memory_level
+            "_memory_level": self._memory_level
         }
 
 
@@ -205,13 +199,7 @@ class PULPTransientBuffer(TransientBuffer):
     # deallocTemplate = FreeTemplate.pulpL2GlobalTemplate
 
     def _buffer_representation(self):
-
-        if hasattr(self, "_memoryLevel"):
-            memory_level = self._memoryLevel
-        else:
-            memory_level = None
-
-        return {"type": self._type, "name": self.name, "size": self.size, "_memoryLevel": memory_level}
+        return {"type": self._type, "name": self.name, "size": self.size, "_memory_level": self._memory_level}
 
 
 class PULPConstantBuffer(ConstantBuffer):
@@ -222,13 +210,7 @@ class PULPConstantBuffer(ConstantBuffer):
 
     def _buffer_representation(self):
         op_repr = super()._buffer_representation()
-
-        if hasattr(self, "_memoryLevel"):
-            memory_level = self._memoryLevel
-        else:
-            memory_level = None
-
-        op_repr["_memoryLevel"] = memory_level
+        op_repr["_memory_level"] = self._memory_level
 
         return op_repr
 
@@ -313,7 +295,7 @@ class MemoryPULPPlatform(MemoryPlatform):
 
     def get_target_memory_level(self, node: gs.Node, tensor_name: str, ctxt: NetworkContext) -> str:
         if node.op in self.untiled_ops:
-            return ctxt.lookup(tensor_name)._memoryLevel
+            return ctxt.lookup(tensor_name)._memory_level
         return super().get_target_memory_level(node, tensor_name, ctxt)
 
 
@@ -329,5 +311,5 @@ class MemoryPULPPlatformWrapper(MemoryPlatformWrapper):
 
     def get_target_memory_level(self, node: gs.Node, tensor_name: str, ctxt: NetworkContext) -> str:
         if node.op in self.untiled_ops:
-            return ctxt.lookup(tensor_name)._memoryLevel
+            return ctxt.lookup(tensor_name)._memory_level
         return super().get_target_memory_level(node, tensor_name, ctxt)

@@ -32,23 +32,23 @@ snitch_l2_struct_allocate_template = NodeTemplate(""" % for key, value in struct
 % endfor """)
 
 snitch_generic_struct_init_template = NodeTemplate("""
-% if _memoryLevel == "L1":
+% if _memory_level == "L1":
 static ${type.type_name} ${name};\n
-% elif _memoryLevel == "L2" or _memoryLevel is None:
+% elif _memory_level == "L2" or _memory_level is None:
 static ${type.type_name} ${name};\n
 % endif
 """)
 
 snitch_generic_global_init_template = NodeTemplate("""
-% if _memoryLevel == "L1":
+% if _memory_level == "L1":
 static ${type.referenced_type.type_name} ${name}[${size}] = {${values}};\n
-% elif _memoryLevel == "L2" or _memoryLevel is None:
+% elif _memory_level == "L2" or _memory_level is None:
 static ${type.referenced_type.type_name} ${name}[${size}] = {${values}};\n
 % endif
 """)
 
 snitch_generic_guarded_allocate = NodeTemplate("""
-% if _memoryLevel == "L1":
+% if _memory_level == "L1":
 if (snrt_is_dm_core()) { ${name} = (${type.type_name}) snrt_l1alloc(sizeof(${type.referenced_type.type_name}) * ${size}); }
 snrt_cluster_hw_barrier();\n
 % else:

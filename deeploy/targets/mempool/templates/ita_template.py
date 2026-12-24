@@ -182,11 +182,9 @@ class _1HSATemplate(NodeTemplate):
         name_list += [ctxt.hoist_struct(quant_dict, f'{node_name}_quant_param', MemPoolStructDataTypes.ita_quant_t)]
         op_repr['quant_param'] = ctxt.lookup(f'{node_name}_quant_param').name
 
-        op_repr['q_offset'] = (q._signed == 0) * int(q.n_levels // 2)
-        op_repr['k_offset'] = (k._signed == 0) * int(k.n_levels // 2)
-        op_repr['output_offset'] = 0
-        if hasattr(data_out, "_signed") and hasattr(data_out, "n_levels"):
-            op_repr['output_offset'] = -(data_out._signed == 0) * int(data_out.n_levels // 2)
+        op_repr['q_offset'] = (not q._signed) * int(q.n_levels // 2)
+        op_repr['k_offset'] = (not k._signed) * int(k.n_levels // 2)
+        op_repr['output_offset'] = -(not data_out._signed) * int(data_out.n_levels // 2)
 
         return ctxt, op_repr, name_list
 
@@ -290,11 +288,9 @@ class _MHSATemplate(NodeTemplate):
             ]
             op_repr[f'quant_params_head{h}'] = f'{node_name}_quant_params_head{h}'
 
-            op_repr['q_offset'] = (q._signed == 0) * int(q.n_levels // 2)
-            op_repr['k_offset'] = (k._signed == 0) * int(k.n_levels // 2)
-            op_repr['output_offset'] = 0
-            if hasattr(data_out, "_signed") and hasattr(data_out, "n_levels"):
-                op_repr['output_offset'] = -(data_out._signed == 0) * int(data_out.n_levels // 2)
+            op_repr['q_offset'] = (not q._signed) * int(q.n_levels // 2)
+            op_repr['k_offset'] = (not k._signed) * int(k.n_levels // 2)
+            op_repr['output_offset'] = -(not data_out._signed) * int(data_out.n_levels // 2)
 
         op_repr['data_in_array'] = f"{node_name}_data_in_array"
         op_repr['quant_params_array'] = f"{node_name}_quant_params_array"

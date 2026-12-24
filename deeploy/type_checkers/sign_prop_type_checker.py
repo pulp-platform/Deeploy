@@ -43,21 +43,18 @@ class SignPropTypeChecker(NodeTypeChecker):
         inputs = [ctxt.lookup(input_node.name) for input_node in node.inputs]
         outputs = [ctxt.lookup(output_node.name) for output_node in node.outputs]
 
-        sign_prop = all([hasattr(_input, "_signed") and hasattr(_input, "n_levels") for _input in inputs])
+        n_levels = self._infer_num_levels(inputs, op_repr)
+        signedness = self._infer_signedness(inputs, op_repr)
 
-        if sign_prop:
-            n_levels = self._infer_num_levels(inputs, op_repr)
-            signedness = self._infer_signedness(inputs, op_repr)
+        if n_levels is None or signedness is None:
+            return ctxt
+        for obj, n_level, sign in zip(outputs, n_levels, signedness):
+            obj.n_levels = n_level
+            obj._signed = sign
 
-            if n_levels is None or signedness is None:
-                return ctxt
-            for obj, n_level, sign in zip(outputs, n_levels, signedness):
-                obj.n_levels = n_level
-                obj._signed = sign
-
-                if issubclass(obj._type.referenced_type, IntegerImmediate) and not obj._type.fits_num_levels(n_level):
-                    log.warning(
-                        f"{obj.name} has {n_level} levels, but {obj._type.referenced_type.type_name} only supports {obj._type.referenced_type.n_levels} levels."
-                    )
+            if issubclass(obj._type.referenced_type, IntegerImmediate) and not obj._type.fits_num_levels(n_level):
+                log.warning(
+                    f"{obj.name} has {n_level} levels, but {obj._type.referenced_type.type_name} only supports {obj._type.referenced_type.n_levels} levels."
+                )
 
         return ctxt

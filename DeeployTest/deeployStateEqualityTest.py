@@ -89,11 +89,11 @@ if __name__ == '__main__':
 
     for buffer_name, buffer in ctxt_post_binding_imported.global_objects.items():
         if isinstance(buffer, VariableBuffer) and not isinstance(buffer, StructBuffer):
-            assert buffer._memoryLevel == default_memory_level.name, f"Tensor {buffer_name} in global scope is not annotated with the default memory level"
+            assert buffer._memory_level == default_memory_level.name, f"Tensor {buffer_name} in global scope is not annotated with the default memory level"
 
     for buffer_name, buffer in ctxt_post_binding_imported.local_objects.items():
         if isinstance(buffer, VariableBuffer) and not isinstance(buffer, StructBuffer):
-            assert buffer._memoryLevel == default_memory_level.name, f"Tensor {buffer_name} in local scope is not annotated with the default memory level"
+            assert buffer._memory_level == default_memory_level.name, f"Tensor {buffer_name} in local scope is not annotated with the default memory level"
 
     assert not ctxt_pre_lowering_imported == deployer.ctxt, "Contexts are not supposed to be equal but are, test failed!"
     assert ctxt_post_binding_imported == deployer.ctxt, "Contexts are supposed to be equal but are not, test failed!"

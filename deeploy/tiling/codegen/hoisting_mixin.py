@@ -65,7 +65,7 @@ class TilingHoistingMixIn:
         else:
             cb._type = pointer_class(basic_data_types.minimal_integer_type(values))
         cb._instance = cb._type(cb.name, ctxt)
-        cb._memoryLevel = self.tile_control_table_memory_level or self.memory
+        cb._memory_level = self.tile_control_table_memory_level or self.memory
         return cb
 
     def _hoist_reference(self,
@@ -94,7 +94,7 @@ class TilingHoistingMixIn:
             return ref
 
         ref = ctxt.hoist_reference(ref_name, reference, shape, offset, override_type)
-        ref._memoryLevel = self.memory
+        ref._memory_level = self.memory
         return ref
 
     def _hoist_tile_num_and_idx_ptr(self, ctxt: NetworkContext,

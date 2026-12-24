@@ -265,7 +265,7 @@ class MemoryScheduler():
 
             for level in tensor_memory_constraint.memory_constraints.values():
 
-                home_level = ctxt.lookup(tensor_name)._memoryLevel
+                home_level = ctxt.lookup(tensor_name)._memory_level
 
                 if not level.memory_level == memory_level:
                     continue
@@ -430,7 +430,7 @@ class MemoryScheduler():
         constant_tensor_size = 0
         for buffer in ctxt.global_objects.values():
             if not "MEMORYARENA" in buffer.name and isinstance(buffer,
-                                                               ConstantBuffer) and buffer._memoryLevel == memory_level:
+                                                               ConstantBuffer) and buffer._memory_level == memory_level:
                 constant_tensor_size += np.prod(buffer.shape) * buffer._type.referenced_type.type_width // 8
 
         return int(constant_tensor_size)
@@ -652,7 +652,7 @@ class MemoryScheduler():
                     alias = ctxt.dealias_buffer(memory_block.name)
 
                     # SCHEREMO: If we're handling an active alias to a global buffer in their home memory level, we don't need to resolve addresses
-                    if all([alias != memory_block.name, ctxt.is_global(alias), _buffer._memoryLevel == memory_level]):
+                    if all([alias != memory_block.name, ctxt.is_global(alias), _buffer._memory_level == memory_level]):
                         continue
 
                     # SCHEREMO: Don't fully unroll aliases here - this is pattern-sensitive!

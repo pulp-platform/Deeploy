@@ -99,7 +99,7 @@ class RQDWConv2DTileConstraint(TileConstraint):
         weight_in_channel_var = tiler_model.get_tensor_dim_var(tensor_name = weight_buffer.name, dim_idx = 0)
 
         # SCHEREMO: Work around tiling issue with non-wordaligned accesses
-        if "L3" in ctxt.lookup(parse_dict['data_in'])._memoryLevel:
+        if "L3" in ctxt.lookup(parse_dict['data_in'])._memory_level:
             tiler_model.add_tile_size_divisible_constraint(parse_dict, 'ch_im_in', input_channel_var, 4)
 
         strides = parse_dict["strides"]

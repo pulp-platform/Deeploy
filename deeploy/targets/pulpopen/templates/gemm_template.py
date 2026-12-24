@@ -76,16 +76,9 @@ class _MatMulTemplate(NodeTemplate):
         b = ctxt.lookup(op_repr['B'])
         c = ctxt.lookup(op_repr['data_out'])
 
-        op_repr['A_offset'] = 0
-        op_repr['B_offset'] = 0
-        op_repr['C_offset'] = 0
-
-        if hasattr(a, "n_levels"):
-            op_repr['A_offset'] = (a._type.referenced_type.type_min == 0) * int(a.n_levels / 2)
-        if hasattr(b, "n_levels"):
-            op_repr['B_offset'] = (b._type.referenced_type.type_min == 0) * int(b.n_levels / 2)
-        if hasattr(c, "n_levels"):
-            op_repr['C_offset'] = -(c._type.referenced_type.type_min == 0) * int(c.n_levels / 2)
+        op_repr['A_offset'] = (a._type.referenced_type.type_min == 0) * int(a.n_levels / 2)
+        op_repr['B_offset'] = (b._type.referenced_type.type_min == 0) * int(b.n_levels / 2)
+        op_repr['C_offset'] = -(c._type.referenced_type.type_min == 0) * int(c.n_levels / 2)
 
         return ctxt, op_repr, []
 

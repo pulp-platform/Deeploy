@@ -16,12 +16,8 @@ class MaxPoolTemplate(NodeTemplate):
         data_in = ctxt.lookup(op_repr['data_in'])
         data_out = ctxt.lookup(op_repr['data_out'])
 
-        op_repr['input_offset'] = 0
-        if hasattr(data_in, "_signed") and hasattr(data_in, "n_levels"):
-            op_repr['input_offset'] = (data_in._signed == 0) * int(data_in.n_levels // 2)
-        op_repr['output_offset'] = 0
-        if hasattr(data_out, "_signed") and hasattr(data_out, "n_levels"):
-            op_repr['output_offset'] = -(data_out._signed == 0) * int(data_out.n_levels // 2)
+        op_repr['input_offset'] = (not data_in._signed) * int(data_in.n_levels // 2)
+        op_repr['output_offset'] = -(not data_out._signed) * int(data_out.n_levels // 2)
 
         return ctxt, op_repr, []
 

@@ -960,7 +960,7 @@ class ONNXLayer():
                     np_type = self._broadcast_to_np_type(ctxt.local_objects[node.name]._type)
                     if np_type is not None:
                         node.dtype = np_type
-                elif ctxt.is_global(node.name) and hasattr(ctxt.global_objects[node.name], '_type'):
+                elif ctxt.is_global(node.name) and ctxt.global_objects[node.name]._type is not None:
                     np_type = self._broadcast_to_np_type(ctxt.global_objects[node.name]._type)
                     if isinstance(ctxt.global_objects[node.name], ConstantBuffer):
                         if isinstance(node, gs.Constant) and np_type is not None:

@@ -19,12 +19,8 @@ class _UniformRequantShiftTemplate(NodeTemplate):
         op_repr["signedI"] = data_in._type.referenced_type.type_min < 0
         op_repr["signedO"] = data_out._type.referenced_type.type_min < 0
 
-        op_repr['input_offset'] = 0
-        if hasattr(data_in, "_signed") and hasattr(data_in, "n_levels"):
-            op_repr['input_offset'] = (data_in._signed == 0) * int(data_in.n_levels / 2)
-        op_repr['output_offset'] = 0
-        if hasattr(data_out, "_signed") and hasattr(data_out, "n_levels"):
-            op_repr['output_offset'] = -(data_out._signed == 0) * op_repr['n_levels'] // 2
+        op_repr['input_offset'] = (not data_in._signed) * int(data_in.n_levels / 2)
+        op_repr['output_offset'] = -(not data_out._signed) * op_repr['n_levels'] // 2
 
         if op_repr["signed"]:
             op_repr['output_min'] = -(op_repr['n_levels'] // 2)

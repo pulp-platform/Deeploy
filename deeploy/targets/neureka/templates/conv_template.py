@@ -86,7 +86,7 @@ class NeurekaConvTemplate(NodeTemplate):
 
         op_repr["weight_addr_offset"] = 0
 
-        op_repr["use_wmem"] = hasattr(weight, "_memoryLevel") and weight._memoryLevel == "WeightMemory_SRAM"
+        op_repr["use_wmem"] = weight._memory_level == "WeightMemory_SRAM"
 
         dim_im_in_x_stride, dim_im_in_y_stride = io_strides_from_dimensions(op_repr["dim_im_in_y"], op_repr["ch_im_in"],
                                                                             op_repr["input_bits"])

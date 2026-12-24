@@ -94,11 +94,11 @@ class MemoryAwareClosureGeneration(ClosureGeneration):
 
         for ref in mako_dynamic_references:
             buf = ctxt.lookup(ref)
-            if not hasattr(buf, "_memoryLevel") or buf._memoryLevel is None:
+            if buf._memory_level is None:
                 filtered_mako_dynamic_references.append(ref)
                 continue
 
-            if buf._memoryLevel == self.start_region or buf._memoryLevel != self.end_region:
+            if buf._memory_level == self.start_region or buf._memory_level != self.end_region:
                 filtered_mako_dynamic_references.append(ref)
 
         for arg in list(dict.fromkeys(filtered_mako_dynamic_references)):

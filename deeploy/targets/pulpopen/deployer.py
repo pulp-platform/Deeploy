@@ -7,8 +7,8 @@ from collections.abc import Callable
 import numpy as np
 import onnx_graphsurgeon as gs
 
-from deeploy import ConstantBuffer, DeploymentPlatform, NodeTemplate, SignPropDeployer, TopologyOptimizer, \
-    VariableBuffer
+from deeploy import NO_VERBOSITY, CodeGenVerbosity, ConstantBuffer, DeploymentPlatform, NodeTemplate, \
+    SignPropDeployer, TopologyOptimizer, VariableBuffer
 from deeploy.data_types import Pointer
 from deeploy.stdlib.passes import RemoveGlobalOutputReshapePass, ReshapeConstOptPass, TransposeConstOptPass, \
     TransposeMatmulInputsPass, TransposeMergePass, TransposeNoPermOptPass, TransposeSplitPass
@@ -21,7 +21,7 @@ ${locPtr} = cl_ram_malloc(${size});
 """)
 
 _l3_init_template = NodeTemplate("""
-load_file_to_ram(${locPtr}, "${extName}.hex");
+load_file_to_ram(${locPtr}, "${ext_name}.hex");
 """)
 
 
@@ -60,8 +60,6 @@ class PULPDeployer(SignPropDeployer):
             RemoveGlobalOutputReshapePass(),
         ]
 
-        self.ext_name_count = 0
-
     def annotate_n_cores(self) -> None:
         for layer in self.layer_binding.values():
             node = layer.node
@@ -83,44 +81,37 @@ class PULPDeployer(SignPropDeployer):
 
     def _l3_const_buffer(self) -> list[VariableBuffer]:
         return [
-            buf for buf in self.ctxt.global_objects.values() if all([
-                isinstance(buf, VariableBuffer) and buf._deploy,
-                hasattr(buf, "_users") and len(buf._users) > 0,
-                hasattr(buf, "_memoryLevel") and buf._memoryLevel == "L3",
-            ])
+            buf for buf in self.ctxt.global_objects.values()
+            if isinstance(buf, VariableBuffer) and buf._deploy and len(buf._users) > 0 and buf._memory_level == "L3"
         ]
 
-    def _new_ext_name(self) -> str:
-        name = str(self.ext_name_count)
-        self.ext_name_count += 1
-        return name
+    def code_transform(self, verbose: CodeGenVerbosity = NO_VERBOSITY):
+        super().code_transform(verbose)
+
+        output_names = [buf.name for buf in self.graph.outputs]
+        l3_buffers = [buf for buf in self._l3_const_buffer() if buf.name not in output_names]
+        for idx, buf in enumerate(l3_buffers):
+            buf.ext_name = str(idx)
 
     def generate_buffer_allocation_code(self) -> str:
         ret_str = super().generate_buffer_allocation_code()
 
         l3_file_str = ""
-        global_const_buffers = [
-            buf for key, buf in self.ctxt.global_objects.items() if isinstance(buf, VariableBuffer) and buf._deploy
+        l3_const_buffer = [
+            buf for buf in self.ctxt.global_objects.values()
+            if isinstance(buf, VariableBuffer) and buf.ext_name is not None
         ]
-        non_arena_buffers = [buf for buf in global_const_buffers if buf._users != []]
-        output_buff_names = [output_buffer.name for output_buffer in self.graph.outputs]
 
-        l3_const_buffer = []
-        for buf in non_arena_buffers:
-            if hasattr(buf, "_memoryLevel") and buf._memoryLevel == "L3" and not buf.name in output_buff_names:
-                l3_const_buffer.append(buf)
-
-        for idx, buf in enumerate(l3_const_buffer):
+        for buf in l3_const_buffer:
 
             loc_ptr = str(buf._instance)
-            ext_name = str(idx)
-            buf.extName = ext_name
+            ext_name = buf.ext_name
             size = np.prod(buf.shape) * (buf._type.referenced_type.type_width // 8)
 
             if isinstance(buf, ConstantBuffer):
-                l3_file_str += _l3_alloc_template.generate({"locPtr": loc_ptr, "extName": ext_name, "size": size})
+                l3_file_str += _l3_alloc_template.generate({"locPtr": loc_ptr, "ext_name": ext_name, "size": size})
 
-            l3_file_str += _l3_init_template.generate({"locPtr": loc_ptr, "extName": ext_name, "size": size})
+            l3_file_str += _l3_init_template.generate({"locPtr": loc_ptr, "ext_name": ext_name, "size": size})
 
         ret_str = ret_str + l3_file_str
 

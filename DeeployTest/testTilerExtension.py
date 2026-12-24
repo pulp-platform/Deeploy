@@ -55,7 +55,7 @@ def get_memory_occupation(ctxt, tiled_tensors, memory_level):
         if isinstance(tensor, GlobalDefinition):
             continue
 
-        if tensor._memoryLevel == memory_level and tensor._users != []:
+        if tensor._memory_level == memory_level and tensor._users != []:
             occupation += np.prod(tensor.shape) * (tensor._type.referenced_type.type_width // 8)
 
     for tensor in tiled_tensors.values():
