@@ -19,7 +19,7 @@ class DebugPrintTemplate(NodeTemplate):
         data_out._type = data_in._type
 
         op_repr['data_in_signed'] = data_in._signed
-        op_repr['offset'] = (data_in._signed == 0) * int(data_in.n_levels / 2)
+        op_repr['offset'] = (not data_in._signed) * int(data_in.n_levels / 2)
 
         op_repr['output_name'] = data_out.name
 

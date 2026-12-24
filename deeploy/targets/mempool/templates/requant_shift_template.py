@@ -16,8 +16,8 @@ class _RequantShiftTemplate(NodeTemplate):
         data_out = ctxt.lookup(op_repr['data_out'])
         # operatorRepresentation['input_offset'] = (data_in._signed == 0) * operatorRepresentation['n_levels']//2
         # operatorRepresentation['output_offset'] = -(data_out._signed == 0) * operatorRepresentation['n_levels']//2
-        op_repr['input_offset'] = (data_in._signed == 0) * int(data_in.n_levels / 2)
-        op_repr['output_offset'] = -(data_out._signed == 0) * op_repr['n_levels'] // 2
+        op_repr['input_offset'] = (not data_in._signed) * int(data_in.n_levels / 2)
+        op_repr['output_offset'] = -(not data_out._signed) * op_repr['n_levels'] // 2
 
         op_repr['output_min'] = -(op_repr['n_levels'] // 2)
         op_repr['output_max'] = (op_repr['n_levels'] // 2) - 1

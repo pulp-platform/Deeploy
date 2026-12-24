@@ -16,7 +16,7 @@ class Pad2DTemplate(NodeTemplate):
         # Align padding value to input signedness
 
         data_in = ctxt.lookup(op_repr['data_in'])
-        if hasattr(data_in, "_signed") and hasattr(data_in, "n_levels") and not data_in._signed:
+        if not data_in._signed:
             op_repr['value'] = op_repr['value'] - int(data_in.n_levels / 2)
 
         return ctxt, op_repr, []
@@ -81,7 +81,7 @@ class Pad1DTemplate(NodeTemplate):
         # Align padding value to input signedness
 
         data_in = ctxt.lookup(op_repr['data_in'])
-        if hasattr(data_in, "_signed") and hasattr(data_in, "n_levels") and not data_in._signed:
+        if not data_in._signed:
             op_repr['value'] = op_repr['value'] - int(data_in.n_levels / 2)
 
         return ctxt, op_repr, []

@@ -210,7 +210,7 @@ class Tiler():
 
             for memory_map_step in memory_map[memory_level.name]:
                 for buffer in memory_map_step:
-                    if not hasattr(buffer, "_addr_space") or buffer._addr_space is None:
+                    if buffer._addr_space is None:
                         log.warning(
                             f"Buffer {buffer.name} has no address space assigned, skipping it in the memory allocation plot."
                         )

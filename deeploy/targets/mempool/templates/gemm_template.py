@@ -16,10 +16,10 @@ class _GemmTemplate(NodeTemplate):
         b = ctxt.lookup(op_repr['B'])
         c = ctxt.lookup(op_repr['C'])
         y = ctxt.lookup(op_repr['data_out'])
-        op_repr['A_offset'] = (a._signed == 0) * int(a.n_levels / 2)
-        op_repr['B_offset'] = (b._signed == 0) * int(b.n_levels / 2)
-        op_repr['C_offset'] = -(c._signed == 0) * int(c.n_levels / 2)
-        op_repr['Y_offset'] = -(y._signed == 0) * int(y.n_levels / 2)
+        op_repr['A_offset'] = (not a._signed) * int(a.n_levels / 2)
+        op_repr['B_offset'] = (not b._signed) * int(b.n_levels / 2)
+        op_repr['C_offset'] = -(not c._signed) * int(c.n_levels / 2)
+        op_repr['Y_offset'] = -(not y._signed) * int(y.n_levels / 2)
 
         # import ipdb; ipdb.set_trace()
         return ctxt, op_repr, []

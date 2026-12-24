@@ -14,7 +14,7 @@ class iHardswishTemplate(NodeTemplate):
                          op_repr: OperatorRepresentation) -> tuple[NetworkContext, dict, list[str]]:
 
         data_in = ctxt.lookup(op_repr['data_in'])
-        op_repr['input_offset'] = (data_in._signed == 0) * int(data_in.n_levels / 2)
+        op_repr['input_offset'] = (not data_in._signed) * int(data_in.n_levels / 2)
 
         return ctxt, op_repr, []
 
